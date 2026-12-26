@@ -4352,14 +4352,25 @@ def cmd_stats(p, arg=""):
                        "next level.", "grey"))
 
 
-def cmd_inventory(p, _a):
+def cmd_inventory(p, arg):
     banner("Inventory", color="bgreen")
     if not p.inventory:
         say("Empty.")
         return
-    n = len(p.inventory)
-    print(paint(f"  {n} item type(s)  ·  {p.coins:,} coins", "grey"))
-    for item, q in sorted(p.inventory.items()):
+    want = arg.strip().lower()          # 'inventory bar' lists matching items
+    items = sorted((i, q) for i, q in p.inventory.items()
+                   if all(w in i for w in want.split()))
+    if want and not items:
+        say(f"Nothing you carry matches '{want}'.", "grey")
+        return
+    if want:
+        total = sum(ITEMS.get(i, {}).get("value", 0) * q for i, q in items)
+        print(paint(f"  {len(items)} item type(s) matching '{want}'  ·  "
+                    f"{total:,} gp in total", "grey"))
+    else:
+        print(paint(f"  {len(items)} item type(s)  ·  {p.coins:,} coins",
+                    "grey"))
+    for item, q in items:
         qty = f" x{q}" if q > 1 else ""
         worth = ITEMS.get(item, {}).get("value", 0) * q
         print("  " + paint(item, item_rarity_color(item))
@@ -5343,10 +5354,18 @@ def cmd_ge(p, arg):
     if not arg:
         banner("Grand Exchange")
         say("Trade almost any item at its market value.")
-        say("Use: ge buy <item> [n]  |  ge sell <item> [n]")
+        say("Use: ge buy <item> [n]  |  ge sell <item> [n|all]")
         say("(Prices are the item's value; sell returns full value here.)")
         return
     action, rest = (arg.split(" ", 1) + [""])[:2]
+    # 'ge sell bronze bar all' / 'ge sell all bronze bar': the whole stack
+    words = rest.split()
+    sell_all = action == "sell" and "all" in (words[:1] + words[-1:])
+    if sell_all:
+        rest = " ".join(words[1:] if words[0] == "all" else words[:-1])
+        if not rest:
+            say("Sell all of which item? e.g. 'ge sell bronze bar all'")
+            return
     item, qty = _parse_item_qty(rest)
     if item not in ITEMS:
         # selling matches what you carry first; buying matches the catalogue
@@ -5360,6 +5379,11 @@ def cmd_ge(p, arg):
             say(f"No such item: {item}.{hint}")
             return
         item = found
+    if sell_all:
+        qty = p.count(item)
+        if not qty:
+            say(f"You don't have any {item}.")
+            return
     price = ITEMS[item]["value"] * qty
     if action == "buy":
         if not p.has("coins", price):
@@ -5377,7 +5401,7 @@ def cmd_ge(p, arg):
         p.add("coins", price)
         say(f"Sold {item} x{qty} for {price:,} coins.")
     else:
-        say("Use: ge buy <item> [n] | ge sell <item> [n]")
+        say("Use: ge buy <item> [n] | ge sell <item> [n|all]")
 
 
 # --- combat & farm actions ------------------------------------------------
@@ -6523,7 +6547,7 @@ def cmd_help(_p, _a):
         "Move": "look (l), go <dir>, n/s/e/w, up/down, "
                 "goto <place|bank|ge…> (auto-walk anywhere you've explored), "
                 "exits — and Enter on an empty line repeats your last command",
-        "Info": "me (character card), stats [skill], inventory (i), "
+        "Info": "me (character card), stats [skill], inventory (i) [filter], "
                 "equipment, quests, examine <item|creature>, bestiary",
         "Combat": "fight [monster], spec (special attack), "
                   "train <attack|strength|defence|shared>, "
@@ -6544,7 +6568,7 @@ def cmd_help(_p, _a):
         "Magic": "cast <spell> (teleports/alchemy), autocast <combat spell>, "
                  "enchant <ring>",
         "Town": "bank, deposit/withdraw <item> [n], shop, buy/sell <item> [n], "
-                "ge buy/sell <item> [n]",
+                "ge buy <item> [n], ge sell <item> [n|all]",
         "Quests": "talk, search",
         "System": "save, tutorial, feedback, help, quit",
     }

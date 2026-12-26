@@ -50,6 +50,29 @@ for cmd in ("smelt all bronze bar", "smelt bronze all"):
     check(cmd, p.count("bronze bar") == 4, str(p.inventory))
 
 
+for cmd in ("ge sell bronze bar all", "ge sell all bronze bar"):
+    p = player("grand_exchange", bronze_bar=5000, iron_bar=7)
+    coins = p.coins
+    run(p, cmd)
+    check(cmd, p.count("bronze bar") == 0 and p.count("iron bar") == 7
+          and p.coins == coins + 5000 * a.ITEMS["bronze bar"]["value"])
+p = player("grand_exchange", bronze_bar=50, iron_bar=7)
+before = dict(p.inventory)
+for cmd in ("ge sell all", "ge sell all bar", "ge sell steel bar all",
+            "ge sell nonsense all", "ge buy bronze bar all"):
+    out = run(p, cmd)
+    check(cmd + " changes nothing", p.inventory == before, out)
+run(p, "ge sell bronze bar 3")
+check("counts still work", p.count("bronze bar") == 47)
+p = player("grand_exchange", bronze_bar=50, iron_bar=7, bronze_dagger=2)
+for cmd, yes, no in (("inventory bar", ["bronze bar", "iron bar"], ["dagger", "hammer"]),
+                     ("inv bronze bar", ["bronze bar"], ["iron bar", "dagger"]),
+                     ("i BRONZE", ["bronze bar", "bronze dagger"], ["iron bar"]),
+                     ("inventory", ["bronze bar", "iron bar", "hammer"], [])):
+    out = run(p, cmd)
+    check(cmd, all(x in out for x in yes) and not any(x in out for x in no), out)
+check("no match", "Nothing you carry" in run(p, "inventory rune"))
+
 d = json.loads(a.web_lookup())
 check("every item listed", len(d["items"]) == len(a.ITEMS) - 1)
 placed = {m for r in a.ROOMS.values() for m in r.get("monsters") or []}

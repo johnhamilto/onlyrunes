@@ -7,7 +7,7 @@ def cmd_help(_p, _a):
         "Move": "look (l), go <dir>, n/s/e/w, up/down, "
                 "goto <place|bank|ge…> (auto-walk anywhere you've explored), "
                 "exits — and Enter on an empty line repeats your last command",
-        "Info": "me (character card), stats [skill], inventory (i), "
+        "Info": "me (character card), stats [skill], inventory (i) [filter], "
                 "equipment, quests, examine <item|creature>, bestiary",
         "Combat": "fight [monster], spec (special attack), "
                   "train <attack|strength|defence|shared>, "
@@ -28,7 +28,7 @@ def cmd_help(_p, _a):
         "Magic": "cast <spell> (teleports/alchemy), autocast <combat spell>, "
                  "enchant <ring>",
         "Town": "bank, deposit/withdraw <item> [n], shop, buy/sell <item> [n], "
-                "ge buy/sell <item> [n]",
+                "ge buy <item> [n], ge sell <item> [n|all]",
         "Quests": "talk, search",
         "System": "save, tutorial, feedback, help, quit",
     }
