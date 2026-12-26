@@ -166,7 +166,7 @@
   html.touch #macrobar { order: 3; margin: 6px 0 0; flex: none; }
   html.touch #macrobar .mlist, html.touch #macrobar button { height: 44px; }
   html.touch #macrobar button { font-size: 14px; }
-  html.touch.kb #macrobar, html.touch.menu #macrobar { display: none; }
+  html.touch.kb:not(.keep) #macrobar, html.touch.menu #macrobar { display: none; }
   #macros { display: none; }
   html.macros #macros { display: block; position: fixed; left: 0; right: 0; top: var(--vtop, 0px);
     height: var(--vh, 100dvh); z-index: 50; background: #0e1014; color: #e6ebf2; overflow-y: auto;
@@ -324,8 +324,22 @@
   #lookup .trade { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
   #lookup button:disabled { opacity: .35; }
   @media (min-width: 900px) { html.lookup #lookup .top, html.lookup #lookup .list { width: 860px; max-width: 100%; margin-inline: auto; } }
-  /* keyboard open: give the room to the terminal */
-  html.touch.kb #actions, html.touch.kb #navbar, html.touch.kb #quickbar { display: none; }
+  html:not(.touch) #keepBtn { display: none; }
+  /* keyboard open: give the room to the terminal, unless the player keeps the buttons */
+  html.touch.kb:not(.keep) #actions, html.touch.kb:not(.keep) #navbar,
+  html.touch.kb:not(.keep) #quickbar { display: none; }
+  /* buttons kept: one row each, only exits that exist, so the terminal stays readable */
+  html.touch.kb.keep #navbar { flex-wrap: nowrap; }
+  html.touch.kb.keep #navbar .off, html.touch.kb.keep #navbar > i { display: none; }
+  html.touch.kb.keep .navbtn { flex: 1 1 auto; min-width: 0; padding: 6px 4px;
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  html.touch.kb.keep .chips { flex-wrap: nowrap; }
+  html.touch.kb.keep #actions .chip { flex: none; }
+  html.touch.kb.keep #actions .chip.wide { flex: 0 1 auto; min-width: 0; }
+  html.touch.kb.keep .navbtn { font-size: 13px; }
+  html.touch.kb.keep .navbtn:not(.dir) .ar { display: none; }
+  html.touch.kb.keep #actions .chip .act { padding: 4px 7px; font-size: 13px; }
+  html.touch.kb.keep #moreBtn { flex: none; padding: 6px 8px; }
 </style>
 </head>
 <body>
@@ -442,8 +456,10 @@
       fullH = Math.max(fullH, vv.height);
       root.style.setProperty("--vh", vv.height + "px");
       root.style.setProperty("--vtop", vv.offsetTop + "px");
+      const was = root.classList.contains("kb");
       root.classList.toggle("kb", document.activeElement === document.getElementById("cmdInput")
         && vv.height < fullH - 120);
+      if (was !== root.classList.contains("kb")) setTimeout(() => pageActions());
     };
     if (window.visualViewport) {
       window.visualViewport.addEventListener("resize", syncViewport);
@@ -716,23 +732,29 @@
       const box = document.getElementById("actions");
       const chips = [...box.querySelectorAll(".chip")];
       const old = document.getElementById("moreBtn"); if (old) old.remove();
-      chips.forEach(c => c.style.display = "");
+      chips.forEach(c => { c.style.display = ""; c.classList.remove("wide"); });
       if (!isTouch() || !chips.length || !box.offsetHeight) return;
-      const cap = Math.max(110, Math.min(230, fullH * 0.27));
-      if (box.offsetHeight <= cap) return;
+      const cap = root.classList.contains("kb") ? 66      // one row beside the keyboard
+        : Math.max(110, Math.min(230, fullH * 0.27));
+      const row = box.querySelector(".chips");
+      // one row beside the keyboard is limited by width, otherwise by height
+      const full = () => box.offsetHeight > cap || (root.classList.contains("kb")
+        && row.scrollWidth > row.clientWidth + 1);
+      if (!full()) return;
       const more = document.createElement("button");
       more.id = "moreBtn"; more.className = "btn"; more.style.display = "block";
       more.textContent = "More…"; more.dataset.ui = "more";
-      box.querySelector(".chips").appendChild(more);
+      row.appendChild(more);
       const pages = []; let i = 0;
       while (i < chips.length) {
         chips.forEach(c => c.style.display = "none");
         const pg = [];
         while (i < chips.length) {
           chips[i].style.display = "";
-          if (box.offsetHeight > cap && pg.length) { chips[i].style.display = "none"; break; }
+          if (full() && pg.length) { chips[i].style.display = "none"; break; }
           pg.push(chips[i++]);
         }
+        if (pg.length === 1 && full()) pg[0].classList.add("wide");  // alone: may shrink
         pages.push(pg);
       }
       actPage %= pages.length;
@@ -1010,7 +1032,8 @@
     const press = (b) => {
       const ui = b.dataset.ui;
       if (ui === "more") { actPage++; pageActions(); return; }
-      if (ui === "menu") { root.classList.toggle("menu"); pageActions(); return; }
+      if (ui === "menu") { cmdInput.blur(); root.classList.toggle("menu"); pageActions(); return; }
+      if (ui === "keep") { setKeep(!root.classList.contains("keep")); return; }
       if (ui === "send") { submitFromBox(); return; }
       if (ui === "clear") { setBox(""); return; }
       if (ui === "savebtn") { macros.edit(cmdInput.value); return; }
@@ -1177,8 +1200,19 @@
       b.className = "btn"; b.textContent = "Look Up"; b.dataset.ui = "lookup";
       const mine = document.createElement("button");
       mine.className = "btn"; mine.textContent = "My Buttons"; mine.dataset.ui = "macros";
-      qb.append(b, mine);
+      const keep = document.createElement("button");
+      keep.className = "btn"; keep.id = "keepBtn"; keep.dataset.ui = "keep";
+      qb.append(b, mine, keep);
     })();
+    // Whether the buttons stay when the keyboard opens. Kept per device, not in the save.
+    const setKeep = (on, store = true) => {
+      root.classList.toggle("keep", on);
+      document.getElementById("keepBtn").textContent = "Buttons while typing: " + (on ? "shown" : "hidden");
+      if (store) try { localStorage.setItem("onlyrunes_keep_buttons", on ? "1" : "0"); } catch (e) {}
+    };
+    let keepSaved = null;
+    try { keepSaved = localStorage.getItem("onlyrunes_keep_buttons"); } catch (e) {}
+    setKeep(keepSaved === "1", false);
 
     // ---- input box (reliable typing, esp. on mobile) ----
     let lastFailed = false, died = false;
@@ -1289,7 +1323,7 @@
         try { s = JSON.parse(mod.web_suggest(player, v)); } catch (e) {}
       } else if (mode === "play" && focused && isTouch()) {
         // empty box: offer recent commands
-        s.suggest = [...new Set([...cmdHistory].reverse())].slice(0, 6).map(c => [c, c, true]);
+        if (!root.classList.contains("keep")) s.suggest = [...new Set([...cmdHistory].reverse())].slice(0, 6).map(c => [c, c, true]);
         s.hint = s.suggest.length ? "Recent commands" : "";
       }
       ghost = s.ghost;
@@ -1303,7 +1337,8 @@
       view.append(line);
       if (line.offsetWidth > viewRoom()) line.lastChild.textContent = "";
       alignBox(); requestAnimationFrame(alignBox);
-      assist.classList.toggle("on", mode === "play" && (!!v.trim() || (focused && isTouch())));
+      assist.classList.toggle("on", mode === "play" && (!!v.trim() || (focused && isTouch()
+        && !root.classList.contains("keep"))));
       assist.querySelector(".hint2").textContent = s.hint;
       document.getElementById("saveBtn").style.display = v.trim() ? "" : "none";
       const row = assist.querySelector(".row2");
@@ -1331,9 +1366,10 @@
       const first = assist.querySelector(".row2 button");
       if (cmdInput.value.trim() && first) setBox(first.dataset.fill + " ");
     };
-    cmdInput.addEventListener("keydown", (e) => {
-      // in combat, 1-4 fire attack/eat/pray/flee (only when the box is empty)
-      if (inCombat && cmdInput.value === "" && /^[1-4]$/.test(e.key)) {
+    const boxKey = (e) => {
+      // in combat, 1-4 fire attack/eat/pray/flee (not while typing a command)
+      if (inCombat && /^[1-4]$/.test(e.key)
+          && (cmdInput.value === "" || document.activeElement !== cmdInput)) {
         e.preventDefault(); runCommand(e.key); return;
       }
       if (e.key === "Enter") { e.preventDefault(); submitFromBox(); }
@@ -1356,6 +1392,19 @@
         if (histPos >= cmdHistory.length) { histPos = -1; setBox(histDraft); }
         else setBox(cmdHistory[histPos]);
       }
+    };
+    cmdInput.addEventListener("keydown", boxKey);
+    // Keys also work while the box is not focused. Players such as IdleDeck send held
+    // keys to the focused element, which is the page itself when the keyboard is down.
+    window.addEventListener("keydown", (e) => {
+      const on = e.target;
+      if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey
+          || lookup.isOpen() || macros.isOpen()
+          || !/^([1-4]|Enter|ArrowUp|ArrowDown)$/.test(e.key)) return;
+      if (on && on.closest && (on.closest("input, textarea, select")
+          || (e.isTrusted && on.closest("button, a")))) return;
+      if (e.isTrusted && /^Arrow/.test(e.key)) return;    // leave page scrolling alone
+      boxKey(e);
     });
     if (!isMobile) cmdInput.focus();   // type into the box, not the terminal
 
