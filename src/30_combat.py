@@ -657,7 +657,8 @@ def _fight_auto(p, mname, ate=None):
         return "died"
     if boss:
         _clear_status(p)
-    _victory(p, m)
+    p.stat_drain = {}               # drained stats recover after a kill, as they
+    _victory(p, m)                  # do in a manual fight
     return "won"
 
 

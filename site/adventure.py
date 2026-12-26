@@ -3340,7 +3340,8 @@ def _fight_auto(p, mname, ate=None):
         return "died"
     if boss:
         _clear_status(p)
-    _victory(p, m)
+    p.stat_drain = {}               # drained stats recover after a kill, as they
+    _victory(p, m)                  # do in a manual fight
     return "won"
 
 
@@ -7200,6 +7201,9 @@ def dispatch(player, raw):
     parts = raw.split(maxsplit=1)
     verb = parts[0].lower()
     arg = parts[1] if len(parts) > 1 else ""
+    whole = " ".join(raw.lower().split())
+    if " " in whole and whole in ROOMS[player.location]["exits"]:
+        verb, arg = whole, ""           # an exit of two words: 'frozen door'
     if verb in ("quit", "exit", "q"):
         say("Farewell, adventurer. May your bank be ever full.", "gold")
         return False
@@ -17094,6 +17098,11 @@ def _amounts_for(verb):
 
 def _suggest(p, text):
     spans, out = [], {"spans": [], "suggest": [], "hint": "", "ghost": ""}
+    whole = " ".join(text.lower().split())
+    if " " in whole and whole in ROOMS[p.location]["exits"]:   # 'frozen door'
+        out["spans"] = [[text, "verb"]]
+        out["hint"] = "Go to " + ROOMS[ROOMS[p.location]["exits"][whole]]["name"]
+        return out
     low = text.lower()
     lead = len(low) - len(low.lstrip())
     body = low[lead:]
@@ -17318,8 +17327,10 @@ def _after_step(p, line):
     words = line.lower().split()
     if not words:
         return p, True
-    verb, arg = words[0], " ".join(words[1:])
     exits = ROOMS[p.location]["exits"]
+    verb, arg = words[0], " ".join(words[1:])
+    if " ".join(words) in exits:
+        verb, arg = " ".join(words), ""
     base = _canonical_verb(verb)
     to = None
     if verb in DIRECTIONS or verb in exits:

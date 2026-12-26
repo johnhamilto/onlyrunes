@@ -520,6 +520,9 @@ def dispatch(player, raw):
     parts = raw.split(maxsplit=1)
     verb = parts[0].lower()
     arg = parts[1] if len(parts) > 1 else ""
+    whole = " ".join(raw.lower().split())
+    if " " in whole and whole in ROOMS[player.location]["exits"]:
+        verb, arg = whole, ""           # an exit of two words: 'frozen door'
     if verb in ("quit", "exit", "q"):
         say("Farewell, adventurer. May your bank be ever full.", "gold")
         return False

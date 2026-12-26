@@ -341,6 +341,18 @@ t, bad = cmd(p, "dig auto")
 check("dig auto clears the mounds", len(p.barrows) == 6 and "loot" in t, t[-300:])
 check("then the chest opens", "CHEST" in cmd(p, "loot")[0])
 
+# --- exits of two words ---
+p = player("ancient_prison")
+p.members = True
+p.gwd_kc = {"ancient": 40}
+check("two-word exit is colored", kinds(a._suggest_chain(p, "frozen door")) == ["verb"])
+t, bad = cmd(p, "frozen door")
+check("two-word exit opens", p.location == "nex_lair" and not bad, t)
+p = player("cow_field")
+p.stat_drain = {"attack": 9}
+a.fight_auto(p, "cow")
+check("drains end with an auto-fight kill", not p.stat_drain)
+
 d = json.loads(a.web_lookup())
 check("every item listed", len(d["items"]) == len(a.ITEMS) - 1)
 placed = {m for r in a.ROOMS.values() for m in r.get("monsters") or []}
