@@ -2558,7 +2558,8 @@ class Player:
     def prayer_drain(self):
         base = sum(PRAYERS.get(n, (0, 0, {}, None))[1] for n in self.active_prayers)
         # prayer bonus from gear (e.g. holy symbol) slows the drain
-        return base / (1 + self.equip_bonus("prayer") / 30)
+        return base * getattr(self, "drain_mult", 1) \
+            / (1 + self.equip_bonus("prayer") / 30)
 
     def gain_xp(self, skill, amount):
         amount = int(amount * XP_RATE)        # global XP rate (2x)
@@ -3046,6 +3047,7 @@ def _kbd_take_turn(p, m):
         if atk["key"] != "melee":                     # every breath is dragonfire
             dmg = _dragonfire_adjust(p, dmg)
         prot = "melee" if atk["key"] == "melee" else "magic"  # prayer mitigates
+        _note_threat(m, prot, atk["mult"])
         if p.prayer_protects(prot):
             dmg = int(dmg * 0.5)
         p.hp -= dmg
@@ -3080,6 +3082,7 @@ def _boss_take_turn(p, m, attacks):
             dmg = _dragonfire_adjust(p, dmg)
         prot = "magic" if atype == "magic" else \
             ("ranged" if atype == "ranged" else "melee")
+        _note_threat(m, prot, atk["mult"])
         if p.prayer_protects(prot):
             dmg = int(dmg * 0.5)
         p.hp -= dmg
@@ -3243,8 +3246,10 @@ def _victory(p, m):
             bs.append(m["name"])
         p.bosses = bs
         if log[m["name"]] == BOSS_AUTO_KILLS:
-            say(f"  You know its ways now: auto-fight unlocked for the "
-                f"{m['name']}! ('fight {m['name']} 5')", "bmagenta", "bold")
+            say(f"  You know its ways now: the {m['name']} can be auto-fought"
+                + ("!" if _owns(p, "auto boss") else
+                   " once you have the 'auto boss' slayer unlock."),
+                "bmagenta", "bold")
     _award_combat_xp(p, m["hp"])
     _roll_drops(p, m)
     if p.hp < p.max_hp:          # a kill restores some HP (scales with level)
@@ -3254,8 +3259,22 @@ def _victory(p, m):
 
 
 def fight_auto(p, mname, ate=None):
+    """_fight_auto, with the auto-fight prayer rules around it: bosses drain
+    prayer faster, and your own choice of prayers comes back afterwards."""
+    prayers = list(p.active_prayers)
+    if MONSTERS[mname].get("boss"):
+        p.drain_mult = AUTO_BOSS_DRAIN
+    try:
+        return _fight_auto(p, mname, ate)
+    finally:
+        p.drain_mult = 1
+        if _auto_on(p, "auto prayer"):
+            p.active_prayers = prayers if p.prayer_points > 0 else []
+
+
+def _fight_auto(p, mname, ate=None):
     """Auto-resolve a whole fight, eating when badly hurt unless autoeat is
-    off (no prayer switching). Food eaten is counted in `ate`, if given.
+    off, and praying or drinking if those unlocks are on. Food eaten is counted in `ate`, if given.
     Bosses poison and freeze you here just as they do in a manual fight.
 
     Returns 'won', 'died', 'noattack', 'fled' or 'nofood'."""
@@ -3273,6 +3292,8 @@ def fight_auto(p, mname, ate=None):
     boss = m.get("boss")
     if boss:
         p.poison, p.frozen = 0, False
+    _auto_boost(p, m)
+    _auto_pray(p, m)
     sp = SPECIAL_ATTACKS.get(p.equipment.get("weapon"))
     if sp and getattr(p, "spec_energy", 100) >= sp["cost"]:
         r = _do_special(p, m)               # open with your special, like a pro
@@ -3288,6 +3309,7 @@ def fight_auto(p, mname, ate=None):
             print("You can't seem to finish it off.")
             return "noattack"
         r = None
+        _auto_pray(p, m)
         if boss and getattr(p, "poison", 0) > 0:
             _tick_poison(p)
             if p.hp <= 0:
@@ -3300,7 +3322,7 @@ def fight_auto(p, mname, ate=None):
                 if boss:
                     _clear_status(p)
                 return "nofood"
-        else:
+        elif not _auto_sip(p, m):         # a drink takes the turn
             r = _resolve_player_hit(p, m)
         if r == "noattack":
             return "noattack"
@@ -3363,6 +3385,7 @@ def _combat_prompt(p):
 
 def _start_combat(p, mname):
     p.combat = _new_monster(mname)
+    _auto_kit(p, p.combat)
     if p.combat.get("boss"):
         play_boss_intro(mname)
     elif mname in MONSTER_ART:
@@ -5469,14 +5492,15 @@ def _handle_death(p):
     p.location = "lumbridge_castle"
 
 
-def _start_auto(p, target, count):
+def _start_auto(p, target, count, barrows=False):
     """Engage the autopilot: the game fights for you, one kill at a time.
     In the browser each kill lands on a timer; in a terminal it's paced
     with real seconds. Any command breaks it off."""
     rank = MONSTERS[target].get("rank", "medium")
     p.auto = {"target": target, "count": count, "done": 0,
-              "xp": {}, "loot": {}}
-    banner(f"Auto-fight: {target} \u00d7{count}", color="gold", line_color="brown")
+              "xp": {}, "loot": {}, "barrows": barrows}
+    name = "Barrows brothers" if barrows else target
+    banner(f"Auto-fight: {name} \u00d7{count}", color="gold", line_color="brown")
     print("  " + paint(f"rank: {rank}", RANK_COLOR.get(rank, "white"))
           + paint("   (the game fights for you \u2014 type anything to break "
                   "off)", "grey"))
@@ -5499,7 +5523,13 @@ def _auto_step(p):
     if not a:
         return
     target, count = a["target"], a["count"]
-    if a["done"] and MONSTERS[target].get("boss") \
+    if a.get("barrows"):
+        left = _brothers_left(p)
+        if not left or p.location != "barrows_mounds":
+            _auto_finish(p, "stopped")
+            return
+        target = a["target"] = left[0]
+    elif a["done"] and MONSTERS[target].get("boss") \
             and target not in _room_monsters(p):    # a one-time quest foe
         _auto_finish(p, "stopped")
         return
@@ -5520,6 +5550,9 @@ def _auto_step(p):
     if p.hp <= p.max_hp * 0.4 and a["done"] > 0:
         _auto_finish(p, "retreat")
         return
+    _auto_kit(p, _new_monster(target))
+    task, points = getattr(p, "slayer_task", None), p.slayer_points
+    p.auto_drank = {}
     before_xp = {s: p.skills[s] for s in SKILLS}
     before_inv = {i: q for i, q in p.inventory.items()}
     before_lvls = {s: p.lvl(s) for s in SKILLS}
@@ -5562,6 +5595,12 @@ def _auto_step(p):
         left = sum(p.count(f) for f in _foods(p))
         print("       " + paint("ate " + ", ".join(f"{n}x {f}" for f, n in ate.items())
                                 + f" \u2014 {left} food left", "lime"))
+    if p.auto_drank:
+        print("       " + paint("drank " + ", ".join(
+            f"{n}x {f} ({p.count(f)} left)" for f, n in p.auto_drank.items()), "lime"))
+    if task and p.slayer_task is None:
+        print("       " + paint(f"SLAYER TASK COMPLETE: +{p.slayer_points - points}"
+                                f" points (total {p.slayer_points})", "teal", "bold"))
     if ups:
         print("       " + paint("LEVEL UP: "
               + ", ".join(f"{s} {p.lvl(s)}" for s in ups), "byellow", "bold"))
@@ -5580,7 +5619,8 @@ def _auto_finish(p, outcome):
     if not a:
         return
     print()
-    print(paint(f"  Defeated {a['done']} {a['target']}(s).", "bgreen", "bold")
+    foes = "Barrows brother" if a.get("barrows") else a["target"]
+    print(paint(f"  Defeated {a['done']} {foes}(s).", "bgreen", "bold")
           + paint(f"    HP {max(p.hp,0)}/{p.max_hp}", "white"))
     if a["xp"]:
         print("  " + paint("Total XP: ", "bcyan")
@@ -5588,6 +5628,10 @@ def _auto_finish(p, outcome):
     if a["loot"]:
         print("  " + paint("Total loot: ", "byellow")
               + ", ".join(f"{i} x{v}" for i, v in sorted(a["loot"].items())))
+    if a.get("barrows") and outcome != "died":
+        left = len(_brothers_left(p))
+        say(f"  {left} still to go." if left else
+            "  All six are at rest \u2014 'loot' the chest!", "bmagenta")
     if outcome == "retreat":
         say("  You break off, badly wounded \u2014 rest or heal before "
             "continuing.", "byellow")
@@ -5607,7 +5651,9 @@ def _boss_kills(p, name):
 def cmd_fight(p, arg):
     monsters = _room_monsters(p)
     if not monsters:
-        say("There's nothing to fight here.")
+        say("The brothers lie under the mounds: 'dig' fights the next one, "
+            "'dig auto' fights them all." if ROOMS[p.location].get("barrows")
+            else "There's nothing to fight here.")
         return
     # parse: 'auto'/number/'all' triggers auto mode; rest is the monster name
     count = 1
@@ -5624,6 +5670,13 @@ def cmd_fight(p, arg):
             count = int(t)
         else:
             words.append(t)
+    if words == ["task"]:               # 'fight task all'
+        task = getattr(p, "slayer_task", None)
+        if not task or task["remaining"] <= 0:
+            say("You have no slayer task.", "byellow")
+            return
+        words = [task["monster"]]
+        count = min(count, task["remaining"])
     target = " ".join(words) or monsters[0]
     if target not in monsters:
         # 'fight rex' should find dagannoth rex — unique substring match
@@ -5644,11 +5697,10 @@ def cmd_fight(p, arg):
 
     rank = MONSTERS[target].get("rank", "medium")
     if MONSTERS[target].get("boss"):
-        kc = _boss_kills(p, target)
-        if auto and kc < BOSS_AUTO_KILLS:
-            say(f"The {target} is a BOSS — it can't be auto-fought until you "
-                f"have beaten it {BOSS_AUTO_KILLS} times ({kc}/"
-                f"{BOSS_AUTO_KILLS}). Face it yourself!", "bmagenta")
+        why = _boss_auto_block(p, target)
+        if auto and why:
+            say(f"The {target} is a BOSS — {why}. Face it yourself!",
+                "bmagenta")
             auto = False
 
     if not auto:
@@ -6522,6 +6574,9 @@ def serialize(p):
             "tips_seen": list(getattr(p, "tips_seen", [])),
             "seen": sorted(getattr(p, "seen", [])),
             "autoeat": getattr(p, "autoeat", True),
+            "unlocks": list(getattr(p, "unlocks", None) or []),
+            "auto_off": list(getattr(p, "auto_off", None) or []),
+            "kit_base": getattr(p, "kit_base", None),
             "macros": list(getattr(p, "macros", [])),
             "kingdom": getattr(p, "kingdom", None)}
 
@@ -6597,6 +6652,9 @@ def deserialize(data):
             p.seen.add(room)
     p.autoeat = data.get("autoeat", True)
     p.kingdom = data.get("kingdom", None)
+    p.unlocks = list(data.get("unlocks") or [])
+    p.auto_off = list(data.get("auto_off") or [])
+    p.kit_base = data.get("kit_base")
     p.macros = clean_macros(data.get("macros", []))
     # (quest-story monsters need no restoring: QUEST_SPAWNS derives them
     #  from quest state whenever a room is looked at)
@@ -7572,7 +7630,7 @@ def web_room_actions(player):
         out.append({"name": m, "kind": "monster", "actions": [
             {"label": "Attack", "cmd": f"fight {m}"}]
             + ([{"label": "Auto ×5", "cmd": f"fight {m} 5"}]
-               if not boss or _boss_kills(player, m) >= BOSS_AUTO_KILLS else [])
+               if not boss or not _boss_auto_block(player, m) else [])
             + ([{"label": "Auto all", "cmd": f"fight {m} all"}]
                if not boss else [])
             + [{"label": "Examine", "cmd": f"examine {m}"}]})
@@ -7633,6 +7691,9 @@ def web_room_actions(player):
         else:
             out.append({"name": "the Inferno", "kind": "monster",
                         "actions": [{"label": "Challenge", "cmd": "challenge"}]})
+    if player.location == "edgeville" and getattr(player, "members", False):
+        out.append({"name": "slayer rewards", "kind": "npc",
+                    "actions": [{"label": "Browse", "cmd": "slayerbuy"}]})
     if r.get("barrows"):
         slain = set(getattr(player, "barrows", []))
         left = [b for b in BROTHERS if b not in slain]
@@ -7640,7 +7701,10 @@ def web_room_actions(player):
             nm = left[0].split(" ")[0]
             out.append({"name": f"burial mounds ({len(left)} left)",
                         "kind": "monster",
-                        "actions": [{"label": f"Dig ({nm})", "cmd": "dig"}]})
+                        "actions": [{"label": f"Dig ({nm})", "cmd": "dig"}]
+                        + ([{"label": "Auto", "cmd": "dig auto"}]
+                           if not any(_boss_auto_block(player, b) for b in left)
+                           else [])})
         else:
             out.append({"name": "the crypt chest", "kind": "gather",
                         "actions": [{"label": "Loot chest", "cmd": "loot"}]})
@@ -15920,6 +15984,470 @@ def _quest_on_kill(p, target):                      # noqa: F811 (wraps prior)
         p.quests["theatre_of_blood"] = "complete"
         p.location = "ver_sinhaza"
 # ===========================================================================
+#  SLAYER UNLOCKS: auto-fight upgrades and the slayer ring
+# ===========================================================================
+# Bought once with slayer points ('slayerbuy') and kept in the save as
+# p.unlocks. 'auto' lists them and switches the helpers on and off.
+
+SLAYER_UNLOCKS = {
+    "auto boss": (60, "auto-fight any boss you have beaten "
+                      f"{BOSS_AUTO_KILLS} times, up to {RANK_CAP['boss']} in a row"),
+    "auto prayer": (60, "auto-fights use the right protection prayer"),
+    "slayer ring": (75, "'task go' teleports to your task, 'task new' gets "
+                        "one from anywhere"),
+    "auto gear": (40, "swaps in carried gear that suits the monster"),
+    "auto potions": (30, "auto-fights drink boosts, prayer potions and "
+                         "antipoison you carry"),
+}
+SLAYER_REWARDS.update(SLAYER_UNLOCKS)
+AUTO_BOSS_DRAIN = 2         # prayers drain this much faster in auto boss fights
+_AUTO_TOGGLES = {"prayer": "auto prayer", "potions": "auto potions",
+                 "gear": "auto gear"}
+
+# The dragon-hunter weapons promise a bonus against anything draconic; these
+# older dragons were missing the flag that grants it.
+for _d in ("green dragon", "red dragon", "bronze dragon", "iron dragon",
+           "steel dragon", "king black dragon", "elvarg"):
+    MONSTERS[_d]["dragon"] = True
+_FIRE_BREATHERS = {n for n, _m in MONSTERS.items() if _m.get("dragonfire")} \
+    | {"king black dragon", "elvarg", "galvek", "vorkath"}
+
+
+def _owns(p, unlock):
+    return unlock in (getattr(p, "unlocks", None) or [])
+
+
+def _auto_on(p, unlock):
+    """Bought, and not switched off."""
+    return _owns(p, unlock) and unlock not in (getattr(p, "auto_off", None) or [])
+
+
+def _boss_auto_block(p, boss):
+    """Why this boss cannot be auto-fought yet, or None."""
+    kc = _boss_kills(p, boss)
+    if kc < BOSS_AUTO_KILLS:
+        return (f"it can't be auto-fought until you have beaten it "
+                f"{BOSS_AUTO_KILLS} times ({kc}/{BOSS_AUTO_KILLS})")
+    if not _owns(p, "auto boss"):
+        return ("it can't be auto-fought without the AUTO BOSS unlock "
+                f"({SLAYER_UNLOCKS['auto boss'][0]} slayer points, from "
+                "Vannaka in Edgeville)")
+    return None
+
+
+def cmd_auto(p, arg):
+    """'auto' lists the auto-fight unlocks; 'auto prayer off' switches one."""
+    parts = arg.lower().split()
+    if parts:
+        name = next((k for k in _AUTO_TOGGLES
+                     if k.startswith(parts[0].rstrip("s"))), None)
+        if not name or parts[1:] not in ([], ["on"], ["off"]):
+            say("'auto prayer off', 'auto potions on', 'auto gear off'... "
+                "'auto' alone lists them.", "grey")
+            return False
+        unlock = _AUTO_TOGGLES[name]
+        if not _owns(p, unlock):
+            say(f"You need the {unlock} unlock first "
+                f"({SLAYER_UNLOCKS[unlock][0]} slayer points, from Vannaka in "
+                "Edgeville).", "byellow")
+            return False
+        off = [u for u in (getattr(p, "auto_off", None) or []) if u != unlock]
+        on = parts[1] == "on" if parts[1:] else not _auto_on(p, unlock)
+        p.auto_off = off if on else off + [unlock]
+        say(f"{unlock.capitalize()} is {'ON' if on else 'OFF'}.", "bcyan")
+        return
+    banner("Slayer unlocks", color="teal", line_color="teal")
+    print("  " + paint(f"Your points: {p.slayer_points}", "white"))
+    for name, (cost, desc) in SLAYER_UNLOCKS.items():
+        state = (f"{cost} pts" if not _owns(p, name) else
+                 "on" if _auto_on(p, name) else "off")
+        print(f"  {name:13} " + paint(f"{state:>6}", "bgreen" if state == "on"
+                                      else "teal") + "  " + paint(desc, "grey"))
+    say("  Buy them from Vannaka in Edgeville: 'slayerbuy <name>'. Switch one "
+        "with 'auto prayer off'.", "grey")
+    say(f"  Prayers drain {AUTO_BOSS_DRAIN}x as fast when auto-fighting "
+        "bosses.", "grey")
+
+
+_buy_other_reward = cmd_slayerbuy
+
+
+def cmd_slayerbuy(p, arg):                          # noqa: F811 (wraps prior)
+    want = arg.strip().lower()
+    hits = [want] if want in SLAYER_REWARDS else \
+        [n for n in SLAYER_REWARDS if want and want in n]
+    if len(hits) > 1 and p.location == "edgeville":
+        say("Which one? " + ", ".join(hits), "grey")
+        return False
+    if not hits or hits[0] not in SLAYER_UNLOCKS or p.location != "edgeville" \
+            or not getattr(p, "members", False):
+        return _buy_other_reward(p, hits[0] if hits else arg)
+    name = hits[0]
+    if _owns(p, name):
+        say(f"You already have the {name} unlock.", "grey")
+        return False
+    cost = SLAYER_UNLOCKS[name][0]
+    if p.slayer_points < cost:
+        say(f"You need {cost} slayer points ({p.slayer_points} held). "
+            "Complete tasks to earn more.", "byellow")
+        return False
+    p.slayer_points -= cost
+    p.unlocks = list(getattr(p, "unlocks", None) or []) + [name]
+    say(f"UNLOCKED: {name.upper()} — {SLAYER_UNLOCKS[name][1]}.", "teal", "bold")
+    say(f"  {p.slayer_points} points left. 'auto' lists your unlocks.", "grey")
+
+
+HANDLERS["auto"] = cmd_auto
+HANDLERS["slayerbuy"] = HANDLERS["rewards"] = cmd_slayerbuy
+
+
+# --- auto prayer and auto potions (called from _fight_auto) -----------------
+def _worth_it(p, m):
+    """Weak monsters are not worth prayer points or potions."""
+    return m.get("boss") or m["max_hit"] * 10 >= p.max_hp
+
+
+def _note_threat(m, kind, weight):
+    """Remember which attack styles a boss has shown in this fight."""
+    seen = m.setdefault("threat", {})
+    seen[kind] = seen.get(kind, 0) + weight
+
+
+def _threat(m):
+    """The attack style to protect against, from what a player could see."""
+    if m["name"].startswith("verac"):
+        return None                       # his flail goes through prayer
+    if m["name"] in BROTHERS:
+        t = BROTHERS[m["name"]]
+    elif m.get("zul_form"):
+        t = _ZULRAH_FORMS[m["zul_form"]]["atype"]
+    elif m.get("nex_phase"):
+        t = "magic" if m["nex_phase"] in ("smoke", "shadow") else "ranged"
+    elif m.get("threat"):
+        t = max(m["threat"], key=m["threat"].get)
+    else:
+        t = m.get("hun_style") or _monster_atk_type(m)
+    return t if t in ("magic", "ranged") else "melee"
+
+
+def _auto_pray(p, m):
+    if not _auto_on(p, "auto prayer") or p.prayer_points <= 0 \
+            or not _worth_it(p, m):
+        return
+    want = next((n for n, (lvl, _d, _b, prot) in PRAYERS.items()
+                 if prot and prot == _threat(m) and p.lvl("prayer") >= lvl), None)
+    keep = [n for n in p.active_prayers if not PRAYERS[n][3]]
+    p.active_prayers = keep + ([want] if want else [])
+
+
+def _auto_drink(p, pot):
+    cmd_drink(p, pot)
+    drank = getattr(p, "auto_drank", None)
+    if drank is not None:
+        drank[pot] = drank.get(pot, 0) + 1
+
+
+def _auto_boost(p, m):
+    """Before the fight: one boost per combat skill that has none."""
+    if not _auto_on(p, "auto potions") or not _worth_it(p, m):
+        return
+    for skill in ("attack", "strength", "defence") if p.style == "melee" \
+            else ("defence",):
+        if p.stat_boost.get(skill, 0) <= 0:
+            pot = next((n for n in (f"super {skill}", f"{skill} potion")
+                        if p.has(n)), None)
+            if pot:
+                _auto_drink(p, pot)
+
+
+def _auto_sip(p, m):
+    """During the fight. True if the turn went on a drink, as it does when you
+    drink by hand."""
+    if not _auto_on(p, "auto potions"):
+        return False
+    praying = p.active_prayers or (_auto_on(p, "auto prayer") and _worth_it(p, m)
+                                   and _threat(m) and p.lvl("prayer") >= 37)
+    if praying and p.prayer_points <= p.prayer_max() * 0.25 \
+            and p.has("prayer potion"):
+        _auto_drink(p, "prayer potion")
+        return True
+    if getattr(p, "poison", 0) >= 4 and p.has("antipoison"):
+        _auto_drink(p, "antipoison")
+        return True
+    return False
+
+
+# --- auto gear --------------------------------------------------------------
+def _can_wear(p, item):
+    info = ITEMS.get(item, {})
+    eq = info.get("equip")
+    return bool(eq) and not (info.get("members") and not getattr(p, "members", False)) \
+        and all(p.lvl(s) >= n for s, n in eq.get("req", {}).items()) \
+        and (not eq.get("quest") or p.quests.get(eq["quest"]) == "complete")
+
+
+def _two_handed(item):
+    return bool(item and ITEMS[item]["equip"].get("two_handed"))
+
+
+def _melee_value(p, m, weapon):
+    """(average damage per swing before misses are rolled, best stance)"""
+    worn, stance = p.equipment, getattr(p, "attack_type", "slash")
+    p.equipment = dict(worn, weapon=weapon)
+    best = (-1, stance)
+    for t in ("stab", "slash", "crush"):
+        p.attack_type = t
+        _k, _t, att, hit = _player_attack(p, m)
+        if m.get("dragon") and weapon and ITEMS[weapon]["equip"].get("dragon_bane"):
+            att, hit = att * 1.2, hit * 1.25
+        if m.get("carapace") and t != "crush":
+            hit /= 2
+        if m.get("corporeal") and "spear" not in (weapon or ""):
+            hit /= 2
+        foe = (m["defence"] + 9) * (m.get("dbonus", {}).get(t, 0) + 64)
+        best = max(best, (_accuracy(att, foe) * hit, t), key=lambda b: b[0])
+    p.equipment, p.attack_type = worn, stance
+    return best
+
+
+def _suited_gear(p, m, base, stance):
+    """The base outfit with pieces swapped for this monster, and the stance."""
+    want = dict(base)
+    pool = [i for i in set(p.inventory) | set(filter(None, p.equipment.values()))
+            if _can_wear(p, i)]
+    have = lambda *names: next((n for n in names if n in pool), None)
+    slot_of = lambda i: ITEMS[i]["equip"]["slot"]
+    name = m["name"]
+    task = getattr(p, "slayer_task", None) or {}
+    on_task = task.get("remaining", 0) > 0 and task.get("monster") == name
+    helm = None
+    if name in ("banshee", "aberrant spectre") or on_task:
+        helm = have("slayer helmet")
+    if not helm and name == "banshee":
+        helm = have("earmuffs")
+    if not helm and on_task:
+        helm = have("black mask")
+    if helm:
+        want["head"] = helm
+    shield = have("dragonfire ward", "anti-dragon shield") \
+        if name in _FIRE_BREATHERS else \
+        have("mirror shield") if name == "basilisk" else None
+    if p.style == "melee":
+        def value(w):
+            return _melee_value(p, m, w)[0]
+        arms = [i for i in pool if slot_of(i) == "weapon"
+                and "arange" not in ITEMS[i]["equip"]]
+        special = [w for w in arms
+                   if (m.get("dragon") and ITEMS[w]["equip"].get("dragon_bane"))
+                   or (m.get("corporeal") and "spear" in w) or m.get("carapace")]
+        now = want.get("weapon")
+        best = max([now] + special, key=value)
+        if shield and _two_handed(best):    # is a free hand worth the swap?
+            one = max((w for w in arms if not _two_handed(w)), key=value,
+                      default=None)
+            if one and value(one) >= value(best) * 0.6:
+                best = one
+        if best != now or m.get("carapace"):
+            want["weapon"], stance = best, _melee_value(p, m, best)[1]
+    elif p.style == "ranged" and m.get("dragon"):
+        bow = next((i for i in pool if slot_of(i) == "weapon"
+                    and "arange" in ITEMS[i]["equip"]
+                    and ITEMS[i]["equip"].get("dragon_bane")), None)
+        want["weapon"] = bow or want.get("weapon")
+    if _two_handed(want.get("weapon")):
+        want["shield"] = None
+    elif shield:
+        want["shield"] = shield
+    return want, stance
+
+
+def _auto_kit(p, m):
+    """Before a fight: undo the last swap, then swap for this monster. Your own
+    outfit is remembered, so it comes back at the next fight."""
+    if not _auto_on(p, "auto gear") or getattr(p, "duel", None):
+        return
+    worn, stance = dict(p.equipment), getattr(p, "attack_type", "slash")
+    base = dict(worn)
+    last = getattr(p, "kit_base", None) or {}
+    for slot, (mine, swapped) in last.get("slots", {}).items():
+        # a slot you changed yourself since then is left alone
+        if worn.get(slot) == swapped and (mine is None or p.has(mine)):
+            base[slot] = mine
+            if slot == "weapon":
+                stance = last["stance"]
+    if _two_handed(base.get("weapon")) and base.get("shield"):
+        base["shield"] = None
+    want, new_stance = _suited_gear(p, m, base, stance)
+    p.kit_base = {"stance": stance, "slots": {
+        s: [base.get(s), want.get(s)] for s in want if want.get(s) != base.get(s)}}
+    changed = [s for s in want if want.get(s) != worn.get(s)]
+    for s in changed:
+        if worn.get(s):
+            p.add(worn[s])
+    for s in changed:
+        if want.get(s):
+            p.take(want[s])
+        p.equipment[s] = want.get(s)
+    p.attack_type = new_stance
+    if changed:
+        say("  (auto gear: " + (", ".join(want[s] for s in changed if want[s])
+                                or "back to your own kit") + ")", "teal")
+
+
+# --- Barrows: 'dig auto' ------------------------------------------------------
+def _brothers_left(p):
+    return [b for b in BROTHERS if b not in set(getattr(p, "barrows", []))]
+
+
+_dig_by_hand = cmd_dig
+
+
+def cmd_dig(p, arg):                                # noqa: F811 (wraps prior)
+    words = arg.lower().split()
+    if p.location != "barrows_mounds" or not (set(words) & {"auto", "all"}):
+        return _dig_by_hand(p, arg)
+    left = _brothers_left(p)
+    if not left:
+        return _dig_by_hand(p, "")
+    if not p.find_tool("spade"):
+        say("You need a spade (general store).", "byellow")
+        return False
+    for b in left:
+        why = _boss_auto_block(p, b)
+        if why:
+            say(f"You can't auto-fight the brothers yet. {b.title()}: {why}.",
+                "bmagenta")
+            return False
+    _start_auto(p, left[0], len(left), barrows=True)
+
+
+HANDLERS["dig"] = cmd_dig
+
+
+# --- the slayer ring: 'task go' and 'task new' --------------------------------
+_MASTERS = {"turael": talk_turael, "vannaka": talk_slayer_master,
+            "duradel": talk_duradel}
+
+
+def _door_open(p, room):
+    """Could this player walk through the door? Doors that take a key or a
+    god's kill count must be opened by hand."""
+    r = ROOMS[room]
+    ql, sl, gl = r.get("qlock"), r.get("stat_lock"), r.get("gear_lock")
+    worn = set(filter(None, p.equipment.values()))
+    return not (r.get("key") or r.get("kc_lock")
+                or (r.get("members") and not getattr(p, "members", False))
+                or (ql and _q(p, ql[0]) not in ql[1])
+                or (sl and sum(p.lvl(s) for s in sl[0]) < sl[1])
+                or (gl and any(not any(a in worn for a in i.split("|"))
+                               for i in gl[0])))
+
+
+def _reachable(p):
+    """{room: entry fees on the way} for every room you could walk to."""
+    todo = ["lumbridge_castle"] + [r for r in TRAVEL_HUBS.values()
+                                   if _door_open(p, r)]
+    fees = {r: 0 for r in todo}
+    for room in todo:
+        for to in ROOMS[room]["exits"].values():
+            if to in ROOMS and to not in fees and _door_open(p, to):
+                fees[to] = fees[room] + (ROOMS[to].get("fee") or (0,))[0]
+                todo.append(to)
+    return fees
+
+
+def _task_places(p, mon):
+    """[(room, fee)] where the monster lives and you may go, calmest first."""
+    fees = _reachable(p)
+    seen = getattr(p, "seen", None) or set()
+    rooms = [r for r in ROOMS if r in fees and mon in _room_monsters(p, r)]
+    return [(r, fees[r]) for r in sorted(rooms, key=lambda r: (
+        REGIONS.get(r) == "Wilderness", bool(ROOMS[r].get("hostile")), fees[r],
+        r not in seen, ROOMS[r]["name"]))]
+
+
+def _task_go(p, where):
+    t = getattr(p, "slayer_task", None)
+    if not t or t["remaining"] <= 0:
+        say("You have no slayer task. 'task new' gets one.", "byellow")
+        return False
+    mon = t["monster"]
+    places = _task_places(p, mon)
+    if not places:
+        homes = sorted({r["name"] for r in ROOMS.values()
+                        if mon in r.get("monsters", [])})
+        say(f"The ring can't take you to a {mon} yet: {', '.join(homes[:4])} "
+            "is behind a quest, level or gear requirement you don't meet.",
+            "byellow")
+        return False
+    picks = [x for x in places if where in ROOMS[x[0]]["name"].lower()]
+    if not picks:
+        say(f"No {mon}s there. Try: "
+            + ", ".join(ROOMS[r]["name"] for r, _f in places), "grey")
+        return False
+    if any(r == p.location for r, _f in picks):
+        say(f"You are already among the {mon}s.", "grey")
+        return
+    room, fee = picks[0]
+    if fee and not p.has("coins", fee):
+        say(f"Entry to {ROOMS[room]['name']} costs {fee} coins — you can't "
+            "pay.", "byellow")
+        return False
+    if fee:
+        p.take("coins", fee)
+        say(f"You pay the {fee} coin entry fee.", "grey")
+    if getattr(p, "cave_wave", 0) or getattr(p, "inferno_wave", 0):
+        p.cave_wave = p.inferno_wave = 0
+        say("You leave — your run is abandoned.", "byellow")
+    if getattr(p, "plunder_tier", 0):
+        p.plunder_tier = 0
+    p.location = room
+    getattr(p, "seen", set()).add(room)
+    say(f"The slayer ring flares, and you land among the {mon}s.", "teal", "bold")
+    others = [ROOMS[r]["name"] for r, _f in places if r != room]
+    if others:
+        say("  (Also at: " + ", ".join(others[:4])
+            + ". 'task go <place>' picks one.)", "grey")
+    cmd_look(p, "")
+    _maybe_ambush(p)
+
+
+def _task_new(p, who):
+    t = getattr(p, "slayer_task", None)
+    busy = t and t["remaining"] > 0
+    master = next((m for m in _MASTERS if who and m.startswith(who)), None)
+    if who and not master:
+        say("Masters: Turael, Vannaka, Duradel.", "grey")
+        return False
+    if not master:
+        master = "duradel" if p.combat_level() >= 100 and p.lvl("slayer") >= 50 \
+            else "vannaka"
+    _MASTERS[master](p)
+    return False if busy or p.slayer_task is t else None
+
+
+def cmd_task_ring(p, arg):
+    parts = arg.strip().lower().split(maxsplit=1)
+    if not parts:
+        cmd_task(p, "")
+        if _owns(p, "slayer ring"):
+            say("  Slayer ring: 'task go' teleports to your task, 'task new' "
+                "gets one. 'fight task all' fights it.", "teal")
+        return
+    act, rest = parts[0], parts[1] if parts[1:] else ""
+    if act not in ("go", "new"):
+        say("'task', 'task go [place]' or 'task new [master]'.", "grey")
+        return False
+    if not _owns(p, "slayer ring"):
+        say("You need the SLAYER RING unlock "
+            f"({SLAYER_UNLOCKS['slayer ring'][0]} slayer points, from Vannaka "
+            "in Edgeville).", "byellow")
+        return False
+    return _task_go(p, rest) if act == "go" else _task_new(p, rest)
+
+
+HANDLERS["task"] = cmd_task_ring
+# ===========================================================================
 #  LOOK UP  (item, monster and training reference for the browser panel)
 # ===========================================================================
 # Built from the live tables, so new content shows up without extra work.
@@ -16251,7 +16779,7 @@ _VERB_HELP = {
     "ge": "Trade at full value: ge buy or ge sell",
     "talk": "Talk to someone here", "examine": "Details of an item or monster",
     "quests": "Your quest journal", "goal": "What to do next",
-    "task": "Your slayer task", "slayerbuy": "Spend slayer points",
+    "task": "Your slayer task", "auto": "Your slayer unlocks, on or off", "slayerbuy": "Spend slayer points",
     "pickpocket": "Pick a pocket", "steal": "Steal from a stall",
     "plant": "Plant a seed", "harvest": "Harvest a patch",
     "farm": "Check your patches", "saw": "Saw logs into planks",
@@ -16434,6 +16962,10 @@ def _command_pool(p, verb):
         return _spell_pool(p, False)
     if verb == "autocast":
         return _spell_pool(p, True)
+    if verb == "dig" and p.location == "barrows_mounds":
+        return [("auto", "Fight every brother left", not any(
+            _boss_auto_block(p, b) for b in _brothers_left(p)))] + \
+            [(b.split()[0], "", True) for b in _brothers_left(p)]
     if verb == "fight":
         return [(m, _monster_note(m), True) for m in _room_monsters(p)
                 if m in MONSTERS]
@@ -16442,8 +16974,16 @@ def _command_pool(p, verb):
         return [(NPC_NAMES[k].lower(), "", True)
                 for k in (npc if isinstance(npc, list) else [npc])
                 if k in NPC_NAMES]
+    if verb == "task":
+        ring = _owns(p, "slayer ring")
+        return [("go", "Teleport to your task" if ring else "Needs the slayer ring", ring),
+                ("new", "Get a new task" if ring else "Needs the slayer ring", ring)]
+    if verb == "auto":
+        return [(f"{k} {s}", "" if _owns(p, u) else "Not unlocked yet", _owns(p, u))
+                for k, u in _AUTO_TOGGLES.items() for s in ("on", "off")]
     if verb == "slayerbuy":
-        return [(n, f"{c} points: {d}", p.slayer_points >= c)
+        return [(n, "Already yours" if _owns(p, n) else f"{c} points: {d}",
+                 p.slayer_points >= c and not _owns(p, n))
                 for n, (c, d) in SLAYER_REWARDS.items()]
 
     def gather(rows, skill):
@@ -16887,6 +17427,12 @@ def _command_failed(p, line, before, hp, fighting, attempted, text):
     if verb in ROOMS[p.location]["exits"] and _progress(p) != before:
         return False
     base = _canonical_verb(verb)
+    if verb == "task" and len(parts) > 1:
+        return _progress(p) == before and "already among" not in text
+    if verb == "auto":
+        return len(parts) > 1 and not re.search(r" is (ON|OFF)", strip_ansi(text))
+    if verb in ("slayerbuy", "rewards") and len(parts) == 1:
+        return p.location != "edgeville"
     if verb in HANDLERS and base in _READ_ONLY:
         lines = [x for x in strip_ansi(text).split("\n")
                  if x.strip() and "===" not in x][:3]

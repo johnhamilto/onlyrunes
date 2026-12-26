@@ -364,6 +364,7 @@ def _kbd_take_turn(p, m):
         if atk["key"] != "melee":                     # every breath is dragonfire
             dmg = _dragonfire_adjust(p, dmg)
         prot = "melee" if atk["key"] == "melee" else "magic"  # prayer mitigates
+        _note_threat(m, prot, atk["mult"])
         if p.prayer_protects(prot):
             dmg = int(dmg * 0.5)
         p.hp -= dmg
@@ -398,6 +399,7 @@ def _boss_take_turn(p, m, attacks):
             dmg = _dragonfire_adjust(p, dmg)
         prot = "magic" if atype == "magic" else \
             ("ranged" if atype == "ranged" else "melee")
+        _note_threat(m, prot, atk["mult"])
         if p.prayer_protects(prot):
             dmg = int(dmg * 0.5)
         p.hp -= dmg
@@ -561,8 +563,10 @@ def _victory(p, m):
             bs.append(m["name"])
         p.bosses = bs
         if log[m["name"]] == BOSS_AUTO_KILLS:
-            say(f"  You know its ways now: auto-fight unlocked for the "
-                f"{m['name']}! ('fight {m['name']} 5')", "bmagenta", "bold")
+            say(f"  You know its ways now: the {m['name']} can be auto-fought"
+                + ("!" if _owns(p, "auto boss") else
+                   " once you have the 'auto boss' slayer unlock."),
+                "bmagenta", "bold")
     _award_combat_xp(p, m["hp"])
     _roll_drops(p, m)
     if p.hp < p.max_hp:          # a kill restores some HP (scales with level)
@@ -572,8 +576,22 @@ def _victory(p, m):
 
 
 def fight_auto(p, mname, ate=None):
+    """_fight_auto, with the auto-fight prayer rules around it: bosses drain
+    prayer faster, and your own choice of prayers comes back afterwards."""
+    prayers = list(p.active_prayers)
+    if MONSTERS[mname].get("boss"):
+        p.drain_mult = AUTO_BOSS_DRAIN
+    try:
+        return _fight_auto(p, mname, ate)
+    finally:
+        p.drain_mult = 1
+        if _auto_on(p, "auto prayer"):
+            p.active_prayers = prayers if p.prayer_points > 0 else []
+
+
+def _fight_auto(p, mname, ate=None):
     """Auto-resolve a whole fight, eating when badly hurt unless autoeat is
-    off (no prayer switching). Food eaten is counted in `ate`, if given.
+    off, and praying or drinking if those unlocks are on. Food eaten is counted in `ate`, if given.
     Bosses poison and freeze you here just as they do in a manual fight.
 
     Returns 'won', 'died', 'noattack', 'fled' or 'nofood'."""
@@ -591,6 +609,8 @@ def fight_auto(p, mname, ate=None):
     boss = m.get("boss")
     if boss:
         p.poison, p.frozen = 0, False
+    _auto_boost(p, m)
+    _auto_pray(p, m)
     sp = SPECIAL_ATTACKS.get(p.equipment.get("weapon"))
     if sp and getattr(p, "spec_energy", 100) >= sp["cost"]:
         r = _do_special(p, m)               # open with your special, like a pro
@@ -606,6 +626,7 @@ def fight_auto(p, mname, ate=None):
             print("You can't seem to finish it off.")
             return "noattack"
         r = None
+        _auto_pray(p, m)
         if boss and getattr(p, "poison", 0) > 0:
             _tick_poison(p)
             if p.hp <= 0:
@@ -618,7 +639,7 @@ def fight_auto(p, mname, ate=None):
                 if boss:
                     _clear_status(p)
                 return "nofood"
-        else:
+        elif not _auto_sip(p, m):         # a drink takes the turn
             r = _resolve_player_hit(p, m)
         if r == "noattack":
             return "noattack"
@@ -681,6 +702,7 @@ def _combat_prompt(p):
 
 def _start_combat(p, mname):
     p.combat = _new_monster(mname)
+    _auto_kit(p, p.combat)
     if p.combat.get("boss"):
         play_boss_intro(mname)
     elif mname in MONSTER_ART:

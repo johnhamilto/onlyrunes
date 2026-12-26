@@ -1869,14 +1869,15 @@ def _handle_death(p):
     p.location = "lumbridge_castle"
 
 
-def _start_auto(p, target, count):
+def _start_auto(p, target, count, barrows=False):
     """Engage the autopilot: the game fights for you, one kill at a time.
     In the browser each kill lands on a timer; in a terminal it's paced
     with real seconds. Any command breaks it off."""
     rank = MONSTERS[target].get("rank", "medium")
     p.auto = {"target": target, "count": count, "done": 0,
-              "xp": {}, "loot": {}}
-    banner(f"Auto-fight: {target} \u00d7{count}", color="gold", line_color="brown")
+              "xp": {}, "loot": {}, "barrows": barrows}
+    name = "Barrows brothers" if barrows else target
+    banner(f"Auto-fight: {name} \u00d7{count}", color="gold", line_color="brown")
     print("  " + paint(f"rank: {rank}", RANK_COLOR.get(rank, "white"))
           + paint("   (the game fights for you \u2014 type anything to break "
                   "off)", "grey"))
@@ -1899,7 +1900,13 @@ def _auto_step(p):
     if not a:
         return
     target, count = a["target"], a["count"]
-    if a["done"] and MONSTERS[target].get("boss") \
+    if a.get("barrows"):
+        left = _brothers_left(p)
+        if not left or p.location != "barrows_mounds":
+            _auto_finish(p, "stopped")
+            return
+        target = a["target"] = left[0]
+    elif a["done"] and MONSTERS[target].get("boss") \
             and target not in _room_monsters(p):    # a one-time quest foe
         _auto_finish(p, "stopped")
         return
@@ -1920,6 +1927,9 @@ def _auto_step(p):
     if p.hp <= p.max_hp * 0.4 and a["done"] > 0:
         _auto_finish(p, "retreat")
         return
+    _auto_kit(p, _new_monster(target))
+    task, points = getattr(p, "slayer_task", None), p.slayer_points
+    p.auto_drank = {}
     before_xp = {s: p.skills[s] for s in SKILLS}
     before_inv = {i: q for i, q in p.inventory.items()}
     before_lvls = {s: p.lvl(s) for s in SKILLS}
@@ -1962,6 +1972,12 @@ def _auto_step(p):
         left = sum(p.count(f) for f in _foods(p))
         print("       " + paint("ate " + ", ".join(f"{n}x {f}" for f, n in ate.items())
                                 + f" \u2014 {left} food left", "lime"))
+    if p.auto_drank:
+        print("       " + paint("drank " + ", ".join(
+            f"{n}x {f} ({p.count(f)} left)" for f, n in p.auto_drank.items()), "lime"))
+    if task and p.slayer_task is None:
+        print("       " + paint(f"SLAYER TASK COMPLETE: +{p.slayer_points - points}"
+                                f" points (total {p.slayer_points})", "teal", "bold"))
     if ups:
         print("       " + paint("LEVEL UP: "
               + ", ".join(f"{s} {p.lvl(s)}" for s in ups), "byellow", "bold"))
@@ -1980,7 +1996,8 @@ def _auto_finish(p, outcome):
     if not a:
         return
     print()
-    print(paint(f"  Defeated {a['done']} {a['target']}(s).", "bgreen", "bold")
+    foes = "Barrows brother" if a.get("barrows") else a["target"]
+    print(paint(f"  Defeated {a['done']} {foes}(s).", "bgreen", "bold")
           + paint(f"    HP {max(p.hp,0)}/{p.max_hp}", "white"))
     if a["xp"]:
         print("  " + paint("Total XP: ", "bcyan")
@@ -1988,6 +2005,10 @@ def _auto_finish(p, outcome):
     if a["loot"]:
         print("  " + paint("Total loot: ", "byellow")
               + ", ".join(f"{i} x{v}" for i, v in sorted(a["loot"].items())))
+    if a.get("barrows") and outcome != "died":
+        left = len(_brothers_left(p))
+        say(f"  {left} still to go." if left else
+            "  All six are at rest \u2014 'loot' the chest!", "bmagenta")
     if outcome == "retreat":
         say("  You break off, badly wounded \u2014 rest or heal before "
             "continuing.", "byellow")
@@ -2007,7 +2028,9 @@ def _boss_kills(p, name):
 def cmd_fight(p, arg):
     monsters = _room_monsters(p)
     if not monsters:
-        say("There's nothing to fight here.")
+        say("The brothers lie under the mounds: 'dig' fights the next one, "
+            "'dig auto' fights them all." if ROOMS[p.location].get("barrows")
+            else "There's nothing to fight here.")
         return
     # parse: 'auto'/number/'all' triggers auto mode; rest is the monster name
     count = 1
@@ -2024,6 +2047,13 @@ def cmd_fight(p, arg):
             count = int(t)
         else:
             words.append(t)
+    if words == ["task"]:               # 'fight task all'
+        task = getattr(p, "slayer_task", None)
+        if not task or task["remaining"] <= 0:
+            say("You have no slayer task.", "byellow")
+            return
+        words = [task["monster"]]
+        count = min(count, task["remaining"])
     target = " ".join(words) or monsters[0]
     if target not in monsters:
         # 'fight rex' should find dagannoth rex — unique substring match
@@ -2044,11 +2074,10 @@ def cmd_fight(p, arg):
 
     rank = MONSTERS[target].get("rank", "medium")
     if MONSTERS[target].get("boss"):
-        kc = _boss_kills(p, target)
-        if auto and kc < BOSS_AUTO_KILLS:
-            say(f"The {target} is a BOSS — it can't be auto-fought until you "
-                f"have beaten it {BOSS_AUTO_KILLS} times ({kc}/"
-                f"{BOSS_AUTO_KILLS}). Face it yourself!", "bmagenta")
+        why = _boss_auto_block(p, target)
+        if auto and why:
+            say(f"The {target} is a BOSS — {why}. Face it yourself!",
+                "bmagenta")
             auto = False
 
     if not auto:

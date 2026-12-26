@@ -37,6 +37,9 @@ def serialize(p):
             "tips_seen": list(getattr(p, "tips_seen", [])),
             "seen": sorted(getattr(p, "seen", [])),
             "autoeat": getattr(p, "autoeat", True),
+            "unlocks": list(getattr(p, "unlocks", None) or []),
+            "auto_off": list(getattr(p, "auto_off", None) or []),
+            "kit_base": getattr(p, "kit_base", None),
             "macros": list(getattr(p, "macros", [])),
             "kingdom": getattr(p, "kingdom", None)}
 
@@ -112,6 +115,9 @@ def deserialize(data):
             p.seen.add(room)
     p.autoeat = data.get("autoeat", True)
     p.kingdom = data.get("kingdom", None)
+    p.unlocks = list(data.get("unlocks") or [])
+    p.auto_off = list(data.get("auto_off") or [])
+    p.kit_base = data.get("kit_base")
     p.macros = clean_macros(data.get("macros", []))
     # (quest-story monsters need no restoring: QUEST_SPAWNS derives them
     #  from quest state whenever a room is looked at)

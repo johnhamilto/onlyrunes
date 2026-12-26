@@ -286,7 +286,8 @@ class Player:
     def prayer_drain(self):
         base = sum(PRAYERS.get(n, (0, 0, {}, None))[1] for n in self.active_prayers)
         # prayer bonus from gear (e.g. holy symbol) slows the drain
-        return base / (1 + self.equip_bonus("prayer") / 30)
+        return base * getattr(self, "drain_mult", 1) \
+            / (1 + self.equip_bonus("prayer") / 30)
 
     def gain_xp(self, skill, amount):
         amount = int(amount * XP_RATE)        # global XP rate (2x)

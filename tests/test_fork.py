@@ -1,5 +1,5 @@
 """Batch smithing, leading 'all' and the Look Up data."""
-import sys, os, json, random
+import sys, os, io, json, random, contextlib
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 import adventure as a
 
@@ -181,6 +181,7 @@ def auto(foe, room, n, food, lvl=70, off=False, kills=0):
     p.equipment["weapon"] = "dragon scimitar"
     p.equipment["body"] = "rune platebody"
     p.kill_log = {foe: kills}
+    p.unlocks = ["auto boss"]
     out = json.loads(a.web_command(p, f"fight {foe} {n}"))
     text = out["text"]
     while out["auto"]:
@@ -207,7 +208,7 @@ labels = lambda p: [x["label"] for x in json.loads(a.web_room_actions(p))[0]["ac
 p.combat["cur"] = 1
 while p.combat:
     t = json.loads(a.web_command(p, "attack"))["text"]
-check("tenth kill unlocks it", "auto-fight unlocked" in t and p.kill_log["giant mole"] == 10, t[-300:])
+check("tenth kill unlocks it", "can be auto-fought!" in t and p.kill_log["giant mole"] == 10, t[-300:])
 check("the button appears", "Auto ×5" in labels(p) and "Auto all" not in labels(p), str(labels(p)))
 p.kill_log["giant mole"] = 9
 check("and not before", "Auto ×5" not in labels(p))
@@ -216,6 +217,129 @@ check("boss runs stop at five", p.kill_log["giant mole"] == 15 and p.combat is N
 q, t = auto("scorpia", next(r for r in a.ROOMS if "scorpia" in a.ROOMS[r].get("monsters", [])),
             5, {"shark": 40}, 99, kills=10)
 check("no poison left over", not q.poison and not q.frozen)
+
+# --- slayer unlocks ---
+def cmd(p, line):
+    out = json.loads(a.web_command(p, line))
+    text = out["text"]
+    while out["auto"]:
+        out = json.loads(a.web_autostep(p))
+        text += out["text"]
+    return a.strip_ansi(text), out.get("failed")
+
+
+p = player("edgeville")
+p.members = True
+p.slayer_points = 100
+t, bad = cmd(p, "slayerbuy auto")
+check("an unclear name buys nothing", bad and p.slayer_points == 100, t)
+cmd(p, "slayerbuy auto boss")
+check("buying an unlock", p.slayer_points == 40 and p.unlocks == ["auto boss"])
+cmd(p, "slayerbuy auto boss")
+check("never charged twice", p.slayer_points == 40)
+cmd(p, "slayerbuy slayer ring")
+check("too few points", p.slayer_points == 40 and "slayer ring" not in p.unlocks)
+t, bad = cmd(p, "slayerbuy mirror")
+check("old rewards still sell", p.has("mirror shield") and p.slayer_points == 25, t)
+check("task go needs the ring", cmd(p, "task go")[1])
+p.unlocks = list(a.SLAYER_UNLOCKS)
+cmd(p, "auto gear off")
+q = a.player_from_json(a.player_to_json(p))
+check("unlocks and switches are saved", q.unlocks == p.unlocks and q.auto_off == ["auto gear"])
+check("the list is not a failure", not cmd(p, "auto")[1])
+
+# the ring
+t, bad = cmd(p, "task new")
+check("task new works anywhere", p.slayer_task and not bad, t)
+t, bad = cmd(p, "task new")
+check("task new keeps an unfinished task", bad and "still on the hunt" in t)
+p.slayer_task = {"monster": "cow", "amount": 5, "remaining": 3}
+t, bad = cmd(p, "task go")
+check("task go", p.location == "cow_field" and not bad, t)
+check("task go when there is not a failure", not cmd(p, "task go")[1])
+t, _ = cmd(p, "fight task all")
+check("fight task stops with the task", "Defeated 3 cow" in t and "TASK COMPLETE" in t, t[-500:])
+p.slayer_task = {"monster": "bloodveld", "amount": 5, "remaining": 5}
+fees = a._reachable(p)
+check("quest doors stay shut", all(a._door_open(p, r) for r in fees if r != "lumbridge_castle"))
+check("kill-count doors stay shut", "graardor_arena" not in fees)
+
+# gear swaps never lose or copy an item, and your own outfit returns
+p = player("cow_field")
+p.members = True
+for s_ in a.SKILLS:
+    p.skills[s_] = a._XP_TABLE[85]
+p.unlocks = ["auto gear"]
+p.inventory.clear()
+for it in ("dragon hunter lance", "anti-dragon shield", "mirror shield", "slayer helmet",
+           "earmuffs", "zamorakian spear", "dragon scimitar", "rune kiteshield"):
+    p.add(it)
+a.cmd_equip(p, "dragon scimitar")
+a.cmd_equip(p, "rune kiteshield")
+mine = (dict(p.equipment), p.attack_type)
+items = lambda p: sorted([i for i, n in p.inventory.items() for _ in range(n)]
+                         + [i for i in p.equipment.values() if i])
+had = items(p)
+
+
+def kit(foe):
+    with contextlib.redirect_stdout(io.StringIO()):
+        a._auto_kit(p, a._new_monster(foe))
+
+
+
+kit("steel dragon")
+check("dragon kit", p.equipment["weapon"] == "dragon hunter lance"
+      and p.equipment["shield"] == "anti-dragon shield" and p.attack_type == "stab")
+kit("basilisk")
+check("basilisk kit", p.equipment["shield"] == "mirror shield"
+      and p.equipment["weapon"] == "dragon scimitar")
+random.seed(4)
+for _ in range(300):
+    foe = random.choice(list(a.MONSTERS))
+    p.style = random.choice(["melee", "ranged", "magic"])
+    p.slayer_task = random.choice([None, {"monster": foe, "amount": 5, "remaining": 5}])
+    kit(foe)
+    if items(p) != had or (a._two_handed(p.equipment["weapon"]) and p.equipment["shield"]):
+        check(f"swap for {foe}", False, str(p.equipment))
+        break
+    if random.random() < .1:
+        p = a.player_from_json(a.player_to_json(p))
+p.style, p.slayer_task = "melee", None
+kit("cow")
+check("your own outfit comes back", (dict(p.equipment), p.attack_type) == mine, str(p.equipment))
+
+# prayer and potions
+p, t = auto("hellhound", where, 5, {"lobster": 50, "prayer potion": 5, "super strength": 3}, 70)
+check("nothing is drunk without the unlock", p.count("super strength") == 3)
+q = player(where)
+q.members = True
+for s_ in a.SKILLS:
+    q.skills[s_] = a._XP_TABLE[70]
+q.hp, q.prayer_points = q.max_hp, q.prayer_max()
+q.inventory.update({"lobster": 50, "super strength": 3, "prayer potion": 9})
+q.unlocks = ["auto prayer", "auto potions"]
+q.active_prayers = ["rock skin"]
+points = q.prayer_points
+cmd(q, "fight hellhound 3")
+check("prayed and boosted", q.prayer_points < points and q.count("super strength") == 2)
+check("your prayers come back", q.active_prayers == ["rock skin"], str(q.active_prayers))
+
+# Barrows
+p = player("barrows_mounds")
+p.members = True
+for s_ in a.SKILLS:
+    p.skills[s_] = a._XP_TABLE[99]
+p.hp = p.max_hp
+p.inventory.update({"spade": 1, "shark": 100})
+p.equipment.update({"weapon": "abyssal whip", "body": "rune platebody"})
+p.attack_type = "slash"
+check("Barrows needs the unlock", cmd(p, "dig auto")[1] and not p.barrows)
+p.unlocks = ["auto boss"]
+p.kill_log = {b: 10 for b in a.BROTHERS}
+t, bad = cmd(p, "dig auto")
+check("dig auto clears the mounds", len(p.barrows) == 6 and "loot" in t, t[-300:])
+check("then the chest opens", "CHEST" in cmd(p, "loot")[0])
 
 d = json.loads(a.web_lookup())
 check("every item listed", len(d["items"]) == len(a.ITEMS) - 1)

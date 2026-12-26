@@ -31,7 +31,7 @@ _VERB_HELP = {
     "ge": "Trade at full value: ge buy or ge sell",
     "talk": "Talk to someone here", "examine": "Details of an item or monster",
     "quests": "Your quest journal", "goal": "What to do next",
-    "task": "Your slayer task", "slayerbuy": "Spend slayer points",
+    "task": "Your slayer task", "auto": "Your slayer unlocks, on or off", "slayerbuy": "Spend slayer points",
     "pickpocket": "Pick a pocket", "steal": "Steal from a stall",
     "plant": "Plant a seed", "harvest": "Harvest a patch",
     "farm": "Check your patches", "saw": "Saw logs into planks",
@@ -214,6 +214,10 @@ def _command_pool(p, verb):
         return _spell_pool(p, False)
     if verb == "autocast":
         return _spell_pool(p, True)
+    if verb == "dig" and p.location == "barrows_mounds":
+        return [("auto", "Fight every brother left", not any(
+            _boss_auto_block(p, b) for b in _brothers_left(p)))] + \
+            [(b.split()[0], "", True) for b in _brothers_left(p)]
     if verb == "fight":
         return [(m, _monster_note(m), True) for m in _room_monsters(p)
                 if m in MONSTERS]
@@ -222,8 +226,16 @@ def _command_pool(p, verb):
         return [(NPC_NAMES[k].lower(), "", True)
                 for k in (npc if isinstance(npc, list) else [npc])
                 if k in NPC_NAMES]
+    if verb == "task":
+        ring = _owns(p, "slayer ring")
+        return [("go", "Teleport to your task" if ring else "Needs the slayer ring", ring),
+                ("new", "Get a new task" if ring else "Needs the slayer ring", ring)]
+    if verb == "auto":
+        return [(f"{k} {s}", "" if _owns(p, u) else "Not unlocked yet", _owns(p, u))
+                for k, u in _AUTO_TOGGLES.items() for s in ("on", "off")]
     if verb == "slayerbuy":
-        return [(n, f"{c} points: {d}", p.slayer_points >= c)
+        return [(n, "Already yours" if _owns(p, n) else f"{c} points: {d}",
+                 p.slayer_points >= c and not _owns(p, n))
                 for n, (c, d) in SLAYER_REWARDS.items()]
 
     def gather(rows, skill):
@@ -667,6 +679,12 @@ def _command_failed(p, line, before, hp, fighting, attempted, text):
     if verb in ROOMS[p.location]["exits"] and _progress(p) != before:
         return False
     base = _canonical_verb(verb)
+    if verb == "task" and len(parts) > 1:
+        return _progress(p) == before and "already among" not in text
+    if verb == "auto":
+        return len(parts) > 1 and not re.search(r" is (ON|OFF)", strip_ansi(text))
+    if verb in ("slayerbuy", "rewards") and len(parts) == 1:
+        return p.location != "edgeville"
     if verb in HANDLERS and base in _READ_ONLY:
         lines = [x for x in strip_ansi(text).split("\n")
                  if x.strip() and "===" not in x][:3]

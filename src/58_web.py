@@ -356,7 +356,7 @@ def web_room_actions(player):
         out.append({"name": m, "kind": "monster", "actions": [
             {"label": "Attack", "cmd": f"fight {m}"}]
             + ([{"label": "Auto ×5", "cmd": f"fight {m} 5"}]
-               if not boss or _boss_kills(player, m) >= BOSS_AUTO_KILLS else [])
+               if not boss or not _boss_auto_block(player, m) else [])
             + ([{"label": "Auto all", "cmd": f"fight {m} all"}]
                if not boss else [])
             + [{"label": "Examine", "cmd": f"examine {m}"}]})
@@ -417,6 +417,9 @@ def web_room_actions(player):
         else:
             out.append({"name": "the Inferno", "kind": "monster",
                         "actions": [{"label": "Challenge", "cmd": "challenge"}]})
+    if player.location == "edgeville" and getattr(player, "members", False):
+        out.append({"name": "slayer rewards", "kind": "npc",
+                    "actions": [{"label": "Browse", "cmd": "slayerbuy"}]})
     if r.get("barrows"):
         slain = set(getattr(player, "barrows", []))
         left = [b for b in BROTHERS if b not in slain]
@@ -424,7 +427,10 @@ def web_room_actions(player):
             nm = left[0].split(" ")[0]
             out.append({"name": f"burial mounds ({len(left)} left)",
                         "kind": "monster",
-                        "actions": [{"label": f"Dig ({nm})", "cmd": "dig"}]})
+                        "actions": [{"label": f"Dig ({nm})", "cmd": "dig"}]
+                        + ([{"label": "Auto", "cmd": "dig auto"}]
+                           if not any(_boss_auto_block(player, b) for b in left)
+                           else [])})
         else:
             out.append({"name": "the crypt chest", "kind": "gather",
                         "actions": [{"label": "Loot chest", "cmd": "loot"}]})
