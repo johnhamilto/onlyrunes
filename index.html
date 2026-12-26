@@ -122,8 +122,43 @@
   }
   .chip .act:hover { background: #2d3543; color: #d7f3db; }
   #inputbar { display: flex; gap: 8px; margin-top: 8px; }
+  /* The box shows a colored copy of the text (#cmdView) behind an input whose own
+     text is transparent. .plain switches back if the two cannot be kept aligned. */
+  #cmdWrap { position: relative; flex: 1; min-width: 0; display: flex;
+    background: #14161b; border-radius: 8px; }
+  #cmdWrap:not(.plain) #cmdInput { color: transparent; -webkit-text-fill-color: transparent;
+    caret-color: #e6ebf2; background: transparent; }
+  #cmdWrap #cmdInput::placeholder { color: #7f8794; -webkit-text-fill-color: #7f8794; opacity: 1; }
+  #cmdWrap #cmdInput { padding-right: 44px; position: relative; }
+  #cmdView { position: absolute; inset: 0; display: flex; align-items: center;
+    padding: 0 44px 0 12px; border: 1px solid transparent; clip-path: inset(0 43px 0 9px); border-radius: 8px;
+    overflow: hidden; white-space: pre; color: #e6ebf2;
+    font-size: 16px; font-family: ui-monospace, Menlo, Consolas, monospace;
+    font-variant-ligatures: none; pointer-events: none; }
+  #cmdWrap.plain #cmdView { visibility: hidden; }
+  html.touch #cmdView { padding-left: 10px; }
+  #cmdView .verb { color: #6ee36e; } #cmdView .key { color: #d59be0; }
+  #cmdView .ok { color: #59e0ff; }   #cmdView .part { color: #ffe24a; }
+  #cmdView .num { color: #ff9ee0; }  #cmdView .warn { color: #ff9e3d; }
+  #cmdView .bad { color: #ff6a6a; }  #cmdView .ghost { color: #5d6675; }
+  #clearBtn { position: absolute; right: 0; top: 0; bottom: 0; width: 42px; display: none;
+    background: none; border: 0; color: #8b93a0; font-size: 18px; cursor: pointer; }
+  #cmdWrap.has #clearBtn { display: block; }
+  #assist { display: none; margin-top: 8px; }
+  #assist.on { display: block; }
+  #assist .hint2 { height: 18px; font-size: 12.5px; line-height: 18px; color: #aeb6c4;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 0 2px; }
+  /* one row: whatever does not fit wraps out of sight, so nothing scrolls */
+  #assist .row2 { display: flex; flex-wrap: wrap; gap: 6px; height: 34px; overflow: hidden;
+    margin-top: 4px; }
+  #assist .row2 button { height: 34px; padding: 0 11px; font: 13.5px ui-monospace, Menlo,
+    Consolas, monospace; background: #1a2230; color: #cfe9f5; border: 1px solid #2f3d52;
+    border-radius: 8px; cursor: pointer; white-space: nowrap; max-width: 100%;
+    overflow: hidden; text-overflow: ellipsis; }
+  #assist .row2 button.no { color: #7f8794; }
+  html.touch #assist .row2, html.touch #assist .row2 button { height: 40px; }
   #cmdInput {
-    flex: 1; min-width: 0; background: #14161b; color: #e6ebf2;
+    flex: 1; min-width: 0; background: transparent; color: #e6ebf2;
     border: 1px solid #2e3440; border-radius: 8px; padding: 10px 12px;
     font-size: 16px; /* >=16px prevents iOS zoom-on-focus */
     font-family: ui-monospace, Menlo, Consolas, monospace;
@@ -188,10 +223,12 @@
   html.touch #actions, html.touch #navbar, html.touch #quickbar,
   html.touch #inputbar { flex: none; margin: 6px 0 0; }
   html.touch #actions, html.touch #navbar, html.touch #quickbar, html.touch #sendBtn,
+  html.touch #assist, html.touch #clearBtn,
   html.touch #menuBtn { touch-action: none; user-select: none; -webkit-user-select: none;
     -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
   html.touch #actions { order: 1; } html.touch #quickbar { order: 2; }
-  html.touch #navbar { order: 3; } html.touch #inputbar { order: 4; }
+  html.touch #navbar { order: 3; } html.touch #assist { order: 4; margin: 6px 0 0; flex: none; }
+  html.touch #inputbar { order: 5; }
   html.touch .panel-title { display: none; }
   /* pageActions keeps this shorter; the limit protects the layout if it cannot */
   html.touch #actions { max-height: max(120px, calc(var(--vh, 100dvh) * .34)); overflow: hidden; }
@@ -274,11 +311,14 @@
       <span id="afflict"></span>
     </div>
     <div id="terminal" aria-label="Game terminal"></div>
+    <div id="assist"><div class="hint2" role="status"></div><div class="row2"></div></div>
     <div id="inputbar">
       <button id="menuBtn" class="btn" aria-label="Menu">☰</button>
+      <div id="cmdWrap"><div id="cmdView" aria-hidden="true"></div>
       <input id="cmdInput" type="text" placeholder="Type a command, e.g. look"
              autocomplete="off" autocorrect="off" autocapitalize="off"
              spellcheck="false" enterkeyhint="send" aria-label="Command input">
+      <button id="clearBtn" aria-label="Clear the command">✕</button></div>
       <button id="sendBtn">Send</button>
     </div>
     <p class="hint">Type a command and press <b>Send</b> (or tap a button below).
@@ -553,6 +593,8 @@
       follow = true;
       term.write(cmd + "\r\n");
       handleLine(cmd);
+      if (kept && cmdInput.value.trim() === kept) setBox("");   // moved on
+      kept = null;
       refreshUI();
       if (!isMobile && !isTouch() && !lookup.isOpen()) { const ci = document.getElementById("cmdInput"); if (ci) ci.focus(); }
     };
@@ -818,6 +860,8 @@
       if (ui === "more") { actPage++; pageActions(); return; }
       if (ui === "menu") { root.classList.toggle("menu"); pageActions(); return; }
       if (ui === "send") { submitFromBox(); return; }
+      if (ui === "clear") { setBox(""); return; }
+      if (b.dataset.fill) { setBox(b.dataset.fill + " "); return; }
       if (ui === "lookup") { if (mod) lookup.show(); return; }
       if (b.classList.contains("off")) return;
       if (b.dataset.answer) { submitInput(b.dataset.answer); return; }
@@ -829,7 +873,7 @@
     };
     const live = (cmd) => [...document.querySelectorAll("#actions .act")]
       .some(b => b.dataset.cmd === cmd);
-    for (const id of ["actions", "navbar", "quickbar", "inputbar"]) {
+    for (const id of ["actions", "navbar", "quickbar", "inputbar", "assist"]) {
       const area = document.getElementById(id);
       area.addEventListener("touchstart", (e) => {
         for (const t of e.changedTouches) {
@@ -867,6 +911,10 @@
     }
     document.getElementById("menuBtn").dataset.ui = "menu";
     document.getElementById("sendBtn").dataset.ui = "send";
+    document.getElementById("clearBtn").dataset.ui = "clear";
+    // a mouse click on a suggestion must not take focus from the box
+    for (const id of ["assist", "clearBtn"])
+      document.getElementById(id).addEventListener("mousedown", (e) => e.preventDefault());
 
     // clickable exit/direction buttons (navigation without typing)
     const NAV = { north: ["↑", "North"], south: ["↓", "South"], east: ["→", "East"],
@@ -951,6 +999,7 @@
       try { renderPanel(); } catch (e) {}
       try { ensureStopChip(autoRunning && mode === "play"); } catch (e) {}
       inCombat = !!(st && st.in_combat);
+      drawBox();
     };
 
     (() => {
@@ -972,42 +1021,105 @@
     })();
 
     // ---- input box (reliable typing, esp. on mobile) ----
+    let lastFailed = false;
     const submitInput = (text) => {
       text = (text || "").trim();
       // empty Enter is meaningful: at the load prompt (= resume) and in
       // play (= repeat last command / attack in combat)
       if ((!text && mode !== "load" && mode !== "play") || mode === "loading"
-          || mode === "ended" || animating) return;
+          || mode === "ended" || animating) return false;
       follow = true;
       term.write(text + "\r\n");   // echo onto the prompt line
       buffer = "";
+      lastFailed = false;
       handleLine(text);
       refreshUI();
+      return true;
     };
     const cmdInput = document.getElementById("cmdInput");
     const submitFromBox = () => {
       const v = cmdInput.value;
-      cmdInput.value = "";
       const t = v.trim();
+      if (!submitInput(v)) return;       // not taken (an animation is playing): keep it
       if (t && cmdHistory[cmdHistory.length - 1] !== t) cmdHistory.push(t);
       if (cmdHistory.length > 100) cmdHistory.shift();
       histPos = -1; histDraft = "";
-      submitInput(v);
+      // a failed command stays in the box to be fixed, until another one is run
+      kept = lastFailed ? t : null;
+      setBox(kept || "");
       if (!isTouch() || document.activeElement === cmdInput) cmdInput.focus();
     };
-    // Tab-complete the command verb (first word) against the known commands.
+    // ---- coloring, suggestions and preview (web_suggest in src/98_suggest.py) ----
+    let kept = null, ghost = "";
+    const assist = document.getElementById("assist");
+    const viewRoom = () => {
+      const c = getComputedStyle(document.getElementById("cmdView"));
+      return document.getElementById("cmdView").clientWidth
+        - parseFloat(c.paddingLeft) - parseFloat(c.paddingRight);
+    };
+    // Follow the input when a long command scrolls sideways. If the browser does not
+    // report that scroll position, show the input's own uncolored text.
+    const alignBox = () => {
+      const line = document.querySelector("#cmdView > div");
+      if (!line) return;
+      const over = line.offsetWidth > viewRoom() + 1;
+      const atEnd = document.activeElement === cmdInput
+        && cmdInput.selectionStart === cmdInput.value.length;
+      // a filled-in suggestion moves the caret but does not scroll to it
+      if (over && atEnd && !cmdInput.scrollLeft) cmdInput.scrollLeft = cmdInput.scrollWidth;
+      const x = cmdInput.scrollLeft;
+      line.style.transform = x ? `translateX(${-x}px)` : "";
+      document.getElementById("cmdWrap").classList.toggle("plain", over && atEnd && !x);
+    };
+    const drawBox = () => {
+      const v = cmdInput.value, wrap = document.getElementById("cmdWrap"),
+            view = document.getElementById("cmdView");
+      const focused = document.activeElement === cmdInput;
+      let s = { spans: [[v, ""]], suggest: [], hint: "", ghost: "" };
+      if (mode === "play" && v.trim()) {
+        try { s = JSON.parse(mod.web_suggest(player, v)); } catch (e) {}
+      } else if (mode === "play" && focused && isTouch()) {
+        // empty box: offer recent commands
+        s.suggest = [...new Set([...cmdHistory].reverse())].slice(0, 6).map(c => [c, c, true]);
+        s.hint = s.suggest.length ? "Recent commands" : "";
+      }
+      ghost = s.ghost;
+      wrap.classList.toggle("has", !!v);
+      view.textContent = "";
+      const line = document.createElement("div");
+      for (const [text, kind] of [...s.spans, [ghost, "ghost"]]) {
+        const e = document.createElement("span");
+        e.className = kind; e.textContent = text; line.append(e);
+      }
+      view.append(line);
+      if (line.offsetWidth > viewRoom()) line.lastChild.textContent = "";
+      alignBox(); requestAnimationFrame(alignBox);
+      assist.classList.toggle("on", mode === "play" && (!!v.trim() || (focused && isTouch())));
+      assist.querySelector(".hint2").textContent = s.hint;
+      const row = assist.querySelector(".row2");
+      row.textContent = "";
+      for (const [fill, label, usable] of s.suggest) {
+        const b = document.createElement("button");
+        b.textContent = label; b.dataset.fill = fill;
+        if (!usable) b.className = "no";
+        row.append(b);
+      }
+    };
+    const setBox = (v) => {
+      cmdInput.value = v;
+      if (document.activeElement === cmdInput) cmdInput.setSelectionRange(v.length, v.length);
+      drawBox();
+    };
+    cmdInput.addEventListener("input", drawBox);
+    cmdInput.addEventListener("scroll", alignBox);
+    document.addEventListener("selectionchange", alignBox);
+    cmdInput.addEventListener("focus", drawBox);
+    cmdInput.addEventListener("blur", drawBox);
+    window.addEventListener("resize", drawBox);
+    // Tab: take the faded completion, else the first suggestion
     const tabComplete = () => {
-      const val = cmdInput.value;
-      if (/\s/.test(val.trim()) || !val.trim()) return;   // only complete the verb
-      const pre = val.trim().toLowerCase();
-      const hits = cmdList.filter(c => c.startsWith(pre));
-      if (!hits.length) return;
-      if (hits.length === 1) { cmdInput.value = hits[0] + " "; return; }
-      // longest common prefix; if no progress, show the options
-      let lcp = hits[0];
-      for (const h of hits) { while (!h.startsWith(lcp)) lcp = lcp.slice(0, -1); }
-      if (lcp.length > pre.length) cmdInput.value = lcp;
-      else w("\x1b[90m" + hits.join("  ") + "\x1b[0m\r\n");
+      const first = assist.querySelector(".row2 button");
+      if (cmdInput.value.trim() && first) setBox(first.dataset.fill + " ");
     };
     cmdInput.addEventListener("keydown", (e) => {
       // in combat, 1-4 fire attack/eat/pray/flee (only when the box is empty)
@@ -1016,19 +1128,23 @@
       }
       if (e.key === "Enter") { e.preventDefault(); submitFromBox(); }
       else if (e.key === "Tab") { e.preventDefault(); tabComplete(); }
+      else if (e.key === "Escape" && cmdInput.value) { setBox(""); }
+      else if (e.key === "ArrowRight" && ghost
+               && cmdInput.selectionStart === cmdInput.value.length) {
+        e.preventDefault(); setBox(cmdInput.value + ghost + " ");
+      }
       else if (e.key === "ArrowUp") {
         e.preventDefault();
         if (!cmdHistory.length) return;
         if (histPos === -1) { histDraft = cmdInput.value; histPos = cmdHistory.length; }
         if (histPos > 0) histPos--;
-        cmdInput.value = cmdHistory[histPos] || "";
-        cmdInput.setSelectionRange(cmdInput.value.length, cmdInput.value.length);
+        setBox(cmdHistory[histPos] || "");
       } else if (e.key === "ArrowDown") {
         e.preventDefault();
         if (histPos === -1) return;
         histPos++;
-        if (histPos >= cmdHistory.length) { histPos = -1; cmdInput.value = histDraft; }
-        else cmdInput.value = cmdHistory[histPos];
+        if (histPos >= cmdHistory.length) { histPos = -1; setBox(histDraft); }
+        else setBox(cmdHistory[histPos]);
       }
     });
     if (!isMobile) cmdInput.focus();   // type into the box, not the terminal
@@ -1181,7 +1297,7 @@
           prompt(); return;
         }
         let res;
-        try { res = JSON.parse(mod.web_command(player, cmd)); }
+        try { res = JSON.parse(mod.web_command(player, cmd)); lastFailed = !!res.failed; }
         catch (e) { w("\r\n\x1b[91mError: " + e + "\x1b[0m\r\n"); prompt(); return; }
         writeWithAnim(res.text, () => {
           persist();

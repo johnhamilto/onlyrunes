@@ -73,6 +73,54 @@ for cmd, yes, no in (("inventory bar", ["bronze bar", "iron bar"], ["dagger", "h
     check(cmd, all(x in out for x in yes) and not any(x in out for x in no), out)
 check("no match", "Nothing you carry" in run(p, "inventory rune"))
 
+# --- command box: every suggestion must read back as valid, spans must rejoin ---
+def sug(p, text):
+    r = a._suggest(p, text)             # the unguarded version, so errors show
+    check(f"spans rejoin {text!r}", "".join(s[0] for s in r["spans"]) == text)
+    return r
+
+
+def kinds(r):
+    return [k for t, k in r["spans"] if t.strip()]
+
+
+p = player("grand_exchange", mithril_bar=40, bronze_bar=5)
+for text, want in (("ge sell mithril bar all", ["verb", "key", "ok", "num"]),
+                   ("ge sell all mithril bar", ["verb", "key", "num", "ok"]),
+                   ("ge sell mith", ["verb", "key", "part"]),
+                   ("ge sell mithril bar 99", ["verb", "key", "ok", "warn"]),
+                   ("ge sell gold bar", ["verb", "key", "bad"]),
+                   ("  Inv  BAR ", ["verb", "ok"]), ("xyzzy", ["bad"]),
+                   ("smith mithril dagger", ["warn", "ok"]), ("sme", ["part"])):
+    r = sug(p, text)
+    check(f"colors {text!r}", kinds(r) == want, str(r["spans"]))
+check("completion", sug(p, "ge sell mith")["ghost"] == "ril bar")
+check("preview", "13,200" in sug(p, "ge sell mithril bar all")["hint"])
+for room in a.ROOMS:
+    p.location = room
+    for verb in ("go", "chop", "mine", "fish", "talk", "fight", "smelt", "goto"):
+        for full, _label, _ok in a._suggest(p, verb + " ")["suggest"]:
+            if "bad" in kinds(a._suggest(p, full)):
+                check(f"suggestion {full!r} in {room}", False)
+
+
+def failed(p, cmd):
+    return json.loads(a.web_command(p, cmd))["failed"]
+
+
+for cmd, want in (("xyzzy", True), ("ge sell gold bar", True), ("smith x", True),
+                  ("ge sell bar", True), ("examine zzz", True), ("mine", True),
+                  ("inventory zzz", True), ("look", False), ("inventory bar", False),
+                  ("stats", False), ("ge sell bronze bar", False), ("", False),
+                  ("style melee", False), ("equip bronze sword", False),
+                  ("examine bronze bar", False), ("south", False)):
+    p = player("grand_exchange", mithril_bar=40, bronze_bar=5, bronze_sword=1)
+    check(f"failed({cmd!r}) is {want}", failed(p, cmd) is want)
+forest = next(k for k, r in a.ROOMS.items() if "tree" in r.get("trees", []))
+p = player(forest)
+check("an unlucky chop is not a failure",
+      not any(failed(p, "chop tree") for _ in range(30)))
+
 d = json.loads(a.web_lookup())
 check("every item listed", len(d["items"]) == len(a.ITEMS) - 1)
 placed = {m for r in a.ROOMS.values() for m in r.get("monsters") or []}

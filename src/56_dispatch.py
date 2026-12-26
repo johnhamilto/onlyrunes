@@ -436,6 +436,9 @@ BATCHABLE = {"chop", "cut", "mine", "fish", "cook", "smelt", "smith", "bury",
 BATCH_CAP = 28      # one inventory's worth, like a proper JalYt
 
 
+_ATTEMPT = [False]  # did the last command get as far as trying something?
+
+
 def _split_count(arg):
     """Split a trailing/leading count (or 'all') off a command argument."""
     parts = (arg or "").strip().lower().split()
@@ -471,6 +474,7 @@ def _run_batch(p, handler, arg, n):
             _regen_energy(p)        # (dispatch ticks once more at the end)
     if not done:
         return
+    _ATTEMPT[0] = True
     parts = []
     for item in sorted(set(p.inventory) | set(inv0)):
         d = p.inventory.get(item, 0) - inv0.get(item, 0)
@@ -487,6 +491,7 @@ def _run_batch(p, handler, arg, n):
 def dispatch(player, raw):
     """Execute a single command line. Returns False if the player quit."""
     raw = raw.strip()
+    _ATTEMPT[0] = False
     if getattr(player, "god", False):   # [dev] god mode pins hp to full
         player.hp = player.max_hp
     if not hasattr(player, "seen"):     # you always know where you stand
@@ -532,8 +537,8 @@ def dispatch(player, raw):
                 barg, n = _split_count(arg)
                 if n > 1:
                     _run_batch(player, handler, barg, n)
-                else:
-                    handler(player, barg)
+                elif handler(player, barg) is False:
+                    _ATTEMPT[0] = True          # tried, but out of luck
             else:
                 handler(player, arg)
         else:

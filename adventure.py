@@ -24,6 +24,7 @@ import json
 import math
 import os
 import random
+import re
 import sys
 import textwrap
 import time
@@ -3389,7 +3390,7 @@ def combat_action(p, raw):
     if verb in ("stats", "skills"):
         return cmd_stats(p, "")
     if verb in ("inventory", "inv", "i"):
-        return cmd_inventory(p, "")
+        return cmd_inventory(p, arg)
     if verb in ("equipment", "worn"):
         return cmd_equipment(p, "")
     if verb == "examine":
@@ -6976,6 +6977,9 @@ BATCHABLE = {"chop", "cut", "mine", "fish", "cook", "smelt", "smith", "bury",
 BATCH_CAP = 28      # one inventory's worth, like a proper JalYt
 
 
+_ATTEMPT = [False]  # did the last command get as far as trying something?
+
+
 def _split_count(arg):
     """Split a trailing/leading count (or 'all') off a command argument."""
     parts = (arg or "").strip().lower().split()
@@ -7011,6 +7015,7 @@ def _run_batch(p, handler, arg, n):
             _regen_energy(p)        # (dispatch ticks once more at the end)
     if not done:
         return
+    _ATTEMPT[0] = True
     parts = []
     for item in sorted(set(p.inventory) | set(inv0)):
         d = p.inventory.get(item, 0) - inv0.get(item, 0)
@@ -7027,6 +7032,7 @@ def _run_batch(p, handler, arg, n):
 def dispatch(player, raw):
     """Execute a single command line. Returns False if the player quit."""
     raw = raw.strip()
+    _ATTEMPT[0] = False
     if getattr(player, "god", False):   # [dev] god mode pins hp to full
         player.hp = player.max_hp
     if not hasattr(player, "seen"):     # you always know where you stand
@@ -7072,8 +7078,8 @@ def dispatch(player, raw):
                 barg, n = _split_count(arg)
                 if n > 1:
                     _run_batch(player, handler, barg, n)
-                else:
-                    handler(player, barg)
+                elif handler(player, barg) is False:
+                    _ATTEMPT[0] = True          # tried, but out of luck
             else:
                 handler(player, arg)
         else:
@@ -7355,12 +7361,18 @@ def web_resume(player):
 
 
 def web_command(player, line):
-    """Run one command; return JSON {text, alive, auto} for the browser."""
+    """Run one command; return JSON {text, alive, auto, failed} for the
+    browser. 'failed' tells the command box to keep what was typed."""
     buf = io.StringIO()
+    before, hp = _progress(player), player.hp
+    fighting = getattr(player, "combat", None) is not None
     with contextlib.redirect_stdout(buf):
         alive = dispatch(player, line)
+    failed = bool(alive) and _command_failed(
+        player, line, before, hp, fighting, _ATTEMPT[0], buf.getvalue())
     return json.dumps({"text": buf.getvalue(), "alive": alive,
-                       "auto": getattr(player, "auto", None) is not None})
+                       "auto": getattr(player, "auto", None) is not None,
+                       "failed": failed})
 
 
 def web_autostep(player):
@@ -16123,3 +16135,615 @@ def web_lookup():
     return json.dumps({"items": _lookup_items(places),
                        "monsters": _lookup_monsters(places),
                        "skills": _lookup_skills()})
+# ===========================================================================
+#  COMMAND BOX  (coloring, suggestions and a preview while you type)
+# ===========================================================================
+# web_suggest() reads the half-typed command and says what each part means.
+# A pool lists what can follow a verb: [(name, note, usable now), ...].
+
+_VERB_HELP = {
+    "look": "Describe where you are", "go": "Walk one step: go north",
+    "goto": "Walk to a place you know: goto bank",
+    "travel": "Go to a city", "stats": "Your skills",
+    "inventory": "What you carry. Add a word to filter: inventory bar",
+    "equipment": "What you wear", "equip": "Wear or wield an item",
+    "unequip": "Take off an item", "drop": "Drop an item",
+    "gear": "Wear your best kit for a style",
+    "style": "Set your combat style", "autocast": "Pick a combat spell",
+    "train": "Choose which melee skill gets the XP",
+    "fight": "Attack something here. Add a number or all to keep fighting",
+    "spec": "Use your weapon's special attack",
+    "eat": "Eat food", "drink": "Drink a potion", "pray": "Use a prayer",
+    "autoeat": "Eat automatically when badly hurt", "cast": "Cast a spell",
+    "chop": "Cut a tree", "mine": "Mine a rock", "fish": "Fish here",
+    "cook": "Cook raw food", "light": "Light a fire", "bury": "Bury bones",
+    "smelt": "Turn ore into bars", "smith": "Make metal items from bars",
+    "craft": "Make leather and jewellery", "cut": "Cut a gem or a tree",
+    "fletch": "Make a bow", "string": "String a bow", "spin": "Spin wool or flax",
+    "tan": "Tan hides", "clean": "Clean a herb", "brew": "Mix a potion",
+    "enchant": "Enchant a ring", "craftrune": "Turn essence into runes",
+    "bank": "See your bank", "deposit": "Put items in the bank",
+    "withdraw": "Take items from the bank", "shop": "See what the shop sells",
+    "buy": "Buy from the shop", "sell": "Sell to the shop at 40% of value",
+    "ge": "Trade at full value: ge buy or ge sell",
+    "talk": "Talk to someone here", "examine": "Details of an item or monster",
+    "quests": "Your quest journal", "goal": "What to do next",
+    "task": "Your slayer task", "slayerbuy": "Spend slayer points",
+    "pickpocket": "Pick a pocket", "steal": "Steal from a stall",
+    "plant": "Plant a seed", "harvest": "Harvest a patch",
+    "farm": "Check your patches", "saw": "Saw logs into planks",
+    "build": "Build furniture at home", "settrap": "Set a hunting trap",
+    "check": "Check your traps", "rest": "Recover in a city",
+    "map": "World map", "help": "All commands", "me": "Your character",
+    "bestiary": "What you have killed", "agility": "Run a lap",
+    "membership": "Unlock members content, free",
+}
+
+# commands that need something in the room: (test, what is missing)
+_VERB_PLACE = {
+    "smelt": (lambda p, r: r.get("furnace"), "furnace"),
+    "smith": (lambda p, r: r.get("anvil") or _house_perk(p, "workbench"),
+              "anvil"),
+    "deposit": (lambda p, r: r.get("bank"), "bank"),
+    "withdraw": (lambda p, r: r.get("bank"), "bank"),
+    "bank": (lambda p, r: r.get("bank"), "bank"),
+    "buy": (lambda p, r: r.get("shop"), "shop"),
+    "sell": (lambda p, r: r.get("shop"), "shop"),
+    "shop": (lambda p, r: r.get("shop"), "shop"),
+    "ge": (lambda p, r: r.get("ge"), "Grand Exchange"),
+    "tan": (lambda p, r: r.get("tanner"), "tanner"),
+    "agility": (lambda p, r: r.get("agility_course"), "agility course"),
+    "cook": (lambda p, r: r.get("range") or _house_perk(p, "kitchen range")
+             or ((getattr(p, "fire", None) or {}).get("room") == p.location),
+             "range or fire"),
+    "spin": (lambda p, r: r.get("spinning_wheel"), "spinning wheel"),
+    "plant": (lambda p, r: r.get("patches"), "farming patch"),
+    "harvest": (lambda p, r: r.get("patches"), "farming patch"),
+    "saw": (lambda p, r: p.location == "sawmill", "sawmill"),
+    "build": (lambda p, r: p.location == "your_house", "house of yours"),
+    "settrap": (lambda p, r: p.location == "feldip_hills", "hunting ground"),
+    "slayerbuy": (lambda p, r: p.location == "edgeville", "Vannaka"),
+    "worship": (lambda p, r: r.get("ectofuntus"), "Ectofuntus"),
+}
+
+_COMBAT_VERBS = ["attack", "spec", "eat", "drink", "pray", "flee", "style",
+                 "gear", "autocast", "examine", "inventory", "stats"]
+
+
+def _canonical_verb(verb):
+    """The first name a handler was registered under: 'inv' -> 'inventory'."""
+    if verb in ("chop", "cut", "fletch", "string"):   # same code, other pools
+        return verb
+    fn = HANDLERS.get(verb)
+    return next((v for v, f in HANDLERS.items() if f is fn), verb)
+
+
+def _recipe(p, skill, level, mats, xp):
+    """(note, usable) for something made from materials you carry."""
+    if p.lvl(skill) < level:
+        return f"Needs {skill} {level}", False
+    short = [f"{q - p.count(i):,} more {i}" for i, q in mats.items()
+             if p.count(i) < q]
+    if short:
+        return "Needs " + ", ".join(short), False
+    times = min(p.count(i) // q for i, q in mats.items())
+    uses = ", ".join(f"{q} {i}" for i, q in mats.items())
+    return (f"Uses {uses}. You can make {times:,}. "
+            f"{int(xp * XP_RATE):,} XP each", True)
+
+
+def _have(p, names, note=None):
+    return [(i, note(i) if note else f"You have {p.count(i):,}", True)
+            for i in sorted(names) if p.count(i)]
+
+
+def _spell_pool(p, combat_only):
+    out = []
+    for n, s in SPELLS.items():
+        if s.get("book", "standard") != getattr(p, "spellbook", "standard") \
+                or (combat_only and s["type"] != "combat"):
+            continue
+        ok = p.lvl("magic") >= s["lvl"]
+        runes = ", ".join(f"{q} {r}" for r, q in s["runes"].items())
+        out.append((n, runes if ok else f"Needs magic {s['lvl']}", ok))
+    return out
+
+
+def _monster_note(m):
+    d = MONSTERS[m]
+    weak = d.get("weakness") or d.get("weak")
+    return (f"Level {d.get('level', '?')}, {d['hp']} hitpoints, max hit "
+            f"{d['max_hit']}" + (f", weak to {weak}" if weak else ""))
+
+
+def _command_pool(p, verb):
+    """What can follow this verb, or None if it takes nothing."""
+    r = ROOMS[p.location]
+    inv = p.inventory
+    lv = p.lvl
+    if verb == "go":
+        return [(d, ROOMS[t]["name"], True) for d, t in r["exits"].items()
+                if t in ROOMS]
+    if verb == "goto":
+        seen = (getattr(p, "seen", None) or set()) | {p.location}
+        names = {ROOMS[k]["name"].lower() for k in seen if k in ROOMS}
+        return [(s, "The nearest one you know", True) for s in _GOTO_SERVICES] \
+            + [(n, "You have been there", True) for n in sorted(names)]
+    if verb == "travel":
+        out = []
+        for n in TRAVEL_NAMES:
+            to = ROOMS.get(TRAVEL_HUBS.get(n.lower()))
+            if not to:
+                continue
+            lock = to.get("qlock")
+            shut = "Needs membership" if to.get("members") and not p.members \
+                else "Locked by a quest" \
+                if lock and _q(p, lock[0]) not in lock[1] else ""
+            out.append((n.lower(), shut, not shut))
+        return out
+    if verb == "stats":
+        return [(s, f"Level {lv(s)}", True) for s in SKILLS]
+    if verb in ("inventory", "drop", "deposit"):
+        return _have(p, inv, lambda i: f"You have {p.count(i):,}, worth "
+                     f"{ITEMS.get(i, {}).get('value', 0) * p.count(i):,}")
+    if verb == "sell":
+        return _have(p, [i for i in inv if i != "coins"], lambda i:
+                     f"The shop pays {max(1, int(ITEMS.get(i, {}).get('value', 1) * 0.4)):,}"
+                     f" each. You have {p.count(i):,}")
+    if verb == "withdraw":
+        return [(i, f"{q:,} in the bank", True)
+                for i, q in sorted(p.bank.items()) if q > 0]
+    if verb == "buy":
+        stock = SHOPS.get(r.get("shop"), {})
+        return [(i, f"Costs {c:,}", p.coins >= c) for i, c in stock.items()]
+    if verb == "ge":
+        return [("buy", "ge buy <item> [n]", True),
+                ("sell", "ge sell <item> [n|all]", True)]
+    if verb == "ge buy":
+        return [(i, f"Costs {d['value']:,}", p.coins >= d["value"])
+                for i, d in sorted(ITEMS.items()) if i != "coins"]
+    if verb == "ge sell":
+        return _have(p, [i for i in inv if i != "coins" and i in ITEMS],
+                     lambda i: f"Sells for {ITEMS[i]['value']:,} each. "
+                     f"You have {p.count(i):,}")
+    if verb == "examine":
+        near = [m for m in _room_monsters(p) if m in MONSTERS]
+        return [(m, _monster_note(m), True) for m in near] + _have(p, inv) \
+            + [(i, f"Worth {d['value']:,}", True)
+               for i, d in sorted(ITEMS.items()) if i not in inv]
+    if verb == "equip":
+        out = []
+        for i in sorted(inv):
+            eq = ITEMS.get(i, {}).get("equip")
+            if eq:
+                need = [f"{n} {s}" for s, n in (eq.get("req") or {}).items()
+                        if lv(s) < n]
+                out.append((i, "Needs " + ", ".join(need) if need
+                            else f"Goes in your {eq['slot']} slot", not need))
+        return out
+    if verb == "unequip":
+        return [(s, i, True) for s, i in p.equipment.items() if i]
+    if verb == "eat":
+        full = p.hp >= p.max_hp
+        return [(i, "You are at full health" if full else
+                 f"Heals {ITEMS[i]['heal']}. You have {p.count(i):,}", not full)
+                for i in sorted(inv) if ITEMS.get(i, {}).get("heal")]
+    if verb == "drink":
+        return _have(p, [i for i in inv if ITEMS.get(i, {}).get("potion")])
+    if verb == "style":
+        return [(s, "", True) for s in ("melee", "ranged", "magic", "stab",
+                                        "slash", "crush")]
+    if verb == "gear":
+        return [(s, "", True) for s in ("melee", "ranged", "magic")]
+    if verb == "train":
+        return [(s, "", True) for s in ("attack", "strength", "defence",
+                                        "shared")]
+    if verb == "autoeat":
+        return [("on", "", True), ("off", "", True)]
+    if verb == "automap":
+        return [("off", "", True), ("compass", "", True), ("full", "", True)]
+    if verb == "pray":
+        altar = bool(r.get("prayer_altar"))
+        return [("recharge", "" if altar else "No altar here", altar)] + \
+            [(n, f"Prayer {v[0]}", lv("prayer") >= v[0])
+             for n, v in PRAYERS.items()]
+    if verb == "cast":
+        return _spell_pool(p, False)
+    if verb == "autocast":
+        return _spell_pool(p, True)
+    if verb == "fight":
+        return [(m, _monster_note(m), True) for m in _room_monsters(p)
+                if m in MONSTERS]
+    if verb == "talk":
+        npc = r.get("npc") or []
+        return [(NPC_NAMES[k].lower(), "", True)
+                for k in (npc if isinstance(npc, list) else [npc])
+                if k in NPC_NAMES]
+    if verb == "slayerbuy":
+        return [(n, f"{c} points: {d}", p.slayer_points >= c)
+                for n, (c, d) in SLAYER_REWARDS.items()]
+
+    def gather(rows, skill):
+        return [(n, f"{int(xp * XP_RATE):,} {skill} XP" if lv(skill) >= need
+                 else f"Needs {skill} {need}", lv(skill) >= need)
+                for n, need, xp in rows]
+    trees = [(t, TREES[t][1], TREES[t][2]) for t in r.get("trees", [])]
+    if verb == "chop":
+        return gather(trees, "woodcutting")
+    if verb == "cut":
+        return gather(trees, "woodcutting") + \
+            [(g, *_recipe(p, "crafting", need, {un: 1}, xp))
+             for un, (g, need, xp) in GEM_CUT.items()]
+    if verb == "mine":
+        return gather([(k, ROCKS[k][1], ROCKS[k][2])
+                       for k in r.get("rocks", [])], "mining")
+    if verb == "fish":
+        return gather([(f.replace("raw ", ""), need, xp)
+                       for t in r.get("fish_tools", [])
+                       for f, need, xp in FISH[t]], "fishing")
+    if verb == "pickpocket":
+        return gather([(t, *PICKPOCKET[t][:2]) for t in r.get("pickpocket", [])
+                       if t in PICKPOCKET], "thieving")
+    if verb == "steal":
+        return gather([(t, *STALLS[t][:2]) for t in r.get("stalls", [])
+                       if t in STALLS], "thieving")
+    if verb == "pick":
+        return [(i, "", True) for i in r.get("pick", [])]
+    if verb == "harvest":
+        out = []
+        for t in r.get("patches", []):
+            crop = getattr(p, "farm", {}).get(f"{p.location}:{t}")
+            ready = bool(crop) and _patch_state(p, crop)[0]
+            out.append((t, "Ready" if ready else "Still growing" if crop
+                        else "Nothing planted", ready))
+        return out
+    if verb == "cook":
+        return [(i, *_recipe(p, "cooking", RAW_TO_COOKED[i][2], {i: 1}, xp))
+                for i, xp in COOK_XP.items() if i in RAW_TO_COOKED]
+    if verb == "light":
+        return [(i, *_recipe(p, "firemaking", 1, {i: 1}, d["log_fm_xp"]))
+                for i, d in ITEMS.items() if "log_fm_xp" in d]
+    if verb in ("bury", "worship"):
+        return [(i, *_recipe(p, "prayer", 1, {i: 1}, d["bury"][1]
+                             * (2.5 if verb == "worship" else 1)))
+                for i, d in ITEMS.items() if "bury" in d]
+    if verb == "smelt":
+        return [(b, *_recipe(p, "smithing", need, ores, xp))
+                for b, (ores, need, xp) in SMELT.items()]
+    if verb == "smith":
+        return [(f"{m} {k}", *_recipe(p, "smithing", base + n,
+                                      {f"{m} bar": n}, n * (12 + base // 3)))
+                for m, base in SMITH_METAL_LVL.items()
+                for k, n in SMITH_BARS.items() if f"{m} {k}" in ITEMS]
+    if verb == "craft":
+        return [(n, *_recipe(p, "crafting", need, {mat: q}, xp))
+                for n, (mat, q, need, xp) in CRAFT_RECIPES.items()] + \
+            [(n, *_recipe(p, "crafting", need,
+                          {"gold bar": 1, **({gem: 1} if gem else {})}, xp))
+             for n, (gem, need, xp) in JEWELLERY.items() if r.get("furnace")]
+    if verb == "fletch":
+        return [(b, *_recipe(p, "fletching", need, {logs: 1}, xp))
+                for logs, bows in FLETCH_CUT.items() for b, need, xp in bows]
+    if verb == "string":
+        return [(b, *_recipe(p, "fletching", need, {un: 1, "bow string": 1}, xp))
+                for un, (b, need, xp) in FLETCH_STRING.items()]
+    if verb == "spin":
+        return _have(p, ["wool", "flax"])
+    if verb == "tan":
+        return _have(p, TAN_HIDES, lambda i: f"{TAN_HIDES[i][1]} coins each. "
+                     f"You have {p.count(i):,}")
+    if verb == "clean":
+        return [(g, *_recipe(p, "herblore", need, {g: 1}, xp))
+                for g, (_h, need, xp) in HERBS.items()]
+    if verb == "brew":
+        return [(n, *_recipe(p, "herblore", d["lvl"],
+                             {d["herb"]: 1, d["second"]: 1}, d["xp"]))
+                for n, d in POTIONS.items()]
+    if verb == "enchant":
+        return [(b, *_recipe(p, "magic", need, {b: 1, **runes}, xp))
+                for b, (_m, need, xp, runes) in ENCHANT.items()]
+    if verb == "plant":
+        return [(i, *_recipe(p, "farming", d[1], {i: 1}, d[2] // 2))
+                for i, d in SEEDS.items()]
+    if verb == "saw":
+        return _have(p, _SAW, lambda i: f"{_SAW[i][1]} coins each. "
+                     f"You have {p.count(i):,}")
+    if verb == "build":
+        return [(n, *_recipe(p, "construction", need, mats, xp))
+                for n, (need, mats, xp, _d) in FURNITURE.items()
+                if n not in p.house]
+    if verb == "settrap":
+        return [(n, *_recipe(p, "hunter", h[1], {h[0]: 1}, h[3]))
+                for n, h in HUNT.items()]
+    return None
+
+
+def _amounts_for(verb):
+    """(takes a number, takes 'all', amount may come first)"""
+    if verb in BATCHABLE:
+        return True, True, True
+    if verb == "ge sell":
+        return True, True, False
+    if verb in ("drop", "deposit", "withdraw", "fight"):
+        return True, True, False
+    return verb in ("ge buy", "buy", "sell"), False, False
+
+
+def _suggest(p, text):
+    spans, out = [], {"spans": [], "suggest": [], "hint": "", "ghost": ""}
+    low = text.lower()
+    lead = len(low) - len(low.lstrip())
+    body = low[lead:]
+    if not body:
+        return out
+
+    def finish(cands, base, hint, more="", ghost=True):
+        """cands: [(name, note, ok)]; base: the text they replace."""
+        out["spans"] = [[text[a:b], k] for a, b, k in spans if b > a]
+        out["hint"] = hint
+        out["suggest"] = [[base + n + more, n, bool(ok)]
+                          for n, _note, ok in cands[:8]]
+        first = out["suggest"][0][0] if out["suggest"] else ""
+        if ghost and not low[-1:].isspace() and first.startswith(low) \
+                and first.strip() != low.strip():
+            out["ghost"] = first[len(low):].rstrip()
+        return out
+
+    if lead:
+        spans.append((0, lead, ""))
+    fighting = getattr(p, "combat", None) is not None
+    exits = ROOMS[p.location]["exits"]
+    verb = body.split()[0]
+    vend = lead + len(verb)
+    if fighting:
+        known = verb in _COMBAT_VERBS or verb in HANDLERS
+        verbs = [(v, _VERB_HELP.get(v, ""), True) for v in _COMBAT_VERBS]
+    else:
+        known = verb in HANDLERS or verb in DIRECTIONS or verb in exits
+        first_names = [v for v in _VERB_HELP if v in HANDLERS]
+        others = sorted(set(HANDLERS) - _HIDDEN_VERBS - set(first_names)
+                        - {"?"})
+        verbs = [(e, "Go to " + ROOMS[t]["name"], True)
+                 for e, t in exits.items() if t in ROOMS] + \
+            [(v, _VERB_HELP[v], True) for v in first_names] + \
+            [(v, "", True) for v in others]
+    base_verb = _canonical_verb(verb)
+
+    # --- still typing the verb ---
+    if len(body) == len(verb):
+        hits = [v for v in verbs if v[0].startswith(verb) and v[0] != verb]
+        # an alias suggests its main name only once ('inv' -> inventory)
+        seen, short = set(), []
+        for v in hits:
+            key = v[0] if fighting else _canonical_verb(v[0])
+            if key not in seen:
+                seen.add(key)
+                short.append(v)
+        place = _VERB_PLACE.get(base_verb) if known else None
+        missing = place and not fighting \
+            and not place[0](p, ROOMS[p.location])
+        spans.append((lead, vend, "warn" if missing else "verb" if known
+                      else "part" if hits else "bad"))
+        if known:
+            if verb in exits and exits[verb] in ROOMS and not fighting:
+                hint = "Go to " + ROOMS[exits[verb]]["name"]
+            elif missing:
+                hint = f"No {place[1]} here"
+            else:
+                hint = _VERB_HELP.get(base_verb, "")
+        elif short:
+            hint = short[0][1] if len(short) == 1 else ""
+        else:
+            close = difflib.get_close_matches(
+                verb, [v[0] for v in verbs], 1, 0.65)
+            short = [v for v in verbs if v[0] in close][:1]
+            hint = "Not a command" + (f". Did you mean {close[0]}?"
+                                      if close else "")
+        if known and len(verb) > 1 and base_verb != "inventory" \
+                and verb not in DIRECTIONS and verb not in exits:
+            # a complete verb: show what can follow it
+            nexts = sorted(_command_pool(p, base_verb) or [],
+                           key=lambda c: not c[2])[:6]
+            finish(nexts, low.rstrip() + " ", hint, ghost=False)
+            out["suggest"] += [[low[:lead] + v[0], v[0], True]
+                               for v in short][:8 - len(nexts)]
+            return out
+        return finish(short, low[:lead], hint, ghost=not known)
+
+    # --- the rest of the command ---
+    place = _VERB_PLACE.get(base_verb)
+    missing = place and not fighting and not place[0](p, ROOMS[p.location])
+    spans.append((lead, vend, "warn" if missing else
+                  "verb" if known else "bad"))
+    if not known:
+        spans.append((vend, len(text), ""))
+        return finish([], "", "Not a command")
+    pos = vend
+    if base_verb == "ge":
+        rest = low[pos:]
+        word = rest.split()[0] if rest.split() else ""
+        start = pos + (len(rest) - len(rest.lstrip()))
+        if word in ("buy", "sell") and len(low) > start + len(word):
+            spans.append((pos, start, ""))
+            spans.append((start, start + len(word), "key"))
+            pos = start + len(word)
+            base_verb = "ge " + word
+        else:
+            hits = [c for c in _command_pool(p, "ge") if c[0].startswith(word)]
+            spans.append((pos, start, ""))
+            spans.append((start, len(text), "key" if word in ("buy", "sell")
+                          else "part" if hits else "bad"))
+            return finish([c for c in hits if c[0] != word],
+                          low[:start] if word else low[:pos] + " ",
+                          "No Grand Exchange here" if missing else
+                          "ge buy <item> [n]  or  ge sell <item> [n|all]", " ")
+
+    pool = _command_pool(p, base_verb)
+    if pool is None:
+        spans.append((pos, len(text), ""))
+        return finish([], "", _VERB_HELP.get(base_verb, ""))
+    number, everything, leading = _amounts_for(base_verb)
+
+    def amount(w):
+        return (number and w.isdigit()) or (everything and w == "all")
+    rest = low[pos:]
+    words = [(m.start() + pos, m.end() + pos)
+             for m in re.finditer(r"\S+", rest)]
+    qty, qspan = None, None
+    if words and amount(low[slice(*words[0])]) and (
+            leading or (base_verb == "ge sell"
+                        and low[slice(*words[0])] == "all")):
+        qspan = words.pop(0)
+    elif len(words) > 1 and amount(low[slice(*words[-1])]) \
+            and " ".join(low[slice(*w)] for w in words) not in \
+            {n for n, _x, _o in pool}:
+        qspan = words.pop()
+    if qspan:
+        qty = low[slice(*qspan)]
+    if words:
+        ostart, oend = words[0][0], words[-1][1]
+    else:
+        ostart = oend = len(low) if not qspan or qspan[1] < len(low) \
+            else qspan[1]
+    obj = " ".join(low[ostart:oend].split())
+    exact = next((c for c in pool if c[0] == obj), None)
+    if base_verb == "inventory":        # a filter: every word must match
+        hits = [c for c in pool if all(w in c[0] for w in obj.split())]
+        kind = "ok" if hits else "bad"
+        hint = (f"{len(hits)} matching item type" + "s" * (len(hits) != 1)
+                if hits else "Nothing you carry matches")
+        exact = None
+    else:
+        hits = [c for c in pool if obj in c[0]] if obj else list(pool)
+        kind = "ok" if exact and exact[2] else "warn" if exact \
+            else "part" if hits else "bad"
+        hint = ""
+    hits.sort(key=lambda c: (not c[2], not c[0].startswith(obj)))
+    cur = vend if base_verb[:3] != "ge " else pos
+    for a, b, k in sorted(([(ostart, oend, kind)] if obj else [])
+                          + ([(*qspan, "num")] if qspan else [])):
+        spans.append((cur, a, ""))
+        spans.append((a, b, k))
+        cur = b
+    spans.append((cur, len(text), ""))
+
+    one = exact or (hits[0] if obj and len(hits) == 1 else None)
+    if hint:
+        pass
+    elif one:
+        hint = one[1]
+        n = None
+        if qty and base_verb in ("ge buy", "ge sell", "buy", "sell"):
+            held = p.count(one[0])
+            n = held if qty == "all" else int(qty)
+            if base_verb == "buy":
+                each = SHOPS.get(ROOMS[p.location].get("shop"), {}).get(one[0], 0)
+            elif base_verb == "sell":
+                each = max(1, int(ITEMS.get(one[0], {}).get("value", 1) * 0.4))
+            else:
+                each = ITEMS[one[0]]["value"]
+            total = each * n
+            if base_verb in ("buy", "ge buy"):
+                hint = f"Costs {total:,}. You have {p.coins:,} coins"
+                short = total > p.coins
+            else:
+                hint = f"Sells {n:,} for {total:,}"
+                short = n > held
+                if short:
+                    hint = f"You only have {held:,}"
+            if short:
+                spans[:] = [(a, b, "warn" if k == "num" else k)
+                            for a, b, k in spans]
+        if not exact and hint:
+            hint = f"{one[0]}: {hint}"
+        if (everything and qty and base_verb in BATCHABLE
+                and (qty == "all" or int(qty) > BATCH_CAP)):
+            hint += f". Up to {BATCH_CAP} at a time"
+    elif not hits and obj in ITEMS and base_verb in (
+            "ge sell", "sell", "drop", "deposit", "equip", "eat", "drink"):
+        hint = f"You don't have any {obj}" if not p.count(obj) \
+            else f"You can't {base_verb} that"
+    elif not pool:
+        hint = "Nothing here for that"
+    elif not hits:
+        hint = "No match"
+    elif obj:
+        hint = f"{len(hits)} matches"
+    else:
+        hint = _VERB_HELP.get(base_verb.split()[0], "")
+    if missing:
+        hint = f"No {place[1]} here" + (f". {hint}" if hint else "")
+
+    if exact:                           # the name is complete: offer amounts
+        if qty or not number:
+            return finish([], "", hint)
+        opts = (["all"] if everything else []) + ["5", "10"]
+        if base_verb in ("ge buy", "buy"):
+            opts = ["5", "10", "100"]
+        return finish([(o, "", True) for o in opts],
+                      low[:oend].rstrip() + " ", hint, ghost=False)
+    before = low[:ostart] if obj else low.rstrip() + " "
+    if qspan and qspan[0] > ostart:     # keep an amount typed after the name
+        return finish(hits, before, hint, " " + qty, ghost=False)
+    return finish(hits, before, hint,
+                  ghost=bool(obj) and base_verb != "inventory")
+
+
+def web_suggest(player, text):
+    """JSON for the command box: {spans, suggest, hint, ghost}. spans always
+    join back to the exact text; suggest rows are [full command, label, usable]."""
+    try:
+        return json.dumps(_suggest(player, text))
+    except Exception:                   # typing must never break the game
+        return json.dumps({"spans": [[text, ""]], "suggest": [], "hint": "",
+                           "ghost": ""})
+
+
+# --- did that command work? ----------------------------------------------------
+# The box keeps your text when a command fails. Most handlers do not report
+# failure, so: a command that should do something and changed nothing failed.
+_READ_ONLY = {"look", "stats", "inventory", "equipment", "quests",
+              "achievements", "examine", "bestiary", "map", "automap", "rest",
+              "task", "save", "load", "tutorial", "feedback", "help", "stop",
+              "goal", "me", "farm", "kingdom", "membership", "talk", "search",
+              "check", "bank", "shop"}
+_SETTINGS = {"style", "autocast", "train", "gear", "autoeat"}
+_REFUSAL = re.compile(r"\s*(There's no |No such |No one by that name"
+                      r"|Nothing you carry matches|Examine what)")
+
+
+def _progress(p):
+    """What a successful command changes, without what time changes."""
+    d = serialize(p)
+    for k in ("actions", "hp", "run_energy", "spec_energy", "achievements",
+              "tips_seen", "seen"):
+        d.pop(k, None)
+    foe = getattr(p, "combat", None)
+    return json.dumps([d, foe is not None, getattr(p, "auto", None) is not None,
+                       getattr(p, "poison", 0)], sort_keys=True, default=str)
+
+
+def _command_failed(p, line, before, hp, fighting, attempted, text):
+    parts = line.split()
+    if not parts:
+        return False
+    verb = parts[0].lower()
+    if fighting:
+        if verb in ("eat", "pray", "drink"):
+            return _progress(p) == before and len(parts) > 1
+        return verb not in _COMBAT_VERBS and verb not in HANDLERS \
+            and not verb.isdigit() and verb not in ("a", "hit", "run", "escape")
+    if verb in ROOMS[p.location]["exits"] and _progress(p) != before:
+        return False
+    base = _canonical_verb(verb)
+    if verb in HANDLERS and base in _READ_ONLY:
+        lines = [x for x in strip_ansi(text).split("\n")
+                 if x.strip() and "===" not in x][:3]
+        return any(_REFUSAL.match(x) for x in lines)
+    if attempted or p.hp < hp or _progress(p) != before \
+            or "You equip the " in strip_ansi(text):    # already worn
+        return False
+    if base in _SETTINGS and len(parts) > 1:    # already set that way
+        return " ".join(parts[1:]).lower() not in \
+            {n for n, _note, ok in _command_pool(p, base) if ok}
+    return True

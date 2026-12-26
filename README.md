@@ -3,7 +3,8 @@
 > **Unofficial fork** of [OnlyRunes/onlyrunes](https://github.com/OnlyRunes/onlyrunes).
 > It adds a touch layout, a Look Up panel (items, monsters, skill training), and
 > batch smithing (`smith bronze dagger all`), `ge sell <item> all`,
-> and inventory filters (`inventory bar`).
+> inventory filters (`inventory bar`), and a command box with coloring, suggestions
+> and a preview.
 > Play it at https://johnhamilto.github.io/onlyrunes/. GitHub Pages serves the top
 > folder of `main`, so run `./build_site.sh` before pushing.
 

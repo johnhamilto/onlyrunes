@@ -226,12 +226,18 @@ def web_resume(player):
 
 
 def web_command(player, line):
-    """Run one command; return JSON {text, alive, auto} for the browser."""
+    """Run one command; return JSON {text, alive, auto, failed} for the
+    browser. 'failed' tells the command box to keep what was typed."""
     buf = io.StringIO()
+    before, hp = _progress(player), player.hp
+    fighting = getattr(player, "combat", None) is not None
     with contextlib.redirect_stdout(buf):
         alive = dispatch(player, line)
+    failed = bool(alive) and _command_failed(
+        player, line, before, hp, fighting, _ATTEMPT[0], buf.getvalue())
     return json.dumps({"text": buf.getvalue(), "alive": alive,
-                       "auto": getattr(player, "auto", None) is not None})
+                       "auto": getattr(player, "auto", None) is not None,
+                       "failed": failed})
 
 
 def web_autostep(player):

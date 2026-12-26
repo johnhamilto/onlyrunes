@@ -710,7 +710,7 @@ def combat_action(p, raw):
     if verb in ("stats", "skills"):
         return cmd_stats(p, "")
     if verb in ("inventory", "inv", "i"):
-        return cmd_inventory(p, "")
+        return cmd_inventory(p, arg)
     if verb in ("equipment", "worn"):
         return cmd_equipment(p, "")
     if verb == "examine":
