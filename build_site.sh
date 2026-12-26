@@ -15,6 +15,10 @@ else
 fi
 cp adventure.py site/adventure.py
 echo "Copied adventure.py -> site/adventure.py"
+# GitHub Pages serves this fork from the top folder of main, so the page is
+# copied there too. Edit site/index.html, not the top-level copy.
+cp site/index.html site/favicon.png site/favicon-32.png .
+echo "Copied the page to the top folder for GitHub Pages"
 echo "Deployable folder is ready: ./site"
 echo
 echo "Preview locally:   (cd site && python3 -m http.server 8000)  then open http://localhost:8000"

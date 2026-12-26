@@ -1210,6 +1210,7 @@ def cmd_smith(p, arg):
     p.add(result)
     say(f"You hammer out a {result}.")
     p.gain_xp("smithing", nbars * (12 + base_lvl // 3))
+    return True
 
 
 def cmd_spin(p, arg):

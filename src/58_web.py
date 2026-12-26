@@ -322,6 +322,34 @@ def web_panel(player):
     })
 
 
+def _smithing_actions(player, r):
+    """Buttons for the bars you can smelt and the items you can smith now,
+    highest level first."""
+    lvl = player.lvl("smithing")
+    out = []
+
+    def add(name, times, cmd):
+        out.append({"name": f"{name} ×{times}", "kind": "service", "actions": [
+            {"label": cmd.split()[0].capitalize(), "cmd": cmd},
+            {"label": "All", "cmd": cmd + " all"}]})
+
+    if r.get("furnace"):
+        for bar, (ores, req, _xp) in sorted(SMELT.items(),
+                                            key=lambda b: -b[1][1]):
+            times = min(player.count(o) // q for o, q in ores.items())
+            if lvl >= req and times:
+                add(bar, times, f"smelt {bar}")
+    if (r.get("anvil") or _house_perk(player, "workbench")) \
+            and player.find_tool("hammer"):
+        for metal, base in sorted(SMITH_METAL_LVL.items(), key=lambda m: -m[1]):
+            for kind, nbars in sorted(SMITH_BARS.items(), key=lambda b: -b[1]):
+                item = f"{metal} {kind}"
+                times = player.count(f"{metal} bar") // nbars
+                if item in ITEMS and times and lvl >= base + nbars:
+                    add(item, times, f"smith {item}")
+    return out
+
+
 def web_room_actions(player):
     """Interactable entities in the current room, for clickable UI chips."""
     # in interactive combat, show the combat moves instead of room entities
@@ -435,11 +463,17 @@ def web_room_actions(player):
         out.append({"name": name, "kind": "gather",
                     "actions": [{"label": lbl, "cmd": cmd} for lbl, cmd in acts]})
     # services
+    smithing = _smithing_actions(player, r)
+    out[0:0] = smithing             # shown first, so they are not paged away
     svc = [("bank", "Bank", "bank"), ("shop", "Shop", "shop"),
            ("ge", "Grand Exchange", "ge"), ("range", "Cook", "cook"),
            ("furnace", "Smelt", "smelt"), ("anvil", "Smith", "smith"),
            ("spinning_wheel", "Spin", "spin"), ("tanner", "Tan", "tan")]
     for flag, label, cmd in svc:
+        if smithing and cmd in ("smelt", "smith") \
+                and any(a["actions"][0]["cmd"].startswith(cmd + " ")
+                        for a in smithing):
+            continue
         if r.get(flag):
             out.append({"name": label, "kind": "service",
                         "actions": [{"label": label, "cmd": cmd}]})

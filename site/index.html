@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="build" content="2026-06-29-onboarding">
-<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
-<link rel="icon" type="image/png" sizes="192x192" href="/favicon.png">
-<link rel="apple-touch-icon" href="/favicon.png">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>OnlyRunes — a text adventure in Gielinor</title>
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="favicon.png">
+<link rel="apple-touch-icon" href="favicon.png">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>OnlyRunes (unofficial fork)</title>
 <meta name="description" content="OnlyRunes: a browser text adventure inspired by Old School RuneScape. Train skills, fight monsters, complete quests, unlock members content.">
 <link rel="preload" as="font" type="font/woff2" crossorigin href="https://cdn.jsdelivr.net/gh/cormullion/juliamono@master/webfonts/JuliaMono-Regular.woff2">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/xterm@5.3.0/css/xterm.min.css">
@@ -164,6 +164,91 @@
     #sendBtn { padding: 0 18px; min-height: 44px; }
     footer { font-size: 11px; padding: 12px 10px 22px; }
   }
+
+  /* ---- touch / small-screen layout: the terminal is the only scroller ---- */
+  #menuBtn, #moreBtn { display: none; }
+  html.touch, html.touch body { height: 100%; overflow: hidden; overscroll-behavior: none; }
+  html.touch body { position: fixed; left: 0; right: 0; top: var(--vtop, 0px);
+    height: var(--vh, 100dvh); min-height: 0;
+    padding: env(safe-area-inset-top) env(safe-area-inset-right)
+             env(safe-area-inset-bottom) env(safe-area-inset-left); }
+  html.touch header, html.touch .hint, html.touch footer, html.touch #sidepanel { display: none; }
+  html.touch #frame { flex: 1; min-height: 0; align-items: stretch; }
+  html.touch #shell { padding: 6px 8px; min-height: 0; max-width: none; }
+  html.touch #statusbar { gap: 4px 12px; font-size: 12px; padding: 5px 9px;
+    margin-bottom: 6px; flex: none; }
+  html.touch .meter { width: 48px; }
+  html.touch #terminal { flex: 1 1 0; height: auto; min-height: 0;
+    padding: 0; }
+  html.touch #terminal .xterm { height: 100%; padding: 6px 0 4px 8px; }
+  /* xterm rebuilds its rows while scrolling; if a swipe starts on a row, that
+     removes the touch target and the swipe dies. Target the stable parent. */
+  html.touch #terminal .xterm-rows { pointer-events: none; }
+  html.touch #terminal { touch-action: none; }
+  html.touch #actions, html.touch #navbar, html.touch #quickbar,
+  html.touch #inputbar { flex: none; margin: 6px 0 0; }
+  html.touch #actions, html.touch #navbar, html.touch #quickbar, html.touch #sendBtn,
+  html.touch #menuBtn { touch-action: none; user-select: none; -webkit-user-select: none;
+    -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
+  html.touch #actions { order: 1; } html.touch #quickbar { order: 2; }
+  html.touch #navbar { order: 3; } html.touch #inputbar { order: 4; }
+  html.touch .panel-title { display: none; }
+  html.touch .chips { gap: 6px; }
+  html.touch .chip { padding: 3px 4px; }
+  html.touch .btn, html.touch .navbtn, html.touch .chip .act { min-height: 44px;
+    min-width: 44px; padding: 6px 12px; font-size: 14px; }
+  html.touch #actions.combat { padding: 6px; }
+  /* compass row: four equal columns directly above the input, never moves */
+  html.touch #navbar { gap: 6px; }
+  html.touch .navbtn.dir { flex: 1 0 calc(25% - 6px); padding: 6px 2px; }
+  html.touch #navbar .navlbl { display: none; }
+  html.touch .navbtn { flex: 1 1 auto; }
+  html.touch .navbtn.off { opacity: .25; }
+  html.touch #quickbar { display: none; }
+  html.touch.menu #quickbar { display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(92px, 1fr)); }
+  html.touch.menu #actions { display: none; }
+  html.touch #menuBtn { display: block; }
+  html.touch #cmdInput { padding: 8px 10px; }
+  html.touch #sendBtn { min-height: 44px; }
+  html.touch .held { filter: brightness(1.7); }
+  /* Look Up panel */
+  #lookup { display: none; }
+  html.lookup #lookup { display: flex; flex-direction: column; position: fixed; left: 0; right: 0;
+    top: var(--vtop, 0px); height: var(--vh, 100dvh); z-index: 50; background: #0e1014; color: #e6ebf2;
+    font: 15px/1.4 Inter, system-ui, sans-serif; }
+  #lookup .top { flex: none; padding: 8px; display: grid; gap: 8px;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); border-bottom: 1px solid #2a2f3a; }
+  #lookup input, #lookup .tabs { grid-column: 1 / -1; min-width: 0; }
+  #lookup .tabs { display: flex; gap: 6px; }
+  #lookup .tabs button { padding: 0 10px; }
+  #lookup .tabs [aria-pressed="true"] { background: #2b5fa8; border-color: #2b5fa8; }
+  #lookup .tabs .close { margin-left: auto; }
+  #lookup .way { align-items: flex-start; }
+  #lookup .row.way small { display: block; margin: 0; }
+  #lookup .way i { text-align: right; white-space: nowrap; }
+  #lookup .way em { display: block; font-style: normal; font-size: 13px; color: #56e04f; }
+  #lookup .locked { opacity: .5; }
+  #lookup input, #lookup select, #lookup button { min-height: 44px; font: inherit; font-size: 16px;
+    color: inherit; background: #1a1e27; border: 1px solid #2a2f3a; border-radius: 9px; padding: 0 12px; }
+  #lookup .top select { width: 100%; }
+  #lookup .coins { text-align: right; order: 1; color: #ffce42; font-variant-numeric: tabular-nums; }
+  #lookup .say { font-size: 13px; color: #aeb6c4; }
+  #lookup .list { flex: 1; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain; touch-action: pan-y; padding: 0 8px 24px; }
+  #lookup .row { display: flex; width: 100%; min-height: 48px; align-items: center; gap: 10px;
+    background: none; border: 0; border-bottom: 1px solid #1d212b; border-radius: 0;
+    padding: 6px 4px; text-align: left; }
+  #lookup .row b { flex: 1; min-width: 0; font-weight: 500; }
+  #lookup .row small { color: #aeb6c4; font-weight: 400; margin-left: 8px; }
+  #lookup .row i { font-style: normal; color: #ffce42; font-variant-numeric: tabular-nums; }
+  #lookup .more { padding: 8px 4px 14px; border-bottom: 1px solid #1d212b; color: #c8cdd6; }
+  #lookup .more p { margin: 0 0 4px; font-size: 14px; }
+  #lookup .trade { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+  #lookup button:disabled { opacity: .35; }
+  @media (min-width: 900px) { html.lookup #lookup .top, html.lookup #lookup .list { width: 860px; max-width: 100%; margin-inline: auto; } }
+  /* keyboard open: give the room to the terminal */
+  html.touch.kb #actions, html.touch.kb #navbar, html.touch.kb #quickbar { display: none; }
 </style>
 </head>
 <body>
@@ -188,6 +273,7 @@
     </div>
     <div id="terminal" aria-label="Game terminal"></div>
     <div id="inputbar">
+      <button id="menuBtn" class="btn" aria-label="Menu">☰</button>
       <input id="cmdInput" type="text" placeholder="Type a command, e.g. look"
              autocomplete="off" autocorrect="off" autocapitalize="off"
              spellcheck="false" enterkeyhint="send" aria-label="Command input">
@@ -210,7 +296,9 @@
   <footer>
     OnlyRunes is a fan-made tribute and parody. It is <b>not</b> affiliated with,
     endorsed by, or connected to Jagex Ltd. or RuneScape. "RuneScape" is a
-    trademark of Jagex. All original code &amp; world here are our own.
+    trademark of Jagex. This is an unofficial fork of
+    <a href="https://github.com/OnlyRunes/onlyrunes">OnlyRunes</a> with a touch layout
+    and other changes (<a href="https://github.com/johnhamilto/onlyrunes">source</a>).
   </footer>
 
   <script src="https://cdn.jsdelivr.net/npm/xterm@5.3.0/lib/xterm.js"></script>
@@ -234,9 +322,16 @@
       await Promise.all([document.fonts.load('14px JuliaMono'),
                          document.fonts.load('12px JuliaMono')]);
     } catch (e) {}
+    // touch layout: any coarse-pointer device (incl. unfolded phones and tablets,
+    // which are wider than the 640px breakpoint) plus narrow windows
+    const root = document.documentElement;
+    const touchMq = window.matchMedia("(pointer: coarse), (max-width: 640px)");
+    const isTouch = () => root.classList.contains("touch");
+    const setTouch = () => root.classList.toggle("touch", touchMq.matches);
+    setTouch();
     const term = new Terminal({
       fontFamily: "'JuliaMono', ui-monospace, Menlo, Consolas, monospace",
-      fontSize: isMobile ? 12 : 14, convertEol: false,
+      fontSize: isMobile || isTouch() ? (window.innerWidth < 430 ? 11 : 12) : 14, convertEol: false,
       disableStdin: true,        // read-only: input comes from the box + buttons
       cursorBlink: false, cursorStyle: "bar", cursorInactiveStyle: "none",
       theme: {
@@ -252,13 +347,107 @@
     term.loadAddon(fit);
     term.open(document.getElementById("terminal"));
     fit.fit();
-    const refit = () => { try { fit.fit(); } catch (e) {} };
+    // Keep the newest output in view unless the player has scrolled up to read.
+    let follow = true;
+    const toEnd = () => term.write("", () => { if (follow) term.scrollToBottom(); });
+    const refit = () => { try { fit.fit(); if (isTouch()) toEnd(); } catch (e) {} };
+    // follow the visual viewport so the on-screen keyboard shrinks the layout
+    // instead of covering it
+    let fullH = 0, fullW = 0;
+    const syncViewport = () => {
+      const vv = window.visualViewport;
+      if (!vv || vv.scale > 1.01) return;
+      if (vv.width !== fullW) { fullW = vv.width; fullH = 0; }
+      fullH = Math.max(fullH, vv.height);
+      root.style.setProperty("--vh", vv.height + "px");
+      root.style.setProperty("--vtop", vv.offsetTop + "px");
+      root.classList.toggle("kb", document.activeElement === document.getElementById("cmdInput")
+        && vv.height < fullH - 120);
+    };
+    if (window.visualViewport) {
+      window.visualViewport.addEventListener("resize", syncViewport);
+      window.visualViewport.addEventListener("scroll", syncViewport);
+    }
+    syncViewport();
+    touchMq.addEventListener("change", () => { setTouch(); refit(); });
+    if (window.ResizeObserver)
+      new ResizeObserver(() => { if (isTouch()) refit(); })
+        .observe(document.getElementById("terminal"));
+    if (isTouch() && term.textarea) term.textarea.disabled = true;  // no keyboard on tap
+    // xterm drags 1:1 with the finger but has no momentum; add it
+    (() => {
+      const el = document.getElementById("terminal");
+      let y = 0, t = 0, v = 0, raf = 0;
+      const atEnd = () => { const b = term.buffer.active; return b.viewportY >= b.baseY; };
+      const settle = () => setTimeout(() => { follow = atEnd(); }, 50);
+      // a resize makes xterm emit a late scroll event that pulls the view back
+      el.querySelector(".xterm-viewport").addEventListener("scroll", () => {
+        if (isTouch() && follow) requestAnimationFrame(() => { if (follow && !atEnd()) term.scrollToBottom(); });
+      });
+      el.addEventListener("wheel", () => { follow = false; settle(); }, { passive: true });
+      el.addEventListener("touchstart", (e) => {
+        if (isTouch()) {
+          // no mouse events from this touch, or xterm selects text while scrolling
+          if (e.cancelable) e.preventDefault();
+          document.getElementById("cmdInput").blur();
+        }
+        cancelAnimationFrame(raf); v = 0; y = e.touches[0].clientY; t = e.timeStamp;
+      }, { passive: false, capture: true });
+      el.addEventListener("touchmove", (e) => {
+        const ny = e.touches[0].clientY, dt = Math.max(1, e.timeStamp - t);
+        follow = false;
+        v = 0.6 * v + 0.4 * (y - ny) / dt; y = ny; t = e.timeStamp;
+      }, { passive: true, capture: true });
+      el.addEventListener("touchend", (e) => {
+        if (e.timeStamp - t > 60 || !v) { settle(); return; }
+        const vp = el.querySelector(".xterm-viewport"); let last = performance.now(), pos = vp.scrollTop;
+        const glide = (now) => {
+          pos += v * (now - last); v *= Math.exp(-(now - last) / 325); last = now;
+          vp.scrollTop = pos;
+          if (Math.abs(v) > 0.02) raf = requestAnimationFrame(glide); else settle();
+        };
+        raf = requestAnimationFrame(glide);
+      }, { passive: true, capture: true });
+    })();
     window.addEventListener("resize", refit);
     window.addEventListener("orientationchange", () => setTimeout(refit, 300));
     if (window.visualViewport) window.visualViewport.addEventListener("resize", refit);
     // terminal is output-only; focus the command box instead (desktop)
 
-    const w = (s) => term.write(String(s).replace(/\n/g, "\r\n"));
+    // The engine formats for 78 columns. Break longer lines at spaces and trim
+    // rules, instead of letting the terminal split words.
+    const ANSI = /\x1b\[[0-9;]*m/g;
+    const wrapLine = (line) => {
+      const cols = term.cols, raw = line.replace(ANSI, "");
+      if (raw.length <= cols && !(cols < 78 && / {13}/.test(raw))) return line;
+      line = line.replace(/ +((?:\x1b\[[0-9;]*m)*)$/, "$1");
+      const plain = raw.trimEnd();
+      const centred = / $/.test(raw) && /^ {13}/.test(raw);
+      if (centred && plain.trim().length <= cols)
+        return " ".repeat((cols - plain.trim().length) >> 1)
+          + line.replace(/^((?:\x1b\[[0-9;]*m)*) +/, "$1");
+      if (plain.length <= cols) return line;
+      if (/^\s*([=\-─═_])\1+\s*$/.test(plain)) {
+        let n = 0;
+        return line.replace(/\x1b\[[0-9;]*m|[^]/g, (c) => c.length > 1 ? c : n++ < cols ? c : "");
+      }
+      const lead = plain.match(/^ */)[0].length;
+      const pad = " ".repeat(Math.min(lead, 6));
+      let out = "", col = 0;
+      for (const tok of line.match(/(?:\x1b\[[0-9;]*m)+|[^\S\x1b]+|[^\s\x1b]+/g) || []) {
+        if (tok[0] === "\x1b") { out += tok; continue; }
+        if (col + tok.length > cols && col > pad.length) {
+          out += "\n" + pad; col = pad.length;
+          if (!tok.trim()) continue;
+        }
+        out += tok; col += tok.length;
+      }
+      return out;
+    };
+    // rejoin prose the engine broke at 78 columns when the screen is narrower
+    const unfill = (s) => term.cols >= 78 ? s
+      : s.replace(/^([^\s\x1b][^\n\x1b]{54,})\n(?=[a-z('"])/gm, "$1 ");
+    const w = (s) => term.write(unfill(String(s)).split("\n").map(wrapLine).join("\n").replace(/\n/g, "\r\n"));
 
     let mode = "loading", player = null, buffer = "", mod = null, animating = false;
     let cmdList = [], cmdHistory = [], histPos = -1, histDraft = "", inCombat = false;
@@ -320,7 +509,7 @@
       pump(text);
     };
 
-    w("\x1b[90mLoading the realm... (downloading Python, ~3-6s)\x1b[0m\r\n");
+    w("\x1b[90mUnofficial fork of OnlyRunes. Loading the realm...\x1b[0m\r\n");
 
     let pyodide;
     try {
@@ -359,10 +548,11 @@
 
     const runCommand = (cmd) => {
       if (mode !== "play" || animating) return;
+      follow = true;
       term.write(cmd + "\r\n");
       handleLine(cmd);
       refreshUI();
-      if (!isMobile) { const ci = document.getElementById("cmdInput"); if (ci) ci.focus(); }
+      if (!isMobile && !isTouch() && !lookup.isOpen()) { const ci = document.getElementById("cmdInput"); if (ci) ci.focus(); }
     };
 
     const setMeter = (id, cur, max, base) => {
@@ -414,7 +604,7 @@
       const box = document.getElementById("actions");
       const inCombat = list && list.length && /^fighting /.test(list[0].name || "");
       box.className = inCombat ? "combat" : "";
-      if (!list || !list.length) { box.innerHTML = ""; return; }
+      if (!list || !list.length) { box.innerHTML = ""; box.dataset.html = ""; return; }
       const title = inCombat ? "In combat — choose your move" : "Things you can do here";
       let html = '<p class="panel-title">' + title + '</p><div class="chips">';
       for (const e of list) {
@@ -429,29 +619,278 @@
         }
         html += '</span>';
       }
-      box.innerHTML = html + '</div>';
-      box.querySelectorAll(".act").forEach(b =>
-        b.addEventListener("click", () => runCommand(b.getAttribute("data-cmd"))));
+      html += '</div>';
+      if (box.dataset.html !== html || !box.firstChild) {
+        box.innerHTML = html; box.dataset.html = html; actPage = 0;
+      }
+      pageActions();
     };
+
+    // Rooms with many actions get a "More" button, not a second scroll area.
+    let actPage = 0;
+    const pageActions = () => {
+      const box = document.getElementById("actions");
+      const chips = [...box.querySelectorAll(".chip")];
+      const old = document.getElementById("moreBtn"); if (old) old.remove();
+      chips.forEach(c => c.style.display = "");
+      if (!isTouch() || !chips.length || !box.offsetHeight) return;
+      const cap = Math.max(110, Math.min(230, fullH * 0.27));
+      if (box.offsetHeight <= cap) return;
+      const more = document.createElement("button");
+      more.id = "moreBtn"; more.className = "btn"; more.style.display = "block";
+      more.textContent = "More…"; more.dataset.ui = "more";
+      box.querySelector(".chips").appendChild(more);
+      const pages = []; let i = 0;
+      while (i < chips.length) {
+        chips.forEach(c => c.style.display = "none");
+        const pg = [];
+        while (i < chips.length) {
+          chips[i].style.display = "";
+          if (box.offsetHeight > cap && pg.length) { chips[i].style.display = "none"; break; }
+          pg.push(chips[i++]);
+        }
+        pages.push(pg);
+      }
+      actPage %= pages.length;
+      chips.forEach(c => c.style.display = pages[actPage].includes(c) ? "" : "none");
+      more.textContent = "More " + (actPage + 1) + "/" + pages.length;
+    };
+
+    // ---- Look Up panel: items and prices, monsters, how to train each skill ----
+    // The data comes from the running game (web_lookup in src/97_lookup.py).
+    const lookup = (() => {
+      let DATA = null;
+      const CATS = { "": "All items", own: "Carrying", w: "Weapons and ammo", a: "Armour", f: "Food and potions",
+        r: "Runes", t: "Tools", s: "Seeds", m: "Materials and other" };
+      const FOES = { "": "All monsters", t: "Turael's tasks", v: "Vannaka's tasks", d: "Duradel's tasks", b: "Bosses" };
+      const panel = document.createElement("div"); panel.id = "lookup";
+      const options = (o) => Object.entries(o).map(([v, l]) => `<option value="${v}">${l}</option>`).join("");
+      panel.innerHTML = `<div class="top"><div class="tabs">${["Items", "Monsters", "Skills"].map((n) =>
+          `<button data-tab="${n}">${n}</button>`).join("")}<button class="close">Close</button></div>
+        <input type="search" placeholder="Search items" aria-label="Search items" autocapitalize="off"
+          autocorrect="off" autocomplete="off" spellcheck="false">
+        <select class="cat" aria-label="Category"></select>
+        <select class="sort" aria-label="Sort"></select>
+        <span class="coins"></span><span class="say" role="status"></span></div><div class="list"></div>`;
+      document.body.append(panel);
+      const el = (s) => panel.querySelector(s);
+      const esc = (s) => String(s).replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
+      const num = (n) => n.toLocaleString("en-US");
+      const save = () => player ? JSON.parse(mod.player_to_json(player)) : {};
+      const pack = () => save().inventory || {};
+      const atGE = () => mode === "play"
+        && document.getElementById("st-loc").textContent.trim() === "Grand Exchange";
+      let openItem = "";
+      const details = ([name, price, , , info], have, coins) => {
+        const lines = (info ? info.split("|") : []).map((l) => `<p>${esc(l)}</p>`).join("");
+        const shop = `<p>Shops pay ${num(Math.max(1, Math.floor(price * 0.4)))}</p>`;
+        const buy = [1, 10, 100].map((n) =>
+          `<button data-t="buy" data-n="${n}"${coins < price * n ? " disabled" : ""}>Buy ${n}</button>`);
+        const sell = [`<button data-t="sell" data-n="1"${have ? "" : " disabled"}>Sell 1</button>`,
+          `<button data-t="sell" data-n="${have}"${have ? "" : " disabled"}>Sell all</button>`];
+        return `<div class="more">${lines}${shop}` + (atGE()
+          ? `<div class="trade">${buy.join("")}${sell.join("")}</div></div>`
+          : "<p>Trade this at the Grand Exchange.</p></div>");
+      };
+      let tab = "Items";
+      const chosen = { Items: "", Monsters: "", Skills: "slayer" };
+      const title = (s) => s[0].toUpperCase() + s.slice(1);
+      const setTab = (name) => {
+        tab = name; openItem = "";
+        panel.querySelectorAll("[data-tab]").forEach((b) => b.setAttribute("aria-pressed", b.dataset.tab === tab));
+        el(".cat").innerHTML = options(tab === "Items" ? CATS : tab === "Monsters" ? FOES
+          : Object.fromEntries(Object.keys(DATA.skills).sort().map((k) => [k, title(k)])));
+        el(".cat").value = chosen[tab];
+        el(".sort").innerHTML = options(tab === "Items"
+          ? { name: "Name", low: "Price: low first", high: "Price: high first" }
+          : tab === "Monsters" ? { low: "Level: low first", high: "Level: high first", name: "Name" }
+          : { low: "Level: low first", high: "Best XP first" });
+        el("input").value = "";
+        el("input").placeholder = tab === "Items" ? "Search items" : tab === "Monsters" ? "Search name, place or drop" : "Search this skill";
+        draw();
+        note(tab === "Items" ? (atGE() ? "Tap an item to buy or sell. Both use the price shown."
+            : `${DATA.items.length} items. Prices are Grand Exchange prices.`)
+          : tab === "Monsters" ? `${DATA.monsters.length} monsters. Quest and arena fights are left out.`
+          : "XP is for one successful action.");
+      };
+      const words = () => el("input").value.toLowerCase().split(/\s+/).filter(Boolean);
+      const row = (key, name, small, right, open, extra) =>
+        `<button class="row" data-item="${esc(key)}" aria-expanded="${open}"><b>${esc(name)}<small>${esc(small)}</small></b>`
+        + `<i>${esc(right)}</i></button>` + (open ? extra() : "");
+      const para = (info) => info ? info.split("|").map((l) => `<p>${esc(l)}</p>`).join("") : "";
+      const drawFoes = () => {
+        const cat = el(".cat").value, sort = el(".sort").value, w = words();
+        const hits = DATA.monsters.filter((x) => (!cat || x[2].includes(cat))
+          && w.every((q) => (x[0] + " " + x[4]).toLowerCase().includes(q)));
+        if (sort === "high") hits.reverse();
+        if (sort === "name") hits.sort((a, b) => a[0] < b[0] ? -1 : 1);
+        return hits.map((x) => row(x[0], x[0], [x[2].includes("b") ? "boss" : "", x[3] ? "members" : ""].filter(Boolean).join(", "),
+          "Lvl " + x[1], x[0] === openItem, () => `<div class="more">${para(x[4])}</div>`)).join("");
+      };
+      // same level curve as the game
+      const levelOf = (xp) => {
+        let sum = 0, l = 1;
+        while (l < 99) { sum += Math.floor(l + 300 * 2 ** (l / 7)); if (Math.floor(sum / 4) > xp) break; l++; }
+        return l;
+      };
+      const drawSkill = () => {
+        const skill = el(".cat").value, [notes, all] = DATA.skills[skill], w = words(), xp = save().skills || {};
+        const mine = skill.split(", ").map((k) => [k, levelOf(xp[k] || 0)]), level = mine[0][1];
+        const can = all.filter((x) => x[0] <= level);
+        const best = can.length ? Math.max(...can.map((x) => x[2])) : 0;
+        const hits = all.filter((x) => w.every((q) => x.join(" ").toLowerCase().includes(q)));
+        if (el(".sort").value === "high") hits.sort((a, b) => b[2] - a[2]);
+        return `<div class="more"><p><b>${mine.map(([k, l]) => `Your ${k} level: ${l}`).join("<br>")}</b></p>`
+          + notes.map((n) => `<p>${esc(n)}</p>`).join("") + "</div>"
+          + hits.map((x) => `<div class="row way${x[0] > level ? " locked" : ""}"><b>${esc(x[1])}`
+            + (x[0] <= level && x[2] === best ? "<em>Most XP at your level</em>" : "")
+            + (x[3] ? `<small>${esc(x[3])}</small>` : "") + `</b><i>Lvl ${x[0]}<br>${num(x[2])} XP</i></div>`).join("");
+      };
+      const draw = (keep) => {
+        if (tab === "Items") { drawItems(keep); return; }
+        const list = el(".list"), top = list.scrollTop;
+        el(".coins").textContent = "";
+        list.innerHTML = (tab === "Monsters" ? drawFoes() : drawSkill()) || "<p>Nothing matches.</p>";
+        list.scrollTop = keep ? top : 0;
+      };
+      const drawItems = (keep) => {
+        const inv = pack(), coins = inv.coins || 0, list = el(".list"), top = list.scrollTop;
+        const w = words(), cat = el(".cat").value, sort = el(".sort").value;
+        const hits = DATA.items.filter((i) => (!cat || (cat === "own" ? inv[i[0]] : i[2] === cat))
+          && w.every((q) => i[0].includes(q)));
+        if (sort !== "name") hits.sort((a, b) => sort === "low" ? a[1] - b[1] : b[1] - a[1]);
+        el(".coins").textContent = num(coins) + " gp";
+        list.innerHTML = hits.map((i) => {
+          const have = inv[i[0]] || 0, open = i[0] === openItem;
+          return `<button class="row" data-item="${esc(i[0])}" aria-expanded="${open}"><b>${esc(i[0])}`
+            + `<small>${[have ? "have " + num(have) : "", i[3] ? "members" : ""].filter(Boolean).join(", ")}</small></b>`
+            + `<i>${num(i[1])}</i></button>` + (open ? details(i, have, coins) : "");
+        }).join("") || "<p>No items match.</p>";
+        list.scrollTop = keep ? top : 0;
+      };
+      const note = (s) => { el(".say").textContent = s; };
+      const showItems = (name) => {
+        if (!DATA) DATA = JSON.parse(mod.web_lookup());
+        root.classList.remove("menu"); root.classList.add("lookup");
+        document.getElementById("cmdInput").blur();
+        if (name || !el(".cat").options.length) setTab(name || tab); else draw(true);
+      };
+      const hideItems = () => { el("input").blur(); root.classList.remove("lookup"); pageActions(); toEnd(); };
+      el("input").addEventListener("input", () => draw());
+      el("input").addEventListener("keydown", (e) => { if (e.key === "Enter") e.target.blur(); });
+      el(".cat").addEventListener("change", (e) => { chosen[tab] = e.target.value; draw(); });
+      el(".sort").addEventListener("change", () => draw());
+      el(".tabs").addEventListener("click", (e) => { const n = e.target.dataset.tab; if (n) setTab(n); });
+      el(".close").addEventListener("click", hideItems);
+      el(".list").addEventListener("click", (e) => {
+        const b = e.target.closest("button"); if (!b) return;
+        if (b.dataset.item) {
+          openItem = openItem === b.dataset.item ? "" : b.dataset.item; draw(true); return;
+        }
+        if (!atGE()) { drawItems(true); return; }
+        const n = Number(b.dataset.n), before = pack()[openItem] || 0;
+        runCommand(`ge ${b.dataset.t} ${openItem} ${n}`);
+        const change = (pack()[openItem] || 0) - before, price = DATA.items.find((i) => i[0] === openItem)[1];
+        note(change ? `${change > 0 ? "Bought" : "Sold"} ${num(Math.abs(change))} ${openItem} for ${num(Math.abs(change) * price)}.`
+          : "The trade did not go through. Close this list to see why.");
+        drawItems(true);
+      });
+      window.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && root.classList.contains("lookup")) hideItems();
+      });
+      return { show: showItems, isOpen: () => root.classList.contains("lookup") };
+    })();
+
+    // ---- button input ----
+    // Touch acts on finger-down, per finger, so fast taps and several fingers
+    // all register. Holding a repeatable action repeats it until release, or
+    // until that action is no longer on screen.
+    const REPEAT = /^(attack|spec|chop|mine|fish|pickpocket|steal|pick|agility|collect|milk|shear|smelt|smith)\b/;
+    const press = (b) => {
+      const ui = b.dataset.ui;
+      if (ui === "more") { actPage++; pageActions(); return; }
+      if (ui === "menu") { root.classList.toggle("menu"); pageActions(); return; }
+      if (ui === "send") { submitFromBox(); return; }
+      if (ui === "lookup") { if (mod) lookup.show(); return; }
+      if (b.classList.contains("off")) return;
+      if (b.dataset.answer) { submitInput(b.dataset.answer); return; }
+      const cmd = b.dataset.cmd || b.dataset.dir;
+      if (!cmd) return;
+      if (cmd === "ge" && mode === "play") { lookup.show("Items"); return; }
+      root.classList.remove("menu");
+      runCommand(cmd);
+    };
+    const live = (cmd) => [...document.querySelectorAll("#actions .act")]
+      .some(b => b.dataset.cmd === cmd);
+    for (const id of ["actions", "navbar", "quickbar", "inputbar"]) {
+      const area = document.getElementById(id);
+      area.addEventListener("touchstart", (e) => {
+        for (const t of e.changedTouches) {
+          const b = t.target.closest && t.target.closest("button");
+          if (!b || !area.contains(b)) continue;
+          e.preventDefault();                  // no delayed click, zoom or callout
+          const cmd = b.dataset.cmd;
+          let timer = 0;
+          b.classList.add("held");
+          // touchend goes to the original node even if a redraw removed it
+          const stop = (ev) => {
+            if (![...ev.changedTouches].some(x => x.identifier === t.identifier)) return;
+            clearTimeout(timer); b.classList.remove("held");
+            t.target.removeEventListener("touchend", stop);
+            t.target.removeEventListener("touchcancel", stop);
+            // iOS allows clipboard and file access on finger-up, not finger-down
+            if (b.dataset.ui === "send" && ev.type === "touchend") press(b);
+          };
+          t.target.addEventListener("touchend", stop);
+          t.target.addEventListener("touchcancel", stop);
+          if (cmd && REPEAT.test(cmd)) {
+            const again = () => {
+              if (!live(cmd)) return;
+              runCommand(cmd); timer = setTimeout(again, 220);
+            };
+            timer = setTimeout(again, 450);
+          }
+          if (b.dataset.ui !== "send") press(b);
+        }
+      }, { passive: false });
+      area.addEventListener("click", (e) => {  // mouse and keyboard
+        const b = e.target.closest("button");
+        if (b && area.contains(b)) press(b);
+      });
+    }
+    document.getElementById("menuBtn").dataset.ui = "menu";
+    document.getElementById("sendBtn").dataset.ui = "send";
 
     // clickable exit/direction buttons (navigation without typing)
     const NAV = { north: ["↑", "North"], south: ["↓", "South"], east: ["→", "East"],
                   west: ["←", "West"], up: ["▲", "Up"], down: ["▼", "Down"] };
     const renderNav = (st, show) => {
       const bar = document.getElementById("navbar");
-      const exits = (show && st && st.exits) || [];
-      if (!exits.length || (st && st.in_combat)) { bar.innerHTML = ""; return; }
+      let exits = (show && st && st.exits) || [];
+      const real = new Set(exits);
+      if ((!exits.length && !isTouch()) || !show || (st && st.in_combat)) {
+        bar.innerHTML = ""; return;
+      }
+      // touch: compass buttons keep fixed positions from room to room
+      if (isTouch()) {
+        const compass = ["west", "north", "south", "east"];
+        exits = exits.filter(d => !compass.includes(d)).concat(compass);
+      }
       let h = '<span class="navlbl">Go</span>';
       for (const d of exits) {
         const m = NAV[d];
         const ar = m ? m[0] : "•";
         const label = m ? m[1] : (d.charAt(0).toUpperCase() + d.slice(1));
-        h += '<button class="navbtn" data-dir="' + esc(d) + '"><span class="ar">'
+        h += '<button class="navbtn' + (real.has(d) ? "" : " off")
+           + (/^(west|north|south|east)$/.test(d) ? " dir" : "") + '" data-dir="' + esc(d) + '"><span class="ar">'
            + ar + '</span>' + esc(label) + '</button>';
       }
       bar.innerHTML = h;
-      bar.querySelectorAll(".navbtn").forEach(b =>
-        b.addEventListener("click", () => runCommand(b.getAttribute("data-dir"))));
+      if (isTouch()) {                         // compass on its own row
+        const br = document.createElement("i");
+        br.style.cssText = "flex:1 0 100%;height:0;margin-top:-6px";
+        bar.insertBefore(br, bar.querySelector(".dir"));
+      }
     };
 
     const renderPanel = () => {
@@ -494,6 +933,7 @@
     };
 
     const refreshUI = () => {
+      toEnd();
       if (!player || !mod) return;
       let st = null;
       try { st = JSON.parse(mod.web_status(player)); renderStatus(st); } catch (e) {}
@@ -516,9 +956,12 @@
       for (const [label, cmd] of cmds) {
         const b = document.createElement("button");
         b.className = "btn"; b.textContent = label;
-        b.addEventListener("click", () => runCommand(cmd));
+        b.dataset.cmd = cmd;
         qb.appendChild(b);
       }
+      const b = document.createElement("button");
+      b.className = "btn"; b.textContent = "Look Up"; b.dataset.ui = "lookup";
+      qb.appendChild(b);
     })();
 
     // ---- input box (reliable typing, esp. on mobile) ----
@@ -528,6 +971,7 @@
       // play (= repeat last command / attack in combat)
       if ((!text && mode !== "load" && mode !== "play") || mode === "loading"
           || mode === "ended" || animating) return;
+      follow = true;
       term.write(text + "\r\n");   // echo onto the prompt line
       buffer = "";
       handleLine(text);
@@ -542,7 +986,7 @@
       if (cmdHistory.length > 100) cmdHistory.shift();
       histPos = -1; histDraft = "";
       submitInput(v);
-      cmdInput.focus();
+      if (!isTouch() || document.activeElement === cmdInput) cmdInput.focus();
     };
     // Tab-complete the command verb (first word) against the known commands.
     const tabComplete = () => {
@@ -580,7 +1024,6 @@
         else cmdInput.value = cmdHistory[histPos];
       }
     });
-    document.getElementById("sendBtn").addEventListener("click", submitFromBox);
     if (!isMobile) cmdInput.focus();   // type into the box, not the terminal
 
     const saveCode = () => btoa(unescape(encodeURIComponent(mod.player_to_json(player))));
@@ -646,7 +1089,7 @@
         chip.style.cssText = "background:#4a2326;border-color:#8a3a3e;" +
           "color:#ffd9b6;font-weight:600;margin-bottom:6px;";
         chip.textContent = "⏹ Stop auto-fight";
-        chip.addEventListener("click", () => runCommand("stop"));
+        chip.dataset.cmd = "stop";
         bar.prepend(chip);
       } else if (!on && chip) {
         chip.remove();
@@ -693,6 +1136,7 @@
             askName();
           }
         } else if (t.startsWith("n")) {
+          document.getElementById("actions").innerHTML = "";
           askName();                            // explicit no = new game
         } else {
           w("\r\nLoad your saved game? (Y/n) ");  // anything else: re-ask
@@ -785,6 +1229,8 @@
     w(mod.web_logo());
     if (localStorage.getItem(SAVE_KEY)) {
       w("\r\nA saved game exists. Load it? (Y/n) "); mode = "load";
+      document.getElementById("actions").innerHTML = '<div class="chips">'
+        + '<button class="btn" data-answer="y">Load saved game</button></div>';
     } else {
       askName();
     }

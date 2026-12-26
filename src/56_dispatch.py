@@ -37,7 +37,7 @@ def cmd_help(_p, _a):
         say("  " + c)
 
 
-GITHUB_ISSUES = "https://github.com/OnlyRunes/onlyrunes/issues"
+GITHUB_ISSUES = "https://github.com/johnhamilto/onlyrunes/issues"
 
 
 def _intro_tips():
@@ -431,7 +431,7 @@ def _backup_nudge(p):
 
 
 # skilling verbs that accept a count: 'mine iron 10', 'cook all', 'bury 5'
-BATCHABLE = {"chop", "cut", "mine", "fish", "cook", "smelt", "bury",
+BATCHABLE = {"chop", "cut", "mine", "fish", "cook", "smelt", "smith", "bury",
              "clean", "tan", "spin", "worship"}
 BATCH_CAP = 28      # one inventory's worth, like a proper JalYt
 
@@ -443,8 +443,10 @@ def _split_count(arg):
         n = BATCH_CAP if parts[-1] == "all" else \
             max(1, min(BATCH_CAP, int(parts[-1])))
         return " ".join(parts[:-1]), n
-    if parts and parts[0].isdigit():
-        return " ".join(parts[1:]), max(1, min(BATCH_CAP, int(parts[0])))
+    if parts and (parts[0].isdigit() or parts[0] == "all"):
+        n = BATCH_CAP if parts[0] == "all" else \
+            max(1, min(BATCH_CAP, int(parts[0])))
+        return " ".join(parts[1:]), n
     return (arg or "").strip(), 1
 
 

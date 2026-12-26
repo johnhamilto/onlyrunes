@@ -1,6 +1,7 @@
 #!/bin/bash
 # Run every suite + the audit. Usage: ./tests/run_all.sh
 cd "$(dirname "$0")"
+export PYTHONPATH=..
 python3 ../build.py >/dev/null   # assemble adventure.py from src/ first
 fails=0
 for t in test_*.py; do
