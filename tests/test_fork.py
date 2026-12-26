@@ -1,4 +1,4 @@
-"""Batch smithing, leading 'all', smithing buttons and the Look Up data."""
+"""Batch smithing, leading 'all' and the Look Up data."""
 import sys, os, json
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 import adventure as a
@@ -49,23 +49,6 @@ for cmd in ("smelt all bronze bar", "smelt bronze all"):
     run(p, cmd)
     check(cmd, p.count("bronze bar") == 4, str(p.inventory))
 
-
-def cmds(p):
-    return [x["cmd"] for e in json.loads(a.web_room_actions(p)) for x in e["actions"]]
-
-
-p = player(FURNACE, copper_ore=5, tin_ore=4)
-check("smelt buttons", "smelt bronze bar all" in cmds(p) and "smelt" not in cmds(p))
-check("no ore, plain button", "smelt" in cmds(player(FURNACE)))
-p = player(ANVIL, level=1, bronze_bar=2, iron_bar=5)
-c = cmds(p)
-check("no unusable smith buttons", not any("iron" in x for x in c), str(c))
-for room in (ANVIL, FURNACE):          # every button must do something
-    p = player(room, bronze_bar=5, steel_bar=5, iron_ore=2, coal=9)
-    for c in [c for c in cmds(p) if c.split()[0] in ("smith", "smelt") and " " in c]:
-        q = player(room, bronze_bar=5, steel_bar=5, iron_ore=2, coal=9)
-        run(q, c)
-        check("button " + c, q.skills["smithing"] > a._XP_TABLE[99])
 
 d = json.loads(a.web_lookup())
 check("every item listed", len(d["items"]) == len(a.ITEMS) - 1)

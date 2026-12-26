@@ -1,8 +1,8 @@
 # OnlyRunes
 
 > **Unofficial fork** of [OnlyRunes/onlyrunes](https://github.com/OnlyRunes/onlyrunes).
-> It adds a touch layout, a Look Up panel (items, monsters, skill training), batch
-> smithing (`smith bronze dagger all`), and smelting and smithing buttons.
+> It adds a touch layout, a Look Up panel (items, monsters, skill training), and
+> batch smithing (`smith bronze dagger all`).
 > Play it at https://johnhamilto.github.io/onlyrunes/. GitHub Pages serves the top
 > folder of `main`, so run `./build_site.sh` before pushing.
 

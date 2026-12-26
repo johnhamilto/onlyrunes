@@ -193,6 +193,8 @@
   html.touch #actions { order: 1; } html.touch #quickbar { order: 2; }
   html.touch #navbar { order: 3; } html.touch #inputbar { order: 4; }
   html.touch .panel-title { display: none; }
+  /* pageActions keeps this shorter; the limit protects the layout if it cannot */
+  html.touch #actions { max-height: max(120px, calc(var(--vh, 100dvh) * .34)); overflow: hidden; }
   html.touch .chips { gap: 6px; }
   html.touch .chip { padding: 3px 4px; }
   html.touch .btn, html.touch .navbtn, html.touch .chip .act { min-height: 44px;
@@ -656,6 +658,11 @@
       more.textContent = "More " + (actPage + 1) + "/" + pages.length;
     };
 
+    // Split into pages again whenever the box is shown or resized. Commands sent
+    // with the keyboard open redraw it while it is hidden and cannot be measured.
+    if (window.ResizeObserver)
+      new ResizeObserver(() => pageActions()).observe(document.getElementById("actions"));
+
     // ---- Look Up panel: items and prices, monsters, how to train each skill ----
     // The data comes from the running game (web_lookup in src/97_lookup.py).
     const lookup = (() => {
@@ -805,7 +812,7 @@
     // Touch acts on finger-down, per finger, so fast taps and several fingers
     // all register. Holding a repeatable action repeats it until release, or
     // until that action is no longer on screen.
-    const REPEAT = /^(attack|spec|chop|mine|fish|pickpocket|steal|pick|agility|collect|milk|shear|smelt|smith)\b/;
+    const REPEAT = /^(attack|spec|chop|mine|fish|pickpocket|steal|pick|agility|collect|milk|shear)\b/;
     const press = (b) => {
       const ui = b.dataset.ui;
       if (ui === "more") { actPage++; pageActions(); return; }
