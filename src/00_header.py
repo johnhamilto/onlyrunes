@@ -18,6 +18,7 @@ Run with:  python3 adventure.py
 """
 
 import contextlib
+import copy
 import difflib
 import io
 import json

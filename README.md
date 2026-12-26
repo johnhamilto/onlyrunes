@@ -4,7 +4,8 @@
 > It adds a touch layout, a Look Up panel (items, monsters, skill training), and
 > batch smithing (`smith bronze dagger all`), `ge sell <item> all`,
 > inventory filters (`inventory bar`), and a command box with coloring, suggestions
-> and a preview.
+> and a preview. Several commands can run in one line (`travel brimhaven; talk duradel`)
+> and be saved as your own buttons.
 > Play it at https://johnhamilto.github.io/onlyrunes/. GitHub Pages serves the top
 > folder of `main`, so run `./build_site.sh` before pushing.
 

@@ -18,6 +18,7 @@ Run with:  python3 adventure.py
 """
 
 import contextlib
+import copy
 import difflib
 import io
 import json
@@ -6458,7 +6459,23 @@ def serialize(p):
             "tips_seen": list(getattr(p, "tips_seen", [])),
             "seen": sorted(getattr(p, "seen", [])),
             "autoeat": getattr(p, "autoeat", True),
+            "macros": list(getattr(p, "macros", [])),
             "kingdom": getattr(p, "kingdom", None)}
+
+
+def clean_macros(raw):
+    """The player's own buttons: [[name, [command, ...]], ...]"""
+    out = []
+    for m in raw if isinstance(raw, list) else []:
+        if not (isinstance(m, (list, tuple)) and len(m) == 2
+                and isinstance(m[1], (list, tuple))):
+            continue
+        steps = [" ".join(str(c).split())[:120] for c in m[1]]
+        steps = [c for c in steps if c][:20]
+        if steps:
+            out.append([" ".join(str(m[0]).split())[:24] or steps[-1][:24],
+                        steps])
+    return out[:40]
 
 
 def deserialize(data):
@@ -6517,6 +6534,7 @@ def deserialize(data):
             p.seen.add(room)
     p.autoeat = data.get("autoeat", True)
     p.kingdom = data.get("kingdom", None)
+    p.macros = clean_macros(data.get("macros", []))
     # (quest-story monsters need no restoring: QUEST_SPAWNS derives them
     #  from quest state whenever a room is looked at)
     return p
@@ -16689,11 +16707,79 @@ def _suggest(p, text):
                   ghost=bool(obj) and base_verb != "inventory")
 
 
+def _after_step(p, line):
+    """(a stand-in player placed where a movement command would lead, True),
+    or (p, False) for any other command. Only for reading, never for saving."""
+    words = line.lower().split()
+    if not words:
+        return p, True
+    verb, arg = words[0], " ".join(words[1:])
+    exits = ROOMS[p.location]["exits"]
+    base = _canonical_verb(verb)
+    to = None
+    if verb in DIRECTIONS or verb in exits:
+        to = exits.get(DIRECTIONS.get(verb, verb))
+    elif base == "travel":
+        to = TRAVEL_HUBS.get(arg)
+    elif base in ("go", "goto"):
+        to = exits.get(DIRECTIONS.get(arg, arg)) if base == "go" else None
+        svc = _GOTO_SERVICES.get(arg)
+        if not to and svc:
+            path = _bfs_path(p, lambda room: ROOMS[room].get(svc))
+            if path is not None:
+                to = path[-1] if path else p.location
+                to = to if to in ROOMS else None
+        elif not to:
+            to = next((k for k in ROOMS if ROOMS[k]["name"].lower() == arg
+                       or k.replace("_", " ") == arg), TRAVEL_HUBS.get(arg))
+    else:
+        return p, base in _READ_ONLY
+    if to not in ROOMS:
+        return p, True
+    ghost = copy.copy(p)
+    ghost.location = to
+    return ghost, True
+
+
+def _suggest_chain(p, text):
+    """Like _suggest, for 'one command; then another'. Each command is read
+    where the ones before it would leave you."""
+    parts = text.split(";")
+    if len(parts) == 1:
+        return _suggest(p, text)
+    spans, sure, done = [], True, ""
+    for i, part in enumerate(parts):
+        r = _suggest(p, part)
+        here = r["spans"] or ([[part, ""]] if part else [])
+        if not sure:        # an earlier step changes things we cannot foresee
+            verb_at = next((j for j, (t, _k) in enumerate(here) if t.strip()), 0)
+            here = [[t, "part" if k in ("bad", "warn") and j > verb_at else k]
+                    for j, (t, k) in enumerate(here)]
+        spans += here
+        if i < len(parts) - 1:
+            spans.append([";", "sep"])
+            done += part + ";"
+            p, moved = _after_step(p, part)
+            sure = sure and moved
+    if not parts[-1].strip():
+        r = {"suggest": [], "hint": "Add another command", "ghost": ""}
+    return {"spans": spans, "hint": r["hint"], "ghost": r["ghost"],
+            "suggest": [[done + (" " if not s[0].startswith(" ") else "") + s[0],
+                         s[1], s[2]] for s in r["suggest"]]}
+
+
+def web_macros(player, new=None):
+    """The player's own buttons as JSON; pass JSON to replace them."""
+    if new is not None:
+        player.macros = clean_macros(json.loads(new))
+    return json.dumps(getattr(player, "macros", []))
+
+
 def web_suggest(player, text):
     """JSON for the command box: {spans, suggest, hint, ghost}. spans always
     join back to the exact text; suggest rows are [full command, label, usable]."""
     try:
-        return json.dumps(_suggest(player, text))
+        return json.dumps(_suggest_chain(player, text))
     except Exception:                   # typing must never break the game
         return json.dumps({"spans": [[text, ""]], "suggest": [], "hint": "",
                            "ghost": ""})

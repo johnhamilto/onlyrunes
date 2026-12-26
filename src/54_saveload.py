@@ -37,7 +37,23 @@ def serialize(p):
             "tips_seen": list(getattr(p, "tips_seen", [])),
             "seen": sorted(getattr(p, "seen", [])),
             "autoeat": getattr(p, "autoeat", True),
+            "macros": list(getattr(p, "macros", [])),
             "kingdom": getattr(p, "kingdom", None)}
+
+
+def clean_macros(raw):
+    """The player's own buttons: [[name, [command, ...]], ...]"""
+    out = []
+    for m in raw if isinstance(raw, list) else []:
+        if not (isinstance(m, (list, tuple)) and len(m) == 2
+                and isinstance(m[1], (list, tuple))):
+            continue
+        steps = [" ".join(str(c).split())[:120] for c in m[1]]
+        steps = [c for c in steps if c][:20]
+        if steps:
+            out.append([" ".join(str(m[0]).split())[:24] or steps[-1][:24],
+                        steps])
+    return out[:40]
 
 
 def deserialize(data):
@@ -96,6 +112,7 @@ def deserialize(data):
             p.seen.add(room)
     p.autoeat = data.get("autoeat", True)
     p.kingdom = data.get("kingdom", None)
+    p.macros = clean_macros(data.get("macros", []))
     # (quest-story monsters need no restoring: QUEST_SPAWNS derives them
     #  from quest state whenever a room is looked at)
     return p

@@ -121,6 +121,35 @@ p = player(forest)
 check("an unlucky chop is not a failure",
       not any(failed(p, "chop tree") for _ in range(30)))
 
+# --- the player's own buttons, and several commands in one line ---
+p = player("grand_exchange")
+p.members = True
+a.web_macros(p, json.dumps([["Duradel", ["travel brimhaven", "talk duradel"]],
+                            ["", [" look "]], ["empty", []], "junk", 7]))
+want = [["Duradel", ["travel brimhaven", "talk duradel"]], ["look", ["look"]]]
+check("buttons are cleaned", json.loads(a.web_macros(p)) == want, a.web_macros(p))
+check("buttons are saved",
+      json.loads(a.web_macros(a.player_from_json(a.player_to_json(p)))) == want)
+old = json.loads(a.player_to_json(p))
+del old["macros"]
+check("older saves load", a.web_macros(a.player_from_json(json.dumps(old))) == "[]")
+
+
+def chain(p, text):
+    r = a._suggest_chain(p, text)
+    check(f"chain spans rejoin {text!r}", "".join(s[0] for s in r["spans"]) == text)
+    return r
+
+
+where = p.location
+r = chain(p, "travel brimhaven; talk dur")
+check("second command is read at the destination",
+      [s[0] for s in r["suggest"]] == ["travel brimhaven; talk duradel"], str(r))
+check("no bad colors", "bad" not in kinds(chain(p, "travel brimhaven; talk duradel")))
+check("unknown command still shows", "bad" in kinds(chain(p, "look; xyzzy")))
+chain(p, "goto bank;;"); chain(p, ";"); chain(p, "north; chop ")
+check("typing moves nobody", p.location == where)
+
 d = json.loads(a.web_lookup())
 check("every item listed", len(d["items"]) == len(a.ITEMS) - 1)
 placed = {m for r in a.ROOMS.values() for m in r.get("monsters") or []}

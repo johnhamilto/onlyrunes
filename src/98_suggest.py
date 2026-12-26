@@ -552,11 +552,79 @@ def _suggest(p, text):
                   ghost=bool(obj) and base_verb != "inventory")
 
 
+def _after_step(p, line):
+    """(a stand-in player placed where a movement command would lead, True),
+    or (p, False) for any other command. Only for reading, never for saving."""
+    words = line.lower().split()
+    if not words:
+        return p, True
+    verb, arg = words[0], " ".join(words[1:])
+    exits = ROOMS[p.location]["exits"]
+    base = _canonical_verb(verb)
+    to = None
+    if verb in DIRECTIONS or verb in exits:
+        to = exits.get(DIRECTIONS.get(verb, verb))
+    elif base == "travel":
+        to = TRAVEL_HUBS.get(arg)
+    elif base in ("go", "goto"):
+        to = exits.get(DIRECTIONS.get(arg, arg)) if base == "go" else None
+        svc = _GOTO_SERVICES.get(arg)
+        if not to and svc:
+            path = _bfs_path(p, lambda room: ROOMS[room].get(svc))
+            if path is not None:
+                to = path[-1] if path else p.location
+                to = to if to in ROOMS else None
+        elif not to:
+            to = next((k for k in ROOMS if ROOMS[k]["name"].lower() == arg
+                       or k.replace("_", " ") == arg), TRAVEL_HUBS.get(arg))
+    else:
+        return p, base in _READ_ONLY
+    if to not in ROOMS:
+        return p, True
+    ghost = copy.copy(p)
+    ghost.location = to
+    return ghost, True
+
+
+def _suggest_chain(p, text):
+    """Like _suggest, for 'one command; then another'. Each command is read
+    where the ones before it would leave you."""
+    parts = text.split(";")
+    if len(parts) == 1:
+        return _suggest(p, text)
+    spans, sure, done = [], True, ""
+    for i, part in enumerate(parts):
+        r = _suggest(p, part)
+        here = r["spans"] or ([[part, ""]] if part else [])
+        if not sure:        # an earlier step changes things we cannot foresee
+            verb_at = next((j for j, (t, _k) in enumerate(here) if t.strip()), 0)
+            here = [[t, "part" if k in ("bad", "warn") and j > verb_at else k]
+                    for j, (t, k) in enumerate(here)]
+        spans += here
+        if i < len(parts) - 1:
+            spans.append([";", "sep"])
+            done += part + ";"
+            p, moved = _after_step(p, part)
+            sure = sure and moved
+    if not parts[-1].strip():
+        r = {"suggest": [], "hint": "Add another command", "ghost": ""}
+    return {"spans": spans, "hint": r["hint"], "ghost": r["ghost"],
+            "suggest": [[done + (" " if not s[0].startswith(" ") else "") + s[0],
+                         s[1], s[2]] for s in r["suggest"]]}
+
+
+def web_macros(player, new=None):
+    """The player's own buttons as JSON; pass JSON to replace them."""
+    if new is not None:
+        player.macros = clean_macros(json.loads(new))
+    return json.dumps(getattr(player, "macros", []))
+
+
 def web_suggest(player, text):
     """JSON for the command box: {spans, suggest, hint, ghost}. spans always
     join back to the exact text; suggest rows are [full command, label, usable]."""
     try:
-        return json.dumps(_suggest(player, text))
+        return json.dumps(_suggest_chain(player, text))
     except Exception:                   # typing must never break the game
         return json.dumps({"spans": [[text, ""]], "suggest": [], "hint": "",
                            "ghost": ""})
