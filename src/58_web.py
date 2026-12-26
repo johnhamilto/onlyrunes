@@ -333,7 +333,7 @@ def web_room_actions(player):
     # in interactive combat, show the combat moves instead of room entities
     if getattr(player, "combat", None) is not None:
         m = player.combat
-        foods = [i for i in player.inventory if "heal" in ITEMS.get(i, {})]
+        foods = _foods(player)
         pots = [i for i in player.inventory if ITEMS.get(i, {}).get("potion")]
         acts = [{"label": "Attack", "cmd": "attack"}]
         sp = SPECIAL_ATTACKS.get(player.equipment.get("weapon"))
@@ -352,12 +352,14 @@ def web_room_actions(player):
     r = ROOMS[player.location]
     out = []
     for m in _room_monsters(player):
+        boss = MONSTERS[m].get("boss")      # bosses: auto after enough kills
         out.append({"name": m, "kind": "monster", "actions": [
-            {"label": "Attack", "cmd": f"fight {m}"},
-            {"label": "Auto ×5", "cmd": f"fight {m} 5"},
-            {"label": "Auto all", "cmd": f"fight {m} all"},
-            {"label": "Examine", "cmd": f"examine {m}"},
-        ]})
+            {"label": "Attack", "cmd": f"fight {m}"}]
+            + ([{"label": "Auto ×5", "cmd": f"fight {m} 5"}]
+               if not boss or _boss_kills(player, m) >= BOSS_AUTO_KILLS else [])
+            + ([{"label": "Auto all", "cmd": f"fight {m} all"}]
+               if not boss else [])
+            + [{"label": "Examine", "cmd": f"examine {m}"}]})
     for t in r.get("trees", []):
         label = "tree" if t == "tree" else f"{t} tree"
         out.append({"name": label, "kind": "tree",

@@ -98,7 +98,7 @@ check("CLI run completes in one dispatch", "Defeated 3 cow(s)" in out, out[-300:
 check("CLI leaves no dangling state", getattr(r, "auto", None) is None)
 a.WEB = True
 
-# --- boss protection unchanged -----------------------------------------------------
+# --- bosses need ten manual kills first -----------------------------------------------------
 p.location = "graardor_arena"
 res = json.loads(a.web_command(p, "fight general graardor auto"))
 check("bosses still refuse autopilot", "can't be auto-fought" in res["text"],

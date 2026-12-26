@@ -190,7 +190,7 @@ def _command_pool(p, verb):
         full = p.hp >= p.max_hp
         return [(i, "You are at full health" if full else
                  f"Heals {ITEMS[i]['heal']}. You have {p.count(i):,}", not full)
-                for i in sorted(inv) if ITEMS.get(i, {}).get("heal")]
+                for i in _foods(p)]
     if verb == "drink":
         return _have(p, [i for i in inv if ITEMS.get(i, {}).get("potion")])
     if verb == "style":

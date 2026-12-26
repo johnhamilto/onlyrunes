@@ -710,10 +710,11 @@
       for (const e of list) {
         html += '<span class="chip ' + (e.kind || "") + '"><span class="name">'
               + esc(e.name) + '</span>';
-        let i = 0;
         for (const a of e.actions) {
-          const key = inCombat
-            ? '<b style="opacity:.55;margin-right:3px">' + (++i) + '</b>' : '';
+          // the number key for each move, as combat_action in src/30_combat.py reads it
+          const n = { attack: 1, eat: 2, pray: 3, flee: 4, spec: 5 }[a.cmd.split(" ")[0]];
+          const key = inCombat && n
+            ? '<b style="opacity:.55;margin-right:3px">' + n + '</b>' : '';
           html += '<button class="act" data-cmd="' + esc(a.cmd).replace(/"/g, "&quot;")
                 + '">' + key + esc(a.label) + '</button>';
         }
@@ -1367,8 +1368,8 @@
       if (cmdInput.value.trim() && first) setBox(first.dataset.fill + " ");
     };
     const boxKey = (e) => {
-      // in combat, 1-4 fire attack/eat/pray/flee (not while typing a command)
-      if (inCombat && /^[1-4]$/.test(e.key)
+      // in combat, 1-5 fire attack/eat/pray/flee/spec (not while typing a command)
+      if (inCombat && /^[1-5]$/.test(e.key)
           && (cmdInput.value === "" || document.activeElement !== cmdInput)) {
         e.preventDefault(); runCommand(e.key); return;
       }
@@ -1400,7 +1401,7 @@
       const on = e.target;
       if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey
           || lookup.isOpen() || macros.isOpen()
-          || !/^([1-4]|Enter|ArrowUp|ArrowDown)$/.test(e.key)) return;
+          || !/^([1-5]|Enter|ArrowUp|ArrowDown)$/.test(e.key)) return;
       if (on && on.closest && (on.closest("input, textarea, select")
           || (e.isTrusted && on.closest("button, a")))) return;
       if (e.isTrusted && /^Arrow/.test(e.key)) return;    // leave page scrolling alone

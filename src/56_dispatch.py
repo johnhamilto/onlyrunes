@@ -13,7 +13,7 @@ def cmd_help(_p, _a):
                   "train <attack|strength|defence|shared>, "
                   "style <melee|ranged|magic|stab|slash|crush>, "
                   "autocast <spell>, eat [food], drink [potion], "
-                  "autoeat on/off (reflex-eat when badly hurt)",
+                  "autoeat on/off (eat when badly hurt, in auto-fights too)",
         "Gear": "equip <item>, unequip <slot>, "
                 "gear <melee|ranged|magic> (wear your best kit + switch "
                 "style), drop <item> [n|all]",

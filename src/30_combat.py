@@ -560,6 +560,9 @@ def _victory(p, m):
         if m["name"] not in bs:
             bs.append(m["name"])
         p.bosses = bs
+        if log[m["name"]] == BOSS_AUTO_KILLS:
+            say(f"  You know its ways now: auto-fight unlocked for the "
+                f"{m['name']}! ('fight {m['name']} 5')", "bmagenta", "bold")
     _award_combat_xp(p, m["hp"])
     _roll_drops(p, m)
     if p.hp < p.max_hp:          # a kill restores some HP (scales with level)
@@ -568,10 +571,12 @@ def _victory(p, m):
         print("  " + paint(f"You recover {heal} HP from the victory.", "grey"))
 
 
-def fight_auto(p, mname):
-    """Auto-resolve a whole fight (no eating / prayer switching mid-fight).
+def fight_auto(p, mname, ate=None):
+    """Auto-resolve a whole fight, eating when badly hurt unless autoeat is
+    off (no prayer switching). Food eaten is counted in `ate`, if given.
+    Bosses poison and freeze you here just as they do in a manual fight.
 
-    Returns 'won', 'died', or 'noattack'."""
+    Returns 'won', 'died', 'noattack', 'fled' or 'nofood'."""
     m = _new_monster(mname)
     if mname in MONSTER_ART:
         show_art(MONSTER_ART[mname], "bred")
@@ -583,24 +588,54 @@ def fight_auto(p, mname):
     banner(lbl, color="bred", line_color="red")
     print("  " + paint(f"{mname}: ", "white")
           + bar_meter(m["cur"], m["hp"], 18, fill_color="bred"))
+    boss = m.get("boss")
+    if boss:
+        p.poison, p.frozen = 0, False
     sp = SPECIAL_ATTACKS.get(p.equipment.get("weapon"))
     if sp and getattr(p, "spec_energy", 100) >= sp["cost"]:
         r = _do_special(p, m)               # open with your special, like a pro
         if r == "won":
+            if boss:
+                _clear_status(p)
             _victory(p, m)
             return "won"
+    rounds = 0
     while m["cur"] > 0 and p.hp > 0:
-        r = _resolve_player_hit(p, m)
+        rounds += 1
+        if rounds > 3000:                 # neither side can finish this
+            print("You can't seem to finish it off.")
+            return "noattack"
+        r = None
+        if boss and getattr(p, "poison", 0) > 0:
+            _tick_poison(p)
+            if p.hp <= 0:
+                return "died"
+        if boss and getattr(p, "frozen", False):
+            p.frozen = False              # one wasted attack, then you thaw
+        elif ate and p.hp <= p.max_hp * 0.4 and not _foods(p):
+            # out of food and badly hurt: run, with the odds of a manual 'flee'
+            if random.random() < 0.55:
+                if boss:
+                    _clear_status(p)
+                return "nofood"
+        else:
+            r = _resolve_player_hit(p, m)
         if r == "noattack":
             return "noattack"
         if r == "won":
             break
         if _resolve_monster_hit(p, m) == "died":
             return "died"
+        if getattr(p, "autoeat", True) and p.hp <= p.max_hp * 0.4:
+            food = _autoeat_bite(p)       # the same reflex as a manual fight
+            if food and ate is not None:
+                ate[food] = ate.get(food, 0) + 1
         if _ring_of_life(p):
             return "fled"
     if p.hp <= 0:
         return "died"
+    if boss:
+        _clear_status(p)
     _victory(p, m)
     return "won"
 
@@ -625,7 +660,7 @@ def _combat_prompt(p):
         status.append(paint(f"+{max(p.stat_boost.values())} boost", "lime"))
     if status:
         print("  " + paint("Status: ", "grey") + ", ".join(status))
-    foods = [i for i in p.inventory if "heal" in ITEMS.get(i, {})]
+    foods = _foods(p)
     pots = [i for i in p.inventory if ITEMS.get(i, {}).get("potion")]
     if p.max_hp and p.hp / p.max_hp <= 0.30 and p.hp > 0:
         warn = "⚠ Low HP! "
@@ -761,7 +796,7 @@ def combat_action(p, raw):
     elif verb == "eat":
         if getattr(p, "duel", None) and p.duel["rule"] == "no food":
             return say("Duel rules: NO FOOD. The crowd would riot.", "bred")
-        foods = [i for i in p.inventory if "heal" in ITEMS.get(i, {})]
+        foods = _foods(p)
         food = arg or (foods[0] if foods else "")
         if food and not p.has(food):
             near = [f for f in foods if food in f]   # 'eat trout' finds cooked trout

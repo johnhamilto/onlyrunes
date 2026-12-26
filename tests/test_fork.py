@@ -1,5 +1,5 @@
 """Batch smithing, leading 'all' and the Look Up data."""
-import sys, os, json
+import sys, os, json, random
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 import adventure as a
 
@@ -149,6 +149,73 @@ check("no bad colors", "bad" not in kinds(chain(p, "travel brimhaven; talk durad
 check("unknown command still shows", "bad" in kinds(chain(p, "look; xyzzy")))
 chain(p, "goto bank;;"); chain(p, ";"); chain(p, "north; chop ")
 check("typing moves nobody", p.location == where)
+
+# --- food: best first, everywhere ---
+p = player("cow_field")
+p.inventory.clear()
+p.inventory.update({"cooked shrimp": 5, "shark": 5, "lobster": 5})
+p.hp = 5
+a.web_command(p, "eat")
+check("eat picks the best food", p.count("shark") == 4, str(p.inventory))
+p.hp = 5
+a.web_command(p, "eat shrimp")
+check("a named food still wins", p.count("cooked shrimp") == 4)
+a.web_command(p, "fight cow")
+acts = json.loads(a.web_room_actions(p))[0]["actions"]
+check("eat button offers the best food", any(x["cmd"] == "eat shark" for x in acts), str(acts))
+p.hp = 5
+a.web_command(p, "eat")
+check("eat in a fight picks the best food", p.count("shark") == 3, str(p.inventory))
+p.combat = None
+
+
+def auto(foe, room, n, food, lvl=70, off=False, kills=0):
+    p = player(room)
+    p.members = True
+    for s in a.SKILLS:
+        p.skills[s] = a._XP_TABLE[lvl]
+    p.hp = p.max_hp
+    p.autoeat = not off
+    p.inventory.clear()
+    p.inventory.update(food)
+    p.equipment["weapon"] = "dragon scimitar"
+    p.equipment["body"] = "rune platebody"
+    p.kill_log = {foe: kills}
+    out = json.loads(a.web_command(p, f"fight {foe} {n}"))
+    text = out["text"]
+    while out["auto"]:
+        out = json.loads(a.web_autostep(p))
+        text += out["text"]
+    return p, text
+
+
+where = next(r for r in a.ROOMS if "hellhound" in a.ROOMS[r].get("monsters", []))
+random.seed(1)
+runs = [auto("hellhound", where, 5, {"lobster": 200}) for _ in range(20)]
+check("auto-fight eats during fights", all("ate " in t for _p, t in runs))
+check("and survives", all("slain" not in t for _p, t in runs))
+runs = [auto("hellhound", where, 5, {"lobster": 4}, 85) for _ in range(60)]
+check("stops when the food runs out", any("out of food" in t for _p, t in runs))
+runs = [auto("hellhound", where, 5, {"lobster": 200}, off=True) for _ in range(20)]
+check("autoeat off is respected in fights", not any("ate " in t for _p, t in runs))
+
+# --- bosses: auto-fight after ten kills of that boss ---
+p, t = auto("giant mole", "mole_lair" if "mole_lair" in a.ROOMS else next(
+    r for r in a.ROOMS if "giant mole" in a.ROOMS[r].get("monsters", [])), 5, {"shark": 20}, 99, kills=9)
+check("nine kills: still a manual fight", "9/10" in t and p.combat is not None, t[:300])
+labels = lambda p: [x["label"] for x in json.loads(a.web_room_actions(p))[0]["actions"]]
+p.combat["cur"] = 1
+while p.combat:
+    t = json.loads(a.web_command(p, "attack"))["text"]
+check("tenth kill unlocks it", "auto-fight unlocked" in t and p.kill_log["giant mole"] == 10, t[-300:])
+check("the button appears", "Auto ×5" in labels(p) and "Auto all" not in labels(p), str(labels(p)))
+p.kill_log["giant mole"] = 9
+check("and not before", "Auto ×5" not in labels(p))
+p, t = auto("giant mole", p.location, 99, {"shark": 20}, 99, kills=10)
+check("boss runs stop at five", p.kill_log["giant mole"] == 15 and p.combat is None, str(p.kill_log))
+q, t = auto("scorpia", next(r for r in a.ROOMS if "scorpia" in a.ROOMS[r].get("monsters", [])),
+            5, {"shark": 40}, 99, kills=10)
+check("no poison left over", not q.poison and not q.frozen)
 
 d = json.loads(a.web_lookup())
 check("every item listed", len(d["items"]) == len(a.ITEMS) - 1)

@@ -1358,9 +1358,15 @@ def cmd_craftrune(p, _a):
 
 
 # --- eating, magic utility ------------------------------------------------
+def _foods(p):
+    """Every food in the pack, the one that heals most first."""
+    return sorted((i for i in p.inventory if "heal" in ITEMS.get(i, {})),
+                  key=lambda i: -ITEMS[i]["heal"])
+
+
 def cmd_eat(p, arg):
     item = arg.strip().lower()
-    foods = [i for i in p.inventory if "heal" in ITEMS.get(i, {})]
+    foods = _foods(p)
     if not item:
         if not foods:
             say("You have no food.")
@@ -1389,10 +1395,9 @@ def _autoeat_bite(p):
     """Reflex-eat when badly hurt in interactive combat ('autoeat' toggles)."""
     if getattr(p, "duel", None) and p.duel["rule"] == "no food":
         return
-    foods = [i for i in p.inventory if "heal" in ITEMS.get(i, {})]
-    if not foods:
+    food = next(iter(_foods(p)), None)
+    if not food:
         return
-    food = max(foods, key=lambda f: ITEMS[f]["heal"])
     p.take(food)
     p.hp = min(p.max_hp, p.hp + ITEMS[food]["heal"])
     note = ""
@@ -1404,6 +1409,7 @@ def _autoeat_bite(p):
         note = " 'autoeat off' to disable."
     print("  " + paint(f"(autoeat: you wolf down a {food} — "
                        f"hp {p.hp}/{p.max_hp}.{note})", "lime"))
+    return food
 
 
 def cmd_autoeat(p, arg):
@@ -1893,12 +1899,15 @@ def _auto_step(p):
     if not a:
         return
     target, count = a["target"], a["count"]
+    if a["done"] and MONSTERS[target].get("boss") \
+            and target not in _room_monsters(p):    # a one-time quest foe
+        _auto_finish(p, "stopped")
+        return
     if p.hp <= p.max_hp * 0.4:
         # eat from the pack like a real grinder; retreat only when it's empty
         ate = {}
         while p.hp < p.max_hp * 0.7:
-            food = next((i for i in p.inventory
-                         if "heal" in ITEMS.get(i, {})), None)
+            food = next(iter(_foods(p)), None)
             if not food:
                 break
             p.take(food)
@@ -1915,12 +1924,16 @@ def _auto_step(p):
     before_inv = {i: q for i, q in p.inventory.items()}
     before_lvls = {s: p.lvl(s) for s in SKILLS}
     buf = io.StringIO()
+    ate = {}                        # eaten during this fight
     with contextlib.redirect_stdout(buf):
-        res = fight_auto(p, target)
+        res = fight_auto(p, target, ate)
         if res == "won":
             _quest_on_kill(p, target)
     if res == "died":
         _auto_finish(p, "died")
+        return
+    if res == "nofood":
+        _auto_finish(p, "nofood")
         return
     if res in ("noattack", "fled"):
         print(buf.getvalue().strip()[-200:] if res == "noattack" else "",
@@ -1945,11 +1958,17 @@ def _auto_step(p):
     print(f"  [{n}/{count}] slew the {target}  "
           + paint(f"+{gx} xp", "bcyan") + "  " + paint(loot_str, "byellow")
           + "  " + paint(f"HP {max(p.hp,0)}/{p.max_hp}", hp_col))
+    if ate:
+        left = sum(p.count(f) for f in _foods(p))
+        print("       " + paint("ate " + ", ".join(f"{n}x {f}" for f, n in ate.items())
+                                + f" \u2014 {left} food left", "lime"))
     if ups:
         print("       " + paint("LEVEL UP: "
               + ", ".join(f"{s} {p.lvl(s)}" for s in ups), "byellow", "bold"))
     if n >= count:
         _auto_finish(p, "done")
+    elif ate and not _foods(p):     # this foe needs food, and there is none left
+        _auto_finish(p, "nofood")
     elif p.hp <= p.max_hp * 0.3:
         _auto_finish(p, "retreat")
 
@@ -1972,11 +1991,17 @@ def _auto_finish(p, outcome):
     if outcome == "retreat":
         say("  You break off, badly wounded \u2014 rest or heal before "
             "continuing.", "byellow")
+    elif outcome == "nofood":
+        say("  You break off \u2014 you are out of food.", "byellow")
     elif outcome == "stopped":
         say("  The auto-fight stopped.", "grey")
     elif outcome == "died":
         say(f"  You were slain after {a['done']} kill(s).", "bred")
         _handle_death(p)
+
+
+def _boss_kills(p, name):
+    return (getattr(p, "kill_log", None) or {}).get(name, 0)
 
 
 def cmd_fight(p, arg):
@@ -2019,10 +2044,12 @@ def cmd_fight(p, arg):
 
     rank = MONSTERS[target].get("rank", "medium")
     if MONSTERS[target].get("boss"):
-        if auto:
-            say(f"The {target} is a BOSS — bosses can't be auto-fought. "
-                "Face it yourself!", "bmagenta")
-        return _start_combat(p, target)       # bosses are always interactive
+        kc = _boss_kills(p, target)
+        if auto and kc < BOSS_AUTO_KILLS:
+            say(f"The {target} is a BOSS — it can't be auto-fought until you "
+                f"have beaten it {BOSS_AUTO_KILLS} times ({kc}/"
+                f"{BOSS_AUTO_KILLS}). Face it yourself!", "bmagenta")
+            auto = False
 
     if not auto:
         return _start_combat(p, target)       # interactive turn-based

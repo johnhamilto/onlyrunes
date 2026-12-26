@@ -1981,7 +1981,8 @@ for _name, _m in MONSTERS.items():
         _m["boss"] = True
 
 # How many of each rank you may auto-fight in one go. Bosses: none.
-RANK_CAP = {"easy": 30, "medium": 20, "hard": 10, "elite": 5}
+RANK_CAP = {"easy": 30, "medium": 20, "hard": 10, "elite": 5, "boss": 5}
+BOSS_AUTO_KILLS = 10      # kills of one boss that unlock auto-fighting it
 RANK_COLOR = {"easy": "bgreen", "medium": "byellow", "hard": "orange",
               "elite": "bred", "boss": "bmagenta"}
 
@@ -3241,6 +3242,9 @@ def _victory(p, m):
         if m["name"] not in bs:
             bs.append(m["name"])
         p.bosses = bs
+        if log[m["name"]] == BOSS_AUTO_KILLS:
+            say(f"  You know its ways now: auto-fight unlocked for the "
+                f"{m['name']}! ('fight {m['name']} 5')", "bmagenta", "bold")
     _award_combat_xp(p, m["hp"])
     _roll_drops(p, m)
     if p.hp < p.max_hp:          # a kill restores some HP (scales with level)
@@ -3249,10 +3253,12 @@ def _victory(p, m):
         print("  " + paint(f"You recover {heal} HP from the victory.", "grey"))
 
 
-def fight_auto(p, mname):
-    """Auto-resolve a whole fight (no eating / prayer switching mid-fight).
+def fight_auto(p, mname, ate=None):
+    """Auto-resolve a whole fight, eating when badly hurt unless autoeat is
+    off (no prayer switching). Food eaten is counted in `ate`, if given.
+    Bosses poison and freeze you here just as they do in a manual fight.
 
-    Returns 'won', 'died', or 'noattack'."""
+    Returns 'won', 'died', 'noattack', 'fled' or 'nofood'."""
     m = _new_monster(mname)
     if mname in MONSTER_ART:
         show_art(MONSTER_ART[mname], "bred")
@@ -3264,24 +3270,54 @@ def fight_auto(p, mname):
     banner(lbl, color="bred", line_color="red")
     print("  " + paint(f"{mname}: ", "white")
           + bar_meter(m["cur"], m["hp"], 18, fill_color="bred"))
+    boss = m.get("boss")
+    if boss:
+        p.poison, p.frozen = 0, False
     sp = SPECIAL_ATTACKS.get(p.equipment.get("weapon"))
     if sp and getattr(p, "spec_energy", 100) >= sp["cost"]:
         r = _do_special(p, m)               # open with your special, like a pro
         if r == "won":
+            if boss:
+                _clear_status(p)
             _victory(p, m)
             return "won"
+    rounds = 0
     while m["cur"] > 0 and p.hp > 0:
-        r = _resolve_player_hit(p, m)
+        rounds += 1
+        if rounds > 3000:                 # neither side can finish this
+            print("You can't seem to finish it off.")
+            return "noattack"
+        r = None
+        if boss and getattr(p, "poison", 0) > 0:
+            _tick_poison(p)
+            if p.hp <= 0:
+                return "died"
+        if boss and getattr(p, "frozen", False):
+            p.frozen = False              # one wasted attack, then you thaw
+        elif ate and p.hp <= p.max_hp * 0.4 and not _foods(p):
+            # out of food and badly hurt: run, with the odds of a manual 'flee'
+            if random.random() < 0.55:
+                if boss:
+                    _clear_status(p)
+                return "nofood"
+        else:
+            r = _resolve_player_hit(p, m)
         if r == "noattack":
             return "noattack"
         if r == "won":
             break
         if _resolve_monster_hit(p, m) == "died":
             return "died"
+        if getattr(p, "autoeat", True) and p.hp <= p.max_hp * 0.4:
+            food = _autoeat_bite(p)       # the same reflex as a manual fight
+            if food and ate is not None:
+                ate[food] = ate.get(food, 0) + 1
         if _ring_of_life(p):
             return "fled"
     if p.hp <= 0:
         return "died"
+    if boss:
+        _clear_status(p)
     _victory(p, m)
     return "won"
 
@@ -3306,7 +3342,7 @@ def _combat_prompt(p):
         status.append(paint(f"+{max(p.stat_boost.values())} boost", "lime"))
     if status:
         print("  " + paint("Status: ", "grey") + ", ".join(status))
-    foods = [i for i in p.inventory if "heal" in ITEMS.get(i, {})]
+    foods = _foods(p)
     pots = [i for i in p.inventory if ITEMS.get(i, {}).get("potion")]
     if p.max_hp and p.hp / p.max_hp <= 0.30 and p.hp > 0:
         warn = "⚠ Low HP! "
@@ -3442,7 +3478,7 @@ def combat_action(p, raw):
     elif verb == "eat":
         if getattr(p, "duel", None) and p.duel["rule"] == "no food":
             return say("Duel rules: NO FOOD. The crowd would riot.", "bred")
-        foods = [i for i in p.inventory if "heal" in ITEMS.get(i, {})]
+        foods = _foods(p)
         food = arg or (foods[0] if foods else "")
         if food and not p.has(food):
             near = [f for f in foods if food in f]   # 'eat trout' finds cooked trout
@@ -4922,9 +4958,15 @@ def cmd_craftrune(p, _a):
 
 
 # --- eating, magic utility ------------------------------------------------
+def _foods(p):
+    """Every food in the pack, the one that heals most first."""
+    return sorted((i for i in p.inventory if "heal" in ITEMS.get(i, {})),
+                  key=lambda i: -ITEMS[i]["heal"])
+
+
 def cmd_eat(p, arg):
     item = arg.strip().lower()
-    foods = [i for i in p.inventory if "heal" in ITEMS.get(i, {})]
+    foods = _foods(p)
     if not item:
         if not foods:
             say("You have no food.")
@@ -4953,10 +4995,9 @@ def _autoeat_bite(p):
     """Reflex-eat when badly hurt in interactive combat ('autoeat' toggles)."""
     if getattr(p, "duel", None) and p.duel["rule"] == "no food":
         return
-    foods = [i for i in p.inventory if "heal" in ITEMS.get(i, {})]
-    if not foods:
+    food = next(iter(_foods(p)), None)
+    if not food:
         return
-    food = max(foods, key=lambda f: ITEMS[f]["heal"])
     p.take(food)
     p.hp = min(p.max_hp, p.hp + ITEMS[food]["heal"])
     note = ""
@@ -4968,6 +5009,7 @@ def _autoeat_bite(p):
         note = " 'autoeat off' to disable."
     print("  " + paint(f"(autoeat: you wolf down a {food} — "
                        f"hp {p.hp}/{p.max_hp}.{note})", "lime"))
+    return food
 
 
 def cmd_autoeat(p, arg):
@@ -5457,12 +5499,15 @@ def _auto_step(p):
     if not a:
         return
     target, count = a["target"], a["count"]
+    if a["done"] and MONSTERS[target].get("boss") \
+            and target not in _room_monsters(p):    # a one-time quest foe
+        _auto_finish(p, "stopped")
+        return
     if p.hp <= p.max_hp * 0.4:
         # eat from the pack like a real grinder; retreat only when it's empty
         ate = {}
         while p.hp < p.max_hp * 0.7:
-            food = next((i for i in p.inventory
-                         if "heal" in ITEMS.get(i, {})), None)
+            food = next(iter(_foods(p)), None)
             if not food:
                 break
             p.take(food)
@@ -5479,12 +5524,16 @@ def _auto_step(p):
     before_inv = {i: q for i, q in p.inventory.items()}
     before_lvls = {s: p.lvl(s) for s in SKILLS}
     buf = io.StringIO()
+    ate = {}                        # eaten during this fight
     with contextlib.redirect_stdout(buf):
-        res = fight_auto(p, target)
+        res = fight_auto(p, target, ate)
         if res == "won":
             _quest_on_kill(p, target)
     if res == "died":
         _auto_finish(p, "died")
+        return
+    if res == "nofood":
+        _auto_finish(p, "nofood")
         return
     if res in ("noattack", "fled"):
         print(buf.getvalue().strip()[-200:] if res == "noattack" else "",
@@ -5509,11 +5558,17 @@ def _auto_step(p):
     print(f"  [{n}/{count}] slew the {target}  "
           + paint(f"+{gx} xp", "bcyan") + "  " + paint(loot_str, "byellow")
           + "  " + paint(f"HP {max(p.hp,0)}/{p.max_hp}", hp_col))
+    if ate:
+        left = sum(p.count(f) for f in _foods(p))
+        print("       " + paint("ate " + ", ".join(f"{n}x {f}" for f, n in ate.items())
+                                + f" \u2014 {left} food left", "lime"))
     if ups:
         print("       " + paint("LEVEL UP: "
               + ", ".join(f"{s} {p.lvl(s)}" for s in ups), "byellow", "bold"))
     if n >= count:
         _auto_finish(p, "done")
+    elif ate and not _foods(p):     # this foe needs food, and there is none left
+        _auto_finish(p, "nofood")
     elif p.hp <= p.max_hp * 0.3:
         _auto_finish(p, "retreat")
 
@@ -5536,11 +5591,17 @@ def _auto_finish(p, outcome):
     if outcome == "retreat":
         say("  You break off, badly wounded \u2014 rest or heal before "
             "continuing.", "byellow")
+    elif outcome == "nofood":
+        say("  You break off \u2014 you are out of food.", "byellow")
     elif outcome == "stopped":
         say("  The auto-fight stopped.", "grey")
     elif outcome == "died":
         say(f"  You were slain after {a['done']} kill(s).", "bred")
         _handle_death(p)
+
+
+def _boss_kills(p, name):
+    return (getattr(p, "kill_log", None) or {}).get(name, 0)
 
 
 def cmd_fight(p, arg):
@@ -5583,10 +5644,12 @@ def cmd_fight(p, arg):
 
     rank = MONSTERS[target].get("rank", "medium")
     if MONSTERS[target].get("boss"):
-        if auto:
-            say(f"The {target} is a BOSS — bosses can't be auto-fought. "
-                "Face it yourself!", "bmagenta")
-        return _start_combat(p, target)       # bosses are always interactive
+        kc = _boss_kills(p, target)
+        if auto and kc < BOSS_AUTO_KILLS:
+            say(f"The {target} is a BOSS — it can't be auto-fought until you "
+                f"have beaten it {BOSS_AUTO_KILLS} times ({kc}/"
+                f"{BOSS_AUTO_KILLS}). Face it yourself!", "bmagenta")
+            auto = False
 
     if not auto:
         return _start_combat(p, target)       # interactive turn-based
@@ -6572,7 +6635,7 @@ def cmd_help(_p, _a):
                   "train <attack|strength|defence|shared>, "
                   "style <melee|ranged|magic|stab|slash|crush>, "
                   "autocast <spell>, eat [food], drink [potion], "
-                  "autoeat on/off (reflex-eat when badly hurt)",
+                  "autoeat on/off (eat when badly hurt, in auto-fights too)",
         "Gear": "equip <item>, unequip <slot>, "
                 "gear <melee|ranged|magic> (wear your best kit + switch "
                 "style), drop <item> [n|all]",
@@ -7486,7 +7549,7 @@ def web_room_actions(player):
     # in interactive combat, show the combat moves instead of room entities
     if getattr(player, "combat", None) is not None:
         m = player.combat
-        foods = [i for i in player.inventory if "heal" in ITEMS.get(i, {})]
+        foods = _foods(player)
         pots = [i for i in player.inventory if ITEMS.get(i, {}).get("potion")]
         acts = [{"label": "Attack", "cmd": "attack"}]
         sp = SPECIAL_ATTACKS.get(player.equipment.get("weapon"))
@@ -7505,12 +7568,14 @@ def web_room_actions(player):
     r = ROOMS[player.location]
     out = []
     for m in _room_monsters(player):
+        boss = MONSTERS[m].get("boss")      # bosses: auto after enough kills
         out.append({"name": m, "kind": "monster", "actions": [
-            {"label": "Attack", "cmd": f"fight {m}"},
-            {"label": "Auto ×5", "cmd": f"fight {m} 5"},
-            {"label": "Auto all", "cmd": f"fight {m} all"},
-            {"label": "Examine", "cmd": f"examine {m}"},
-        ]})
+            {"label": "Attack", "cmd": f"fight {m}"}]
+            + ([{"label": "Auto ×5", "cmd": f"fight {m} 5"}]
+               if not boss or _boss_kills(player, m) >= BOSS_AUTO_KILLS else [])
+            + ([{"label": "Auto all", "cmd": f"fight {m} all"}]
+               if not boss else [])
+            + [{"label": "Examine", "cmd": f"examine {m}"}]})
     for t in r.get("trees", []):
         label = "tree" if t == "tree" else f"{t} tree"
         out.append({"name": label, "kind": "tree",
@@ -16345,7 +16410,7 @@ def _command_pool(p, verb):
         full = p.hp >= p.max_hp
         return [(i, "You are at full health" if full else
                  f"Heals {ITEMS[i]['heal']}. You have {p.count(i):,}", not full)
-                for i in sorted(inv) if ITEMS.get(i, {}).get("heal")]
+                for i in _foods(p)]
     if verb == "drink":
         return _have(p, [i for i in inv if ITEMS.get(i, {}).get("potion")])
     if verb == "style":

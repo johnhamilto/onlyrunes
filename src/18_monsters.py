@@ -94,7 +94,8 @@ for _name, _m in MONSTERS.items():
         _m["boss"] = True
 
 # How many of each rank you may auto-fight in one go. Bosses: none.
-RANK_CAP = {"easy": 30, "medium": 20, "hard": 10, "elite": 5}
+RANK_CAP = {"easy": 30, "medium": 20, "hard": 10, "elite": 5, "boss": 5}
+BOSS_AUTO_KILLS = 10      # kills of one boss that unlock auto-fighting it
 RANK_COLOR = {"easy": "bgreen", "medium": "byellow", "hard": "orange",
               "elite": "bred", "boss": "bmagenta"}
 
