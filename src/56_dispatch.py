@@ -1,6 +1,7 @@
 # ===========================================================================
 #  HELP & DISPATCH
 # ===========================================================================
+@command("help", "commands", "?")
 def cmd_help(_p, _a):
     banner("Commands")
     groups = {
@@ -65,10 +66,12 @@ def _intro_tips():
           + paint(" to back it up (vital before switching devices).", "grey"))
 
 
+@command("tutorial", "guide", "intro")
 def cmd_tutorial(_p, _a):
     _intro_tips()
 
 
+@command("feedback", "bug", "report")
 def cmd_feedback(_p, _a):
     banner("Feedback & Bug Reports", color="bcyan", line_color="teal")
     say("  Found a bug, got stuck, or have an idea? We'd love to hear it!", "white")
@@ -123,6 +126,7 @@ def _examine_monster(p, name):
               + paint(f"  ({rlabel})", rcolor))
 
 
+@command("examine", "inspect")
 def cmd_examine(p, arg):
     name = arg.strip().lower()
     if not name:
@@ -179,6 +183,7 @@ def cmd_examine(p, arg):
         _say_guide(name)
 
 
+@command("bestiary", "kills", "killlog")
 def cmd_bestiary(p, _a):
     log = {k: v for k, v in p.kill_log.items() if v > 0}
     total = p.kills
@@ -238,6 +243,7 @@ def _best_gear_for_style(style):
     return best
 
 
+@command("gear", "loadout", "outfit")
 def cmd_gear(p, arg):
     """Equip the best kit you're carrying for a style, and switch to it:
     'gear magic'. The one-command loadout swap (free mid-fight, as in OSRS)."""
@@ -306,9 +312,10 @@ def cmd_gear(p, arg):
     cmd_style(p, style)
 
 
+@command("maxme", "devmax", "dev")
 def cmd_devmax(p, arg):
     """[beta only] Max all skills + equip best gear for the current style."""
-    if not BETA:
+    if not session.beta:
         return say("You don't know how to do that. Type 'help'.")
     for s in SKILLS:
         p.skills[s] = _XP_TABLE[99]
@@ -351,9 +358,10 @@ def cmd_devmax(p, arg):
     cmd_equipment(p, "")
 
 
+@command("spawn")
 def cmd_spawn(p, arg):
     """[beta only] Spawn any item: 'spawn <item> [qty]'."""
-    if not BETA:
+    if not session.beta:
         return say("You don't know how to do that. Type 'help'.")
     words = arg.strip().lower().split()
     qty = 1
@@ -376,9 +384,10 @@ def cmd_spawn(p, arg):
     say(f"[dev] Spawned {qty} x {name}.", "bmagenta", "bold")
 
 
+@command("god", "godmode")
 def cmd_god(p, arg):
     """[beta only] Toggle god mode: hp pinned to full, death refused."""
-    if not BETA:
+    if not session.beta:
         return say("You don't know how to do that. Type 'help'.")
     p.god = not p.god
     if p.god:
@@ -389,56 +398,6 @@ def cmd_god(p, arg):
         say("[dev] God mode off. Mortality restored.", "bmagenta")
 
 
-HANDLERS = {
-    "look": cmd_look, "l": cmd_look, "exits": cmd_look,
-    "go": cmd_go, "goto": cmd_goto, "walk": cmd_goto,
-    "stats": cmd_stats, "skills": cmd_stats,
-    "inventory": cmd_inventory, "inv": cmd_inventory, "i": cmd_inventory,
-    "equipment": cmd_equipment, "worn": cmd_equipment,
-    "equip": cmd_equip, "wield": cmd_equip, "wear": cmd_equip,
-    "unequip": cmd_unequip, "remove": cmd_unequip,
-    "style": cmd_style, "autocast": cmd_autocast,
-    "spec": cmd_spec, "special": cmd_spec,
-    "drop": cmd_drop, "discard": cmd_drop,
-    "chop": cmd_chop, "cut": cmd_chop,
-    "mine": cmd_mine,
-    
-    "cook": cmd_cook,
-    "light": cmd_light, "firemake": cmd_light,
-    "bury": cmd_bury,
-    "smelt": cmd_smelt, "smith": cmd_smith,
-    "spin": cmd_spin, "tan": cmd_tan, "craft": cmd_craft, "craftrune": cmd_craftrune,
-    "eat": cmd_eat, "autoeat": cmd_autoeat,
-    "gear": cmd_gear, "loadout": cmd_gear, "outfit": cmd_gear,
-    "clean": cmd_clean, "brew": cmd_brew, "mix": cmd_brew, "drink": cmd_drink,
-    "cast": cmd_cast, "alch": cmd_alch,
-    "bank": cmd_bank, "deposit": cmd_deposit, "withdraw": cmd_withdraw,
-    "shop": cmd_shop, "store": cmd_shop, "buy": cmd_buy, "sell": cmd_sell,
-    "ge": cmd_ge, "exchange": cmd_ge,
-    "fight": cmd_fight, "attack": cmd_fight, "kill": cmd_fight,
-    "talk": cmd_talk, "search": cmd_search,
-    "collect": cmd_collect, "milk": cmd_milk, "pick": cmd_pick,
-    "mill": cmd_mill, "shear": cmd_shear,
-    "quests": cmd_quests, "quest": cmd_quests, "journal": cmd_quests,
-    "achievements": cmd_achievements, "achievement": cmd_achievements,
-    "diary": cmd_achievements,
-    "examine": cmd_examine, "inspect": cmd_examine,
-    "bestiary": cmd_bestiary, "kills": cmd_bestiary, "killlog": cmd_bestiary,
-    "map": cmd_map, "automap": cmd_automap, "membership": cmd_membership,
-    "pray": cmd_pray, "prayer": cmd_pray, "prayers": cmd_pray,
-    "pickpocket": cmd_pickpocket, "thieve": cmd_pickpocket, "steal": cmd_pickpocket,
-    "agility": cmd_agility, "lap": cmd_agility, "course": cmd_agility,
-    "travel": cmd_travel, "rest": cmd_rest,
-    "task": cmd_task, "slayer": cmd_task,
-    "save": cmd_save, "load": cmd_load,
-    "tutorial": cmd_tutorial, "guide": cmd_tutorial, "intro": cmd_tutorial,
-    "feedback": cmd_feedback, "bug": cmd_feedback, "report": cmd_feedback,
-    "help": cmd_help, "commands": cmd_help, "?": cmd_help,
-    # dev/test only — no-op unless enable_beta() was called (beta/localhost).
-    # Hidden from web autocomplete/help even on beta (see web_commands()).
-    "maxme": cmd_devmax, "devmax": cmd_devmax, "dev": cmd_devmax,
-    "spawn": cmd_spawn, "god": cmd_god, "godmode": cmd_god,
-}
 
 # verbs kept out of the web tab-completion list (dev tools; still runnable)
 _HIDDEN_VERBS = {"maxme", "devmax", "dev", "spawn", "god", "godmode"}
@@ -469,8 +428,6 @@ BATCHABLE = {"chop", "cut", "mine", "fish", "cook", "smelt", "smith", "bury",
 INSTANT = {"saw", "tan"}    # paid services without XP: the whole order at once
 REPEAT_SECONDS = 0.4
 
-_STEP_NOTE = [""]    # a few words from a quiet action for the run's own line
-_ATTEMPT = [False]  # did the last command get as far as trying something?
 
 
 # Seconds per action by tool tier: bronze, iron, steel, (black), mithril,
@@ -525,13 +482,12 @@ def _split_count(arg):
 
 def _quietly(p, handler, arg):
     """One action without its chatter: (result, what it used, what it made)."""
-    global _QUIET
     before = dict(p.inventory)
-    _QUIET = True
+    session.quiet = True
     try:
         r = handler(p, arg)
     finally:
-        _QUIET = False
+        session.quiet = False
     return (r, *_changes(p, before))
 
 
@@ -580,7 +536,7 @@ def _run_instant(p, handler, arg, n):
             break
         done += 1
     if done:
-        _ATTEMPT[0] = True
+        session.attempted = True
         _summary(p, done, inv0, sk0)
 
 
@@ -588,7 +544,7 @@ def _start_repeat(p, verb, arg, n):
     p.auto = {"repeat": verb, "arg": arg, "count": n, "done": 0, "tries": 0,
               "used": {}, "hurt": False, "room": p.location,
               "inv": dict(p.inventory), "xp": dict(p.skills)}
-    if WEB:
+    if session.web:
         _auto_step(p)               # the first now; the browser paces the rest
         return
     live = sys.stdout.isatty()
@@ -624,13 +580,13 @@ def _repeat_step(p):
             _repeat_finish(p, "You stop: badly hurt, and out of food.")
             return
     hp, xp = p.hp, sum(p.skills.values())
-    _STEP_NOTE[0] = ""
+    session.step_note = ""
     r, used, made = _quietly(p, handler, arg)
     if r is None:                   # blocked: no materials, tool or level
         _repeat_finish(p)
         handler(p, arg)             # again, aloud, to say why
         return
-    _ATTEMPT[0] = True
+    session.attempted = True
     kind = _tool_kind(p, a["repeat"], arg)
     if kind and not a["tries"]:
         print("  " + paint(f"({_best_tool(p, kind) or 'basic tool'}: "
@@ -641,7 +597,7 @@ def _repeat_step(p):
         a["done"] += 1
     planned = None if a["count"] is None else a["count"] - a["done"]
     gained = sum(p.skills.values()) - xp
-    got = [_STEP_NOTE[0]] if _STEP_NOTE[0] else []
+    got = [session.step_note] if session.step_note else []
     got += [f"+{q:,} {i}" for i, q in made.items()]
     if gained:
         got.append(f"+{int(gained):,} xp")
@@ -659,7 +615,7 @@ def _repeat_step(p):
 def dispatch(player, raw):
     """Execute a single command line. Returns False if the player quit."""
     raw = raw.strip()
-    _ATTEMPT[0] = False
+    session.attempted = False
     if player.god:   # [dev] god mode pins hp to full
         player.hp = player.max_hp
     player.seen.add(player.location)
@@ -723,7 +679,7 @@ def dispatch(player, raw):
                     before = dict(player.inventory)
                     done = handler(player, barg)
                     if done is False:
-                        _ATTEMPT[0] = True      # tried, but out of luck
+                        session.attempted = True      # tried, but out of luck
                     if done is not None and (verb != "build" or any(
                             barg in f for f in FURNITURE)):
                         tally = _tally(player, *_changes(player, before))

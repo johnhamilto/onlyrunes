@@ -226,6 +226,7 @@ def _cave_start_wave(p):
     _start_combat(p, mon)
 
 
+@command("challenge")
 def cmd_challenge(p, _a):
     if ROOMS[p.location].get("inferno"):
         return _inferno_challenge(p)
@@ -243,6 +244,7 @@ def cmd_challenge(p, _a):
     _cave_start_wave(p)
 
 
+@command("next", "wave")
 def cmd_next(p, _a):
     if ROOMS[p.location].get("inferno") and p.inferno_wave:
         return _inferno_start_wave(p)
@@ -253,9 +255,6 @@ def cmd_next(p, _a):
     _cave_start_wave(p)
 
 
-HANDLERS["challenge"] = cmd_challenge
-HANDLERS["next"] = cmd_next
-HANDLERS["wave"] = cmd_next
 
 
 # ===========================================================================
@@ -282,6 +281,7 @@ def _gem_uncut(name):
     return None
 
 
+@extensible
 def cmd_cutgem(p, arg):
     name = arg.strip().lower()
     uncut = _gem_uncut(name) if name else \
@@ -455,6 +455,7 @@ def talk_wise_old_man(p):
         "gold")
 
 
+@command("skillcape")
 def cmd_skillcape(p, arg):
     if p.location != "draynor_village":
         say("The Wise Old Man sells skill capes in Draynor Village.", "grey")
@@ -483,7 +484,6 @@ ROOMS["draynor_village"]["npc"] = ["vampyre_slayer", "witch_potion",
                                    "skillcape"]
 ROOMS["draynor_village"]["desc"] += (" The Wise Old Man watches the street "
                                      "from his doorway.")
-HANDLERS["skillcape"] = cmd_skillcape
 BATCHABLE.add("craft")      # jewellery & leatherwork batch nicely now
 
 
@@ -513,6 +513,7 @@ add_item("ring of forging", 2100, equip={"slot": "ring"})
 add_item("ring of wealth", 3600, equip={"slot": "ring"})
 
 
+@command("enchant")
 def cmd_enchant(p, arg):
     name = arg.strip().lower()
     if not name:
@@ -547,7 +548,6 @@ def cmd_enchant(p, arg):
     return True
 
 
-HANDLERS["enchant"] = cmd_enchant
 BATCHABLE.add("enchant")
 
 # ring effects live in: _player_recoil (combat), _ring_of_life (combat),
@@ -566,6 +566,7 @@ add_item("cup of tea", 10, heal=3)
 add_item("silk", 60)
 
 
+@command("steal")
 def cmd_steal(p, arg):
     if not p.members:
         say("Thieving is a members skill. Type 'membership' to unlock it.",
@@ -601,7 +602,6 @@ def cmd_steal(p, arg):
     return False
 
 
-HANDLERS["steal"] = cmd_steal
 BATCHABLE.add("steal")
 BATCHABLE.add("light")
 

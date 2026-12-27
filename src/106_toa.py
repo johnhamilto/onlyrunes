@@ -384,7 +384,7 @@ def _akkha_memory(p, m):
     for s in lights:
         pairs += [(_section_frame(s), "byellow", "bold"), (_section_frame(), "grey")]
     _frames(*pairs, delay=0.45, still="  Lights: " + ", ".join(lights))
-    if not WEB:                         # no moving pictures here: spell it out
+    if not session.web:                         # no moving pictures here: spell it out
         say("  " + ", ".join(lights), "byellow")
     _toa_tell(m, f"Where did the {nth} light fall? Only that section is safe",
               [(s.capitalize(), f"stand {s}") for s in SECTIONS], {f"stand {lights[ask]}"},
@@ -1203,7 +1203,7 @@ def cmd_toa_puzzle(verb):
 
 
 for _v in ("turn", "fill", "empty", "pour", "water", "press", "accuse", "solve"):
-    HANDLERS[_v] = cmd_toa_puzzle(_v)
+    command(_v)(cmd_toa_puzzle(_v))
 
 # ===========================================================================
 #  THE RAID ITSELF
@@ -1212,6 +1212,7 @@ def _toa_level(names):
     return sum(INVOCATIONS[n][0] for n in names)
 
 
+@command("invoke", "invocations")
 def cmd_invoke(p, arg):
     t, want = _toa(p), arg.strip().lower().rstrip("?!")
     if p.raid:
@@ -1261,6 +1262,7 @@ def _toa_top():
     return sum(best.values())
 
 
+@command("raid")
 def cmd_raid(p, arg):
     want, r, t = arg.strip().lower(), _raid(p), _toa(p)
     if want in ("start", "begin", "enter"):
@@ -1307,7 +1309,6 @@ def cmd_raid(p, arg):
         say("  The Wardens' door is open ('wardens').", "gold")
 
 
-HANDLERS.update({"raid": cmd_raid, "invoke": cmd_invoke, "invocations": cmd_invoke})
 
 
 def _toa_supplies(p):
@@ -1324,7 +1325,7 @@ def _toa_supplies(p):
 
 
 
-@on_kill.listen
+@on_kill.listen(order=AFTER_SLAYER)
 def _toa_kill(p, target):
     if target == "menaphite akh" and _q(p, "beneath_cursed_sands") == "akh":
         p.quests["beneath_cursed_sands"] = "door"
@@ -1367,6 +1368,7 @@ TOA_COMMON = [("soul rune", 30, 60), ("blood rune", 80, 160), ("death rune", 120
               ("coins", 60000, 140000)]
 
 
+@command("claim")
 def cmd_claim(p, arg):
     r = _raid(p)
     if not r or p.location != "toa_vault" or r["loot"] != "waiting":
@@ -1393,7 +1395,6 @@ def cmd_claim(p, arg):
     return True
 
 
-HANDLERS["claim"] = cmd_claim
 
 # --- the rooms ------------------------------------------------------------------------
 ROOMS.update({
@@ -1516,6 +1517,7 @@ def talk_maisa(p):
 QUEST_TALK["beneath_cursed_sands"] = talk_maisa
 
 
+@command("dial")
 def cmd_dial(p, arg):
     if p.location != "jaltevas" or _q(p, "beneath_cursed_sands") != "door":
         say("There are no dials here to turn.", "grey")
@@ -1540,7 +1542,6 @@ def cmd_dial(p, arg):
     return True
 
 
-HANDLERS["dial"] = cmd_dial
 
 # --- the log, and the buttons ------------------------------------------------------------
 

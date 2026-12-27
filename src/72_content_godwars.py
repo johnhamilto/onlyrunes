@@ -348,8 +348,21 @@ def _smith_godsword(p, arg):
     p.gain_xp("smithing", 400)
 
 
+SMITH_SPECIAL["godsword"] = _smith_godsword
+
+
+@on_kill.listen()
+def _god_kill(p, target):
+    god = GWD_FOLLOWERS.get(target)     # god followers grant kill count
+    if god and ROOMS[p.location].get("gwd"):
+        kc = p.gwd_kc
+        kc[god] = kc.get(god, 0) + 1
+        p.gwd_kc = kc
+        print("  " + paint(f"{god.title()} kill count: {kc[god]}", "bmagenta"))
+
+
 # items whose powers aren't visible in raw stats — shown by 'examine'
-EFFECT_NOTES = {
+EFFECT_NOTES.update({
     "ring of recoil": "when a monster hits you, it takes 1 damage back "
                       "(can't land the killing blow)",
     "ring of life": "at a tenth of your health it crumbles and teleports "
@@ -360,7 +373,7 @@ EFFECT_NOTES = {
     "anti-dragon shield": "soaks dragonfire — breath damage cut to a third",
     "fire cape": "proof you conquered the Fight Caves; the best cape there is",
     "spade": "digs into burial mounds and suspicious molehills",
-}
+})
 _BARROWS_SET_NOTES = {
     "dharok": "SET (weapon+body): your max hit climbs as YOUR hp falls — "
               "up to double at death's door",
@@ -406,6 +419,7 @@ def _barrows_set_proc(p, m, bro, kind, dmg):
         print("  " + paint("Torag's hammers leave it reeling!", "teal"))
 
 
+@on_kill.listen()
 def _cave_on_kill(p, target):
     """Advance the Fight Caves after each wave kill; crown the champion."""
     wave = p.cave_wave

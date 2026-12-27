@@ -361,6 +361,14 @@ def talk_olaf(p):
             "they hoard.")
 
 
+@on_kill.listen()
+def _draugen_kill(p, target):
+    if target == "the draugen" and _q(p, "fremennik_trials") == "hunt":
+        p.quests["fremennik_trials"] = "hunted"
+        say("The Draugen unravels into cold sea-mist. Brundt will want to "
+            "hear of this!", "bgreen")
+
+
 QUEST_TALK["fremennik_trials"] = talk_brundt
 QUEST_TALK["olaf"] = talk_olaf
 
@@ -406,6 +414,21 @@ def _best_defender(p):
                 or d in p.bank:
             best = i
     return best
+
+
+@on_kill.listen()
+def _cyclops_kill(p, target):
+    if target == "cyclops":
+        found = p.log_first
+        nxt = next((i for i, d in enumerate(DEFENDER_ORDER) if d not in found),
+                   _best_defender(p) + 1)       # in order; none is ever skipped
+        if nxt < len(DEFENDER_ORDER) and random.random() < (
+                DRAGON_DEFENDER_CHANCE if DEFENDER_ORDER[nxt] == "dragon defender"
+                else 0.20):
+            p.add(DEFENDER_ORDER[nxt])
+            _log_loot(p, DEFENDER_ORDER[nxt], 1, "cyclops")
+            say(f"The cyclops was guarding a {DEFENDER_ORDER[nxt].upper()}!",
+                "gold", "bold")
 
 
 # --- creatures ---------------------------------------------------------------
@@ -605,6 +628,15 @@ def talk_godric(p):
         say("The empty chains rattle in the draught.")
     else:
         say("A prisoner's voice echoes somewhere deeper in the warren.")
+
+
+@on_kill.listen()
+def _dad_kill(p, target):
+    if target == "dad" and _q(p, "troll_stronghold") == "started":
+        p.quests["troll_stronghold"] = "dad"
+        say("DAD crashes down and the gate-hall stands open. Somewhere "
+            "deeper, chains rattle — find Godric! ('talk godric')",
+            "bgreen")
 
 
 QUEST_TALK["troll_stronghold"] = talk_denulth

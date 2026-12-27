@@ -68,6 +68,7 @@ def _farm_gate(p):
     return True
 
 
+@command("plant", "sow")
 def cmd_plant(p, arg):
     if not _farm_gate(p):
         return
@@ -115,6 +116,8 @@ def cmd_plant(p, arg):
     return True
 
 
+@command("harvest")
+@extensible
 def cmd_harvest(p, arg):
     if not _farm_gate(p):
         return
@@ -143,6 +146,7 @@ def cmd_harvest(p, arg):
     return True if harvested else None
 
 
+@command("farm", "patches")
 @extensible
 def cmd_farm(p, _a):
     if not _farm_gate(p):
@@ -168,11 +172,6 @@ def cmd_farm(p, _a):
     say(f"  Lifetime crops harvested: {p.crops}", "grey")
 
 
-HANDLERS["plant"] = cmd_plant
-HANDLERS["sow"] = cmd_plant
-HANDLERS["harvest"] = cmd_harvest
-HANDLERS["farm"] = cmd_farm
-HANDLERS["patches"] = cmd_farm
 
 # a few growers drop seeds now
 for _mob, _seed, _ch in [("goblin", "potato seed", 0.15),
@@ -242,6 +241,7 @@ REGIONS.update({"sawmill": "Varrock", "your_house": "Rimmington"})
 _SAW = {"logs": ("plank", 25), "oak logs": ("oak plank", 60)}
 
 
+@command("saw")
 def cmd_saw(p, arg):
     if p.location != "sawmill":
         say("You need the sawmill, north of the Grand Exchange.", "grey")
@@ -266,6 +266,7 @@ def cmd_saw(p, arg):
     return True
 
 
+@command("build")
 @extensible
 def cmd_build(p, arg):
     if not p.members:
@@ -277,7 +278,7 @@ def cmd_build(p, arg):
             "Rimmington).", "grey")
         return
     want = arg.strip().lower()
-    if not want and _QUIET:
+    if not want and session.quiet:
         return
     if not want:
         banner("Your House — Construction", color="brown", line_color="brown")
@@ -314,13 +315,14 @@ def cmd_build(p, arg):
         say(f"You take out the old {name} and build a new one.", "bgreen")
     else:
         p.house.append(name)
-        if not _QUIET:
+        if not session.quiet:
             banner(f"Built: {name}", color="brown", line_color="brown")
         say(f"You hammer the {name} together. ({perk})", "bgreen")
     p.gain_xp("construction", _plank_xp(p, xp))
     return True
 
 
+@command("home")
 def cmd_home(p, _a):
     if "portal chamber" not in p.house:
         say("You have no portal chamber. (Build one in your house — "
@@ -335,9 +337,6 @@ def cmd_home(p, _a):
     cmd_look(p, "")
 
 
-HANDLERS["saw"] = cmd_saw
-HANDLERS["build"] = cmd_build
-HANDLERS["home"] = cmd_home
 BATCHABLE.update({"saw", "build"})
 
 # ===========================================================================
@@ -393,6 +392,7 @@ def _hunter_gate(p):
     return True
 
 
+@command("settrap", "trap")
 def cmd_settrap(p, arg):
     if not _hunter_gate(p):
         return
@@ -427,6 +427,7 @@ def cmd_settrap(p, arg):
     return True
 
 
+@command("check", "checktraps", "traps")
 def cmd_checktraps(p, _a):
     if not _hunter_gate(p):
         return
@@ -464,10 +465,5 @@ def cmd_checktraps(p, _a):
     return True
 
 
-HANDLERS["settrap"] = cmd_settrap
-HANDLERS["trap"] = cmd_settrap
-HANDLERS["check"] = cmd_checktraps
-HANDLERS["checktraps"] = cmd_checktraps
-HANDLERS["traps"] = cmd_checktraps
 
 

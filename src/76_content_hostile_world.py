@@ -3,6 +3,7 @@
 # ===========================================================================
 
 # --- melee training focus ----------------------------------------------------
+@command("train", "focus")
 def cmd_train(p, arg):
     """Aim your melee xp: attack (accurate), strength (aggressive),
     defence (defensive), or shared."""
@@ -32,8 +33,6 @@ def cmd_train(p, arg):
             "bcyan")
 
 
-HANDLERS["train"] = cmd_train
-HANDLERS["focus"] = cmd_train
 
 # --- bird's nests (woodcutting's little jackpot) --------------------------------
 _NEST_LOOT = [("potato seed", 18), ("onion seed", 14), ("cabbage seed", 12),

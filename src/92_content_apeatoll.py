@@ -212,7 +212,7 @@ QUEST_SPAWNS.append(("jungle_demon_lair", "jungle demon",
 # --- kill hook: the demon falls, the squad is avenged --------------------------------
 
 
-@on_kill.listen
+@on_kill.listen(order=AFTER_SLAYER)
 def _apeatoll_kill(p, target):
     if target == "jungle demon" and _q(p, "monkey_madness") == "demon":
         show_art(ART_QUEST, "gold", center=True)

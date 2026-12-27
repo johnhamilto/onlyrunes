@@ -165,6 +165,7 @@ def _contract_shop(p, want):
         say("The outfit is yours: +5% Construction XP from planks.", "bgreen")
 
 
+@command("contract", "contracts")
 def cmd_contract(p, arg):
     if not p.members:
         say("Construction is a members skill. Type 'membership' to unlock "
@@ -193,4 +194,3 @@ def cmd_contract(p, arg):
             "'contract drop' or 'contract shop'.", "grey")
 
 
-HANDLERS["contract"] = HANDLERS["contracts"] = cmd_contract

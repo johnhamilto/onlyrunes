@@ -3,7 +3,7 @@ import contextlib, io, json, os, random, sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 import adventure as a
 
-a.WEB = True
+a.session.web = True
 FAILS = []
 
 
@@ -142,7 +142,7 @@ for kind in ("axes", "pickaxes"):
         a.ITEMS[n]["value"] >= c for n, c in a.SHOPS[kind].items()))
 
 # --- terminal: an endless run without a person ends by itself ---
-a.WEB = False
+a.session.web = False
 p = player(TREE, rune_axe=1)
 with contextlib.redirect_stdout(io.StringIO()):
     a.dispatch(p, "chop magic all")

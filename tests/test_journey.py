@@ -3,7 +3,7 @@ import contextlib, io, json, os, random, sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 import adventure as a
 
-a.WEB = True
+a.session.web = True
 FAILS = []
 
 
@@ -122,9 +122,9 @@ check("mining level", run(player("mining_guild", 84, rune_pickaxe=1), "mine runi
 random.seed(2)
 p = player("mining_guild", 99, rune_pickaxe=1)
 for _ in range(400):
-    a.cmd_mine.__globals__["_QUIET"] = True
+    a.session.quiet = True
     a.cmd_mine(p, "runite")
-a.cmd_mine.__globals__["_QUIET"] = False
+a.session.quiet = False
 check("scarce", 60 < p.count("runite ore") < 170, p.count("runite ore"))
 
 # --- blood runes ---

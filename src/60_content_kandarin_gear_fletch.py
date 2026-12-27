@@ -237,6 +237,7 @@ FLETCH_STRING = {
 }
 
 
+@command("fletch", "string")
 @extensible
 def cmd_fletch(p, arg):
     if not p.members:
@@ -290,8 +291,6 @@ def cmd_fletch(p, arg):
     say("You can't fletch that. Type 'fletch' to see options.", "grey")
 
 
-HANDLERS["fletch"] = cmd_fletch
-HANDLERS["string"] = cmd_fletch
 BATCHABLE.add("fletch")     # 'fletch willow shortbow (u) 10' cuts a batch
 BATCHABLE.add("string")     # 'string maple longbow 10' strings a batch
 

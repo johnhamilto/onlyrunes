@@ -15,6 +15,7 @@ PLUNDER_TIERS = [(21, 60), (31, 90), (41, 125), (51, 165),
                  (61, 215), (71, 275), (81, 350), (91, 450)]
 
 
+@command("plunder")
 def cmd_plunder(p, arg):
     if p.location != "plunder_pyramid":
         say("The Sophanem pyramid is where the plundering happens.",
@@ -50,7 +51,6 @@ def cmd_plunder(p, arg):
     return True
 
 
-HANDLERS["plunder"] = cmd_plunder
 BATCHABLE.add("plunder")
 
 # --- ancient magicks -----------------------------------------------------------
@@ -143,6 +143,9 @@ def _jaldraocht_altar(p):
             "Sophanem)", "grey")
 
 
+ALTARS["jaldraocht"] = _jaldraocht_altar
+
+
 # --- the four guardians -----------------------------------------------------------
 _DT_GUARDIANS = {
     "dessous": ("blood diamond", "mort_myre",
@@ -169,6 +172,17 @@ _DT_GUARDIANS = {
 def _dt_guardian_alive(gem):
     return lambda p: (_q(p, "desert_treasure") == "diamonds"
                       and not p.has(gem))
+
+
+@on_kill.listen()
+def _diamond_kill(p, target):
+    if _q(p, "desert_treasure") == "diamonds" and \
+            target in _DT_GUARDIANS:
+        gem, _room, _s = _DT_GUARDIANS[target]
+        if not p.has(gem):
+            p.add(gem)
+            say(f"From the guardian's ashes you take the {gem.upper()}!",
+                "bmagenta", "bold")
 
 
 for _g, (_gem, _room, _st) in _DT_GUARDIANS.items():

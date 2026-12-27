@@ -2,17 +2,20 @@
 #  EXTENSION POINTS
 # ===========================================================================
 class Event(Generic[P]):
-    """Something that happens. Listeners run in the order they were added."""
+    """Something that happens. Listeners with a lower order are told first."""
 
     def __init__(self) -> None:
-        self._listeners: list[Callable[P, object]] = []
+        self._listeners: list[tuple[int, Callable[P, object]]] = []
 
-    def listen(self, fn: Callable[P, object]) -> Callable[P, object]:
-        self._listeners.append(fn)
-        return fn
+    def listen(self, order: int = 0) -> Callable[[Callable[P, object]], Callable[P, object]]:
+        def add(fn: Callable[P, object]) -> Callable[P, object]:
+            self._listeners.append((order, fn))
+            self._listeners.sort(key=lambda pair: pair[0])
+            return fn
+        return add
 
     def __call__(self, *args: P.args, **kwargs: P.kwargs) -> None:
-        for fn in self._listeners:
+        for _order, fn in self._listeners:
             fn(*args, **kwargs)
 
 
@@ -55,10 +58,23 @@ def _supports_color():
         return False
 
 
-COLOR = _supports_color()
-WEB = False          # set by enable_web() when running in the browser (Pyodide)
-BETA = False         # set by enable_beta(); gates dev/test-only commands
 XP_RATE = 5          # global XP multiplier (5x) — faster progression
+
+
+
+@dataclass
+class Session:
+    """What is true of this run of the program, not of a player."""
+    color: bool = field(default_factory=_supports_color)
+    web: bool = False           # running in the browser
+    beta: bool = False          # allows the test-only commands
+    quiet: bool = False         # batches silence each step's chatter
+    step_note: str = ""         # a few words from a quiet step, for the run's own line
+    attempted: bool = False     # did the last command get as far as trying something?
+    spell_cast: str | None = None   # by this attack, for its on-hit effect
+
+
+session = Session()
 
 # Style/colour codes
 _CODES = {
@@ -78,7 +94,7 @@ _CODES = {
 
 def paint(text, *styles):
     """Wrap text in ANSI style codes (no-op when colour is disabled)."""
-    if not COLOR or not styles:
+    if not session.color or not styles:
         return str(text)
     prefix = "".join(_CODES.get(s, "") for s in styles)
     return f"{prefix}{text}{_CODES['reset']}"
@@ -97,12 +113,11 @@ def visible_len(text):
 #  OUTPUT HELPERS
 # ===========================================================================
 
-_QUIET = False    # batch actions silence per-swing chatter (not level-ups)
 
 
 def say(text="", *styles):
     """Print word-wrapped narration, optionally tinted with ANSI styles."""
-    if _QUIET:
+    if session.quiet:
         return
     if text == "":
         print()
@@ -195,7 +210,7 @@ def animate(frames, delay=0.14, loops=1, color=None, center=True, hold=0.0, stil
         rendered.append("\n".join(out))
     loops = max(1, loops)
 
-    if WEB:
+    if session.web:
         sys.stdout.write(ANIM_OPEN + json.dumps({
             "frames": rendered, "delay": int(delay * 1000),
             "loops": loops, "hold": int(hold * 1000), "height": height,
@@ -203,7 +218,7 @@ def animate(frames, delay=0.14, loops=1, color=None, center=True, hold=0.0, stil
         }) + ANIM_CLOSE + "\n")
         return
 
-    if not COLOR or not _is_tty():
+    if not session.color or not _is_tty():
         print(rendered[-1])              # static fallback (pipes / tests)
         return
 

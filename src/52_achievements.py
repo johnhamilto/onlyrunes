@@ -157,6 +157,7 @@ def _check_achievements(p):
                   + paint("  —  " + desc, "grey"))
 
 
+@command("achievements", "achievement", "diary")
 def cmd_achievements(p, _a):
     have = set(p.achievements)
     banner(f"Achievements  ({len(have)}/{len(ACHIEVEMENTS)})", color="gold")
@@ -169,6 +170,7 @@ def cmd_achievements(p, _a):
                   + paint(f"{title:18}", "grey") + paint(desc, "grey"))
 
 
+@command("slayer")
 def cmd_task(p, _a):
     if not p.members:
         say("Slayer is members-only. Type 'membership' to unlock it.", "bmagenta")
@@ -193,6 +195,7 @@ def cmd_task(p, _a):
                        "skips \u2014 skipping resets your streak).", "grey"))
 
 
+@command("search")
 def cmd_search(p, _a):
     loc = p.location
     if loc == "draynor_village" and _q(p, "romeo_juliet") == "started" \

@@ -6,15 +6,13 @@
 
 def enable_web():
     """Force ANSI colour on (Pyodide stdout is not a TTY) + enable web anims."""
-    global COLOR, WEB
-    COLOR = True
-    WEB = True
+    session.color = True
+    session.web = True
 
 
 def enable_beta():
     """Unlock dev/test-only commands (the browser calls this on beta/localhost)."""
-    global BETA
-    BETA = True
+    session.beta = True
 
 
 def _capture(fn, *args, **kwargs):
@@ -183,20 +181,18 @@ def _next_goal(p):
             "story. Thank you for playing.")
 
 
+@command("goal", "goals", "hint")
 def cmd_goal(p, _a):
     banner("Next Up", color="bcyan", line_color="teal")
     say("  " + _next_goal(p), "bcyan")
     say("  ('quests', 'me' and 'stats' for the full picture)", "grey")
 
 
+@command("stop")
 def cmd_stop(p, _a):
     say("Nothing left to stop.", "grey")
 
 
-HANDLERS["stop"] = cmd_stop
-HANDLERS["goal"] = cmd_goal
-HANDLERS["goals"] = cmd_goal
-HANDLERS["hint"] = cmd_goal
 
 
 def _resume_summary(player):
@@ -234,7 +230,7 @@ def web_command(player, line):
     with contextlib.redirect_stdout(buf):
         alive = dispatch(player, line)
     failed = bool(alive) and _command_failed(
-        player, line, before, hp, fighting, _ATTEMPT[0], buf.getvalue())
+        player, line, before, hp, fighting, session.attempted, buf.getvalue())
     return json.dumps({"text": buf.getvalue(), "alive": alive,
                        "auto": player.auto is not None,
                        "beat": int(_beat(player) * 1000),

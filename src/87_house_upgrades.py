@@ -6,7 +6,7 @@
 
 # name: (construction level, {other skill: level}, {material: n}, xp, perk)
 # "any" in the skills means: that many OTHER skills at the level given.
-HOUSE_UPGRADES = {
+HOUSE_UPGRADES.update({
     "fire pit": (15, {"firemaking": 15}, {"plank": 10, "steel bar": 4, "coins": 2000},
                  290, "+25% XP for logs you light at home"),
     "bird table": (20, {"hunter": 20}, {"plank": 12, "feather": 20, "coins": 2000},
@@ -58,7 +58,7 @@ HOUSE_UPGRADES = {
     "hall of mastery": (95, {"any": 5},
                         {"mahogany plank": 60, "gold bar": 20, "coins": 5000000}, 8400,
                         "+5% XP in every skill, for good"),
-}
+})
 MASTERY_LEVEL = 90
 NEST_ACTIONS, NEST_CAP = 60, 5
 MOUNT_KILLS, MOUNT_COST = 25, 50_000
@@ -115,6 +115,7 @@ def _upgrade_short(p, name):
     return need, [f"{q - p.count(i):,} more {i}" for i, q in mats.items() if not p.has(i, q)]
 
 
+@command("upgrades", "upgrade")
 def cmd_upgrades(p, arg):
     want = arg.strip().lower()
     name = next((n for n in HOUSE_UPGRADES if want and want in n), None)
@@ -156,7 +157,7 @@ def _workshop_build(inner, p, arg):
         name = next((n for n in HOUSE_UPGRADES if want in n), None)
     if not name:
         r = inner(p, arg)
-        if not want and not _QUIET and p.location == "your_house":
+        if not want and not session.quiet and p.location == "your_house":
             say("  'upgrades' lists twenty bigger projects.", "grey")
         return r
     if not p.members or p.location != "your_house":
@@ -177,7 +178,7 @@ def _workshop_build(inner, p, arg):
     p.house.append(name)
     if name == "bird table":
         _home(p)["nests_at"] = p.actions
-    if not _QUIET:
+    if not session.quiet:
         banner(f"Built: {name}", color="gold", line_color="brown")
     say(f"Now you have: {perk}.", "bgreen")
     p.gain_xp("construction", _plank_xp(p, xp))
@@ -202,6 +203,7 @@ def _nests_ready(p):
     return min(NEST_CAP, (p.actions - _home(p)["nests_at"]) // NEST_ACTIONS)
 
 
+@command("nests")
 def cmd_nests(p, _a):
     if _need_home(p, "bird table"):
         return
@@ -219,6 +221,7 @@ def _meals(p):
     return [f for f in _foods(p) if ITEMS[f]["heal"] >= 12 and not ITEMS[f].get("potion")]
 
 
+@command("feast")
 def cmd_feast(p, _a):
     if _need_home(p, "pantry"):
         return
@@ -235,6 +238,7 @@ def cmd_feast(p, _a):
         "lasts until you lose it.", "bgreen")
 
 
+@command("bathe")
 def cmd_bathe(p, _a):
     if _need_home(p, "restoration pool"):
         return
@@ -247,6 +251,7 @@ def cmd_bathe(p, _a):
         "your next 10 kills, prayer drains 25% slower.", "bgreen")
 
 
+@command("servant")
 def cmd_servant(p, arg):
     if _need_home(p, "servant"):
         return
@@ -340,6 +345,7 @@ def _hit_odds(p, m):
     return _accuracy(att, foe), top
 
 
+@command("dummy")
 def cmd_dummy(p, arg):
     if _need_home(p, "training dummies"):
         return
@@ -366,6 +372,7 @@ def _pick_boss(want, pool):
     return want if want in pool else next((b for b in pool if want and want in b), None)
 
 
+@command("mount")
 def cmd_mount(p, arg):
     if _need_home(p, "trophy hall"):
         return
@@ -403,6 +410,7 @@ def _keepable(p):
             and log.get(m, 0) >= DUNGEON_KILLS and m not in _home(p)["monsters"]]
 
 
+@command("dungeon")
 def cmd_dungeon(p, arg):
     if _need_home(p, "dungeon"):
         return
@@ -455,6 +463,7 @@ def _portal_rooms(p):
     return out
 
 
+@command("portal")
 def cmd_portal(p, arg):
     if _need_home(p, "boss portals"):
         return
@@ -495,6 +504,7 @@ def _spend_ring(p, name):
         p.equipment["ring"] = rest[0] if rest else None
 
 
+@command("fuse")
 def cmd_fuse(p, arg):
     if _need_home(p, "ring workbench"):
         return
@@ -520,6 +530,7 @@ def cmd_fuse(p, arg):
     say(f"The {picks[0]} and the {picks[1]} close into one. 'equip fused ring'.", "gold", "bold")
 
 
+@command("unfuse")
 def cmd_unfuse(p, _a):
     if _need_home(p, "ring workbench"):
         return
@@ -537,11 +548,6 @@ def cmd_unfuse(p, _a):
     say("The ring parts into " + " and ".join(rings) + ".", "bgreen")
 
 
-HANDLERS.update({"upgrades": cmd_upgrades, "upgrade": cmd_upgrades, "build": cmd_build,
-                 "nests": cmd_nests, "feast": cmd_feast, "bathe": cmd_bathe,
-                 "servant": cmd_servant, "fletch": cmd_fletch, "string": cmd_fletch,
-                 "dummy": cmd_dummy, "mount": cmd_mount, "dungeon": cmd_dungeon,
-                 "portal": cmd_portal, "fuse": cmd_fuse, "unfuse": cmd_unfuse})
 # commands that only list things when typed alone
 _HOME_LISTS = ("upgrades", "upgrade", "mount", "dungeon", "portal")
 

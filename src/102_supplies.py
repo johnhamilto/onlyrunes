@@ -62,6 +62,8 @@ def _fish_pick(p, want):
     return max(able, key=lambda x: x[1][1])
 
 
+@command("fish")
+@extensible
 def cmd_fish(p, arg):
     pick = _fish_pick(p, arg.strip().lower())
     if isinstance(pick, str):
@@ -78,7 +80,6 @@ def cmd_fish(p, arg):
     return False
 
 
-HANDLERS["fish"] = cmd_fish
 
 # --- harpoons ------------------------------------------------------------------
 # harpoon: (fishing level, seconds a catch). Old School: 20% and 35% faster.
@@ -123,7 +124,6 @@ def _supplies_craft(inner, p, arg):
     return True
 
 
-HANDLERS["craft"] = cmd_craft
 
 # --- bonfires --------------------------------------------------------------------
 # RuneScape's formula: half your Firemaking level, in tenths of a percent, up to
@@ -138,6 +138,7 @@ def _bonfire_hp(p):
         5.6, math.ceil((p.lvl("firemaking") + 1) / 2) / 10) / 100))
 
 
+@command("bonfire")
 def cmd_bonfire(p, arg):
     fire = p.bonfire
     logs = arg.strip().lower()
@@ -190,4 +191,3 @@ def _bonfire_burns(p):
             print("  " + paint("The warmth of the bonfire is gone.", "grey"))
 
 
-HANDLERS["bonfire"] = cmd_bonfire

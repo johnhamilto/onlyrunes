@@ -3,7 +3,7 @@ import sys, os, io, json, random, contextlib, itertools
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 import adventure as a
 
-a.WEB = True
+a.session.web = True
 fails = []
 
 

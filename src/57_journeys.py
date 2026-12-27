@@ -60,7 +60,7 @@ def _arrive(p, room):
 def _steady_run(p, job):
     """Start something that goes at its own pace: Enter does not hurry it."""
     p.auto = dict(job, steady=True)
-    if WEB:
+    if session.web:
         _auto_step(p)
         return
     live = sys.stdout.isatty()
@@ -133,7 +133,7 @@ def _journey_step(p):
 
 
 def _journey_line(p, a, ran, where):
-    if WEB or sys.stdout.isatty():
+    if session.web or sys.stdout.isatty():
         print("  " + paint(f"{'run' if ran else 'walk'}: {where + ', ' if where else ''}"
                            f"{a['left']} to go", "grey" if ran else "byellow")
               + paint(f"  ({int(p.run_energy)} energy)", "grey"))

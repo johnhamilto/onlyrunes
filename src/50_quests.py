@@ -2,7 +2,7 @@
 #  QUESTS
 # ===========================================================================
 # npc key -> the name players see (and can 'talk <name>' to)
-NPC_NAMES = {
+NPC_NAMES.update({
     "cooks_assistant": "the Cook", "sheep_shearer": "Farmer Fred",
     "dorics_quest": "Doric", "romeo_juliet": "Romeo",
     "vampyre_slayer": "Morgan", "restless_ghost": "Father Aereck",
@@ -12,9 +12,10 @@ NPC_NAMES = {
     "oziach": "Oziach", "klarense": "Klarense",
     "knights_sword": "the squire", "thurgo": "Thurgo",
     "prince_ali": "Osman", "black_knights": "Sir Amik Varze",
-}
+})
 
 
+@command("talk")
 def cmd_talk(p, arg=""):
     npc = ROOMS[p.location].get("npc")
     if not npc:
@@ -153,6 +154,17 @@ def talk_morgan(p):
         say("Morgan: \"You saved us all!\"")
     else:
         say("Morgan: \"The Count still lives! Slay him in the manor!\"")
+
+
+@on_kill.listen()
+def _draynor_kill(p, target):
+    if target == "count draynor" and _q(p, "vampyre_slayer") == "started":
+        show_art(ART_QUEST, "gold", center=True)
+        banner("QUEST COMPLETE: Vampyre Slayer", color="byellow", line_color="gold")
+        say("With the stake through its heart, Count Draynor crumbles to dust! "
+            "4825 attack xp awarded.")
+        p.gain_xp("attack", 4825)
+        p.quests["vampyre_slayer"] = "complete"
 
 
 def _need_msg(npc, missing):
@@ -303,7 +315,7 @@ def talk_slayer_master(p):
         "grey")
 
 
-QUEST_TALK = {
+QUEST_TALK.update({
     "cooks_assistant": talk_cook,
     "sheep_shearer": talk_farmer,
     "dorics_quest": talk_doric,
@@ -315,14 +327,14 @@ QUEST_TALK = {
     "witch_potion": talk_aggie,
     "ernest_chicken": talk_oddenstein,
     "slayer_master": talk_slayer_master,
-}
+})
 
 
 # Quest-story monsters exist FOR YOU, derived from your quest state — the
 # shared world map is never mutated per player. This keeps saves honest (no
 # respawn-on-load bookkeeping) and the engine ready for many players in one
 # world. Entries: (room, monster, alive(p)). Content blocks append to it.
-QUEST_SPAWNS = [
+QUEST_SPAWNS.extend([
     ("draynor_manor", "count draynor",
      lambda p: _q(p, "vampyre_slayer") == "started"),
     ("paterdomus", "temple guardian",
@@ -331,7 +343,7 @@ QUEST_SPAWNS = [
      lambda p: _q(p, "fremennik_trials") == "hunt"),
     ("fenkenstrain_castle", "the experiment",
      lambda p: _q(p, "fenkenstrain") == "creature"),
-]
+])
 
 
 def _room_monsters(p, room=None):
@@ -347,86 +359,13 @@ def _room_monsters(p, room=None):
     return base + extra if extra else base
 
 
-on_kill = Event()
 
 
-@on_kill.listen
-def _story_kills(p, target):
-    if target == "count draynor" and _q(p, "vampyre_slayer") == "started":
-        show_art(ART_QUEST, "gold", center=True)
-        banner("QUEST COMPLETE: Vampyre Slayer", color="byellow", line_color="gold")
-        say("With the stake through its heart, Count Draynor crumbles to dust! "
-            "4825 attack xp awarded.")
-        p.gain_xp("attack", 4825)
-        p.quests["vampyre_slayer"] = "complete"
-    if target == "goblin" and _q(p, "dragon_slayer") == "maps" \
-            and not p.has("wormbrain's map piece"):
-        p.add("wormbrain's map piece")
-        say("This goblin was Wormbrain — the wretch had swallowed a scrap of "
-            "parchment. WORMBRAIN'S MAP PIECE is yours!", "bgreen")
-    if target == "elvarg" and _q(p, "dragon_slayer") == "sail":
-        show_art(ART_QUEST, "gold", center=True)
-        banner("QUEST COMPLETE: Dragon Slayer", color="byellow", line_color="gold")
-        say("Elvarg is slain and Crandor is avenged! Word of your deed spreads "
-            "across Gielinor. 18,650 strength and defence xp awarded — and you "
-            "have earned the right to wear the RUNE PLATEBODY and GREEN D'HIDE "
-            "BODY. (Oziach sells both.)")
-        p.gain_xp("strength", 18650)
-        p.gain_xp("defence", 18650)
-        p.quests["dragon_slayer"] = "complete"
-    if target == "temple guardian" and _q(p, "priest_in_peril") == "guardian":
-        p.quests["priest_in_peril"] = "cleansed"
-        say("The guardian collapses into grave-dust. Tell Drezel the crypt "
-            "is safe!", "bgreen")
-    if target == "the draugen" and _q(p, "fremennik_trials") == "hunt":
-        p.quests["fremennik_trials"] = "hunted"
-        say("The Draugen unravels into cold sea-mist. Brundt will want to "
-            "hear of this!", "bgreen")
-    if target == "dad" and _q(p, "troll_stronghold") == "started":
-        p.quests["troll_stronghold"] = "dad"
-        say("DAD crashes down and the gate-hall stands open. Somewhere "
-            "deeper, chains rattle — find Godric! ('talk godric')",
-            "bgreen")
-    if _q(p, "desert_treasure") == "diamonds" and \
-            target in _DT_GUARDIANS:
-        gem, _room, _s = _DT_GUARDIANS[target]
-        if not p.has(gem):
-            p.add(gem)
-            say(f"From the guardian's ashes you take the {gem.upper()}!",
-                "bmagenta", "bold")
-    if target == "the experiment" and _q(p, "fenkenstrain") == "creature":
-        p.quests["fenkenstrain"] = "loose"
-        say("The creature slumps, contained at last. The doctor will want "
-            "a word.", "bgreen")
-    if target == "cyclops":
-        found = p.log_first
-        nxt = next((i for i, d in enumerate(DEFENDER_ORDER) if d not in found),
-                   _best_defender(p) + 1)       # in order; none is ever skipped
-        if nxt < len(DEFENDER_ORDER) and random.random() < (
-                DRAGON_DEFENDER_CHANCE if DEFENDER_ORDER[nxt] == "dragon defender"
-                else 0.20):
-            p.add(DEFENDER_ORDER[nxt])
-            _log_loot(p, DEFENDER_ORDER[nxt], 1, "cyclops")
-            say(f"The cyclops was guarding a {DEFENDER_ORDER[nxt].upper()}!",
-                "gold", "bold")
-    _cave_on_kill(p, target)            # Fight Caves wave progression
-    _inferno_on_kill(p, target)         # Inferno wave progression
-    _barrows_on_kill(p, target)         # Barrows brothers put to rest
-    duel = p.duel
-    if duel and target == "arena duelist":
-        winnings = duel["stake"] * 2
-        p.add("coins", winnings)
-        p.duel = None
-        banner("DUEL WON", color="gold", line_color="gold")
-        say(f"The crowd roars! The Duelmaster pays out {winnings:,} coins.",
-            "gold", "bold")
-    god = GWD_FOLLOWERS.get(target)     # god followers grant kill count
-    if god and ROOMS[p.location].get("gwd"):
-        kc = p.gwd_kc
-        kc[god] = kc.get(god, 0) + 1
-        p.gwd_kc = kc
-        print("  " + paint(f"{god.title()} kill count: {kc[god]}", "bmagenta"))
-    # slayer task progress
+AFTER_SLAYER = 20        # for listeners that speak after the slayer count
+
+
+@on_kill.listen(order=10)
+def _slayer_kill(p, target):
     task = p.slayer_task
     if task and target == task["monster"] and task["remaining"] > 0:
         p.gain_xp("slayer", MONSTERS[target]["hp"])
@@ -456,15 +395,16 @@ def _story_kills(p, target):
                                "teal"))
 
 
-ALL_QUESTS = {
+ALL_QUESTS.update({
     "cooks_assistant": "Cook's Assistant", "sheep_shearer": "Sheep Shearer",
     "dorics_quest": "Doric's Quest", "romeo_juliet": "Romeo & Juliet",
     "vampyre_slayer": "Vampyre Slayer", "restless_ghost": "The Restless Ghost",
     "rune_mysteries": "Rune Mysteries", "imp_catcher": "Imp Catcher",
     "witch_potion": "Witch's Potion", "ernest_chicken": "Ernest the Chicken",
-}
+})
 
 
+@command("quests", "quest", "journal")
 def cmd_quests(p, _a):
     done = sum(1 for k in ALL_QUESTS if _q(p, k) == "complete")
     banner(f"Quest Journal  ({done}/{len(ALL_QUESTS)})", color="gold")

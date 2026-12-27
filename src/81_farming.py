@@ -121,7 +121,7 @@ def _farming_farm(inner, p, arg):
     if crop and not _patch_state(p, crop)[0]:
         crop["at"] -= 1                 # this action counts twice for it
         left = max(0, _patch_state(p, crop)[1] - 1)
-        _STEP_NOTE[0] = f"watered {_crop_name(crop['seed'])}, {left} to go"
+        session.step_note = f"watered {_crop_name(crop['seed'])}, {left} to go"
         say(f"You water the {_crop_name(crop['seed'])}. (~{left} actions to go)",
             "green")
         if ptype != "tree":
@@ -157,7 +157,6 @@ def _pick_crop(p, ptype, crop):
     p.gain_xp("farming", _crop_xp(crop["seed"], qty))
 
 
-HANDLERS["farm"] = HANDLERS["patches"] = cmd_farm
 BATCHABLE.add("farm")
 
 # ===========================================================================
@@ -240,6 +239,7 @@ def _gardener_report(p):
     _gardener_haul(p)
 
 
+@command("gardeners", "gardener")
 def cmd_gardeners(p, _a):
     if not _farm_gate(p):
         return
@@ -256,6 +256,7 @@ def cmd_gardeners(p, _a):
         _gardener_report(p)
 
 
+@command("hire")
 def cmd_hire(p, arg):
     if not _farm_gate(p):
         return
@@ -285,8 +286,6 @@ def cmd_hire(p, arg):
     return True
 
 
-HANDLERS["hire"] = cmd_hire
-HANDLERS["gardeners"] = HANDLERS["gardener"] = cmd_gardeners
 
 # ===========================================================================
 #  WYSON: mole parts for seed nests
@@ -311,6 +310,7 @@ def talk_wyson(p):
     say(f"  You carry {n:,}. 'wyson all' trades them.", "grey")
 
 
+@command("wyson")
 def cmd_wyson(p, arg):
     if p.location != "falador_park":
         say("Wyson works in Falador Park.", "grey")
@@ -345,7 +345,6 @@ def cmd_wyson(p, arg):
     return True
 
 
-HANDLERS["wyson"] = cmd_wyson
 QUEST_TALK["wyson"] = talk_wyson
 NPC_NAMES["wyson"] = "Wyson the gardener"
 ROOMS["falador_park"]["npc"] = "wyson"

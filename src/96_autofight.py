@@ -54,6 +54,7 @@ def _boss_auto_block(p, boss):
     return None
 
 
+@command("auto")
 def cmd_auto(p, arg):
     """'auto' lists the auto-fight unlocks; 'auto prayer off' switches one."""
     parts = arg.lower().split()
@@ -116,8 +117,6 @@ def _auto_slayerbuy(inner, p, arg):
     say(f"  {p.slayer_points} points left. 'auto' lists your unlocks.", "grey")
 
 
-HANDLERS["auto"] = cmd_auto
-HANDLERS["slayerbuy"] = HANDLERS["rewards"] = cmd_slayerbuy
 
 
 # --- auto prayer and auto potions (called from _fight_auto) -----------------
@@ -365,7 +364,6 @@ def _auto_dig(inner, p, arg):
     _start_auto(p, left[0], len(left), barrows=True)
 
 
-HANDLERS["dig"] = cmd_dig
 
 
 # --- the slayer ring: 'task go' and 'task new' --------------------------------
@@ -470,6 +468,7 @@ def _task_new(p, who):
     return False if busy or p.slayer_task is t else None
 
 
+@command("task")
 def cmd_task_ring(p, arg):
     parts = arg.strip().lower().split(maxsplit=1)
     if not parts:
@@ -490,4 +489,3 @@ def cmd_task_ring(p, arg):
     return _task_go(p, rest) if act == "go" else _task_new(p, rest)
 
 
-HANDLERS["task"] = cmd_task_ring

@@ -4,7 +4,7 @@
 # Each room: name, desc, exits{dir:roomkey}, plus optional service flags:
 #   bank, range, furnace, anvil, ge, spinning_wheel, altar(rune name)
 #   trees[], rocks[], fish_tools[], monsters[], shop, npc(quest key)
-ROOMS = {
+ROOMS.update({
     # ---- Lumbridge -------------------------------------------------------
     "lumbridge_castle": dict(
         name="Lumbridge Castle",
@@ -258,6 +258,6 @@ ROOMS = {
         desc="A rickety obstacle course of ropes, beams and ledges. Run laps to "
              "train agility. (members)",
         exits={"out": "barbarian_village"}, members=True, agility_course=True),
-}
+})
 
 

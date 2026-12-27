@@ -41,17 +41,20 @@ R = TypeVar("R")
 #  EXTENSION POINTS
 # ===========================================================================
 class Event(Generic[P]):
-    """Something that happens. Listeners run in the order they were added."""
+    """Something that happens. Listeners with a lower order are told first."""
 
     def __init__(self) -> None:
-        self._listeners: list[Callable[P, object]] = []
+        self._listeners: list[tuple[int, Callable[P, object]]] = []
 
-    def listen(self, fn: Callable[P, object]) -> Callable[P, object]:
-        self._listeners.append(fn)
-        return fn
+    def listen(self, order: int = 0) -> Callable[[Callable[P, object]], Callable[P, object]]:
+        def add(fn: Callable[P, object]) -> Callable[P, object]:
+            self._listeners.append((order, fn))
+            self._listeners.sort(key=lambda pair: pair[0])
+            return fn
+        return add
 
     def __call__(self, *args: P.args, **kwargs: P.kwargs) -> None:
-        for fn in self._listeners:
+        for _order, fn in self._listeners:
             fn(*args, **kwargs)
 
 
@@ -94,10 +97,23 @@ def _supports_color():
         return False
 
 
-COLOR = _supports_color()
-WEB = False          # set by enable_web() when running in the browser (Pyodide)
-BETA = False         # set by enable_beta(); gates dev/test-only commands
 XP_RATE = 5          # global XP multiplier (5x) — faster progression
+
+
+
+@dataclass
+class Session:
+    """What is true of this run of the program, not of a player."""
+    color: bool = field(default_factory=_supports_color)
+    web: bool = False           # running in the browser
+    beta: bool = False          # allows the test-only commands
+    quiet: bool = False         # batches silence each step's chatter
+    step_note: str = ""         # a few words from a quiet step, for the run's own line
+    attempted: bool = False     # did the last command get as far as trying something?
+    spell_cast: str | None = None   # by this attack, for its on-hit effect
+
+
+session = Session()
 
 # Style/colour codes
 _CODES = {
@@ -117,7 +133,7 @@ _CODES = {
 
 def paint(text, *styles):
     """Wrap text in ANSI style codes (no-op when colour is disabled)."""
-    if not COLOR or not styles:
+    if not session.color or not styles:
         return str(text)
     prefix = "".join(_CODES.get(s, "") for s in styles)
     return f"{prefix}{text}{_CODES['reset']}"
@@ -136,12 +152,11 @@ def visible_len(text):
 #  OUTPUT HELPERS
 # ===========================================================================
 
-_QUIET = False    # batch actions silence per-swing chatter (not level-ups)
 
 
 def say(text="", *styles):
     """Print word-wrapped narration, optionally tinted with ANSI styles."""
-    if _QUIET:
+    if session.quiet:
         return
     if text == "":
         print()
@@ -234,7 +249,7 @@ def animate(frames, delay=0.14, loops=1, color=None, center=True, hold=0.0, stil
         rendered.append("\n".join(out))
     loops = max(1, loops)
 
-    if WEB:
+    if session.web:
         sys.stdout.write(ANIM_OPEN + json.dumps({
             "frames": rendered, "delay": int(delay * 1000),
             "loops": loops, "hold": int(hold * 1000), "height": height,
@@ -242,7 +257,7 @@ def animate(frames, delay=0.14, loops=1, color=None, center=True, hold=0.0, stil
         }) + ANIM_CLOSE + "\n")
         return
 
-    if not COLOR or not _is_tty():
+    if not session.color or not _is_tty():
         print(rendered[-1])              # static fallback (pipes / tests)
         return
 
@@ -266,6 +281,73 @@ def _is_tty():
     except Exception:
         return False
 
+
+# ===========================================================================
+#  TABLES: what the game is made of. Content modules fill them as they load.
+# ===========================================================================
+Item = dict[str, Any]
+Monster = dict[str, Any]
+Room = dict[str, Any]
+ITEMS: dict[str, Item] = {}    # every item, by name
+MONSTERS: dict[str, Monster] = {}    # every monster, by name
+ROOMS: dict[str, Room] = {}    # every place, by its key
+SHOPS: dict[str, dict[str, int]] = {}    # shop -> item -> price
+SPELLS: dict[str, Any] = {}    # combat and travel spells
+PRAYERS: dict[str, tuple[int, float, dict[str, float], str | None]] = {}    # prayer -> level, drain, boosts, what it protects from
+TREES: dict[str, Any] = {}
+ROCKS: dict[str, Any] = {}
+FISH: dict[str, Any] = {}    # spot -> [(raw fish, level, xp)]
+SMELT: dict[str, Any] = {}    # bar -> ores, level, xp
+SMITH_BARS: dict[str, int] = {}    # piece -> bars it takes
+SMITH_METAL_LVL: dict[str, int] = {}    # metal -> Smithing level
+RUNECRAFT: dict[str, tuple[int, float]] = {}    # rune -> level, xp
+FIRE_LEVELS: dict[str, int] = {}    # logs -> Firemaking level
+PICKPOCKET: dict[str, Any] = {}
+SLAYER_TARGETS: list[str] = []    # Vannaka's assignments
+HERBS: dict[str, tuple[str, int, float]] = {}    # grimy herb -> clean herb, level, xp
+POTIONS: dict[str, Any] = {}    # potion -> recipe
+RAW_TO_COOKED: dict[str, tuple[str, str, int]] = {}    # raw food -> cooked, burnt, level
+COOK_XP: dict[str, float] = {}
+MONSTER_ART: dict[str, str] = {}
+_FAMILY_ART: list[tuple[tuple[str, ...], str]] = []    # art by a word in the name, for monsters without their own
+BOSS_INTRO: dict[str, Callable[[], None]] = {}    # boss -> what plays when the fight starts
+BOSS_DEATH: dict[str, Callable[[], None]] = {}    # boss -> what plays when it dies
+BOSS_TURN: dict[str, Callable[..., Any]] = {}    # boss -> its whole turn, instead of an ordinary hit
+MONSTER_EFFECTS: dict[str, Callable[..., Any]] = {}    # monster -> what its hits also do
+_BOSSES: set[str] = set()
+QUEST_TALK: dict[str, Callable[..., Any]] = {}    # npc key -> what talking to them does
+QUEST_SPAWNS: list[tuple[str, str, Callable[..., bool]]] = []    # (room, monster, when it is there)
+ALL_QUESTS: dict[str, str] = {}    # quest key -> title
+QUEST_HINTS: dict[str, Any] = {}    # quest -> stage -> what to do next
+QUEST_STARTS: dict[str, str] = {}    # quest -> who starts it
+QUEST_POINTS: dict[str, int] = {}
+NPC_NAMES: dict[str, str] = {}    # npc key -> name
+REGIONS: dict[str, str] = {}    # room -> region of the map
+TRAVEL_HUBS: dict[str, str] = {}    # name -> room, for 'travel'
+BROTHERS: dict[str, str] = {}    # the six in the Barrows -> how they fight
+BARROWS_GEAR: list[str] = []
+EFFECT_NOTES: dict[str, str] = {}    # item -> what it does, for 'examine'
+PETS: dict[str, str] = {}    # boss -> pet
+HOUSE_UPGRADES: dict[str, Any] = {}    # upgrade -> level, other skills, materials, xp, what it does
+
+
+def add_item(name, value=1, **kw):
+    ITEMS[name] = {"value": value, **kw}
+
+
+# --- commands ---------------------------------------------------------------
+HANDLERS: dict[str, Callable[..., Any]] = {}      # verb -> what it does
+
+
+def command(*verbs):
+    """Register a function (player, argument) under each verb."""
+    def register(fn):
+        for verb in verbs:
+            if verb in HANDLERS:
+                raise ValueError(f"two commands are called '{verb}'")
+            HANDLERS[verb] = fn
+        return fn
+    return register
 
 # ===========================================================================
 #  TEXT ART
@@ -648,10 +730,10 @@ COUNT_ATTACKS = [
 ]
 
 
-BOSS_INTRO = {"king black dragon": _kbd_intro, "count draynor": _count_intro,
-              "obor": _obor_intro}
-BOSS_DEATH = {"king black dragon": _kbd_death, "count draynor": _count_death,
-              "obor": _obor_death}
+BOSS_INTRO.update({"king black dragon": _kbd_intro, "count draynor": _count_intro,
+              "obor": _obor_intro})
+BOSS_DEATH.update({"king black dragon": _kbd_death, "count draynor": _count_death,
+              "obor": _obor_death})
 
 
 def play_boss_intro(name):
@@ -669,7 +751,7 @@ def play_boss_death(name):
 
 
 # Small per-monster art shown at the start of a fight.
-MONSTER_ART = {
+MONSTER_ART.update({
     "goblin": r"""
      ,---.
     ( o o )   a goblin!
@@ -743,7 +825,7 @@ MONSTER_ART = {
      (  V  )    ~ a vampyre ~
       """ + '"""' + r"""
 """,
-}
+})
 
 # The late-game rogues' gallery: superbosses, warlords and quest guardians.
 # The generic boss intro/death animations flash whichever of these exists,
@@ -879,7 +961,7 @@ MONSTER_ART.update({
 
 # Family art: any monster without its own portrait gets its family's
 # silhouette (a dragon reads as a dragon), keyword-matched in order.
-_FAMILY_ART = [
+_FAMILY_ART.extend([
     (("dragon",), r"""
          /\____/\
         ( o vv o )___
@@ -996,7 +1078,7 @@ _FAMILY_ART = [
          |____|__X
          _|__|_
 """),
-]
+])
 
 
 def _fallback_art(name):
@@ -1572,11 +1654,6 @@ MEMBERS_SKILLS = {"thieving", "agility", "slayer", "herblore", "fletching",
 # Each item: {"value": int, optional "equip", "heal", "tool", "tier", "bury",
 #             "raw"/"cooked", ...}.  Alchemy values derive from "value".
 
-ITEMS = {}
-
-
-def add_item(name, value=1, **kw):
-    ITEMS[name] = {"value": value, **kw}
 
 
 # --- Currency, bones, hides, raw materials --------------------------------
@@ -1626,7 +1703,7 @@ for burnt in ["burnt shrimp", "burnt fish", "burnt chicken", "burnt meat"]:
 # --- Herblore: herbs, secondaries, vials & potions ------------------------
 add_item("vial of water", 2)
 # grimy herb -> (clean herb, herblore level to clean, clean xp)
-HERBS = {
+HERBS.update({
     "grimy guam":        ("guam leaf", 1, 2),
     "grimy marrentill":  ("marrentill", 5, 4),
     "grimy tarromin":    ("tarromin", 11, 5),
@@ -1635,7 +1712,7 @@ HERBS = {
     "grimy irit":        ("irit leaf", 40, 9),
     "grimy kwuarm":      ("kwuarm", 54, 11),
     "grimy cadantine":   ("cadantine", 66, 13),
-}
+})
 for _grimy, (_clean, _lvl, _xp) in HERBS.items():
     add_item(_grimy, 5)
     add_item(_clean, 15)
@@ -1646,7 +1723,7 @@ for _sec, _val in [("eye of newt", 3), ("limpwurt root", 25), ("snape grass", 30
 # potion -> {herb, secondary, level, xp, effect}.  effect = (kind, arg, tier)
 #   ("boost", skill, tier)  temporary +level boost for the current fight
 #   ("restore","prayer"/"energy")   ("cure","poison")
-POTIONS = {
+POTIONS.update({
     "attack potion":   {"herb": "guam leaf", "second": "eye of newt", "lvl": 1,
                         "xp": 25, "effect": ("boost", "attack", 0), "value": 40},
     "antipoison":      {"herb": "marrentill", "second": "unicorn horn dust",
@@ -1668,7 +1745,7 @@ POTIONS = {
                         "xp": 125, "effect": ("boost", "strength", 1), "value": 220},
     "super defence":   {"herb": "cadantine", "second": "white berries", "lvl": 66,
                         "xp": 150, "effect": ("boost", "defence", 1), "value": 260},
-}
+})
 for _pot, _d in POTIONS.items():
     add_item(_pot, _d["value"], potion=True)
 
@@ -1678,7 +1755,7 @@ add_item("hill giant club", 45000,
          equip={"slot": "weapon", "att": 30, "str": 36, "req": {"attack": 40}})
 
 # Raw food -> cooked mapping
-RAW_TO_COOKED = {
+RAW_TO_COOKED.update({
     "raw shrimp": ("cooked shrimp", "burnt shrimp", 1),
     "raw anchovies": ("cooked anchovies", "burnt shrimp", 1),
     "raw sardine": ("cooked sardine", "burnt fish", 5),
@@ -1688,10 +1765,10 @@ RAW_TO_COOKED = {
     "raw pike": ("cooked pike", "burnt fish", 20),
     "raw chicken": ("cooked chicken", "burnt chicken", 1),
     "raw beef": ("cooked meat", "burnt meat", 1),
-}
-COOK_XP = {"raw shrimp": 30, "raw anchovies": 30, "raw sardine": 40,
+})
+COOK_XP.update({"raw shrimp": 30, "raw anchovies": 30, "raw sardine": 40,
            "raw herring": 50, "raw trout": 70, "raw salmon": 90,
-           "raw pike": 80, "raw chicken": 30, "raw beef": 30}
+           "raw pike": 80, "raw chicken": 30, "raw beef": 30})
 for raw in RAW_TO_COOKED:
     add_item(raw, max(1, ITEMS[RAW_TO_COOKED[raw][0]]["value"] // 2))
 add_item("egg", 4)
@@ -1830,7 +1907,7 @@ add_item("message", 1, no_ge=True)      # Juliet's, for Romeo
 #  SPELLS  (standard spellbook)
 # ===========================================================================
 # combat spells: max_hit + rune cost + magic level + xp
-SPELLS = {
+SPELLS.update({
     "wind strike":  {"type": "combat", "max": 2, "lvl": 1,  "xp": 5.5,
                      "runes": {"air rune": 1, "mind rune": 1}},
     "water strike": {"type": "combat", "max": 4, "lvl": 5,  "xp": 7.5,
@@ -1858,35 +1935,35 @@ SPELLS = {
                            "xp": 35, "runes": {"fire rune": 1, "air rune": 3, "law rune": 1}},
     "falador teleport":   {"type": "tele", "dest": "falador_square", "lvl": 37,
                            "xp": 48, "runes": {"water rune": 1, "air rune": 3, "law rune": 1}},
-}
+})
 
 
 # ===========================================================================
 #  GATHERING TABLES
 # ===========================================================================
 # tree: (product, level, xp)
-TREES = {
+TREES.update({
     "tree":   ("logs", 1, 25),
     "oak":    ("oak logs", 15, 37),
     "willow": ("willow logs", 30, 67),
-}
+})
 # rock: (product, level, xp)
-ROCKS = {
+ROCKS.update({
     "copper": ("copper ore", 1, 17), "tin": ("tin ore", 1, 17),
     "clay": ("clay", 1, 5), "iron": ("iron ore", 15, 35),
     "silver": ("silver ore", 20, 40), "coal": ("coal", 30, 50),
     "gold": ("gold ore", 40, 65), "mithril": ("mithril ore", 55, 80),
     "adamantite": ("adamantite ore", 70, 95),
     "rune essence": ("rune essence", 1, 5),
-}
+})
 # fishing spot tool -> [(product, level, xp), ...]
-FISH = {
+FISH.update({
     "net": [("raw shrimp", 1, 10), ("raw anchovies", 15, 40)],
     "rod": [("raw sardine", 5, 20), ("raw herring", 10, 30), ("raw pike", 25, 60)],
     "fly": [("raw trout", 20, 50), ("raw salmon", 30, 70)],
-}
+})
 # smelting: bar -> ({ores}, level, xp)
-SMELT = {
+SMELT.update({
     "bronze bar": ({"copper ore": 1, "tin ore": 1}, 1, 6),
     "iron bar": ({"iron ore": 1}, 15, 12),
     "silver bar": ({"silver ore": 1}, 20, 14),
@@ -1894,22 +1971,22 @@ SMELT = {
     "gold bar": ({"gold ore": 1}, 40, 22),
     "mithril bar": ({"mithril ore": 1, "coal": 4}, 50, 30),
     "adamant bar": ({"adamantite ore": 1, "coal": 6}, 70, 37),
-}
+})
 # smithable item -> (bar type, bar count, smithing level)
-SMITH_BARS = {"dagger": 1, "sword": 1, "scimitar": 2, "full helm": 2,
-              "kiteshield": 3, "platelegs": 3, "platebody": 5}
-SMITH_METAL_LVL = {"bronze": 1, "iron": 15, "steel": 30, "mithril": 50, "adamant": 70}
+SMITH_BARS.update({"dagger": 1, "sword": 1, "scimitar": 2, "full helm": 2,
+              "kiteshield": 3, "platelegs": 3, "platebody": 5})
+SMITH_METAL_LVL.update({"bronze": 1, "iron": 15, "steel": 30, "mithril": 50, "adamant": 70})
 # runecrafting: rune -> (level, xp)
-RUNECRAFT = {"air rune": (1, 5), "mind rune": (2, 5.5), "water rune": (5, 6),
-             "earth rune": (9, 6.5), "fire rune": (14, 7), "body rune": (20, 7.5)}
+RUNECRAFT.update({"air rune": (1, 5), "mind rune": (2, 5.5), "water rune": (5, 6),
+             "earth rune": (9, 6.5), "fire rune": (14, 7), "body rune": (20, 7.5)})
 
 # Firemaking: the level each log needs (Old School's)
-FIRE_LEVELS = {"oak logs": 15, "willow logs": 30, "teak logs": 35, "maple logs": 45,
-               "mahogany logs": 50, "yew logs": 60, "magic logs": 75}
+FIRE_LEVELS.update({"oak logs": 15, "willow logs": 30, "teak logs": 35, "maple logs": 45,
+               "mahogany logs": 50, "yew logs": 60, "magic logs": 75})
 
 # Prayers: name -> (level, drain_per_round, {boost pct}, protect_style)
 # boosts are fractional bonuses to effective combat levels while active.
-PRAYERS = {
+PRAYERS.update({
     "thick skin":          (1,  0.15, {"defence": 0.05}, None),
     "burst of strength":   (4,  0.15, {"strength": 0.05}, None),
     "clarity of thought":  (7,  0.15, {"attack": 0.05}, None),
@@ -1922,20 +1999,20 @@ PRAYERS = {
     "protect from magic":  (37, 0.60, {}, "magic"),
     "protect from missiles": (40, 0.60, {}, "ranged"),
     "protect from melee":  (43, 0.60, {}, "melee"),
-}
+})
 
 # Thieving pickpocket targets: name -> (level, xp, max_coins, fail_damage)
-PICKPOCKET = {
+PICKPOCKET.update({
     "man": (1, 8, 12, 1), "woman": (1, 8, 12, 1),
     "farmer": (10, 15, 30, 2), "guard": (40, 47, 60, 3),
-}
+})
 # Agility: course-name -> (level, xp, fail_damage)
 AGILITY_COURSE = (1, 8, 2)  # (min level, xp per lap, fall damage)
 
 # Monsters a Slayer Master may assign (all reachable). Slayer xp per kill = hp.
-SLAYER_TARGETS = ["goblin", "cow", "giant rat", "scorpion", "skeleton",
+SLAYER_TARGETS.extend(["goblin", "cow", "giant rat", "scorpion", "skeleton",
                   "zombie", "giant spider", "minotaur", "flesh crawler",
-                  "barbarian", "hobgoblin", "guard", "hill giant"]
+                  "barbarian", "hobgoblin", "guard", "hill giant"])
 SLAYER_POINTS = {"easy": 3, "medium": 5, "hard": 8, "elite": 12}
 
 
@@ -1949,7 +2026,7 @@ def mob(hp, attack, defence, max_hit, drops, weak=None, members=False, boss=Fals
 
 
 # drops: list of (item, min, max, chance)
-MONSTERS = {
+MONSTERS.update({
     "chicken": mob(3, 1, 1, 1, [("bones", 1, 1, 1.0), ("feather", 5, 15, 1.0),
                                 ("raw chicken", 1, 1, 1.0)]),
     "cow": mob(8, 1, 1, 1, [("bones", 1, 1, 1.0), ("cowhide", 1, 1, 1.0),
@@ -2009,7 +2086,7 @@ MONSTERS = {
                 ("coins", 200, 1200, 1.0), ("hill giant club", 1, 1, 0.10),
                 ("grimy ranarr", 2, 4, 0.6), ("limpwurt root", 2, 5, 0.6),
                 ("law rune", 3, 8, 0.4)], boss=True),
-}
+})
 
 # Difficulty rank per monster (drives auto-kill caps). Bosses set below.
 MONSTER_RANK = {
@@ -2028,7 +2105,7 @@ MONSTER_RANK = {
     "moss giant": "elite", "ice giant": "elite", "lesser demon": "elite",
     "greater demon": "elite",
 }
-_BOSSES = {"king black dragon", "count draynor", "obor"}
+_BOSSES.update({"king black dragon", "count draynor", "obor"})
 for _name, _m in MONSTERS.items():
     _m["rank"] = "boss" if _name in _BOSSES else MONSTER_RANK.get(_name, "medium")
     if _name in _BOSSES:
@@ -2045,7 +2122,7 @@ RANK_COLOR = {"easy": "bgreen", "medium": "byellow", "hard": "orange",
 # Each room: name, desc, exits{dir:roomkey}, plus optional service flags:
 #   bank, range, furnace, anvil, ge, spinning_wheel, altar(rune name)
 #   trees[], rocks[], fish_tools[], monsters[], shop, npc(quest key)
-ROOMS = {
+ROOMS.update({
     # ---- Lumbridge -------------------------------------------------------
     "lumbridge_castle": dict(
         name="Lumbridge Castle",
@@ -2299,13 +2376,13 @@ ROOMS = {
         desc="A rickety obstacle course of ropes, beams and ledges. Run laps to "
              "train agility. (members)",
         exits={"out": "barbarian_village"}, members=True, agility_course=True),
-}
+})
 
 
 # ===========================================================================
 #  SHOPS
 # ===========================================================================
-SHOPS = {
+SHOPS.update({
     "general": {"bread": 12, "pot": 1, "bucket": 2, "tinderbox": 1, "hammer": 1,
                 "shears": 1, "chisel": 1, "needle": 1, "thread": 5},
     "scimitar": {"bronze scimitar": 32, "iron scimitar": 112, "steel scimitar": 400,
@@ -2319,7 +2396,7 @@ SHOPS = {
                  "snape grass": 30, "unicorn horn dust": 20, "chocolate dust": 8,
                  "white berries": 40, "grimy guam": 8, "grimy marrentill": 10,
                  "grimy tarromin": 14},
-}
+})
 
 
 # ===========================================================================
@@ -2729,7 +2806,7 @@ class Player:
             1.05 if _has_upgrade(self, "hall of mastery") else 1))
         before = self.lvl(skill)
         self.skills[skill] += amount
-        if not _QUIET:                        # batches summarise xp at the end
+        if not session.quiet:                        # batches summarise xp at the end
             print(paint(f"  +{amount} {skill} xp", "bcyan"))
         after = self.lvl(skill)
         if after > before:
@@ -2882,7 +2959,6 @@ def _best_attack_type(item):
     return max(vals, key=vals.get) if any(v > 0 for v in vals.values()) else "slash"
 
 
-_LAST_SPELL = [None]        # spell cast this attack (for on-hit effects)
 
 
 def _player_attack(p, m):
@@ -2955,7 +3031,7 @@ def _player_attack(p, m):
             say(f"You don't have the runes for {p.autocast}.")
             return None
         p.gain_xp("magic", max(1, spell["xp"] // 2))   # xp per cast, OSRS-style
-        _LAST_SPELL[0] = p.autocast
+        session.spell_cast = p.autocast
         att_roll = (int(p.lvl("magic") * p.prayer_mult("magic")) + 9) \
                 * (p.equip_bonus("amagic") + 64)
         # magic-damage gear (ahrim's, nightmare staff) raises the spell cap
@@ -3083,8 +3159,8 @@ def _resolve_player_hit(p, m, acc_mult=1.0, dmg_mult=1.0):
                                f"then its stone knits back together! "
                                f"(finish it with a {m['finisher']})",
                                "byellow"))
-        if dmg > 0 and kind == "magic" and m["cur"] > 0 and _LAST_SPELL[0]:
-            _sp = SPELLS.get(_LAST_SPELL[0])
+        if dmg > 0 and kind == "magic" and m["cur"] > 0 and session.spell_cast:
+            _sp = SPELLS.get(session.spell_cast)
             if _sp and _sp.get("effect"):
                 _sp["effect"](p, m, dmg)   # ancient magicks bite twice
         if dmg > 0 and barrows and m["cur"] > 0:
@@ -3148,6 +3224,7 @@ def _spec_cost(p, sp):
     return round(sp["cost"] * (0.9 if _cape(p, "attack") else 1))
 
 
+@command("spec", "special")
 def cmd_spec(p, _a):
     """Show your weapon's special attack + energy (use 'spec' in combat)."""
     w = p.equipment.get("weapon")
@@ -3350,9 +3427,10 @@ def _count_take_turn(p, m):
 
 
 # Bosses with bespoke, varied turns (else the generic swing below is used).
-BOSS_TURN = {"king black dragon": _kbd_take_turn,
+on_kill: Event[[Player, str]] = Event()      # a monster has died (player, monster)
+BOSS_TURN.update({"king black dragon": _kbd_take_turn,
              "obor": _obor_take_turn,
-             "count draynor": _count_take_turn}
+             "count draynor": _count_take_turn})
 
 
 def _monster_atk_type(m):
@@ -3371,7 +3449,6 @@ def _player_def_roll(p, atype):
 
 # monsters with a signature move register it here: name -> fn(p, m, dmg),
 # fired after the monster lands a successful hit (dmg may be 0)
-MONSTER_EFFECTS = {}
 
 
 def _player_recoil(p, m, dmg):
@@ -3890,7 +3967,7 @@ def gather_chance(level, req):
 #  WORLD MAP
 # ===========================================================================
 # Each room belongs to a region; the region map highlights where you are.
-REGIONS = {
+REGIONS.update({
     "lumbridge_castle": "Lumbridge", "general_store": "Lumbridge",
     "lumbridge_forest": "Lumbridge", "lumbridge_farm": "Lumbridge",
     "windmill": "Lumbridge", "river_lum": "Lumbridge", "swamp": "Lumbridge",
@@ -3914,7 +3991,7 @@ REGIONS = {
     "wizard_tower": "Draynor", "stronghold_security": "Barbarian",
     "air_altar": "Falador", "members_dungeon": "Edgeville",
     "kbd_lair": "Wilderness", "agility_course": "Barbarian",
-}
+})
 
 REGION_MAP = r"""
                    [Wilderness]  [Grand Exch]
@@ -3979,6 +4056,7 @@ def _show_automap(p):
         print(local_compass(p))
 
 
+@command("map")
 def cmd_map(p, arg):
     arg = arg.strip().lower()
     if arg in ("off", "compass", "full", "local", "on"):
@@ -3997,6 +4075,7 @@ def cmd_map(p, arg):
         "grey")
 
 
+@command("automap")
 def cmd_automap(p, arg):
     if not arg.strip():
         say(f"Mini-map mode: {p.automap}  "
@@ -4005,6 +4084,7 @@ def cmd_automap(p, arg):
     cmd_map(p, arg)
 
 
+@command("membership")
 def cmd_membership(p, arg):
     arg = arg.strip().lower()
     if arg in ("off", "cancel"):
@@ -4023,6 +4103,10 @@ def cmd_membership(p, arg):
     say("(Type 'membership off' to disable members content.)", "grey")
 
 
+ALTARS: dict[str, Callable[..., Any]] = {}      # room -> what else its altar does
+
+
+@command("pray", "prayer", "prayers")
 def cmd_pray(p, arg):
     arg = arg.strip().lower()
     mx = p.prayer_max()
@@ -4033,14 +4117,8 @@ def cmd_pray(p, arg):
             p.prayer_points = mx
             say(f"You pray at the altar. Prayer points restored to {int(mx)}.",
                 "bmagenta")
-            if p.location == "nardah":
-                _nardah_blessing(p)
-                say("The fountain's blessing washes over you \u2014 wounds, "
-                    "poison and weariness, all gone.", "bcyan")
-            if p.location == "jaldraocht":
-                _jaldraocht_altar(p)
-            if p.location == "lunar_isle":
-                _astral_altar(p)
+            if p.location in ALTARS:
+                ALTARS[p.location](p)
         else:
             say("You need a prayer altar (e.g. Lumbridge Church) to recharge.")
         return
@@ -4100,6 +4178,7 @@ def cmd_pray(p, arg):
         "bmagenta", "bold")
 
 
+@command("pickpocket", "thieve")
 def cmd_pickpocket(p, arg):
     if not p.members:
         say("Thieving is a members skill. Type 'membership' to unlock it.",
@@ -4135,6 +4214,7 @@ def cmd_pickpocket(p, arg):
         return False
 
 
+@command("agility", "lap", "course")
 @extensible
 def cmd_agility(p, arg):
     if not p.members:
@@ -4155,7 +4235,7 @@ def cmd_agility(p, arg):
     p.lap = (p.location, n % laps)
     where = f"obstacle {n} of {laps}" if laps > 1 else "the course"
     if laps > 1:
-        _STEP_NOTE[0] = "lap done" if n == laps else f"{n}/{laps}"
+        session.step_note = "lap done" if n == laps else f"{n}/{laps}"
     if random.random() < clamp(0.6 + p.lvl("agility") * 0.01, 0.6, 0.97):
         say(f"You clear {where}" + (" and finish a clean lap!" if n == laps else "."),
             "bgreen")
@@ -4173,7 +4253,7 @@ def cmd_agility(p, arg):
 # ===========================================================================
 #  TRAVEL & RUN ENERGY
 # ===========================================================================
-TRAVEL_HUBS = {
+TRAVEL_HUBS.update({
     "lumbridge": "lumbridge_castle", "varrock": "varrock_square",
     "falador": "falador_square", "al kharid": "al_kharid_square",
     "alkharid": "al_kharid_square", "draynor": "draynor_village",
@@ -4181,7 +4261,7 @@ TRAVEL_HUBS = {
     "barbarian": "barbarian_village", "port sarim": "port_sarim",
     "portsarim": "port_sarim", "rimmington": "rimmington",
     "karamja": "karamja_port",
-}
+})
 TRAVEL_NAMES = ["Lumbridge", "Varrock", "Falador", "Al Kharid", "Draynor",
                 "Edgeville", "Barbarian Village", "Port Sarim", "Rimmington",
                 "Karamja"]
@@ -4231,6 +4311,7 @@ def _regen_energy(p):
                 say("Your fire burns down to embers.", "grey")
 
 
+@command("travel")
 def cmd_travel(p, arg):
     dest = arg.strip().lower()
     if not dest:
@@ -4272,6 +4353,7 @@ def cmd_travel(p, arg):
     _start_journey(p, hub=room)
 
 
+@command("rest")
 def cmd_rest(p, _a):
     in_bed = _house_perk(p, "oak bed")
     if p.location not in set(TRAVEL_HUBS.values()) and not in_bed:
@@ -4297,6 +4379,7 @@ def cmd_rest(p, _a):
             _steady_run(p, {"rest": True})
 
 
+@command("look", "l", "exits")
 @extensible
 def cmd_look(p, _a):
     r = ROOMS[p.location]
@@ -4355,6 +4438,7 @@ def cmd_look(p, _a):
     _show_automap(p)
 
 
+@command("go")
 @extensible
 def cmd_go(p, arg):
     r = ROOMS[p.location]
@@ -4493,6 +4577,7 @@ _GOTO_SERVICES = {"bank": "bank", "ge": "ge", "grand exchange": "ge",
                   "spinning wheel": "spinning_wheel", "tanner": "tanner"}
 
 
+@command("goto", "walk")
 def cmd_goto(p, arg, quiet_fail=False):
     """Auto-walk to any place you've discovered: 'goto draynor village',
     'goto bank'. Stops at locked doors and ambushes, like honest feet."""
@@ -4613,6 +4698,7 @@ def _show_skill_detail(p, skill):
         say(f"  Temporarily drained -{drain}.", "bblue")
 
 
+@command("stats", "skills")
 def cmd_stats(p, arg=""):
     skill = _resolve_skill(arg)
     if (arg or "").strip():
@@ -4648,6 +4734,7 @@ def cmd_stats(p, arg=""):
                        "next level.", "grey"))
 
 
+@command("inventory", "inv", "i")
 def cmd_inventory(p, arg):
     banner("Inventory", color="bgreen")
     if not p.inventory:
@@ -4674,6 +4761,7 @@ def cmd_inventory(p, arg):
               + paint(f"   ({worth:,} gp)" if worth >= 50 else "", "grey"))
 
 
+@command("equipment", "worn")
 def cmd_equipment(p, _a):
     banner("Worn Equipment")
     for slot in EQUIP_SLOTS:
@@ -4695,6 +4783,7 @@ def cmd_equipment(p, _a):
                        f"(change with 'style stab|slash|crush')", "grey"))
 
 
+@command("equip", "wield", "wear")
 @extensible
 def cmd_equip(p, arg):
     item = arg.strip().lower()
@@ -4711,6 +4800,7 @@ def cmd_equip(p, arg):
     p.equip_item(item)
 
 
+@command("unequip", "remove")
 def cmd_unequip(p, arg):
     slot = arg.strip().lower()
     if slot not in EQUIP_SLOTS:
@@ -4727,6 +4817,7 @@ def cmd_unequip(p, arg):
     p.unequip(slot)
 
 
+@command("style")
 def cmd_style(p, arg):
     s = arg.strip().lower()
     if s in ("stab", "slash", "crush"):       # melee attack stance
@@ -4766,6 +4857,7 @@ def cmd_style(p, arg):
         "stab, slash, crush.", "grey")
 
 
+@command("autocast")
 def cmd_autocast(p, arg):
     spell = arg.strip().lower()
     book = p.spellbook
@@ -4792,6 +4884,7 @@ def cmd_autocast(p, arg):
 
 
 # --- gathering ------------------------------------------------------------
+@command("chop", "cut")
 @extensible
 def cmd_chop(p, arg):
     a = arg.strip().lower()
@@ -4834,6 +4927,8 @@ def cmd_chop(p, arg):
     return False
 
 
+@command("mine")
+@extensible
 def cmd_mine(p, arg):
     r = ROOMS[p.location]
     rocks = r.get("rocks", [])
@@ -4888,6 +4983,7 @@ def _house_perk(p, furniture):
     return p.location == "your_house" and furniture in p.house
 
 
+@command("cook")
 def cmd_cook(p, arg):
     r = ROOMS[p.location]
     if not (r.get("range") or r.get("fire") or _has_fire(p)
@@ -4927,6 +5023,7 @@ def cmd_cook(p, arg):
     return False
 
 
+@command("light", "firemake")
 @extensible
 def cmd_light(p, arg):
     if not p.find_tool("tinderbox"):
@@ -4951,6 +5048,7 @@ def cmd_light(p, arg):
     return True
 
 
+@command("bury")
 def cmd_bury(p, arg):
     bone = arg.strip().lower() or "bones"
     if bone not in ITEMS or "bury" not in ITEMS[bone]:
@@ -4976,6 +5074,7 @@ def _smelt_needs(p, bar):
             for o, q in SMELT[bar][0].items()}
 
 
+@command("smelt")
 def cmd_smelt(p, arg):
     r = _room_view(p)
     if not r.get("furnace"):
@@ -5012,6 +5111,11 @@ def cmd_smelt(p, arg):
     return True
 
 
+SMITH_SPECIAL: dict[str, Callable[..., Any]] = {}      # word in the name -> its own recipe
+
+
+@command("smith")
+@extensible
 def cmd_smith(p, arg):
     r = ROOMS[p.location]
     if not (r.get("anvil") or _house_perk(p, "workbench")):
@@ -5021,8 +5125,9 @@ def cmd_smith(p, arg):
         say("You need a hammer.")
         return
     arg = arg.strip().lower()
-    if "godsword" in arg:
-        return _smith_godsword(p, arg)
+    for word, forge in SMITH_SPECIAL.items():
+        if word in arg:
+            return forge(p, arg)
     parts = arg.split()
     if len(parts) < 2:
         say("Smith what? e.g. 'smith iron platebody'. Items: "
@@ -5057,6 +5162,7 @@ def cmd_smith(p, arg):
     return True
 
 
+@command("spin")
 def cmd_spin(p, arg):
     r = ROOMS[p.location]
     if not r.get("spinning_wheel"):
@@ -5088,6 +5194,7 @@ def cmd_spin(p, arg):
 TAN_HIDES = {"cowhide": ("leather", 1)}
 
 
+@command("tan")
 def cmd_tan(p, arg):
     r = ROOMS[p.location]
     if not r.get("tanner"):
@@ -5115,6 +5222,7 @@ CRAFT_RECIPES = {
 }
 
 
+@command("craft")
 @extensible
 def cmd_craft(p, arg):
     name = arg.strip().lower()
@@ -5164,6 +5272,8 @@ def cmd_craft(p, arg):
     return True
 
 
+@command("craftrune")
+@extensible
 def cmd_craftrune(p, _a):
     r = _room_view(p)
     altar = r.get("altar")
@@ -5210,6 +5320,7 @@ def _foods(p):
                   key=lambda i: -ITEMS[i]["heal"])
 
 
+@command("eat")
 @extensible
 def cmd_eat(p, arg):
     item = arg.strip().lower()
@@ -5257,6 +5368,7 @@ def _autoeat_bite(p):
     return food
 
 
+@command("autoeat")
 def cmd_autoeat(p, arg):
     a = arg.strip().lower()
     if a in ("on", "off"):
@@ -5279,6 +5391,7 @@ def _herblore_gate(p):
     return True
 
 
+@command("clean")
 def cmd_clean(p, arg):
     if not _herblore_gate(p):
         return
@@ -5311,6 +5424,8 @@ def cmd_clean(p, arg):
     return True
 
 
+@command("brew", "mix")
+@extensible
 def cmd_brew(p, arg):
     if not _herblore_gate(p):
         return
@@ -5357,6 +5472,7 @@ def _boost_amount(p, skill, tier):
     return (5 + int(base * 0.15)) if tier >= 1 else (3 + int(base * 0.10))
 
 
+@command("drink")
 @extensible
 def cmd_drink(p, arg):
     name = arg.strip().lower()
@@ -5403,6 +5519,7 @@ def cmd_drink(p, arg):
         say(f"You drink the {name}. The poison is neutralised.", "bgreen")
 
 
+@command("cast")
 def cmd_cast(p, arg):
     spell = arg.strip().lower()
     if spell not in SPELLS:
@@ -5447,6 +5564,7 @@ def cmd_cast(p, arg):
             "item for you.", "byellow")
 
 
+@command("alch")
 def cmd_alch(p, arg):
     """'alch <item>': high alchemy if you can cast it, else low. A first word of
     'high' or 'low' picks the spell."""
@@ -5491,6 +5609,7 @@ def cmd_alch(p, arg):
 
 
 # --- banking, shops, GE ---------------------------------------------------
+@command("bank")
 def cmd_bank(p, arg=""):
     if not _room_view(p).get("bank"):
         say("There's no bank here. ('goto bank' knows the way.)")
@@ -5519,6 +5638,7 @@ def cmd_bank(p, arg=""):
         "deposit all | bank <filter>")
 
 
+@command("deposit")
 def cmd_deposit(p, arg):
     if not _room_view(p).get("bank"):
         say("There's no bank here. ('goto bank' knows the way.)")
@@ -5560,6 +5680,7 @@ def cmd_deposit(p, arg):
     say(f"Deposited {item} x{q}.")
 
 
+@command("withdraw")
 def cmd_withdraw(p, arg):
     if not _room_view(p).get("bank"):
         say("There's no bank here. ('goto bank' knows the way.)")
@@ -5586,6 +5707,7 @@ def cmd_withdraw(p, arg):
     say(f"Withdrew {item} x{q}.")
 
 
+@command("shop", "store")
 def cmd_shop(p, _a):
     shop = ROOMS[p.location].get("shop")
     if not shop:
@@ -5629,6 +5751,7 @@ def _resolve_named(name, pool):
     return None
 
 
+@command("drop", "discard")
 def cmd_drop(p, arg):
     a = arg.strip().lower()
     if not a:
@@ -5653,6 +5776,7 @@ def cmd_drop(p, arg):
         if "karamja" in p.location or "sarim" in p.location else ""))
 
 
+@command("buy")
 def cmd_buy(p, arg):
     shop = ROOMS[p.location].get("shop")
     if not shop:
@@ -5682,6 +5806,7 @@ def _resale(item):
     return max(1, int(ITEMS.get(item, {}).get("value", 1) * 0.4))
 
 
+@command("sell")
 def cmd_sell(p, arg):
     shop = ROOMS[p.location].get("shop")
     if not shop:
@@ -5703,6 +5828,7 @@ def cmd_sell(p, arg):
     say(f"You sell {item} x{qty} for {price:,} coins.")
 
 
+@command("ge")
 def cmd_ge(p, arg):
     if not _room_view(p).get("ge"):
         say("You must be at the Grand Exchange. ('goto ge' knows the way; "
@@ -5802,7 +5928,7 @@ def _start_auto(p, target, count, barrows=False):
     print("  " + paint(f"rank: {rank}", RANK_COLOR.get(rank, "white"))
           + paint("   (the game fights for you \u2014 'stop' breaks it "
                   "off)", "grey"))
-    if WEB:
+    if session.web:
         _auto_step(p)          # first kill now; the browser paces the rest
         return
     try:                       # terminal: live pacing with real seconds
@@ -5961,6 +6087,7 @@ def _boss_kills(p, name):
     return p.kill_log.get(name, 0)
 
 
+@command("fight", "attack", "kill")
 def cmd_fight(p, arg):
     monsters = _room_monsters(p)
     if not monsters:
@@ -6023,6 +6150,7 @@ def cmd_fight(p, arg):
     _start_auto(p, target, count)
 
 
+@command("collect")
 @extensible
 def cmd_collect(p, _a):
     if p.location != "lumbridge_farm":
@@ -6032,6 +6160,7 @@ def cmd_collect(p, _a):
     say("You take a fresh egg from the chicken coop.")
 
 
+@command("milk")
 def cmd_milk(p, _a):
     if p.location not in ("lumbridge_farm",):
         say("There's no cow to milk here.")
@@ -6044,6 +6173,7 @@ def cmd_milk(p, _a):
     say("You milk the cow, filling your bucket.")
 
 
+@command("pick")
 def cmd_pick(p, arg):
     picks = ROOMS[p.location].get("pick", [])
     if not picks:
@@ -6061,6 +6191,7 @@ def cmd_pick(p, arg):
     return True
 
 
+@command("mill")
 def cmd_mill(p, _a):
     if p.location != "windmill":
         say("You need a windmill.")
@@ -6077,6 +6208,7 @@ def cmd_mill(p, _a):
     say("You grind the grain into a pot of flour.")
 
 
+@command("shear")
 def cmd_shear(p, _a):
     if p.location not in ("lumbridge_farm", "cow_field"):
         say("There are no sheep here.")
@@ -6092,7 +6224,7 @@ def cmd_shear(p, _a):
 #  QUESTS
 # ===========================================================================
 # npc key -> the name players see (and can 'talk <name>' to)
-NPC_NAMES = {
+NPC_NAMES.update({
     "cooks_assistant": "the Cook", "sheep_shearer": "Farmer Fred",
     "dorics_quest": "Doric", "romeo_juliet": "Romeo",
     "vampyre_slayer": "Morgan", "restless_ghost": "Father Aereck",
@@ -6102,9 +6234,10 @@ NPC_NAMES = {
     "oziach": "Oziach", "klarense": "Klarense",
     "knights_sword": "the squire", "thurgo": "Thurgo",
     "prince_ali": "Osman", "black_knights": "Sir Amik Varze",
-}
+})
 
 
+@command("talk")
 def cmd_talk(p, arg=""):
     npc = ROOMS[p.location].get("npc")
     if not npc:
@@ -6243,6 +6376,17 @@ def talk_morgan(p):
         say("Morgan: \"You saved us all!\"")
     else:
         say("Morgan: \"The Count still lives! Slay him in the manor!\"")
+
+
+@on_kill.listen()
+def _draynor_kill(p, target):
+    if target == "count draynor" and _q(p, "vampyre_slayer") == "started":
+        show_art(ART_QUEST, "gold", center=True)
+        banner("QUEST COMPLETE: Vampyre Slayer", color="byellow", line_color="gold")
+        say("With the stake through its heart, Count Draynor crumbles to dust! "
+            "4825 attack xp awarded.")
+        p.gain_xp("attack", 4825)
+        p.quests["vampyre_slayer"] = "complete"
 
 
 def _need_msg(npc, missing):
@@ -6393,7 +6537,7 @@ def talk_slayer_master(p):
         "grey")
 
 
-QUEST_TALK = {
+QUEST_TALK.update({
     "cooks_assistant": talk_cook,
     "sheep_shearer": talk_farmer,
     "dorics_quest": talk_doric,
@@ -6405,14 +6549,14 @@ QUEST_TALK = {
     "witch_potion": talk_aggie,
     "ernest_chicken": talk_oddenstein,
     "slayer_master": talk_slayer_master,
-}
+})
 
 
 # Quest-story monsters exist FOR YOU, derived from your quest state — the
 # shared world map is never mutated per player. This keeps saves honest (no
 # respawn-on-load bookkeeping) and the engine ready for many players in one
 # world. Entries: (room, monster, alive(p)). Content blocks append to it.
-QUEST_SPAWNS = [
+QUEST_SPAWNS.extend([
     ("draynor_manor", "count draynor",
      lambda p: _q(p, "vampyre_slayer") == "started"),
     ("paterdomus", "temple guardian",
@@ -6421,7 +6565,7 @@ QUEST_SPAWNS = [
      lambda p: _q(p, "fremennik_trials") == "hunt"),
     ("fenkenstrain_castle", "the experiment",
      lambda p: _q(p, "fenkenstrain") == "creature"),
-]
+])
 
 
 def _room_monsters(p, room=None):
@@ -6437,86 +6581,13 @@ def _room_monsters(p, room=None):
     return base + extra if extra else base
 
 
-on_kill = Event()
 
 
-@on_kill.listen
-def _story_kills(p, target):
-    if target == "count draynor" and _q(p, "vampyre_slayer") == "started":
-        show_art(ART_QUEST, "gold", center=True)
-        banner("QUEST COMPLETE: Vampyre Slayer", color="byellow", line_color="gold")
-        say("With the stake through its heart, Count Draynor crumbles to dust! "
-            "4825 attack xp awarded.")
-        p.gain_xp("attack", 4825)
-        p.quests["vampyre_slayer"] = "complete"
-    if target == "goblin" and _q(p, "dragon_slayer") == "maps" \
-            and not p.has("wormbrain's map piece"):
-        p.add("wormbrain's map piece")
-        say("This goblin was Wormbrain — the wretch had swallowed a scrap of "
-            "parchment. WORMBRAIN'S MAP PIECE is yours!", "bgreen")
-    if target == "elvarg" and _q(p, "dragon_slayer") == "sail":
-        show_art(ART_QUEST, "gold", center=True)
-        banner("QUEST COMPLETE: Dragon Slayer", color="byellow", line_color="gold")
-        say("Elvarg is slain and Crandor is avenged! Word of your deed spreads "
-            "across Gielinor. 18,650 strength and defence xp awarded — and you "
-            "have earned the right to wear the RUNE PLATEBODY and GREEN D'HIDE "
-            "BODY. (Oziach sells both.)")
-        p.gain_xp("strength", 18650)
-        p.gain_xp("defence", 18650)
-        p.quests["dragon_slayer"] = "complete"
-    if target == "temple guardian" and _q(p, "priest_in_peril") == "guardian":
-        p.quests["priest_in_peril"] = "cleansed"
-        say("The guardian collapses into grave-dust. Tell Drezel the crypt "
-            "is safe!", "bgreen")
-    if target == "the draugen" and _q(p, "fremennik_trials") == "hunt":
-        p.quests["fremennik_trials"] = "hunted"
-        say("The Draugen unravels into cold sea-mist. Brundt will want to "
-            "hear of this!", "bgreen")
-    if target == "dad" and _q(p, "troll_stronghold") == "started":
-        p.quests["troll_stronghold"] = "dad"
-        say("DAD crashes down and the gate-hall stands open. Somewhere "
-            "deeper, chains rattle — find Godric! ('talk godric')",
-            "bgreen")
-    if _q(p, "desert_treasure") == "diamonds" and \
-            target in _DT_GUARDIANS:
-        gem, _room, _s = _DT_GUARDIANS[target]
-        if not p.has(gem):
-            p.add(gem)
-            say(f"From the guardian's ashes you take the {gem.upper()}!",
-                "bmagenta", "bold")
-    if target == "the experiment" and _q(p, "fenkenstrain") == "creature":
-        p.quests["fenkenstrain"] = "loose"
-        say("The creature slumps, contained at last. The doctor will want "
-            "a word.", "bgreen")
-    if target == "cyclops":
-        found = p.log_first
-        nxt = next((i for i, d in enumerate(DEFENDER_ORDER) if d not in found),
-                   _best_defender(p) + 1)       # in order; none is ever skipped
-        if nxt < len(DEFENDER_ORDER) and random.random() < (
-                DRAGON_DEFENDER_CHANCE if DEFENDER_ORDER[nxt] == "dragon defender"
-                else 0.20):
-            p.add(DEFENDER_ORDER[nxt])
-            _log_loot(p, DEFENDER_ORDER[nxt], 1, "cyclops")
-            say(f"The cyclops was guarding a {DEFENDER_ORDER[nxt].upper()}!",
-                "gold", "bold")
-    _cave_on_kill(p, target)            # Fight Caves wave progression
-    _inferno_on_kill(p, target)         # Inferno wave progression
-    _barrows_on_kill(p, target)         # Barrows brothers put to rest
-    duel = p.duel
-    if duel and target == "arena duelist":
-        winnings = duel["stake"] * 2
-        p.add("coins", winnings)
-        p.duel = None
-        banner("DUEL WON", color="gold", line_color="gold")
-        say(f"The crowd roars! The Duelmaster pays out {winnings:,} coins.",
-            "gold", "bold")
-    god = GWD_FOLLOWERS.get(target)     # god followers grant kill count
-    if god and ROOMS[p.location].get("gwd"):
-        kc = p.gwd_kc
-        kc[god] = kc.get(god, 0) + 1
-        p.gwd_kc = kc
-        print("  " + paint(f"{god.title()} kill count: {kc[god]}", "bmagenta"))
-    # slayer task progress
+AFTER_SLAYER = 20        # for listeners that speak after the slayer count
+
+
+@on_kill.listen(order=10)
+def _slayer_kill(p, target):
     task = p.slayer_task
     if task and target == task["monster"] and task["remaining"] > 0:
         p.gain_xp("slayer", MONSTERS[target]["hp"])
@@ -6546,15 +6617,16 @@ def _story_kills(p, target):
                                "teal"))
 
 
-ALL_QUESTS = {
+ALL_QUESTS.update({
     "cooks_assistant": "Cook's Assistant", "sheep_shearer": "Sheep Shearer",
     "dorics_quest": "Doric's Quest", "romeo_juliet": "Romeo & Juliet",
     "vampyre_slayer": "Vampyre Slayer", "restless_ghost": "The Restless Ghost",
     "rune_mysteries": "Rune Mysteries", "imp_catcher": "Imp Catcher",
     "witch_potion": "Witch's Potion", "ernest_chicken": "Ernest the Chicken",
-}
+})
 
 
+@command("quests", "quest", "journal")
 def cmd_quests(p, _a):
     done = sum(1 for k in ALL_QUESTS if _q(p, k) == "complete")
     banner(f"Quest Journal  ({done}/{len(ALL_QUESTS)})", color="gold")
@@ -6736,6 +6808,7 @@ def _check_achievements(p):
                   + paint("  —  " + desc, "grey"))
 
 
+@command("achievements", "achievement", "diary")
 def cmd_achievements(p, _a):
     have = set(p.achievements)
     banner(f"Achievements  ({len(have)}/{len(ACHIEVEMENTS)})", color="gold")
@@ -6748,6 +6821,7 @@ def cmd_achievements(p, _a):
                   + paint(f"{title:18}", "grey") + paint(desc, "grey"))
 
 
+@command("slayer")
 def cmd_task(p, _a):
     if not p.members:
         say("Slayer is members-only. Type 'membership' to unlock it.", "bmagenta")
@@ -6772,6 +6846,7 @@ def cmd_task(p, _a):
                        "skips \u2014 skipping resets your streak).", "grey"))
 
 
+@command("search")
 def cmd_search(p, _a):
     loc = p.location
     if loc == "draynor_village" and _q(p, "romeo_juliet") == "started" \
@@ -7018,6 +7093,7 @@ def deserialize(data):
     return p
 
 
+@command("save")
 def cmd_save(p, _a):
     with open(SAVE_PATH, "w") as f:
         json.dump(serialize(p), f, indent=2)
@@ -7031,6 +7107,7 @@ def load_game():
         return deserialize(json.load(f))
 
 
+@command("load")
 def cmd_load(p, _a):
     say("Use 'load' from the title screen. (Loading mid-game not supported here.)")
 
@@ -7038,6 +7115,7 @@ def cmd_load(p, _a):
 # ===========================================================================
 #  HELP & DISPATCH
 # ===========================================================================
+@command("help", "commands", "?")
 def cmd_help(_p, _a):
     banner("Commands")
     groups = {
@@ -7102,10 +7180,12 @@ def _intro_tips():
           + paint(" to back it up (vital before switching devices).", "grey"))
 
 
+@command("tutorial", "guide", "intro")
 def cmd_tutorial(_p, _a):
     _intro_tips()
 
 
+@command("feedback", "bug", "report")
 def cmd_feedback(_p, _a):
     banner("Feedback & Bug Reports", color="bcyan", line_color="teal")
     say("  Found a bug, got stuck, or have an idea? We'd love to hear it!", "white")
@@ -7160,6 +7240,7 @@ def _examine_monster(p, name):
               + paint(f"  ({rlabel})", rcolor))
 
 
+@command("examine", "inspect")
 def cmd_examine(p, arg):
     name = arg.strip().lower()
     if not name:
@@ -7216,6 +7297,7 @@ def cmd_examine(p, arg):
         _say_guide(name)
 
 
+@command("bestiary", "kills", "killlog")
 def cmd_bestiary(p, _a):
     log = {k: v for k, v in p.kill_log.items() if v > 0}
     total = p.kills
@@ -7275,6 +7357,7 @@ def _best_gear_for_style(style):
     return best
 
 
+@command("gear", "loadout", "outfit")
 def cmd_gear(p, arg):
     """Equip the best kit you're carrying for a style, and switch to it:
     'gear magic'. The one-command loadout swap (free mid-fight, as in OSRS)."""
@@ -7343,9 +7426,10 @@ def cmd_gear(p, arg):
     cmd_style(p, style)
 
 
+@command("maxme", "devmax", "dev")
 def cmd_devmax(p, arg):
     """[beta only] Max all skills + equip best gear for the current style."""
-    if not BETA:
+    if not session.beta:
         return say("You don't know how to do that. Type 'help'.")
     for s in SKILLS:
         p.skills[s] = _XP_TABLE[99]
@@ -7388,9 +7472,10 @@ def cmd_devmax(p, arg):
     cmd_equipment(p, "")
 
 
+@command("spawn")
 def cmd_spawn(p, arg):
     """[beta only] Spawn any item: 'spawn <item> [qty]'."""
-    if not BETA:
+    if not session.beta:
         return say("You don't know how to do that. Type 'help'.")
     words = arg.strip().lower().split()
     qty = 1
@@ -7413,9 +7498,10 @@ def cmd_spawn(p, arg):
     say(f"[dev] Spawned {qty} x {name}.", "bmagenta", "bold")
 
 
+@command("god", "godmode")
 def cmd_god(p, arg):
     """[beta only] Toggle god mode: hp pinned to full, death refused."""
-    if not BETA:
+    if not session.beta:
         return say("You don't know how to do that. Type 'help'.")
     p.god = not p.god
     if p.god:
@@ -7426,56 +7512,6 @@ def cmd_god(p, arg):
         say("[dev] God mode off. Mortality restored.", "bmagenta")
 
 
-HANDLERS = {
-    "look": cmd_look, "l": cmd_look, "exits": cmd_look,
-    "go": cmd_go, "goto": cmd_goto, "walk": cmd_goto,
-    "stats": cmd_stats, "skills": cmd_stats,
-    "inventory": cmd_inventory, "inv": cmd_inventory, "i": cmd_inventory,
-    "equipment": cmd_equipment, "worn": cmd_equipment,
-    "equip": cmd_equip, "wield": cmd_equip, "wear": cmd_equip,
-    "unequip": cmd_unequip, "remove": cmd_unequip,
-    "style": cmd_style, "autocast": cmd_autocast,
-    "spec": cmd_spec, "special": cmd_spec,
-    "drop": cmd_drop, "discard": cmd_drop,
-    "chop": cmd_chop, "cut": cmd_chop,
-    "mine": cmd_mine,
-    
-    "cook": cmd_cook,
-    "light": cmd_light, "firemake": cmd_light,
-    "bury": cmd_bury,
-    "smelt": cmd_smelt, "smith": cmd_smith,
-    "spin": cmd_spin, "tan": cmd_tan, "craft": cmd_craft, "craftrune": cmd_craftrune,
-    "eat": cmd_eat, "autoeat": cmd_autoeat,
-    "gear": cmd_gear, "loadout": cmd_gear, "outfit": cmd_gear,
-    "clean": cmd_clean, "brew": cmd_brew, "mix": cmd_brew, "drink": cmd_drink,
-    "cast": cmd_cast, "alch": cmd_alch,
-    "bank": cmd_bank, "deposit": cmd_deposit, "withdraw": cmd_withdraw,
-    "shop": cmd_shop, "store": cmd_shop, "buy": cmd_buy, "sell": cmd_sell,
-    "ge": cmd_ge, "exchange": cmd_ge,
-    "fight": cmd_fight, "attack": cmd_fight, "kill": cmd_fight,
-    "talk": cmd_talk, "search": cmd_search,
-    "collect": cmd_collect, "milk": cmd_milk, "pick": cmd_pick,
-    "mill": cmd_mill, "shear": cmd_shear,
-    "quests": cmd_quests, "quest": cmd_quests, "journal": cmd_quests,
-    "achievements": cmd_achievements, "achievement": cmd_achievements,
-    "diary": cmd_achievements,
-    "examine": cmd_examine, "inspect": cmd_examine,
-    "bestiary": cmd_bestiary, "kills": cmd_bestiary, "killlog": cmd_bestiary,
-    "map": cmd_map, "automap": cmd_automap, "membership": cmd_membership,
-    "pray": cmd_pray, "prayer": cmd_pray, "prayers": cmd_pray,
-    "pickpocket": cmd_pickpocket, "thieve": cmd_pickpocket, "steal": cmd_pickpocket,
-    "agility": cmd_agility, "lap": cmd_agility, "course": cmd_agility,
-    "travel": cmd_travel, "rest": cmd_rest,
-    "task": cmd_task, "slayer": cmd_task,
-    "save": cmd_save, "load": cmd_load,
-    "tutorial": cmd_tutorial, "guide": cmd_tutorial, "intro": cmd_tutorial,
-    "feedback": cmd_feedback, "bug": cmd_feedback, "report": cmd_feedback,
-    "help": cmd_help, "commands": cmd_help, "?": cmd_help,
-    # dev/test only — no-op unless enable_beta() was called (beta/localhost).
-    # Hidden from web autocomplete/help even on beta (see web_commands()).
-    "maxme": cmd_devmax, "devmax": cmd_devmax, "dev": cmd_devmax,
-    "spawn": cmd_spawn, "god": cmd_god, "godmode": cmd_god,
-}
 
 # verbs kept out of the web tab-completion list (dev tools; still runnable)
 _HIDDEN_VERBS = {"maxme", "devmax", "dev", "spawn", "god", "godmode"}
@@ -7506,8 +7542,6 @@ BATCHABLE = {"chop", "cut", "mine", "fish", "cook", "smelt", "smith", "bury",
 INSTANT = {"saw", "tan"}    # paid services without XP: the whole order at once
 REPEAT_SECONDS = 0.4
 
-_STEP_NOTE = [""]    # a few words from a quiet action for the run's own line
-_ATTEMPT = [False]  # did the last command get as far as trying something?
 
 
 # Seconds per action by tool tier: bronze, iron, steel, (black), mithril,
@@ -7562,13 +7596,12 @@ def _split_count(arg):
 
 def _quietly(p, handler, arg):
     """One action without its chatter: (result, what it used, what it made)."""
-    global _QUIET
     before = dict(p.inventory)
-    _QUIET = True
+    session.quiet = True
     try:
         r = handler(p, arg)
     finally:
-        _QUIET = False
+        session.quiet = False
     return (r, *_changes(p, before))
 
 
@@ -7617,7 +7650,7 @@ def _run_instant(p, handler, arg, n):
             break
         done += 1
     if done:
-        _ATTEMPT[0] = True
+        session.attempted = True
         _summary(p, done, inv0, sk0)
 
 
@@ -7625,7 +7658,7 @@ def _start_repeat(p, verb, arg, n):
     p.auto = {"repeat": verb, "arg": arg, "count": n, "done": 0, "tries": 0,
               "used": {}, "hurt": False, "room": p.location,
               "inv": dict(p.inventory), "xp": dict(p.skills)}
-    if WEB:
+    if session.web:
         _auto_step(p)               # the first now; the browser paces the rest
         return
     live = sys.stdout.isatty()
@@ -7661,13 +7694,13 @@ def _repeat_step(p):
             _repeat_finish(p, "You stop: badly hurt, and out of food.")
             return
     hp, xp = p.hp, sum(p.skills.values())
-    _STEP_NOTE[0] = ""
+    session.step_note = ""
     r, used, made = _quietly(p, handler, arg)
     if r is None:                   # blocked: no materials, tool or level
         _repeat_finish(p)
         handler(p, arg)             # again, aloud, to say why
         return
-    _ATTEMPT[0] = True
+    session.attempted = True
     kind = _tool_kind(p, a["repeat"], arg)
     if kind and not a["tries"]:
         print("  " + paint(f"({_best_tool(p, kind) or 'basic tool'}: "
@@ -7678,7 +7711,7 @@ def _repeat_step(p):
         a["done"] += 1
     planned = None if a["count"] is None else a["count"] - a["done"]
     gained = sum(p.skills.values()) - xp
-    got = [_STEP_NOTE[0]] if _STEP_NOTE[0] else []
+    got = [session.step_note] if session.step_note else []
     got += [f"+{q:,} {i}" for i, q in made.items()]
     if gained:
         got.append(f"+{int(gained):,} xp")
@@ -7696,7 +7729,7 @@ def _repeat_step(p):
 def dispatch(player, raw):
     """Execute a single command line. Returns False if the player quit."""
     raw = raw.strip()
-    _ATTEMPT[0] = False
+    session.attempted = False
     if player.god:   # [dev] god mode pins hp to full
         player.hp = player.max_hp
     player.seen.add(player.location)
@@ -7760,7 +7793,7 @@ def dispatch(player, raw):
                     before = dict(player.inventory)
                     done = handler(player, barg)
                     if done is False:
-                        _ATTEMPT[0] = True      # tried, but out of luck
+                        session.attempted = True      # tried, but out of luck
                     if done is not None and (verb != "build" or any(
                             barg in f for f in FURNITURE)):
                         tally = _tally(player, *_changes(player, before))
@@ -7887,7 +7920,7 @@ def _arrive(p, room):
 def _steady_run(p, job):
     """Start something that goes at its own pace: Enter does not hurry it."""
     p.auto = dict(job, steady=True)
-    if WEB:
+    if session.web:
         _auto_step(p)
         return
     live = sys.stdout.isatty()
@@ -7960,7 +7993,7 @@ def _journey_step(p):
 
 
 def _journey_line(p, a, ran, where):
-    if WEB or sys.stdout.isatty():
+    if session.web or sys.stdout.isatty():
         print("  " + paint(f"{'run' if ran else 'walk'}: {where + ', ' if where else ''}"
                            f"{a['left']} to go", "grey" if ran else "byellow")
               + paint(f"  ({int(p.run_energy)} energy)", "grey"))
@@ -8014,15 +8047,13 @@ SPELLS.update({
 
 def enable_web():
     """Force ANSI colour on (Pyodide stdout is not a TTY) + enable web anims."""
-    global COLOR, WEB
-    COLOR = True
-    WEB = True
+    session.color = True
+    session.web = True
 
 
 def enable_beta():
     """Unlock dev/test-only commands (the browser calls this on beta/localhost)."""
-    global BETA
-    BETA = True
+    session.beta = True
 
 
 def _capture(fn, *args, **kwargs):
@@ -8191,20 +8222,18 @@ def _next_goal(p):
             "story. Thank you for playing.")
 
 
+@command("goal", "goals", "hint")
 def cmd_goal(p, _a):
     banner("Next Up", color="bcyan", line_color="teal")
     say("  " + _next_goal(p), "bcyan")
     say("  ('quests', 'me' and 'stats' for the full picture)", "grey")
 
 
+@command("stop")
 def cmd_stop(p, _a):
     say("Nothing left to stop.", "grey")
 
 
-HANDLERS["stop"] = cmd_stop
-HANDLERS["goal"] = cmd_goal
-HANDLERS["goals"] = cmd_goal
-HANDLERS["hint"] = cmd_goal
 
 
 def _resume_summary(player):
@@ -8242,7 +8271,7 @@ def web_command(player, line):
     with contextlib.redirect_stdout(buf):
         alive = dispatch(player, line)
     failed = bool(alive) and _command_failed(
-        player, line, before, hp, fighting, _ATTEMPT[0], buf.getvalue())
+        player, line, before, hp, fighting, session.attempted, buf.getvalue())
     return json.dumps({"text": buf.getvalue(), "alive": alive,
                        "auto": player.auto is not None,
                        "beat": int(_beat(player) * 1000),
@@ -8746,6 +8775,7 @@ FLETCH_STRING = {
 }
 
 
+@command("fletch", "string")
 @extensible
 def cmd_fletch(p, arg):
     if not p.members:
@@ -8799,8 +8829,6 @@ def cmd_fletch(p, arg):
     say("You can't fletch that. Type 'fletch' to see options.", "grey")
 
 
-HANDLERS["fletch"] = cmd_fletch
-HANDLERS["string"] = cmd_fletch
 BATCHABLE.add("fletch")     # 'fletch willow shortbow (u) 10' cuts a batch
 BATCHABLE.add("string")     # 'string maple longbow 10' strings a batch
 
@@ -8943,12 +8971,12 @@ TRAVEL_NAMES.append("Crandor")
 # Lady Lumbridge at Port Sarim, and slay Elvarg. Rewards: 18,650 strength and
 # defence xp and the right to wear the rune platebody / green d'hide body.
 
-QUEST_POINTS = {
+QUEST_POINTS.update({
     "cooks_assistant": 1, "sheep_shearer": 1, "dorics_quest": 1,
     "romeo_juliet": 5, "vampyre_slayer": 3, "restless_ghost": 1,
     "rune_mysteries": 1, "imp_catcher": 1, "witch_potion": 1,
     "ernest_chicken": 4, "dragon_slayer": 2,
-}
+})
 GUILD_QP = 12      # quest points needed to enter the Champions' Guild
 
 
@@ -9097,6 +9125,25 @@ def talk_klarense(p):
         "three map pieces. Klarense signs her over. Crandor lies dead ahead — "
         "'go crandor'. Bring your anti-dragon shield!", "bgreen")
     p.quests["dragon_slayer"] = "sail"
+
+
+@on_kill.listen()
+def _dragon_slayer_kill(p, target):
+    if target == "goblin" and _q(p, "dragon_slayer") == "maps" \
+            and not p.has("wormbrain's map piece"):
+        p.add("wormbrain's map piece")
+        say("This goblin was Wormbrain — the wretch had swallowed a scrap of "
+            "parchment. WORMBRAIN'S MAP PIECE is yours!", "bgreen")
+    if target == "elvarg" and _q(p, "dragon_slayer") == "sail":
+        show_art(ART_QUEST, "gold", center=True)
+        banner("QUEST COMPLETE: Dragon Slayer", color="byellow", line_color="gold")
+        say("Elvarg is slain and Crandor is avenged! Word of your deed spreads "
+            "across Gielinor. 18,650 strength and defence xp awarded — and you "
+            "have earned the right to wear the RUNE PLATEBODY and GREEN D'HIDE "
+            "BODY. (Oziach sells both.)")
+        p.gain_xp("strength", 18650)
+        p.gain_xp("defence", 18650)
+        p.quests["dragon_slayer"] = "complete"
 
 
 QUEST_TALK["dragon_slayer"] = talk_guildmaster
@@ -9282,7 +9329,7 @@ QUEST_TALK["thurgo"] = talk_thurgo
 QUEST_TALK["prince_ali"] = talk_osman
 
 # journal objective hints (quest -> stage -> what to do next)
-QUEST_HINTS = {
+QUEST_HINTS.update({
     "cooks_assistant": {"started":
         "bring the Cook an egg, a bucket of milk and a pot of flour"},
     "sheep_shearer": {"started":
@@ -9319,7 +9366,7 @@ QUEST_HINTS = {
                 "search Draynor Manor for the three map pieces",
         "sail": "see Klarense at Port Sarim, then 'go crandor' — bring your "
                 "anti-dragon shield!"},
-}
+})
 
 
 # ===========================================================================
@@ -9424,7 +9471,7 @@ QUEST_HINTS["black_knights"] = {
 }
 
 # where every quest begins ('quests' shows this for unstarted ones)
-QUEST_STARTS = {
+QUEST_STARTS.update({
     "cooks_assistant": "the Cook, Lumbridge Castle",
     "sheep_shearer": "Farmer Fred, Lumbridge Farm",
     "dorics_quest": "Doric, Falador",
@@ -9440,7 +9487,7 @@ QUEST_STARTS = {
     "black_knights": "Sir Amik Varze, White Knights' Castle (12 qp)",
     "priest_in_peril": "King Roald, Varrock Palace",
     "dragon_slayer": "the Guildmaster, Champions' Guild (12 qp)",
-}
+})
 
 
 # ===========================================================================
@@ -9671,6 +9718,7 @@ def _cave_start_wave(p):
     _start_combat(p, mon)
 
 
+@command("challenge")
 def cmd_challenge(p, _a):
     if ROOMS[p.location].get("inferno"):
         return _inferno_challenge(p)
@@ -9688,6 +9736,7 @@ def cmd_challenge(p, _a):
     _cave_start_wave(p)
 
 
+@command("next", "wave")
 def cmd_next(p, _a):
     if ROOMS[p.location].get("inferno") and p.inferno_wave:
         return _inferno_start_wave(p)
@@ -9698,9 +9747,6 @@ def cmd_next(p, _a):
     _cave_start_wave(p)
 
 
-HANDLERS["challenge"] = cmd_challenge
-HANDLERS["next"] = cmd_next
-HANDLERS["wave"] = cmd_next
 
 
 # ===========================================================================
@@ -9727,6 +9773,7 @@ def _gem_uncut(name):
     return None
 
 
+@extensible
 def cmd_cutgem(p, arg):
     name = arg.strip().lower()
     uncut = _gem_uncut(name) if name else \
@@ -9900,6 +9947,7 @@ def talk_wise_old_man(p):
         "gold")
 
 
+@command("skillcape")
 def cmd_skillcape(p, arg):
     if p.location != "draynor_village":
         say("The Wise Old Man sells skill capes in Draynor Village.", "grey")
@@ -9928,7 +9976,6 @@ ROOMS["draynor_village"]["npc"] = ["vampyre_slayer", "witch_potion",
                                    "skillcape"]
 ROOMS["draynor_village"]["desc"] += (" The Wise Old Man watches the street "
                                      "from his doorway.")
-HANDLERS["skillcape"] = cmd_skillcape
 BATCHABLE.add("craft")      # jewellery & leatherwork batch nicely now
 
 
@@ -9958,6 +10005,7 @@ add_item("ring of forging", 2100, equip={"slot": "ring"})
 add_item("ring of wealth", 3600, equip={"slot": "ring"})
 
 
+@command("enchant")
 def cmd_enchant(p, arg):
     name = arg.strip().lower()
     if not name:
@@ -9992,7 +10040,6 @@ def cmd_enchant(p, arg):
     return True
 
 
-HANDLERS["enchant"] = cmd_enchant
 BATCHABLE.add("enchant")
 
 # ring effects live in: _player_recoil (combat), _ring_of_life (combat),
@@ -10011,6 +10058,7 @@ add_item("cup of tea", 10, heal=3)
 add_item("silk", 60)
 
 
+@command("steal")
 def cmd_steal(p, arg):
     if not p.members:
         say("Thieving is a members skill. Type 'membership' to unlock it.",
@@ -10046,7 +10094,6 @@ def cmd_steal(p, arg):
     return False
 
 
-HANDLERS["steal"] = cmd_steal
 BATCHABLE.add("steal")
 BATCHABLE.add("light")
 
@@ -10186,6 +10233,14 @@ def talk_drezel(p):
             "Varrock.\"")
 
 
+@on_kill.listen()
+def _guardian_kill(p, target):
+    if target == "temple guardian" and _q(p, "priest_in_peril") == "guardian":
+        p.quests["priest_in_peril"] = "cleansed"
+        say("The guardian collapses into grave-dust. Tell Drezel the crypt "
+            "is safe!", "bgreen")
+
+
 QUEST_TALK["priest_in_peril"] = talk_roald
 QUEST_TALK["drezel"] = talk_drezel
 ROOMS["varrock_palace"]["npc"] = "priest_in_peril"
@@ -10198,14 +10253,14 @@ QUEST_HINTS["priest_in_peril"] = {
 
 # --- The six brothers ---------------------------------------------------------------
 # name -> (attack style key, signature note)
-BROTHERS = {
+BROTHERS.update({
     "ahrim the blighted": "magic",
     "dharok the wretched": "melee",
     "guthan the infested": "melee",
     "karil the tainted": "ranged",
     "torag the corrupted": "melee",
     "verac the defiled": "melee",
-}
+})
 
 _BROTHER_STATS = {"abonus": 30, "att": 100, "cb": 115, "dstab": 60,
                   "dslash": 60, "dcrush": 60, "dmagic": 40, "drange": 60,
@@ -10309,6 +10364,7 @@ for _b in BROTHERS:
     BOSS_TURN[_b] = _brother_take_turn
 
 # --- dig / loot ------------------------------------------------------------------------
+@command("dig")
 @extensible
 def cmd_dig(p, arg):
     if p.location == "falador_park":
@@ -10338,6 +10394,7 @@ def cmd_dig(p, arg):
     _start_combat(p, target)
 
 
+@command("loot")
 def cmd_loot(p, _a):
     if p.location != "barrows_mounds":
         say("There's no chest to loot here.", "grey")
@@ -10372,10 +10429,9 @@ def cmd_loot(p, _a):
         "here.", "purple")
 
 
-HANDLERS["dig"] = cmd_dig
-HANDLERS["loot"] = cmd_loot
 
 
+@on_kill.listen()
 def _barrows_on_kill(p, target):
     if target not in BROTHERS or p.location != "barrows_mounds":
         return
@@ -10391,14 +10447,14 @@ def _barrows_on_kill(p, target):
 
 
 # --- Barrows gear (weapon + body per brother; wear both for the set effect) ---
-BARROWS_GEAR = [
+BARROWS_GEAR.extend([
     "dharok's greataxe", "dharok's platebody",
     "ahrim's staff", "ahrim's robetop",
     "karil's crossbow", "karil's leathertop",
     "guthan's warspear", "guthan's platebody",
     "torag's hammers", "torag's platebody",
     "verac's flail", "verac's brassard",
-]
+])
 add_item("dharok's greataxe", 800000, members=True, equip={
     "aslash": 90, "acrush": 70, "str": 105, "slot": "weapon",
     "req": {"attack": 70}})
@@ -10623,6 +10679,7 @@ SLAYER_REWARDS = {
 }
 
 
+@command("slayerbuy", "rewards")
 @extensible
 def cmd_slayerbuy(p, arg):
     if not p.members:
@@ -10672,13 +10729,12 @@ def cmd_slayerbuy(p, arg):
             "teal")
 
 
-HANDLERS["slayerbuy"] = cmd_slayerbuy
-HANDLERS["rewards"] = cmd_slayerbuy
 
 
 # ===========================================================================
 #  INTERFACE REFINEMENTS  (character dashboard + item effect notes)
 # ===========================================================================
+@command("me", "character", "profile")
 def cmd_me(p, _a):
     """One-screen character dashboard."""
     banner(f"{p.name} — Combat level {p.combat_level()}", color="gold")
@@ -10725,9 +10781,6 @@ def cmd_me(p, _a):
     say("  ('stats' for skills, 'quests', 'achievements', 'bestiary', 'log')", "grey")
 
 
-HANDLERS["me"] = cmd_me
-HANDLERS["character"] = cmd_me
-HANDLERS["profile"] = cmd_me
 
 # ===========================================================================
 #  FARMING  (the 21st skill — crops grow on the action clock while you play)
@@ -10799,6 +10852,7 @@ def _farm_gate(p):
     return True
 
 
+@command("plant", "sow")
 def cmd_plant(p, arg):
     if not _farm_gate(p):
         return
@@ -10846,6 +10900,8 @@ def cmd_plant(p, arg):
     return True
 
 
+@command("harvest")
+@extensible
 def cmd_harvest(p, arg):
     if not _farm_gate(p):
         return
@@ -10874,6 +10930,7 @@ def cmd_harvest(p, arg):
     return True if harvested else None
 
 
+@command("farm", "patches")
 @extensible
 def cmd_farm(p, _a):
     if not _farm_gate(p):
@@ -10899,11 +10956,6 @@ def cmd_farm(p, _a):
     say(f"  Lifetime crops harvested: {p.crops}", "grey")
 
 
-HANDLERS["plant"] = cmd_plant
-HANDLERS["sow"] = cmd_plant
-HANDLERS["harvest"] = cmd_harvest
-HANDLERS["farm"] = cmd_farm
-HANDLERS["patches"] = cmd_farm
 
 # a few growers drop seeds now
 for _mob, _seed, _ch in [("goblin", "potato seed", 0.15),
@@ -10973,6 +11025,7 @@ REGIONS.update({"sawmill": "Varrock", "your_house": "Rimmington"})
 _SAW = {"logs": ("plank", 25), "oak logs": ("oak plank", 60)}
 
 
+@command("saw")
 def cmd_saw(p, arg):
     if p.location != "sawmill":
         say("You need the sawmill, north of the Grand Exchange.", "grey")
@@ -10997,6 +11050,7 @@ def cmd_saw(p, arg):
     return True
 
 
+@command("build")
 @extensible
 def cmd_build(p, arg):
     if not p.members:
@@ -11008,7 +11062,7 @@ def cmd_build(p, arg):
             "Rimmington).", "grey")
         return
     want = arg.strip().lower()
-    if not want and _QUIET:
+    if not want and session.quiet:
         return
     if not want:
         banner("Your House — Construction", color="brown", line_color="brown")
@@ -11045,13 +11099,14 @@ def cmd_build(p, arg):
         say(f"You take out the old {name} and build a new one.", "bgreen")
     else:
         p.house.append(name)
-        if not _QUIET:
+        if not session.quiet:
             banner(f"Built: {name}", color="brown", line_color="brown")
         say(f"You hammer the {name} together. ({perk})", "bgreen")
     p.gain_xp("construction", _plank_xp(p, xp))
     return True
 
 
+@command("home")
 def cmd_home(p, _a):
     if "portal chamber" not in p.house:
         say("You have no portal chamber. (Build one in your house — "
@@ -11066,9 +11121,6 @@ def cmd_home(p, _a):
     cmd_look(p, "")
 
 
-HANDLERS["saw"] = cmd_saw
-HANDLERS["build"] = cmd_build
-HANDLERS["home"] = cmd_home
 BATCHABLE.update({"saw", "build"})
 
 # ===========================================================================
@@ -11124,6 +11176,7 @@ def _hunter_gate(p):
     return True
 
 
+@command("settrap", "trap")
 def cmd_settrap(p, arg):
     if not _hunter_gate(p):
         return
@@ -11158,6 +11211,7 @@ def cmd_settrap(p, arg):
     return True
 
 
+@command("check", "checktraps", "traps")
 def cmd_checktraps(p, _a):
     if not _hunter_gate(p):
         return
@@ -11195,11 +11249,6 @@ def cmd_checktraps(p, _a):
     return True
 
 
-HANDLERS["settrap"] = cmd_settrap
-HANDLERS["trap"] = cmd_settrap
-HANDLERS["check"] = cmd_checktraps
-HANDLERS["checktraps"] = cmd_checktraps
-HANDLERS["traps"] = cmd_checktraps
 
 
 # ===========================================================================
@@ -11552,8 +11601,21 @@ def _smith_godsword(p, arg):
     p.gain_xp("smithing", 400)
 
 
+SMITH_SPECIAL["godsword"] = _smith_godsword
+
+
+@on_kill.listen()
+def _god_kill(p, target):
+    god = GWD_FOLLOWERS.get(target)     # god followers grant kill count
+    if god and ROOMS[p.location].get("gwd"):
+        kc = p.gwd_kc
+        kc[god] = kc.get(god, 0) + 1
+        p.gwd_kc = kc
+        print("  " + paint(f"{god.title()} kill count: {kc[god]}", "bmagenta"))
+
+
 # items whose powers aren't visible in raw stats — shown by 'examine'
-EFFECT_NOTES = {
+EFFECT_NOTES.update({
     "ring of recoil": "when a monster hits you, it takes 1 damage back "
                       "(can't land the killing blow)",
     "ring of life": "at a tenth of your health it crumbles and teleports "
@@ -11564,7 +11626,7 @@ EFFECT_NOTES = {
     "anti-dragon shield": "soaks dragonfire — breath damage cut to a third",
     "fire cape": "proof you conquered the Fight Caves; the best cape there is",
     "spade": "digs into burial mounds and suspicious molehills",
-}
+})
 _BARROWS_SET_NOTES = {
     "dharok": "SET (weapon+body): your max hit climbs as YOUR hp falls — "
               "up to double at death's door",
@@ -11610,6 +11672,7 @@ def _barrows_set_proc(p, m, bro, kind, dmg):
         print("  " + paint("Torag's hammers leave it reeling!", "teal"))
 
 
+@on_kill.listen()
 def _cave_on_kill(p, target):
     """Advance the Fight Caves after each wave kill; crown the champion."""
     wave = p.cave_wave
@@ -11786,6 +11849,11 @@ def _nardah_blessing(p):
     p.hp = p.max_hp
     p.poison = 0
     p.stat_drain = {}
+    say("The fountain's blessing washes over you \u2014 wounds, "
+        "poison and weariness, all gone.", "bcyan")
+
+
+ALTARS["nardah"] = _nardah_blessing
 
 
 # --- the Duel Arena -----------------------------------------------------------------
@@ -11809,6 +11877,7 @@ QUEST_TALK["duelmaster"] = talk_duelmaster
 NPC_NAMES["duelmaster"] = "the Duelmaster"
 
 
+@command("duel")
 def cmd_duel(p, arg):
     if not p.members:
         say("The Duel Arena is members-only. Type 'membership'.", "bmagenta")
@@ -11862,7 +11931,18 @@ def _duel_loss(p):
     return True
 
 
-HANDLERS["duel"] = cmd_duel
+@on_kill.listen()
+def _duel_won(p, target):
+    duel = p.duel
+    if duel and target == "arena duelist":
+        winnings = duel["stake"] * 2
+        p.add("coins", winnings)
+        p.duel = None
+        banner("DUEL WON", color="gold", line_color="gold")
+        say(f"The crowd roars! The Duelmaster pays out {winnings:,} coins.",
+            "gold", "bold")
+
+
 
 
 # ===========================================================================
@@ -12079,6 +12159,7 @@ EFFECT_NOTES["slayer helmet"] = ("+15% accuracy and damage against your "
 # ===========================================================================
 
 # --- melee training focus ----------------------------------------------------
+@command("train", "focus")
 def cmd_train(p, arg):
     """Aim your melee xp: attack (accurate), strength (aggressive),
     defence (defensive), or shared."""
@@ -12108,8 +12189,6 @@ def cmd_train(p, arg):
             "bcyan")
 
 
-HANDLERS["train"] = cmd_train
-HANDLERS["focus"] = cmd_train
 
 # --- bird's nests (woodcutting's little jackpot) --------------------------------
 _NEST_LOOT = [("potato seed", 18), ("onion seed", 14), ("cabbage seed", 12),
@@ -12739,6 +12818,14 @@ def talk_olaf(p):
             "they hoard.")
 
 
+@on_kill.listen()
+def _draugen_kill(p, target):
+    if target == "the draugen" and _q(p, "fremennik_trials") == "hunt":
+        p.quests["fremennik_trials"] = "hunted"
+        say("The Draugen unravels into cold sea-mist. Brundt will want to "
+            "hear of this!", "bgreen")
+
+
 QUEST_TALK["fremennik_trials"] = talk_brundt
 QUEST_TALK["olaf"] = talk_olaf
 
@@ -12784,6 +12871,21 @@ def _best_defender(p):
                 or d in p.bank:
             best = i
     return best
+
+
+@on_kill.listen()
+def _cyclops_kill(p, target):
+    if target == "cyclops":
+        found = p.log_first
+        nxt = next((i for i, d in enumerate(DEFENDER_ORDER) if d not in found),
+                   _best_defender(p) + 1)       # in order; none is ever skipped
+        if nxt < len(DEFENDER_ORDER) and random.random() < (
+                DRAGON_DEFENDER_CHANCE if DEFENDER_ORDER[nxt] == "dragon defender"
+                else 0.20):
+            p.add(DEFENDER_ORDER[nxt])
+            _log_loot(p, DEFENDER_ORDER[nxt], 1, "cyclops")
+            say(f"The cyclops was guarding a {DEFENDER_ORDER[nxt].upper()}!",
+                "gold", "bold")
 
 
 # --- creatures ---------------------------------------------------------------
@@ -12983,6 +13085,15 @@ def talk_godric(p):
         say("The empty chains rattle in the draught.")
     else:
         say("A prisoner's voice echoes somewhere deeper in the warren.")
+
+
+@on_kill.listen()
+def _dad_kill(p, target):
+    if target == "dad" and _q(p, "troll_stronghold") == "started":
+        p.quests["troll_stronghold"] = "dad"
+        say("DAD crashes down and the gate-hall stands open. Somewhere "
+            "deeper, chains rattle — find Godric! ('talk godric')",
+            "bgreen")
 
 
 QUEST_TALK["troll_stronghold"] = talk_denulth
@@ -13196,6 +13307,7 @@ def _log_recent(p):
                             if at else ""), "grey"))
 
 
+@command("log", "clog", "collection")
 def cmd_log(p, arg):
     want = " ".join(arg.lower().split())
     pages, items = _log_pages(), _log_items()
@@ -13248,8 +13360,6 @@ def cmd_log(p, arg):
                 + paint("  (here)", "grey"))
 
 
-for _v in ("log", "clog", "collection"):
-    HANDLERS[_v] = cmd_log
 
 
 def _log_note(p, item):
@@ -13565,6 +13675,7 @@ TOKKUL_SHOP = {"obsidian cape": 9000, "toktz-ket-xil": 12000,
                "toktz-xil-ak": 15000}
 
 
+@command("redeem", "exchange")
 def cmd_redeem(p, arg):
     if p.location != "mor_ul_rek":
         say("Only the TzHaar of Mor Ul Rek trade in tokkul.", "grey")
@@ -13594,8 +13705,6 @@ def cmd_redeem(p, arg):
     return True
 
 
-HANDLERS["redeem"] = cmd_redeem
-HANDLERS["exchange"] = cmd_redeem
 
 # --- jungle creatures + dragons -----------------------------------------------
 def _tribes_poison(p, m, dmg):
@@ -13791,6 +13900,7 @@ def _inferno_challenge(p):
     _inferno_start_wave(p)
 
 
+@on_kill.listen()
 def _inferno_on_kill(p, target):
     """Advance the Inferno after each wave kill; forge the champion."""
     wave = p.inferno_wave
@@ -14007,7 +14117,7 @@ def _farming_farm(inner, p, arg):
     if crop and not _patch_state(p, crop)[0]:
         crop["at"] -= 1                 # this action counts twice for it
         left = max(0, _patch_state(p, crop)[1] - 1)
-        _STEP_NOTE[0] = f"watered {_crop_name(crop['seed'])}, {left} to go"
+        session.step_note = f"watered {_crop_name(crop['seed'])}, {left} to go"
         say(f"You water the {_crop_name(crop['seed'])}. (~{left} actions to go)",
             "green")
         if ptype != "tree":
@@ -14043,7 +14153,6 @@ def _pick_crop(p, ptype, crop):
     p.gain_xp("farming", _crop_xp(crop["seed"], qty))
 
 
-HANDLERS["farm"] = HANDLERS["patches"] = cmd_farm
 BATCHABLE.add("farm")
 
 # ===========================================================================
@@ -14126,6 +14235,7 @@ def _gardener_report(p):
     _gardener_haul(p)
 
 
+@command("gardeners", "gardener")
 def cmd_gardeners(p, _a):
     if not _farm_gate(p):
         return
@@ -14142,6 +14252,7 @@ def cmd_gardeners(p, _a):
         _gardener_report(p)
 
 
+@command("hire")
 def cmd_hire(p, arg):
     if not _farm_gate(p):
         return
@@ -14171,8 +14282,6 @@ def cmd_hire(p, arg):
     return True
 
 
-HANDLERS["hire"] = cmd_hire
-HANDLERS["gardeners"] = HANDLERS["gardener"] = cmd_gardeners
 
 # ===========================================================================
 #  WYSON: mole parts for seed nests
@@ -14197,6 +14306,7 @@ def talk_wyson(p):
     say(f"  You carry {n:,}. 'wyson all' trades them.", "grey")
 
 
+@command("wyson")
 def cmd_wyson(p, arg):
     if p.location != "falador_park":
         say("Wyson works in Falador Park.", "grey")
@@ -14231,7 +14341,6 @@ def cmd_wyson(p, arg):
     return True
 
 
-HANDLERS["wyson"] = cmd_wyson
 QUEST_TALK["wyson"] = talk_wyson
 NPC_NAMES["wyson"] = "Wyson the gardener"
 ROOMS["falador_park"]["npc"] = "wyson"
@@ -14298,6 +14407,7 @@ EFFECT_NOTES["nightmare staff"] = ("dreams given heft: +15% magic damage "
 SHOPS["pirate"] = {"bottle of rum": 30, "harpoon": 5, "bread": 10}
 
 # --- ectofuntus ----------------------------------------------------------------
+@command("worship")
 def cmd_worship(p, arg):
     if not ROOMS[p.location].get("ectofuntus"):
         say("There's no Ectofuntus here — the ghosts grind bones at Port "
@@ -14322,7 +14432,6 @@ def cmd_worship(p, arg):
     return True
 
 
-HANDLERS["worship"] = cmd_worship
 
 # --- creatures ------------------------------------------------------------------
 _add_mob("experiment",
@@ -14531,6 +14640,14 @@ def talk_fenkenstrain(p):
             "Mostly. Splendid training, actually.\"")
 
 
+@on_kill.listen()
+def _experiment_kill(p, target):
+    if target == "the experiment" and _q(p, "fenkenstrain") == "creature":
+        p.quests["fenkenstrain"] = "loose"
+        say("The creature slumps, contained at last. The doctor will want "
+            "a word.", "bgreen")
+
+
 QUEST_TALK["fenkenstrain"] = talk_fenkenstrain
 
 
@@ -14585,6 +14702,7 @@ add_item("god staff", 60000, members=True,
                 "req": {"magic": 60}})
 
 
+@command("bless")
 def cmd_bless(p, arg):
     """Spirit shield + holy elixir at an altar -> blessed spirit shield."""
     if not ROOMS[p.location].get("prayer_altar"):
@@ -14606,7 +14724,6 @@ def cmd_bless(p, arg):
     return True
 
 
-HANDLERS["bless"] = cmd_bless
 
 # --- the warlords ---------------------------------------------------------------
 def _chaos_disrobe(p, m, dmg):
@@ -15189,6 +15306,7 @@ def _say_guide(item, only=None):
         say(f"   - {row}", "white")
 
 
+@command("use")
 def cmd_use(p, arg):
     want = arg.strip().lower()
     if not want:
@@ -15208,7 +15326,6 @@ def cmd_use(p, arg):
     _say_guide(item, "use")
 
 
-HANDLERS["use"] = cmd_use
 # ===========================================================================
 #  SLAYER SUPERBOSSES  (Kraken, Cerberus, Thermy, the Sire, the Guardians)
 # ===========================================================================
@@ -15581,6 +15698,7 @@ PLUNDER_TIERS = [(21, 60), (31, 90), (41, 125), (51, 165),
                  (61, 215), (71, 275), (81, 350), (91, 450)]
 
 
+@command("plunder")
 def cmd_plunder(p, arg):
     if p.location != "plunder_pyramid":
         say("The Sophanem pyramid is where the plundering happens.",
@@ -15616,7 +15734,6 @@ def cmd_plunder(p, arg):
     return True
 
 
-HANDLERS["plunder"] = cmd_plunder
 BATCHABLE.add("plunder")
 
 # --- ancient magicks -----------------------------------------------------------
@@ -15709,6 +15826,9 @@ def _jaldraocht_altar(p):
             "Sophanem)", "grey")
 
 
+ALTARS["jaldraocht"] = _jaldraocht_altar
+
+
 # --- the four guardians -----------------------------------------------------------
 _DT_GUARDIANS = {
     "dessous": ("blood diamond", "mort_myre",
@@ -15735,6 +15855,17 @@ _DT_GUARDIANS = {
 def _dt_guardian_alive(gem):
     return lambda p: (_q(p, "desert_treasure") == "diamonds"
                       and not p.has(gem))
+
+
+@on_kill.listen()
+def _diamond_kill(p, target):
+    if _q(p, "desert_treasure") == "diamonds" and \
+            target in _DT_GUARDIANS:
+        gem, _room, _s = _DT_GUARDIANS[target]
+        if not p.has(gem):
+            p.add(gem)
+            say(f"From the guardian's ashes you take the {gem.upper()}!",
+                "bmagenta", "bold")
 
 
 for _g, (_gem, _room, _st) in _DT_GUARDIANS.items():
@@ -15991,7 +16122,7 @@ TRAVEL_NAMES.append("Zul-Andra")
 
 # name: (construction level, {other skill: level}, {material: n}, xp, perk)
 # "any" in the skills means: that many OTHER skills at the level given.
-HOUSE_UPGRADES = {
+HOUSE_UPGRADES.update({
     "fire pit": (15, {"firemaking": 15}, {"plank": 10, "steel bar": 4, "coins": 2000},
                  290, "+25% XP for logs you light at home"),
     "bird table": (20, {"hunter": 20}, {"plank": 12, "feather": 20, "coins": 2000},
@@ -16043,7 +16174,7 @@ HOUSE_UPGRADES = {
     "hall of mastery": (95, {"any": 5},
                         {"mahogany plank": 60, "gold bar": 20, "coins": 5000000}, 8400,
                         "+5% XP in every skill, for good"),
-}
+})
 MASTERY_LEVEL = 90
 NEST_ACTIONS, NEST_CAP = 60, 5
 MOUNT_KILLS, MOUNT_COST = 25, 50_000
@@ -16100,6 +16231,7 @@ def _upgrade_short(p, name):
     return need, [f"{q - p.count(i):,} more {i}" for i, q in mats.items() if not p.has(i, q)]
 
 
+@command("upgrades", "upgrade")
 def cmd_upgrades(p, arg):
     want = arg.strip().lower()
     name = next((n for n in HOUSE_UPGRADES if want and want in n), None)
@@ -16141,7 +16273,7 @@ def _workshop_build(inner, p, arg):
         name = next((n for n in HOUSE_UPGRADES if want in n), None)
     if not name:
         r = inner(p, arg)
-        if not want and not _QUIET and p.location == "your_house":
+        if not want and not session.quiet and p.location == "your_house":
             say("  'upgrades' lists twenty bigger projects.", "grey")
         return r
     if not p.members or p.location != "your_house":
@@ -16162,7 +16294,7 @@ def _workshop_build(inner, p, arg):
     p.house.append(name)
     if name == "bird table":
         _home(p)["nests_at"] = p.actions
-    if not _QUIET:
+    if not session.quiet:
         banner(f"Built: {name}", color="gold", line_color="brown")
     say(f"Now you have: {perk}.", "bgreen")
     p.gain_xp("construction", _plank_xp(p, xp))
@@ -16187,6 +16319,7 @@ def _nests_ready(p):
     return min(NEST_CAP, (p.actions - _home(p)["nests_at"]) // NEST_ACTIONS)
 
 
+@command("nests")
 def cmd_nests(p, _a):
     if _need_home(p, "bird table"):
         return
@@ -16204,6 +16337,7 @@ def _meals(p):
     return [f for f in _foods(p) if ITEMS[f]["heal"] >= 12 and not ITEMS[f].get("potion")]
 
 
+@command("feast")
 def cmd_feast(p, _a):
     if _need_home(p, "pantry"):
         return
@@ -16220,6 +16354,7 @@ def cmd_feast(p, _a):
         "lasts until you lose it.", "bgreen")
 
 
+@command("bathe")
 def cmd_bathe(p, _a):
     if _need_home(p, "restoration pool"):
         return
@@ -16232,6 +16367,7 @@ def cmd_bathe(p, _a):
         "your next 10 kills, prayer drains 25% slower.", "bgreen")
 
 
+@command("servant")
 def cmd_servant(p, arg):
     if _need_home(p, "servant"):
         return
@@ -16325,6 +16461,7 @@ def _hit_odds(p, m):
     return _accuracy(att, foe), top
 
 
+@command("dummy")
 def cmd_dummy(p, arg):
     if _need_home(p, "training dummies"):
         return
@@ -16351,6 +16488,7 @@ def _pick_boss(want, pool):
     return want if want in pool else next((b for b in pool if want and want in b), None)
 
 
+@command("mount")
 def cmd_mount(p, arg):
     if _need_home(p, "trophy hall"):
         return
@@ -16388,6 +16526,7 @@ def _keepable(p):
             and log.get(m, 0) >= DUNGEON_KILLS and m not in _home(p)["monsters"]]
 
 
+@command("dungeon")
 def cmd_dungeon(p, arg):
     if _need_home(p, "dungeon"):
         return
@@ -16440,6 +16579,7 @@ def _portal_rooms(p):
     return out
 
 
+@command("portal")
 def cmd_portal(p, arg):
     if _need_home(p, "boss portals"):
         return
@@ -16480,6 +16620,7 @@ def _spend_ring(p, name):
         p.equipment["ring"] = rest[0] if rest else None
 
 
+@command("fuse")
 def cmd_fuse(p, arg):
     if _need_home(p, "ring workbench"):
         return
@@ -16505,6 +16646,7 @@ def cmd_fuse(p, arg):
     say(f"The {picks[0]} and the {picks[1]} close into one. 'equip fused ring'.", "gold", "bold")
 
 
+@command("unfuse")
 def cmd_unfuse(p, _a):
     if _need_home(p, "ring workbench"):
         return
@@ -16522,11 +16664,6 @@ def cmd_unfuse(p, _a):
     say("The ring parts into " + " and ".join(rings) + ".", "bgreen")
 
 
-HANDLERS.update({"upgrades": cmd_upgrades, "upgrade": cmd_upgrades, "build": cmd_build,
-                 "nests": cmd_nests, "feast": cmd_feast, "bathe": cmd_bathe,
-                 "servant": cmd_servant, "fletch": cmd_fletch, "string": cmd_fletch,
-                 "dummy": cmd_dummy, "mount": cmd_mount, "dungeon": cmd_dungeon,
-                 "portal": cmd_portal, "fuse": cmd_fuse, "unfuse": cmd_unfuse})
 # commands that only list things when typed alone
 _HOME_LISTS = ("upgrades", "upgrade", "mount", "dungeon", "portal")
 
@@ -16832,12 +16969,12 @@ def _curses_chop(inner, p, arg):
     return True
 
 
-HANDLERS["chop"] = cmd_chop
 
 # --- Ava's notes: three of nine buttons ----------------------------------------
 _AM_ANSWER = frozenset("BFG")
 
 
+@command("translate")
 def cmd_translate(p, arg):
     if _am_stage(p) != "notes" or not p.has("research notes"):
         say("You have nothing to translate.", "grey")
@@ -16863,7 +17000,6 @@ def cmd_translate(p, arg):
     return True
 
 
-HANDLERS["translate"] = cmd_translate
 
 # --- the devices, once the quest is done -----------------------------------------
 # device: (ranged level, arrows, how many, older device, coins instead of it)
@@ -16891,6 +17027,7 @@ def _ava_short(p, which):
     return short
 
 
+@command("ava")
 def cmd_ava(p, arg):
     if p.location != "draynor_manor":
         say("Ava works in Draynor Manor.", "grey")
@@ -16935,7 +17072,6 @@ def cmd_ava(p, arg):
         + (" It goes straight on your back." if worn else ""), "bgreen")
 
 
-HANDLERS["ava"] = cmd_ava
 
 
 def _ava_actions(p):
@@ -17234,7 +17370,7 @@ QUEST_TALK.update({"temple_senntisten": talk_ali_wise, "ts_nabanik": talk_nabani
 
 
 
-@on_kill.listen
+@on_kill.listen(order=AFTER_SLAYER)
 def _curses_kill(p, target):
     if _q(p, "temple_senntisten") not in ("relics", "thawed"):
         return
@@ -17273,11 +17409,11 @@ def _curses_light(inner, p, arg):
     return True
 
 
-HANDLERS["light"] = cmd_light
 
 _SEALS = ("shadow", "blood", "ice", "smoke")
 
 
+@command("ritual")
 def cmd_ritual(p, arg):
     if p.location != "senntisten":
         say("There is no ritual to perform here.", "grey")
@@ -17313,7 +17449,6 @@ def cmd_ritual(p, arg):
     return True
 
 
-HANDLERS["ritual"] = cmd_ritual
 
 
 # ===========================================================================
@@ -17655,7 +17790,7 @@ QUEST_SPAWNS.append(("ungael_shore", "galvek",
 # --- quest-on-kill: relic drops, Galvek's fall, Vorkath's trophy --------------
 
 
-@on_kill.listen
+@on_kill.listen(order=AFTER_SLAYER)
 def _vorkath_kill(p, target):
     if _q(p, "dragon_slayer_2") == "relics" and target in _METAL_DRAGONS \
             and p.count("dragonkin relic") < 3:
@@ -18032,7 +18167,7 @@ QUEST_SPAWNS.append(("prifddinas_gates", "fragment of seren",
 # --- kill hooks: Seren's fall opens the city; Zalcano pays in xp ------------------
 
 
-@on_kill.listen
+@on_kill.listen(order=AFTER_SLAYER)
 def _tirannwn_kill(p, target):
     if target == "fragment of seren" and \
             _q(p, "song_of_the_elves") == "seren":
@@ -18266,7 +18401,7 @@ QUEST_SPAWNS.append(("jungle_demon_lair", "jungle demon",
 # --- kill hook: the demon falls, the squad is avenged --------------------------------
 
 
-@on_kill.listen
+@on_kill.listen(order=AFTER_SLAYER)
 def _apeatoll_kill(p, target):
     if target == "jungle demon" and _q(p, "monkey_madness") == "demon":
         show_art(ART_QUEST, "gold", center=True)
@@ -18391,6 +18526,7 @@ def _kingdom_pending(p):
                k.get("coffers", 0) // _KINGDOM_COST)
 
 
+@command("kingdom", "rule")
 def cmd_kingdom(p, arg):
     if _q(p, "throne_of_miscellania") != "complete" or \
             p.kingdom is None:
@@ -18430,8 +18566,6 @@ def cmd_kingdom(p, arg):
         "wood/fish/mining/herbs", "grey")
 
 
-HANDLERS["kingdom"] = cmd_kingdom
-HANDLERS["rule"] = cmd_kingdom
 
 
 
@@ -18463,7 +18597,6 @@ def _miscellania_collect(inner, p, _a):
     inner(p, _a)
 
 
-HANDLERS["collect"] = cmd_collect
 
 # --- Lunar Isle -------------------------------------------------------------------------
 ROOMS.update({
@@ -18643,10 +18776,13 @@ def _astral_altar(p):
             "bmagenta")
 
 
+ALTARS["lunar_isle"] = _astral_altar
+
+
 # --- kill hook: out-dream yourself ---------------------------------------------------
 
 
-@on_kill.listen
+@on_kill.listen(order=AFTER_SLAYER)
 def _miscellania_kill(p, target):
     if target == "me" and _q(p, "lunar_diplomacy") == "dream":
         show_art(ART_QUEST, "gold", center=True)
@@ -18894,7 +19030,7 @@ for _b in _RFD_ORDER:
 # --- kill hook: course by course, then the chef ---------------------------------------
 
 
-@on_kill.listen
+@on_kill.listen(order=AFTER_SLAYER)
 def _rfd_kill(p, target):
     stage = _q(p, "recipe_for_disaster")
     if target == "agrith-na-na" and stage == "agrith":
@@ -19328,7 +19464,7 @@ for _b, _room, _stg in [("the maiden", "tob_maiden", "maiden"),
 # --- kill hook: act by act, then the matriarch ----------------------------------------
 
 
-@on_kill.listen
+@on_kill.listen(order=AFTER_SLAYER)
 def _nex_tob_kill(p, target):
     stage = _q(p, "theatre_of_blood")
     if target == "the maiden" and stage == "maiden":
@@ -19415,6 +19551,7 @@ def _boss_auto_block(p, boss):
     return None
 
 
+@command("auto")
 def cmd_auto(p, arg):
     """'auto' lists the auto-fight unlocks; 'auto prayer off' switches one."""
     parts = arg.lower().split()
@@ -19477,8 +19614,6 @@ def _auto_slayerbuy(inner, p, arg):
     say(f"  {p.slayer_points} points left. 'auto' lists your unlocks.", "grey")
 
 
-HANDLERS["auto"] = cmd_auto
-HANDLERS["slayerbuy"] = HANDLERS["rewards"] = cmd_slayerbuy
 
 
 # --- auto prayer and auto potions (called from _fight_auto) -----------------
@@ -19726,7 +19861,6 @@ def _auto_dig(inner, p, arg):
     _start_auto(p, left[0], len(left), barrows=True)
 
 
-HANDLERS["dig"] = cmd_dig
 
 
 # --- the slayer ring: 'task go' and 'task new' --------------------------------
@@ -19831,6 +19965,7 @@ def _task_new(p, who):
     return False if busy or p.slayer_task is t else None
 
 
+@command("task")
 def cmd_task_ring(p, arg):
     parts = arg.strip().lower().split(maxsplit=1)
     if not parts:
@@ -19851,7 +19986,6 @@ def cmd_task_ring(p, arg):
     return _task_go(p, rest) if act == "go" else _task_new(p, rest)
 
 
-HANDLERS["task"] = cmd_task_ring
 # ===========================================================================
 #  LOOK UP  (item, monster and training reference for the browser panel)
 # ===========================================================================
@@ -21181,6 +21315,7 @@ def _contract_shop(p, want):
         say("The outfit is yours: +5% Construction XP from planks.", "bgreen")
 
 
+@command("contract", "contracts")
 def cmd_contract(p, arg):
     if not p.members:
         say("Construction is a members skill. Type 'membership' to unlock "
@@ -21209,7 +21344,6 @@ def cmd_contract(p, arg):
             "'contract drop' or 'contract shop'.", "grey")
 
 
-HANDLERS["contract"] = HANDLERS["contracts"] = cmd_contract
 
 # ===========================================================================
 #  TRADE: the Grand Exchange sells you only what you have had before
@@ -21332,6 +21466,8 @@ def _fish_pick(p, want):
     return max(able, key=lambda x: x[1][1])
 
 
+@command("fish")
+@extensible
 def cmd_fish(p, arg):
     pick = _fish_pick(p, arg.strip().lower())
     if isinstance(pick, str):
@@ -21348,7 +21484,6 @@ def cmd_fish(p, arg):
     return False
 
 
-HANDLERS["fish"] = cmd_fish
 
 # --- harpoons ------------------------------------------------------------------
 # harpoon: (fishing level, seconds a catch). Old School: 20% and 35% faster.
@@ -21393,7 +21528,6 @@ def _supplies_craft(inner, p, arg):
     return True
 
 
-HANDLERS["craft"] = cmd_craft
 
 # --- bonfires --------------------------------------------------------------------
 # RuneScape's formula: half your Firemaking level, in tenths of a percent, up to
@@ -21408,6 +21542,7 @@ def _bonfire_hp(p):
         5.6, math.ceil((p.lvl("firemaking") + 1) / 2) / 10) / 100))
 
 
+@command("bonfire")
 def cmd_bonfire(p, arg):
     fire = p.bonfire
     logs = arg.strip().lower()
@@ -21460,7 +21595,6 @@ def _bonfire_burns(p):
             print("  " + paint("The warmth of the bonfire is gone.", "grey"))
 
 
-HANDLERS["bonfire"] = cmd_bonfire
 
 # ===========================================================================
 #  SKILL CAPE PERKS AND THE CAPE RACK
@@ -21513,6 +21647,7 @@ def _some_more(n, share=0.10):
     return whole + (random.random() < n * share - whole)
 
 
+@command("rack")
 def cmd_rack(p, arg):
     if not _has_upgrade(p, "cape rack"):
         say("You need a cape rack in your house. ('upgrades cape rack' shows the cost)", "byellow")
@@ -21543,6 +21678,7 @@ def cmd_rack(p, arg):
     return True
 
 
+@command("unrack")
 def cmd_unrack(p, arg):
     want = arg.strip().lower().replace(" cape", "")
     if p.location != "your_house" or want not in _racked(p):
@@ -21555,7 +21691,6 @@ def cmd_unrack(p, arg):
     return True
 
 
-HANDLERS.update({"rack": cmd_rack, "unrack": cmd_unrack})
 
 
 def _gathered(skill, item):
@@ -21574,9 +21709,9 @@ def _gathered(skill, item):
     return skill == "farming" and "seed" not in item and item not in ("acorn", "coins")
 
 
-def _with_cape(skill, plain):
-    """The command with its cape perk: a little more made, or materials kept."""
-    def command(p, arg):
+def _with_cape(skill):
+    """A command's cape perk: a little more made, or materials kept."""
+    def perk(plain, p, arg):
         if not _cape(p, skill):
             return plain(p, arg)
         before = dict(p.inventory)
@@ -21597,21 +21732,14 @@ def _with_cape(skill, plain):
                     p.add(i, more)
                     say(f"Your {skill} cape gives {more} more {i}.", "bgreen")
         return r
-    return command
+    return perk
 
 
-def _dress_commands():
-    for skill, verb in (("woodcutting", "chop"), ("fishing", "fish"), ("mining", "mine"),
-                        ("runecrafting", "craftrune"), ("herblore", "brew"),
-                        ("fletching", "fletch"), ("crafting", "craft"), ("crafting", "cut"),
-                        ("farming", "farm"), ("farming", "harvest"), ("construction", "build")):
-        plain = HANDLERS[verb]
-        new = _with_cape(skill, plain)
-        for v in [v for v, f in HANDLERS.items() if f is plain]:
-            HANDLERS[v] = new
-
-
-_dress_commands()
+for _skill, _cmd in (("woodcutting", cmd_chop), ("fishing", cmd_fish), ("mining", cmd_mine),
+                     ("runecrafting", cmd_craftrune), ("herblore", cmd_brew),
+                     ("fletching", cmd_fletch), ("crafting", cmd_craft), ("crafting", cmd_cutgem),
+                     ("farming", cmd_farm), ("farming", cmd_harvest), ("construction", cmd_build)):
+    _cmd.around(_with_cape(_skill))
 
 # ===========================================================================
 #  MARKS OF GRACE AND GRACEFUL CLOTHES
@@ -21634,6 +21762,7 @@ def _graceful(p):
     return n / len(GRACE) * 0.20 + (0.10 if n == len(GRACE) else 0)
 
 
+@command("grace")
 def cmd_grace(p, arg):
     if p.location != "burthorpe":
         say("Grace trades graceful clothes for marks of grace in Burthorpe. Finished "
@@ -21654,7 +21783,6 @@ def cmd_grace(p, arg):
     return True
 
 
-HANDLERS["grace"] = cmd_grace
 QUEST_TALK["grace"] = lambda p: cmd_grace(p, "")
 NPC_NAMES["grace"] = "Grace"
 ROOMS["burthorpe"]["npc"] = _npcs("burthorpe") + ["grace"]
@@ -21693,7 +21821,7 @@ def _rewards_equip(inner, p, arg):
 #  BOSS PETS
 # ===========================================================================
 PET_CHANCE = 1 / 500
-PETS = {
+PETS.update({
     "king black dragon": "prince black dragon", "obor": "little obor",
     "giant mole": "baby mole", "general graardor": "general graardor jr",
     "kree'arra": "kree'arra jr", "k'ril tsutsaroth": "k'ril tsutsaroth jr",
@@ -21708,7 +21836,7 @@ PETS = {
     "grotesque guardians": "noon", "zulrah": "pet snakeling", "vorkath": "vorki",
     "crystalline hunllef": "youngllef", "zalcano": "smolcano", "verzik vitur": "lil' zik",
     "tztok-jad": "tzrek-jad", "tzkal-zuk": "jal-nib-rek", "nex": "nexling",
-}
+})
 for _boss, _pet in PETS.items():
     if _pet not in ITEMS:
         add_item(_pet, 1, members=True, no_ge=True)
@@ -21717,7 +21845,7 @@ for _boss, _pet in PETS.items():
 MONSTERS["nex"]["drops"] = [d for d in MONSTERS["nex"]["drops"] if d[0] != "nexling"]
 
 
-@on_kill.listen
+@on_kill.listen(order=AFTER_SLAYER)
 def _rewards_kill(p, target):
     pet = PETS.get(target)
     if pet and pet not in p.owned and random.random() < PET_CHANCE:
@@ -21726,6 +21854,7 @@ def _rewards_kill(p, target):
         say(f"Something small is following you: {pet.upper()}! ('pet {pet}')", "gold", "bold")
 
 
+@command("pet", "pets")
 def cmd_pet(p, arg):
     want = arg.strip().lower()
     own = [i for i in PETS.values() if p.has(i) or p.bank.get(i)]
@@ -21743,7 +21872,6 @@ def cmd_pet(p, arg):
     say(f"{pet[0].upper() + pet[1:]} follows you.", "bgreen")
 
 
-HANDLERS["pet"] = HANDLERS["pets"] = cmd_pet
 
 
 @cmd_look.around
@@ -22570,7 +22698,7 @@ def _akkha_memory(p, m):
     for s in lights:
         pairs += [(_section_frame(s), "byellow", "bold"), (_section_frame(), "grey")]
     _frames(*pairs, delay=0.45, still="  Lights: " + ", ".join(lights))
-    if not WEB:                         # no moving pictures here: spell it out
+    if not session.web:                         # no moving pictures here: spell it out
         say("  " + ", ".join(lights), "byellow")
     _toa_tell(m, f"Where did the {nth} light fall? Only that section is safe",
               [(s.capitalize(), f"stand {s}") for s in SECTIONS], {f"stand {lights[ask]}"},
@@ -23389,7 +23517,7 @@ def cmd_toa_puzzle(verb):
 
 
 for _v in ("turn", "fill", "empty", "pour", "water", "press", "accuse", "solve"):
-    HANDLERS[_v] = cmd_toa_puzzle(_v)
+    command(_v)(cmd_toa_puzzle(_v))
 
 # ===========================================================================
 #  THE RAID ITSELF
@@ -23398,6 +23526,7 @@ def _toa_level(names):
     return sum(INVOCATIONS[n][0] for n in names)
 
 
+@command("invoke", "invocations")
 def cmd_invoke(p, arg):
     t, want = _toa(p), arg.strip().lower().rstrip("?!")
     if p.raid:
@@ -23447,6 +23576,7 @@ def _toa_top():
     return sum(best.values())
 
 
+@command("raid")
 def cmd_raid(p, arg):
     want, r, t = arg.strip().lower(), _raid(p), _toa(p)
     if want in ("start", "begin", "enter"):
@@ -23493,7 +23623,6 @@ def cmd_raid(p, arg):
         say("  The Wardens' door is open ('wardens').", "gold")
 
 
-HANDLERS.update({"raid": cmd_raid, "invoke": cmd_invoke, "invocations": cmd_invoke})
 
 
 def _toa_supplies(p):
@@ -23510,7 +23639,7 @@ def _toa_supplies(p):
 
 
 
-@on_kill.listen
+@on_kill.listen(order=AFTER_SLAYER)
 def _toa_kill(p, target):
     if target == "menaphite akh" and _q(p, "beneath_cursed_sands") == "akh":
         p.quests["beneath_cursed_sands"] = "door"
@@ -23553,6 +23682,7 @@ TOA_COMMON = [("soul rune", 30, 60), ("blood rune", 80, 160), ("death rune", 120
               ("coins", 60000, 140000)]
 
 
+@command("claim")
 def cmd_claim(p, arg):
     r = _raid(p)
     if not r or p.location != "toa_vault" or r["loot"] != "waiting":
@@ -23579,7 +23709,6 @@ def cmd_claim(p, arg):
     return True
 
 
-HANDLERS["claim"] = cmd_claim
 
 # --- the rooms ------------------------------------------------------------------------
 ROOMS.update({
@@ -23702,6 +23831,7 @@ def talk_maisa(p):
 QUEST_TALK["beneath_cursed_sands"] = talk_maisa
 
 
+@command("dial")
 def cmd_dial(p, arg):
     if p.location != "jaltevas" or _q(p, "beneath_cursed_sands") != "door":
         say("There are no dials here to turn.", "grey")
@@ -23726,7 +23856,6 @@ def cmd_dial(p, arg):
     return True
 
 
-HANDLERS["dial"] = cmd_dial
 
 # --- the log, and the buttons ------------------------------------------------------------
 

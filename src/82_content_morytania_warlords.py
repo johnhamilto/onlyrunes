@@ -26,6 +26,7 @@ EFFECT_NOTES["nightmare staff"] = ("dreams given heft: +15% magic damage "
 SHOPS["pirate"] = {"bottle of rum": 30, "harpoon": 5, "bread": 10}
 
 # --- ectofuntus ----------------------------------------------------------------
+@command("worship")
 def cmd_worship(p, arg):
     if not ROOMS[p.location].get("ectofuntus"):
         say("There's no Ectofuntus here — the ghosts grind bones at Port "
@@ -50,7 +51,6 @@ def cmd_worship(p, arg):
     return True
 
 
-HANDLERS["worship"] = cmd_worship
 
 # --- creatures ------------------------------------------------------------------
 _add_mob("experiment",
@@ -259,6 +259,14 @@ def talk_fenkenstrain(p):
             "Mostly. Splendid training, actually.\"")
 
 
+@on_kill.listen()
+def _experiment_kill(p, target):
+    if target == "the experiment" and _q(p, "fenkenstrain") == "creature":
+        p.quests["fenkenstrain"] = "loose"
+        say("The creature slumps, contained at last. The doctor will want "
+            "a word.", "bgreen")
+
+
 QUEST_TALK["fenkenstrain"] = talk_fenkenstrain
 
 
@@ -313,6 +321,7 @@ add_item("god staff", 60000, members=True,
                 "req": {"magic": 60}})
 
 
+@command("bless")
 def cmd_bless(p, arg):
     """Spirit shield + holy elixir at an altar -> blessed spirit shield."""
     if not ROOMS[p.location].get("prayer_altar"):
@@ -334,7 +343,6 @@ def cmd_bless(p, arg):
     return True
 
 
-HANDLERS["bless"] = cmd_bless
 
 # --- the warlords ---------------------------------------------------------------
 def _chaos_disrobe(p, m, dmg):

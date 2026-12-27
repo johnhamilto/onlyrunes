@@ -380,6 +380,7 @@ def _say_guide(item, only=None):
         say(f"   - {row}", "white")
 
 
+@command("use")
 def cmd_use(p, arg):
     want = arg.strip().lower()
     if not want:
@@ -399,4 +400,3 @@ def cmd_use(p, arg):
     _say_guide(item, "use")
 
 
-HANDLERS["use"] = cmd_use

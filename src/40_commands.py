@@ -9,7 +9,7 @@ def gather_chance(level, req):
 #  WORLD MAP
 # ===========================================================================
 # Each room belongs to a region; the region map highlights where you are.
-REGIONS = {
+REGIONS.update({
     "lumbridge_castle": "Lumbridge", "general_store": "Lumbridge",
     "lumbridge_forest": "Lumbridge", "lumbridge_farm": "Lumbridge",
     "windmill": "Lumbridge", "river_lum": "Lumbridge", "swamp": "Lumbridge",
@@ -33,7 +33,7 @@ REGIONS = {
     "wizard_tower": "Draynor", "stronghold_security": "Barbarian",
     "air_altar": "Falador", "members_dungeon": "Edgeville",
     "kbd_lair": "Wilderness", "agility_course": "Barbarian",
-}
+})
 
 REGION_MAP = r"""
                    [Wilderness]  [Grand Exch]
@@ -98,6 +98,7 @@ def _show_automap(p):
         print(local_compass(p))
 
 
+@command("map")
 def cmd_map(p, arg):
     arg = arg.strip().lower()
     if arg in ("off", "compass", "full", "local", "on"):
@@ -116,6 +117,7 @@ def cmd_map(p, arg):
         "grey")
 
 
+@command("automap")
 def cmd_automap(p, arg):
     if not arg.strip():
         say(f"Mini-map mode: {p.automap}  "
@@ -124,6 +126,7 @@ def cmd_automap(p, arg):
     cmd_map(p, arg)
 
 
+@command("membership")
 def cmd_membership(p, arg):
     arg = arg.strip().lower()
     if arg in ("off", "cancel"):
@@ -142,6 +145,10 @@ def cmd_membership(p, arg):
     say("(Type 'membership off' to disable members content.)", "grey")
 
 
+ALTARS: dict[str, Callable[..., Any]] = {}      # room -> what else its altar does
+
+
+@command("pray", "prayer", "prayers")
 def cmd_pray(p, arg):
     arg = arg.strip().lower()
     mx = p.prayer_max()
@@ -152,14 +159,8 @@ def cmd_pray(p, arg):
             p.prayer_points = mx
             say(f"You pray at the altar. Prayer points restored to {int(mx)}.",
                 "bmagenta")
-            if p.location == "nardah":
-                _nardah_blessing(p)
-                say("The fountain's blessing washes over you \u2014 wounds, "
-                    "poison and weariness, all gone.", "bcyan")
-            if p.location == "jaldraocht":
-                _jaldraocht_altar(p)
-            if p.location == "lunar_isle":
-                _astral_altar(p)
+            if p.location in ALTARS:
+                ALTARS[p.location](p)
         else:
             say("You need a prayer altar (e.g. Lumbridge Church) to recharge.")
         return
@@ -219,6 +220,7 @@ def cmd_pray(p, arg):
         "bmagenta", "bold")
 
 
+@command("pickpocket", "thieve")
 def cmd_pickpocket(p, arg):
     if not p.members:
         say("Thieving is a members skill. Type 'membership' to unlock it.",
@@ -254,6 +256,7 @@ def cmd_pickpocket(p, arg):
         return False
 
 
+@command("agility", "lap", "course")
 @extensible
 def cmd_agility(p, arg):
     if not p.members:
@@ -274,7 +277,7 @@ def cmd_agility(p, arg):
     p.lap = (p.location, n % laps)
     where = f"obstacle {n} of {laps}" if laps > 1 else "the course"
     if laps > 1:
-        _STEP_NOTE[0] = "lap done" if n == laps else f"{n}/{laps}"
+        session.step_note = "lap done" if n == laps else f"{n}/{laps}"
     if random.random() < clamp(0.6 + p.lvl("agility") * 0.01, 0.6, 0.97):
         say(f"You clear {where}" + (" and finish a clean lap!" if n == laps else "."),
             "bgreen")
@@ -292,7 +295,7 @@ def cmd_agility(p, arg):
 # ===========================================================================
 #  TRAVEL & RUN ENERGY
 # ===========================================================================
-TRAVEL_HUBS = {
+TRAVEL_HUBS.update({
     "lumbridge": "lumbridge_castle", "varrock": "varrock_square",
     "falador": "falador_square", "al kharid": "al_kharid_square",
     "alkharid": "al_kharid_square", "draynor": "draynor_village",
@@ -300,7 +303,7 @@ TRAVEL_HUBS = {
     "barbarian": "barbarian_village", "port sarim": "port_sarim",
     "portsarim": "port_sarim", "rimmington": "rimmington",
     "karamja": "karamja_port",
-}
+})
 TRAVEL_NAMES = ["Lumbridge", "Varrock", "Falador", "Al Kharid", "Draynor",
                 "Edgeville", "Barbarian Village", "Port Sarim", "Rimmington",
                 "Karamja"]
@@ -350,6 +353,7 @@ def _regen_energy(p):
                 say("Your fire burns down to embers.", "grey")
 
 
+@command("travel")
 def cmd_travel(p, arg):
     dest = arg.strip().lower()
     if not dest:
@@ -391,6 +395,7 @@ def cmd_travel(p, arg):
     _start_journey(p, hub=room)
 
 
+@command("rest")
 def cmd_rest(p, _a):
     in_bed = _house_perk(p, "oak bed")
     if p.location not in set(TRAVEL_HUBS.values()) and not in_bed:
@@ -416,6 +421,7 @@ def cmd_rest(p, _a):
             _steady_run(p, {"rest": True})
 
 
+@command("look", "l", "exits")
 @extensible
 def cmd_look(p, _a):
     r = ROOMS[p.location]
@@ -474,6 +480,7 @@ def cmd_look(p, _a):
     _show_automap(p)
 
 
+@command("go")
 @extensible
 def cmd_go(p, arg):
     r = ROOMS[p.location]
@@ -612,6 +619,7 @@ _GOTO_SERVICES = {"bank": "bank", "ge": "ge", "grand exchange": "ge",
                   "spinning wheel": "spinning_wheel", "tanner": "tanner"}
 
 
+@command("goto", "walk")
 def cmd_goto(p, arg, quiet_fail=False):
     """Auto-walk to any place you've discovered: 'goto draynor village',
     'goto bank'. Stops at locked doors and ambushes, like honest feet."""
@@ -732,6 +740,7 @@ def _show_skill_detail(p, skill):
         say(f"  Temporarily drained -{drain}.", "bblue")
 
 
+@command("stats", "skills")
 def cmd_stats(p, arg=""):
     skill = _resolve_skill(arg)
     if (arg or "").strip():
@@ -767,6 +776,7 @@ def cmd_stats(p, arg=""):
                        "next level.", "grey"))
 
 
+@command("inventory", "inv", "i")
 def cmd_inventory(p, arg):
     banner("Inventory", color="bgreen")
     if not p.inventory:
@@ -793,6 +803,7 @@ def cmd_inventory(p, arg):
               + paint(f"   ({worth:,} gp)" if worth >= 50 else "", "grey"))
 
 
+@command("equipment", "worn")
 def cmd_equipment(p, _a):
     banner("Worn Equipment")
     for slot in EQUIP_SLOTS:
@@ -814,6 +825,7 @@ def cmd_equipment(p, _a):
                        f"(change with 'style stab|slash|crush')", "grey"))
 
 
+@command("equip", "wield", "wear")
 @extensible
 def cmd_equip(p, arg):
     item = arg.strip().lower()
@@ -830,6 +842,7 @@ def cmd_equip(p, arg):
     p.equip_item(item)
 
 
+@command("unequip", "remove")
 def cmd_unequip(p, arg):
     slot = arg.strip().lower()
     if slot not in EQUIP_SLOTS:
@@ -846,6 +859,7 @@ def cmd_unequip(p, arg):
     p.unequip(slot)
 
 
+@command("style")
 def cmd_style(p, arg):
     s = arg.strip().lower()
     if s in ("stab", "slash", "crush"):       # melee attack stance
@@ -885,6 +899,7 @@ def cmd_style(p, arg):
         "stab, slash, crush.", "grey")
 
 
+@command("autocast")
 def cmd_autocast(p, arg):
     spell = arg.strip().lower()
     book = p.spellbook
@@ -911,6 +926,7 @@ def cmd_autocast(p, arg):
 
 
 # --- gathering ------------------------------------------------------------
+@command("chop", "cut")
 @extensible
 def cmd_chop(p, arg):
     a = arg.strip().lower()
@@ -953,6 +969,8 @@ def cmd_chop(p, arg):
     return False
 
 
+@command("mine")
+@extensible
 def cmd_mine(p, arg):
     r = ROOMS[p.location]
     rocks = r.get("rocks", [])
@@ -1007,6 +1025,7 @@ def _house_perk(p, furniture):
     return p.location == "your_house" and furniture in p.house
 
 
+@command("cook")
 def cmd_cook(p, arg):
     r = ROOMS[p.location]
     if not (r.get("range") or r.get("fire") or _has_fire(p)
@@ -1046,6 +1065,7 @@ def cmd_cook(p, arg):
     return False
 
 
+@command("light", "firemake")
 @extensible
 def cmd_light(p, arg):
     if not p.find_tool("tinderbox"):
@@ -1070,6 +1090,7 @@ def cmd_light(p, arg):
     return True
 
 
+@command("bury")
 def cmd_bury(p, arg):
     bone = arg.strip().lower() or "bones"
     if bone not in ITEMS or "bury" not in ITEMS[bone]:
@@ -1095,6 +1116,7 @@ def _smelt_needs(p, bar):
             for o, q in SMELT[bar][0].items()}
 
 
+@command("smelt")
 def cmd_smelt(p, arg):
     r = _room_view(p)
     if not r.get("furnace"):
@@ -1131,6 +1153,11 @@ def cmd_smelt(p, arg):
     return True
 
 
+SMITH_SPECIAL: dict[str, Callable[..., Any]] = {}      # word in the name -> its own recipe
+
+
+@command("smith")
+@extensible
 def cmd_smith(p, arg):
     r = ROOMS[p.location]
     if not (r.get("anvil") or _house_perk(p, "workbench")):
@@ -1140,8 +1167,9 @@ def cmd_smith(p, arg):
         say("You need a hammer.")
         return
     arg = arg.strip().lower()
-    if "godsword" in arg:
-        return _smith_godsword(p, arg)
+    for word, forge in SMITH_SPECIAL.items():
+        if word in arg:
+            return forge(p, arg)
     parts = arg.split()
     if len(parts) < 2:
         say("Smith what? e.g. 'smith iron platebody'. Items: "
@@ -1176,6 +1204,7 @@ def cmd_smith(p, arg):
     return True
 
 
+@command("spin")
 def cmd_spin(p, arg):
     r = ROOMS[p.location]
     if not r.get("spinning_wheel"):
@@ -1207,6 +1236,7 @@ def cmd_spin(p, arg):
 TAN_HIDES = {"cowhide": ("leather", 1)}
 
 
+@command("tan")
 def cmd_tan(p, arg):
     r = ROOMS[p.location]
     if not r.get("tanner"):
@@ -1234,6 +1264,7 @@ CRAFT_RECIPES = {
 }
 
 
+@command("craft")
 @extensible
 def cmd_craft(p, arg):
     name = arg.strip().lower()
@@ -1283,6 +1314,8 @@ def cmd_craft(p, arg):
     return True
 
 
+@command("craftrune")
+@extensible
 def cmd_craftrune(p, _a):
     r = _room_view(p)
     altar = r.get("altar")
@@ -1329,6 +1362,7 @@ def _foods(p):
                   key=lambda i: -ITEMS[i]["heal"])
 
 
+@command("eat")
 @extensible
 def cmd_eat(p, arg):
     item = arg.strip().lower()
@@ -1376,6 +1410,7 @@ def _autoeat_bite(p):
     return food
 
 
+@command("autoeat")
 def cmd_autoeat(p, arg):
     a = arg.strip().lower()
     if a in ("on", "off"):
@@ -1398,6 +1433,7 @@ def _herblore_gate(p):
     return True
 
 
+@command("clean")
 def cmd_clean(p, arg):
     if not _herblore_gate(p):
         return
@@ -1430,6 +1466,8 @@ def cmd_clean(p, arg):
     return True
 
 
+@command("brew", "mix")
+@extensible
 def cmd_brew(p, arg):
     if not _herblore_gate(p):
         return
@@ -1476,6 +1514,7 @@ def _boost_amount(p, skill, tier):
     return (5 + int(base * 0.15)) if tier >= 1 else (3 + int(base * 0.10))
 
 
+@command("drink")
 @extensible
 def cmd_drink(p, arg):
     name = arg.strip().lower()
@@ -1522,6 +1561,7 @@ def cmd_drink(p, arg):
         say(f"You drink the {name}. The poison is neutralised.", "bgreen")
 
 
+@command("cast")
 def cmd_cast(p, arg):
     spell = arg.strip().lower()
     if spell not in SPELLS:
@@ -1566,6 +1606,7 @@ def cmd_cast(p, arg):
             "item for you.", "byellow")
 
 
+@command("alch")
 def cmd_alch(p, arg):
     """'alch <item>': high alchemy if you can cast it, else low. A first word of
     'high' or 'low' picks the spell."""
@@ -1610,6 +1651,7 @@ def cmd_alch(p, arg):
 
 
 # --- banking, shops, GE ---------------------------------------------------
+@command("bank")
 def cmd_bank(p, arg=""):
     if not _room_view(p).get("bank"):
         say("There's no bank here. ('goto bank' knows the way.)")
@@ -1638,6 +1680,7 @@ def cmd_bank(p, arg=""):
         "deposit all | bank <filter>")
 
 
+@command("deposit")
 def cmd_deposit(p, arg):
     if not _room_view(p).get("bank"):
         say("There's no bank here. ('goto bank' knows the way.)")
@@ -1679,6 +1722,7 @@ def cmd_deposit(p, arg):
     say(f"Deposited {item} x{q}.")
 
 
+@command("withdraw")
 def cmd_withdraw(p, arg):
     if not _room_view(p).get("bank"):
         say("There's no bank here. ('goto bank' knows the way.)")
@@ -1705,6 +1749,7 @@ def cmd_withdraw(p, arg):
     say(f"Withdrew {item} x{q}.")
 
 
+@command("shop", "store")
 def cmd_shop(p, _a):
     shop = ROOMS[p.location].get("shop")
     if not shop:
@@ -1748,6 +1793,7 @@ def _resolve_named(name, pool):
     return None
 
 
+@command("drop", "discard")
 def cmd_drop(p, arg):
     a = arg.strip().lower()
     if not a:
@@ -1772,6 +1818,7 @@ def cmd_drop(p, arg):
         if "karamja" in p.location or "sarim" in p.location else ""))
 
 
+@command("buy")
 def cmd_buy(p, arg):
     shop = ROOMS[p.location].get("shop")
     if not shop:
@@ -1801,6 +1848,7 @@ def _resale(item):
     return max(1, int(ITEMS.get(item, {}).get("value", 1) * 0.4))
 
 
+@command("sell")
 def cmd_sell(p, arg):
     shop = ROOMS[p.location].get("shop")
     if not shop:
@@ -1822,6 +1870,7 @@ def cmd_sell(p, arg):
     say(f"You sell {item} x{qty} for {price:,} coins.")
 
 
+@command("ge")
 def cmd_ge(p, arg):
     if not _room_view(p).get("ge"):
         say("You must be at the Grand Exchange. ('goto ge' knows the way; "
@@ -1921,7 +1970,7 @@ def _start_auto(p, target, count, barrows=False):
     print("  " + paint(f"rank: {rank}", RANK_COLOR.get(rank, "white"))
           + paint("   (the game fights for you \u2014 'stop' breaks it "
                   "off)", "grey"))
-    if WEB:
+    if session.web:
         _auto_step(p)          # first kill now; the browser paces the rest
         return
     try:                       # terminal: live pacing with real seconds
@@ -2080,6 +2129,7 @@ def _boss_kills(p, name):
     return p.kill_log.get(name, 0)
 
 
+@command("fight", "attack", "kill")
 def cmd_fight(p, arg):
     monsters = _room_monsters(p)
     if not monsters:
@@ -2142,6 +2192,7 @@ def cmd_fight(p, arg):
     _start_auto(p, target, count)
 
 
+@command("collect")
 @extensible
 def cmd_collect(p, _a):
     if p.location != "lumbridge_farm":
@@ -2151,6 +2202,7 @@ def cmd_collect(p, _a):
     say("You take a fresh egg from the chicken coop.")
 
 
+@command("milk")
 def cmd_milk(p, _a):
     if p.location not in ("lumbridge_farm",):
         say("There's no cow to milk here.")
@@ -2163,6 +2215,7 @@ def cmd_milk(p, _a):
     say("You milk the cow, filling your bucket.")
 
 
+@command("pick")
 def cmd_pick(p, arg):
     picks = ROOMS[p.location].get("pick", [])
     if not picks:
@@ -2180,6 +2233,7 @@ def cmd_pick(p, arg):
     return True
 
 
+@command("mill")
 def cmd_mill(p, _a):
     if p.location != "windmill":
         say("You need a windmill.")
@@ -2196,6 +2250,7 @@ def cmd_mill(p, _a):
     say("You grind the grain into a pot of flour.")
 
 
+@command("shear")
 def cmd_shear(p, _a):
     if p.location not in ("lumbridge_farm", "cow_field"):
         say("There are no sheep here.")

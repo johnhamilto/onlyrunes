@@ -1,7 +1,7 @@
 # ===========================================================================
 #  SHOPS
 # ===========================================================================
-SHOPS = {
+SHOPS.update({
     "general": {"bread": 12, "pot": 1, "bucket": 2, "tinderbox": 1, "hammer": 1,
                 "shears": 1, "chisel": 1, "needle": 1, "thread": 5},
     "scimitar": {"bronze scimitar": 32, "iron scimitar": 112, "steel scimitar": 400,
@@ -15,6 +15,6 @@ SHOPS = {
                  "snape grass": 30, "unicorn horn dust": 20, "chocolate dust": 8,
                  "white berries": 40, "grimy guam": 8, "grimy marrentill": 10,
                  "grimy tarromin": 14},
-}
+})
 
 

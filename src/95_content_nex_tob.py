@@ -399,7 +399,7 @@ for _b, _room, _stg in [("the maiden", "tob_maiden", "maiden"),
 # --- kill hook: act by act, then the matriarch ----------------------------------------
 
 
-@on_kill.listen
+@on_kill.listen(order=AFTER_SLAYER)
 def _nex_tob_kill(p, target):
     stage = _q(p, "theatre_of_blood")
     if target == "the maiden" and stage == "maiden":

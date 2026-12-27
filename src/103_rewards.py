@@ -50,6 +50,7 @@ def _some_more(n, share=0.10):
     return whole + (random.random() < n * share - whole)
 
 
+@command("rack")
 def cmd_rack(p, arg):
     if not _has_upgrade(p, "cape rack"):
         say("You need a cape rack in your house. ('upgrades cape rack' shows the cost)", "byellow")
@@ -80,6 +81,7 @@ def cmd_rack(p, arg):
     return True
 
 
+@command("unrack")
 def cmd_unrack(p, arg):
     want = arg.strip().lower().replace(" cape", "")
     if p.location != "your_house" or want not in _racked(p):
@@ -92,7 +94,6 @@ def cmd_unrack(p, arg):
     return True
 
 
-HANDLERS.update({"rack": cmd_rack, "unrack": cmd_unrack})
 
 
 def _gathered(skill, item):
@@ -111,9 +112,9 @@ def _gathered(skill, item):
     return skill == "farming" and "seed" not in item and item not in ("acorn", "coins")
 
 
-def _with_cape(skill, plain):
-    """The command with its cape perk: a little more made, or materials kept."""
-    def command(p, arg):
+def _with_cape(skill):
+    """A command's cape perk: a little more made, or materials kept."""
+    def perk(plain, p, arg):
         if not _cape(p, skill):
             return plain(p, arg)
         before = dict(p.inventory)
@@ -134,21 +135,14 @@ def _with_cape(skill, plain):
                     p.add(i, more)
                     say(f"Your {skill} cape gives {more} more {i}.", "bgreen")
         return r
-    return command
+    return perk
 
 
-def _dress_commands():
-    for skill, verb in (("woodcutting", "chop"), ("fishing", "fish"), ("mining", "mine"),
-                        ("runecrafting", "craftrune"), ("herblore", "brew"),
-                        ("fletching", "fletch"), ("crafting", "craft"), ("crafting", "cut"),
-                        ("farming", "farm"), ("farming", "harvest"), ("construction", "build")):
-        plain = HANDLERS[verb]
-        new = _with_cape(skill, plain)
-        for v in [v for v, f in HANDLERS.items() if f is plain]:
-            HANDLERS[v] = new
-
-
-_dress_commands()
+for _skill, _cmd in (("woodcutting", cmd_chop), ("fishing", cmd_fish), ("mining", cmd_mine),
+                     ("runecrafting", cmd_craftrune), ("herblore", cmd_brew),
+                     ("fletching", cmd_fletch), ("crafting", cmd_craft), ("crafting", cmd_cutgem),
+                     ("farming", cmd_farm), ("farming", cmd_harvest), ("construction", cmd_build)):
+    _cmd.around(_with_cape(_skill))
 
 # ===========================================================================
 #  MARKS OF GRACE AND GRACEFUL CLOTHES
@@ -171,6 +165,7 @@ def _graceful(p):
     return n / len(GRACE) * 0.20 + (0.10 if n == len(GRACE) else 0)
 
 
+@command("grace")
 def cmd_grace(p, arg):
     if p.location != "burthorpe":
         say("Grace trades graceful clothes for marks of grace in Burthorpe. Finished "
@@ -191,7 +186,6 @@ def cmd_grace(p, arg):
     return True
 
 
-HANDLERS["grace"] = cmd_grace
 QUEST_TALK["grace"] = lambda p: cmd_grace(p, "")
 NPC_NAMES["grace"] = "Grace"
 ROOMS["burthorpe"]["npc"] = _npcs("burthorpe") + ["grace"]
@@ -230,7 +224,7 @@ def _rewards_equip(inner, p, arg):
 #  BOSS PETS
 # ===========================================================================
 PET_CHANCE = 1 / 500
-PETS = {
+PETS.update({
     "king black dragon": "prince black dragon", "obor": "little obor",
     "giant mole": "baby mole", "general graardor": "general graardor jr",
     "kree'arra": "kree'arra jr", "k'ril tsutsaroth": "k'ril tsutsaroth jr",
@@ -245,7 +239,7 @@ PETS = {
     "grotesque guardians": "noon", "zulrah": "pet snakeling", "vorkath": "vorki",
     "crystalline hunllef": "youngllef", "zalcano": "smolcano", "verzik vitur": "lil' zik",
     "tztok-jad": "tzrek-jad", "tzkal-zuk": "jal-nib-rek", "nex": "nexling",
-}
+})
 for _boss, _pet in PETS.items():
     if _pet not in ITEMS:
         add_item(_pet, 1, members=True, no_ge=True)
@@ -254,7 +248,7 @@ for _boss, _pet in PETS.items():
 MONSTERS["nex"]["drops"] = [d for d in MONSTERS["nex"]["drops"] if d[0] != "nexling"]
 
 
-@on_kill.listen
+@on_kill.listen(order=AFTER_SLAYER)
 def _rewards_kill(p, target):
     pet = PETS.get(target)
     if pet and pet not in p.owned and random.random() < PET_CHANCE:
@@ -263,6 +257,7 @@ def _rewards_kill(p, target):
         say(f"Something small is following you: {pet.upper()}! ('pet {pet}')", "gold", "bold")
 
 
+@command("pet", "pets")
 def cmd_pet(p, arg):
     want = arg.strip().lower()
     own = [i for i in PETS.values() if p.has(i) or p.bank.get(i)]
@@ -280,7 +275,6 @@ def cmd_pet(p, arg):
     say(f"{pet[0].upper() + pet[1:]} follows you.", "bgreen")
 
 
-HANDLERS["pet"] = HANDLERS["pets"] = cmd_pet
 
 
 @cmd_look.around

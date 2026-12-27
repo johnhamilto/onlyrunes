@@ -231,7 +231,7 @@ for _b in _RFD_ORDER:
 # --- kill hook: course by course, then the chef ---------------------------------------
 
 
-@on_kill.listen
+@on_kill.listen(order=AFTER_SLAYER)
 def _rfd_kill(p, target):
     stage = _q(p, "recipe_for_disaster")
     if target == "agrith-na-na" and stage == "agrith":

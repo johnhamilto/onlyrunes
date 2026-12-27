@@ -126,12 +126,12 @@ TRAVEL_NAMES.append("Crandor")
 # Lady Lumbridge at Port Sarim, and slay Elvarg. Rewards: 18,650 strength and
 # defence xp and the right to wear the rune platebody / green d'hide body.
 
-QUEST_POINTS = {
+QUEST_POINTS.update({
     "cooks_assistant": 1, "sheep_shearer": 1, "dorics_quest": 1,
     "romeo_juliet": 5, "vampyre_slayer": 3, "restless_ghost": 1,
     "rune_mysteries": 1, "imp_catcher": 1, "witch_potion": 1,
     "ernest_chicken": 4, "dragon_slayer": 2,
-}
+})
 GUILD_QP = 12      # quest points needed to enter the Champions' Guild
 
 
@@ -280,6 +280,25 @@ def talk_klarense(p):
         "three map pieces. Klarense signs her over. Crandor lies dead ahead — "
         "'go crandor'. Bring your anti-dragon shield!", "bgreen")
     p.quests["dragon_slayer"] = "sail"
+
+
+@on_kill.listen()
+def _dragon_slayer_kill(p, target):
+    if target == "goblin" and _q(p, "dragon_slayer") == "maps" \
+            and not p.has("wormbrain's map piece"):
+        p.add("wormbrain's map piece")
+        say("This goblin was Wormbrain — the wretch had swallowed a scrap of "
+            "parchment. WORMBRAIN'S MAP PIECE is yours!", "bgreen")
+    if target == "elvarg" and _q(p, "dragon_slayer") == "sail":
+        show_art(ART_QUEST, "gold", center=True)
+        banner("QUEST COMPLETE: Dragon Slayer", color="byellow", line_color="gold")
+        say("Elvarg is slain and Crandor is avenged! Word of your deed spreads "
+            "across Gielinor. 18,650 strength and defence xp awarded — and you "
+            "have earned the right to wear the RUNE PLATEBODY and GREEN D'HIDE "
+            "BODY. (Oziach sells both.)")
+        p.gain_xp("strength", 18650)
+        p.gain_xp("defence", 18650)
+        p.quests["dragon_slayer"] = "complete"
 
 
 QUEST_TALK["dragon_slayer"] = talk_guildmaster
@@ -465,7 +484,7 @@ QUEST_TALK["thurgo"] = talk_thurgo
 QUEST_TALK["prince_ali"] = talk_osman
 
 # journal objective hints (quest -> stage -> what to do next)
-QUEST_HINTS = {
+QUEST_HINTS.update({
     "cooks_assistant": {"started":
         "bring the Cook an egg, a bucket of milk and a pot of flour"},
     "sheep_shearer": {"started":
@@ -502,7 +521,7 @@ QUEST_HINTS = {
                 "search Draynor Manor for the three map pieces",
         "sail": "see Klarense at Port Sarim, then 'go crandor' — bring your "
                 "anti-dragon shield!"},
-}
+})
 
 
 # ===========================================================================
@@ -607,7 +626,7 @@ QUEST_HINTS["black_knights"] = {
 }
 
 # where every quest begins ('quests' shows this for unstarted ones)
-QUEST_STARTS = {
+QUEST_STARTS.update({
     "cooks_assistant": "the Cook, Lumbridge Castle",
     "sheep_shearer": "Farmer Fred, Lumbridge Farm",
     "dorics_quest": "Doric, Falador",
@@ -623,6 +642,6 @@ QUEST_STARTS = {
     "black_knights": "Sir Amik Varze, White Knights' Castle (12 qp)",
     "priest_in_peril": "King Roald, Varrock Palace",
     "dragon_slayer": "the Guildmaster, Champions' Guild (12 qp)",
-}
+})
 
 

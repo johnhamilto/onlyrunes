@@ -127,6 +127,14 @@ def talk_drezel(p):
             "Varrock.\"")
 
 
+@on_kill.listen()
+def _guardian_kill(p, target):
+    if target == "temple guardian" and _q(p, "priest_in_peril") == "guardian":
+        p.quests["priest_in_peril"] = "cleansed"
+        say("The guardian collapses into grave-dust. Tell Drezel the crypt "
+            "is safe!", "bgreen")
+
+
 QUEST_TALK["priest_in_peril"] = talk_roald
 QUEST_TALK["drezel"] = talk_drezel
 ROOMS["varrock_palace"]["npc"] = "priest_in_peril"
@@ -139,14 +147,14 @@ QUEST_HINTS["priest_in_peril"] = {
 
 # --- The six brothers ---------------------------------------------------------------
 # name -> (attack style key, signature note)
-BROTHERS = {
+BROTHERS.update({
     "ahrim the blighted": "magic",
     "dharok the wretched": "melee",
     "guthan the infested": "melee",
     "karil the tainted": "ranged",
     "torag the corrupted": "melee",
     "verac the defiled": "melee",
-}
+})
 
 _BROTHER_STATS = {"abonus": 30, "att": 100, "cb": 115, "dstab": 60,
                   "dslash": 60, "dcrush": 60, "dmagic": 40, "drange": 60,
@@ -250,6 +258,7 @@ for _b in BROTHERS:
     BOSS_TURN[_b] = _brother_take_turn
 
 # --- dig / loot ------------------------------------------------------------------------
+@command("dig")
 @extensible
 def cmd_dig(p, arg):
     if p.location == "falador_park":
@@ -279,6 +288,7 @@ def cmd_dig(p, arg):
     _start_combat(p, target)
 
 
+@command("loot")
 def cmd_loot(p, _a):
     if p.location != "barrows_mounds":
         say("There's no chest to loot here.", "grey")
@@ -313,10 +323,9 @@ def cmd_loot(p, _a):
         "here.", "purple")
 
 
-HANDLERS["dig"] = cmd_dig
-HANDLERS["loot"] = cmd_loot
 
 
+@on_kill.listen()
 def _barrows_on_kill(p, target):
     if target not in BROTHERS or p.location != "barrows_mounds":
         return
@@ -332,14 +341,14 @@ def _barrows_on_kill(p, target):
 
 
 # --- Barrows gear (weapon + body per brother; wear both for the set effect) ---
-BARROWS_GEAR = [
+BARROWS_GEAR.extend([
     "dharok's greataxe", "dharok's platebody",
     "ahrim's staff", "ahrim's robetop",
     "karil's crossbow", "karil's leathertop",
     "guthan's warspear", "guthan's platebody",
     "torag's hammers", "torag's platebody",
     "verac's flail", "verac's brassard",
-]
+])
 add_item("dharok's greataxe", 800000, members=True, equip={
     "aslash": 90, "acrush": 70, "str": 105, "slot": "weapon",
     "req": {"attack": 70}})

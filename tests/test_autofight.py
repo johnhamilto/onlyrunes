@@ -23,7 +23,7 @@ def run(fn, *args):
 
 
 # --- web-mode protocol -----------------------------------------------------
-a.WEB = True
+a.session.web = True
 p = a.Player("Tester")
 p.members = True
 for s in a.SKILLS:
@@ -86,7 +86,7 @@ final = res["text"]
 check("run ends (done/retreat/death)", res["auto"] is False, final[-200:])
 
 # --- CLI mode: synchronous but complete ------------------------------------------
-a.WEB = False
+a.session.web = False
 r = a.Player("Term")
 for s in a.SKILLS:
     r.skills[s] = a._XP_TABLE[60]
@@ -96,7 +96,7 @@ random.seed(9)
 out = run(a.dispatch, r, "fight cow 3")
 check("CLI run completes in one dispatch", "Defeated 3 cow(s)" in out, out[-300:])
 check("CLI leaves no dangling state", getattr(r, "auto", None) is None)
-a.WEB = True
+a.session.web = True
 
 # --- bosses need ten manual kills first -----------------------------------------------------
 p.location = "graardor_arena"

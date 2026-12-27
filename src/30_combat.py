@@ -28,7 +28,6 @@ def _best_attack_type(item):
     return max(vals, key=vals.get) if any(v > 0 for v in vals.values()) else "slash"
 
 
-_LAST_SPELL = [None]        # spell cast this attack (for on-hit effects)
 
 
 def _player_attack(p, m):
@@ -101,7 +100,7 @@ def _player_attack(p, m):
             say(f"You don't have the runes for {p.autocast}.")
             return None
         p.gain_xp("magic", max(1, spell["xp"] // 2))   # xp per cast, OSRS-style
-        _LAST_SPELL[0] = p.autocast
+        session.spell_cast = p.autocast
         att_roll = (int(p.lvl("magic") * p.prayer_mult("magic")) + 9) \
                 * (p.equip_bonus("amagic") + 64)
         # magic-damage gear (ahrim's, nightmare staff) raises the spell cap
@@ -229,8 +228,8 @@ def _resolve_player_hit(p, m, acc_mult=1.0, dmg_mult=1.0):
                                f"then its stone knits back together! "
                                f"(finish it with a {m['finisher']})",
                                "byellow"))
-        if dmg > 0 and kind == "magic" and m["cur"] > 0 and _LAST_SPELL[0]:
-            _sp = SPELLS.get(_LAST_SPELL[0])
+        if dmg > 0 and kind == "magic" and m["cur"] > 0 and session.spell_cast:
+            _sp = SPELLS.get(session.spell_cast)
             if _sp and _sp.get("effect"):
                 _sp["effect"](p, m, dmg)   # ancient magicks bite twice
         if dmg > 0 and barrows and m["cur"] > 0:
@@ -294,6 +293,7 @@ def _spec_cost(p, sp):
     return round(sp["cost"] * (0.9 if _cape(p, "attack") else 1))
 
 
+@command("spec", "special")
 def cmd_spec(p, _a):
     """Show your weapon's special attack + energy (use 'spec' in combat)."""
     w = p.equipment.get("weapon")
@@ -496,9 +496,10 @@ def _count_take_turn(p, m):
 
 
 # Bosses with bespoke, varied turns (else the generic swing below is used).
-BOSS_TURN = {"king black dragon": _kbd_take_turn,
+on_kill: Event[[Player, str]] = Event()      # a monster has died (player, monster)
+BOSS_TURN.update({"king black dragon": _kbd_take_turn,
              "obor": _obor_take_turn,
-             "count draynor": _count_take_turn}
+             "count draynor": _count_take_turn})
 
 
 def _monster_atk_type(m):
@@ -517,7 +518,6 @@ def _player_def_roll(p, atype):
 
 # monsters with a signature move register it here: name -> fn(p, m, dmg),
 # fired after the monster lands a successful hit (dmg may be 0)
-MONSTER_EFFECTS = {}
 
 
 def _player_recoil(p, m, dmg):

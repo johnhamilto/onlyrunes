@@ -186,6 +186,7 @@ SLAYER_REWARDS = {
 }
 
 
+@command("slayerbuy", "rewards")
 @extensible
 def cmd_slayerbuy(p, arg):
     if not p.members:
@@ -235,13 +236,12 @@ def cmd_slayerbuy(p, arg):
             "teal")
 
 
-HANDLERS["slayerbuy"] = cmd_slayerbuy
-HANDLERS["rewards"] = cmd_slayerbuy
 
 
 # ===========================================================================
 #  INTERFACE REFINEMENTS  (character dashboard + item effect notes)
 # ===========================================================================
+@command("me", "character", "profile")
 def cmd_me(p, _a):
     """One-screen character dashboard."""
     banner(f"{p.name} — Combat level {p.combat_level()}", color="gold")
@@ -288,7 +288,4 @@ def cmd_me(p, _a):
     say("  ('stats' for skills, 'quests', 'achievements', 'bestiary', 'log')", "grey")
 
 
-HANDLERS["me"] = cmd_me
-HANDLERS["character"] = cmd_me
-HANDLERS["profile"] = cmd_me
 

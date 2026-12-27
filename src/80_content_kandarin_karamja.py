@@ -280,6 +280,7 @@ TOKKUL_SHOP = {"obsidian cape": 9000, "toktz-ket-xil": 12000,
                "toktz-xil-ak": 15000}
 
 
+@command("redeem", "exchange")
 def cmd_redeem(p, arg):
     if p.location != "mor_ul_rek":
         say("Only the TzHaar of Mor Ul Rek trade in tokkul.", "grey")
@@ -309,8 +310,6 @@ def cmd_redeem(p, arg):
     return True
 
 
-HANDLERS["redeem"] = cmd_redeem
-HANDLERS["exchange"] = cmd_redeem
 
 # --- jungle creatures + dragons -----------------------------------------------
 def _tribes_poison(p, m, dmg):
@@ -506,6 +505,7 @@ def _inferno_challenge(p):
     _inferno_start_wave(p)
 
 
+@on_kill.listen()
 def _inferno_on_kill(p, target):
     """Advance the Inferno after each wave kill; forge the champion."""
     wave = p.inferno_wave

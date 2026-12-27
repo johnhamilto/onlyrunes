@@ -151,6 +151,11 @@ def _nardah_blessing(p):
     p.hp = p.max_hp
     p.poison = 0
     p.stat_drain = {}
+    say("The fountain's blessing washes over you \u2014 wounds, "
+        "poison and weariness, all gone.", "bcyan")
+
+
+ALTARS["nardah"] = _nardah_blessing
 
 
 # --- the Duel Arena -----------------------------------------------------------------
@@ -174,6 +179,7 @@ QUEST_TALK["duelmaster"] = talk_duelmaster
 NPC_NAMES["duelmaster"] = "the Duelmaster"
 
 
+@command("duel")
 def cmd_duel(p, arg):
     if not p.members:
         say("The Duel Arena is members-only. Type 'membership'.", "bmagenta")
@@ -227,7 +233,18 @@ def _duel_loss(p):
     return True
 
 
-HANDLERS["duel"] = cmd_duel
+@on_kill.listen()
+def _duel_won(p, target):
+    duel = p.duel
+    if duel and target == "arena duelist":
+        winnings = duel["stake"] * 2
+        p.add("coins", winnings)
+        p.duel = None
+        banner("DUEL WON", color="gold", line_color="gold")
+        say(f"The crowd roars! The Duelmaster pays out {winnings:,} coins.",
+            "gold", "bold")
+
+
 
 
 # ===========================================================================

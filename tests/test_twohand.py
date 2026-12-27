@@ -67,7 +67,7 @@ is2h = a.ITEMS[w]["equip"].get("two_handed", False)
 check("ranged BIS respects 2h", ("shield" not in ranged) == bool(is2h))
 
 q = a.Player("Max")
-a.BETA = True
+a.session.beta = True
 run(a.cmd_devmax, q, "")
 w = q.equipment.get("weapon")
 if a.ITEMS.get(w, {}).get("equip", {}).get("two_handed"):

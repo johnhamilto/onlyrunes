@@ -2,7 +2,7 @@
 #  SPELLS  (standard spellbook)
 # ===========================================================================
 # combat spells: max_hit + rune cost + magic level + xp
-SPELLS = {
+SPELLS.update({
     "wind strike":  {"type": "combat", "max": 2, "lvl": 1,  "xp": 5.5,
                      "runes": {"air rune": 1, "mind rune": 1}},
     "water strike": {"type": "combat", "max": 4, "lvl": 5,  "xp": 7.5,
@@ -30,6 +30,6 @@ SPELLS = {
                            "xp": 35, "runes": {"fire rune": 1, "air rune": 3, "law rune": 1}},
     "falador teleport":   {"type": "tele", "dest": "falador_square", "lvl": 37,
                            "xp": 48, "runes": {"water rune": 1, "air rune": 3, "law rune": 1}},
-}
+})
 
 

@@ -8,7 +8,7 @@ def mob(hp, attack, defence, max_hit, drops, weak=None, members=False, boss=Fals
 
 
 # drops: list of (item, min, max, chance)
-MONSTERS = {
+MONSTERS.update({
     "chicken": mob(3, 1, 1, 1, [("bones", 1, 1, 1.0), ("feather", 5, 15, 1.0),
                                 ("raw chicken", 1, 1, 1.0)]),
     "cow": mob(8, 1, 1, 1, [("bones", 1, 1, 1.0), ("cowhide", 1, 1, 1.0),
@@ -68,7 +68,7 @@ MONSTERS = {
                 ("coins", 200, 1200, 1.0), ("hill giant club", 1, 1, 0.10),
                 ("grimy ranarr", 2, 4, 0.6), ("limpwurt root", 2, 5, 0.6),
                 ("law rune", 3, 8, 0.4)], boss=True),
-}
+})
 
 # Difficulty rank per monster (drives auto-kill caps). Bosses set below.
 MONSTER_RANK = {
@@ -87,7 +87,7 @@ MONSTER_RANK = {
     "moss giant": "elite", "ice giant": "elite", "lesser demon": "elite",
     "greater demon": "elite",
 }
-_BOSSES = {"king black dragon", "count draynor", "obor"}
+_BOSSES.update({"king black dragon", "count draynor", "obor"})
 for _name, _m in MONSTERS.items():
     _m["rank"] = "boss" if _name in _BOSSES else MONSTER_RANK.get(_name, "medium")
     if _name in _BOSSES:

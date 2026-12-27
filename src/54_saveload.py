@@ -158,6 +158,7 @@ def deserialize(data):
     return p
 
 
+@command("save")
 def cmd_save(p, _a):
     with open(SAVE_PATH, "w") as f:
         json.dump(serialize(p), f, indent=2)
@@ -171,6 +172,7 @@ def load_game():
         return deserialize(json.load(f))
 
 
+@command("load")
 def cmd_load(p, _a):
     say("Use 'load' from the title screen. (Loading mid-game not supported here.)")
 

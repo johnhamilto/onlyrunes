@@ -339,7 +339,7 @@ QUEST_SPAWNS.append(("ungael_shore", "galvek",
 # --- quest-on-kill: relic drops, Galvek's fall, Vorkath's trophy --------------
 
 
-@on_kill.listen
+@on_kill.listen(order=AFTER_SLAYER)
 def _vorkath_kill(p, target):
     if _q(p, "dragon_slayer_2") == "relics" and target in _METAL_DRAGONS \
             and p.count("dragonkin relic") < 3:

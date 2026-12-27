@@ -108,6 +108,7 @@ def _kingdom_pending(p):
                k.get("coffers", 0) // _KINGDOM_COST)
 
 
+@command("kingdom", "rule")
 def cmd_kingdom(p, arg):
     if _q(p, "throne_of_miscellania") != "complete" or \
             p.kingdom is None:
@@ -147,8 +148,6 @@ def cmd_kingdom(p, arg):
         "wood/fish/mining/herbs", "grey")
 
 
-HANDLERS["kingdom"] = cmd_kingdom
-HANDLERS["rule"] = cmd_kingdom
 
 
 
@@ -180,7 +179,6 @@ def _miscellania_collect(inner, p, _a):
     inner(p, _a)
 
 
-HANDLERS["collect"] = cmd_collect
 
 # --- Lunar Isle -------------------------------------------------------------------------
 ROOMS.update({
@@ -360,10 +358,13 @@ def _astral_altar(p):
             "bmagenta")
 
 
+ALTARS["lunar_isle"] = _astral_altar
+
+
 # --- kill hook: out-dream yourself ---------------------------------------------------
 
 
-@on_kill.listen
+@on_kill.listen(order=AFTER_SLAYER)
 def _miscellania_kill(p, target):
     if target == "me" and _q(p, "lunar_diplomacy") == "dream":
         show_art(ART_QUEST, "gold", center=True)

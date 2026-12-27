@@ -379,10 +379,10 @@ COUNT_ATTACKS = [
 ]
 
 
-BOSS_INTRO = {"king black dragon": _kbd_intro, "count draynor": _count_intro,
-              "obor": _obor_intro}
-BOSS_DEATH = {"king black dragon": _kbd_death, "count draynor": _count_death,
-              "obor": _obor_death}
+BOSS_INTRO.update({"king black dragon": _kbd_intro, "count draynor": _count_intro,
+              "obor": _obor_intro})
+BOSS_DEATH.update({"king black dragon": _kbd_death, "count draynor": _count_death,
+              "obor": _obor_death})
 
 
 def play_boss_intro(name):
@@ -400,7 +400,7 @@ def play_boss_death(name):
 
 
 # Small per-monster art shown at the start of a fight.
-MONSTER_ART = {
+MONSTER_ART.update({
     "goblin": r"""
      ,---.
     ( o o )   a goblin!
@@ -474,7 +474,7 @@ MONSTER_ART = {
      (  V  )    ~ a vampyre ~
       """ + '"""' + r"""
 """,
-}
+})
 
 # The late-game rogues' gallery: superbosses, warlords and quest guardians.
 # The generic boss intro/death animations flash whichever of these exists,
@@ -610,7 +610,7 @@ MONSTER_ART.update({
 
 # Family art: any monster without its own portrait gets its family's
 # silhouette (a dragon reads as a dragon), keyword-matched in order.
-_FAMILY_ART = [
+_FAMILY_ART.extend([
     (("dragon",), r"""
          /\____/\
         ( o vv o )___
@@ -727,7 +727,7 @@ _FAMILY_ART = [
          |____|__X
          _|__|_
 """),
-]
+])
 
 
 def _fallback_art(name):

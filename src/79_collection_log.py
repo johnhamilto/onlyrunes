@@ -205,6 +205,7 @@ def _log_recent(p):
                             if at else ""), "grey"))
 
 
+@command("log", "clog", "collection")
 def cmd_log(p, arg):
     want = " ".join(arg.lower().split())
     pages, items = _log_pages(), _log_items()
@@ -257,8 +258,6 @@ def cmd_log(p, arg):
                 + paint("  (here)", "grey"))
 
 
-for _v in ("log", "clog", "collection"):
-    HANDLERS[_v] = cmd_log
 
 
 def _log_note(p, item):

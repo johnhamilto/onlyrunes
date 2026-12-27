@@ -4,11 +4,6 @@
 # Each item: {"value": int, optional "equip", "heal", "tool", "tier", "bury",
 #             "raw"/"cooked", ...}.  Alchemy values derive from "value".
 
-ITEMS = {}
-
-
-def add_item(name, value=1, **kw):
-    ITEMS[name] = {"value": value, **kw}
 
 
 # --- Currency, bones, hides, raw materials --------------------------------
@@ -58,7 +53,7 @@ for burnt in ["burnt shrimp", "burnt fish", "burnt chicken", "burnt meat"]:
 # --- Herblore: herbs, secondaries, vials & potions ------------------------
 add_item("vial of water", 2)
 # grimy herb -> (clean herb, herblore level to clean, clean xp)
-HERBS = {
+HERBS.update({
     "grimy guam":        ("guam leaf", 1, 2),
     "grimy marrentill":  ("marrentill", 5, 4),
     "grimy tarromin":    ("tarromin", 11, 5),
@@ -67,7 +62,7 @@ HERBS = {
     "grimy irit":        ("irit leaf", 40, 9),
     "grimy kwuarm":      ("kwuarm", 54, 11),
     "grimy cadantine":   ("cadantine", 66, 13),
-}
+})
 for _grimy, (_clean, _lvl, _xp) in HERBS.items():
     add_item(_grimy, 5)
     add_item(_clean, 15)
@@ -78,7 +73,7 @@ for _sec, _val in [("eye of newt", 3), ("limpwurt root", 25), ("snape grass", 30
 # potion -> {herb, secondary, level, xp, effect}.  effect = (kind, arg, tier)
 #   ("boost", skill, tier)  temporary +level boost for the current fight
 #   ("restore","prayer"/"energy")   ("cure","poison")
-POTIONS = {
+POTIONS.update({
     "attack potion":   {"herb": "guam leaf", "second": "eye of newt", "lvl": 1,
                         "xp": 25, "effect": ("boost", "attack", 0), "value": 40},
     "antipoison":      {"herb": "marrentill", "second": "unicorn horn dust",
@@ -100,7 +95,7 @@ POTIONS = {
                         "xp": 125, "effect": ("boost", "strength", 1), "value": 220},
     "super defence":   {"herb": "cadantine", "second": "white berries", "lvl": 66,
                         "xp": 150, "effect": ("boost", "defence", 1), "value": 260},
-}
+})
 for _pot, _d in POTIONS.items():
     add_item(_pot, _d["value"], potion=True)
 
@@ -110,7 +105,7 @@ add_item("hill giant club", 45000,
          equip={"slot": "weapon", "att": 30, "str": 36, "req": {"attack": 40}})
 
 # Raw food -> cooked mapping
-RAW_TO_COOKED = {
+RAW_TO_COOKED.update({
     "raw shrimp": ("cooked shrimp", "burnt shrimp", 1),
     "raw anchovies": ("cooked anchovies", "burnt shrimp", 1),
     "raw sardine": ("cooked sardine", "burnt fish", 5),
@@ -120,10 +115,10 @@ RAW_TO_COOKED = {
     "raw pike": ("cooked pike", "burnt fish", 20),
     "raw chicken": ("cooked chicken", "burnt chicken", 1),
     "raw beef": ("cooked meat", "burnt meat", 1),
-}
-COOK_XP = {"raw shrimp": 30, "raw anchovies": 30, "raw sardine": 40,
+})
+COOK_XP.update({"raw shrimp": 30, "raw anchovies": 30, "raw sardine": 40,
            "raw herring": 50, "raw trout": 70, "raw salmon": 90,
-           "raw pike": 80, "raw chicken": 30, "raw beef": 30}
+           "raw pike": 80, "raw chicken": 30, "raw beef": 30})
 for raw in RAW_TO_COOKED:
     add_item(raw, max(1, ITEMS[RAW_TO_COOKED[raw][0]]["value"] // 2))
 add_item("egg", 4)

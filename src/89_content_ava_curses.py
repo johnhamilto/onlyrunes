@@ -182,12 +182,12 @@ def _curses_chop(inner, p, arg):
     return True
 
 
-HANDLERS["chop"] = cmd_chop
 
 # --- Ava's notes: three of nine buttons ----------------------------------------
 _AM_ANSWER = frozenset("BFG")
 
 
+@command("translate")
 def cmd_translate(p, arg):
     if _am_stage(p) != "notes" or not p.has("research notes"):
         say("You have nothing to translate.", "grey")
@@ -213,7 +213,6 @@ def cmd_translate(p, arg):
     return True
 
 
-HANDLERS["translate"] = cmd_translate
 
 # --- the devices, once the quest is done -----------------------------------------
 # device: (ranged level, arrows, how many, older device, coins instead of it)
@@ -241,6 +240,7 @@ def _ava_short(p, which):
     return short
 
 
+@command("ava")
 def cmd_ava(p, arg):
     if p.location != "draynor_manor":
         say("Ava works in Draynor Manor.", "grey")
@@ -285,7 +285,6 @@ def cmd_ava(p, arg):
         + (" It goes straight on your back." if worn else ""), "bgreen")
 
 
-HANDLERS["ava"] = cmd_ava
 
 
 def _ava_actions(p):
@@ -584,7 +583,7 @@ QUEST_TALK.update({"temple_senntisten": talk_ali_wise, "ts_nabanik": talk_nabani
 
 
 
-@on_kill.listen
+@on_kill.listen(order=AFTER_SLAYER)
 def _curses_kill(p, target):
     if _q(p, "temple_senntisten") not in ("relics", "thawed"):
         return
@@ -623,11 +622,11 @@ def _curses_light(inner, p, arg):
     return True
 
 
-HANDLERS["light"] = cmd_light
 
 _SEALS = ("shadow", "blood", "ice", "smoke")
 
 
+@command("ritual")
 def cmd_ritual(p, arg):
     if p.location != "senntisten":
         say("There is no ritual to perform here.", "grey")
@@ -663,4 +662,3 @@ def cmd_ritual(p, arg):
     return True
 
 
-HANDLERS["ritual"] = cmd_ritual

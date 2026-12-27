@@ -349,7 +349,7 @@ QUEST_SPAWNS.append(("prifddinas_gates", "fragment of seren",
 # --- kill hooks: Seren's fall opens the city; Zalcano pays in xp ------------------
 
 
-@on_kill.listen
+@on_kill.listen(order=AFTER_SLAYER)
 def _tirannwn_kill(p, target):
     if target == "fragment of seren" and \
             _q(p, "song_of_the_elves") == "seren":

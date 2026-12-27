@@ -405,7 +405,7 @@ class Player:
             1.05 if _has_upgrade(self, "hall of mastery") else 1))
         before = self.lvl(skill)
         self.skills[skill] += amount
-        if not _QUIET:                        # batches summarise xp at the end
+        if not session.quiet:                        # batches summarise xp at the end
             print(paint(f"  +{amount} {skill} xp", "bcyan"))
         after = self.lvl(skill)
         if after > before:
