@@ -9,7 +9,7 @@ from onlyrunes.core.hooks import extensible
 from onlyrunes.core.parsing import DIRECTIONS
 from onlyrunes.core.player import Player
 from onlyrunes.core.tables import ROOMS, TRAVEL_HUBS, command
-from onlyrunes.core.term import say
+from onlyrunes.core.term import an, say
 from onlyrunes.systems.world.doors import pass_doors, pass_toll_gate
 from onlyrunes.systems.world.happenings import ambient, maybe_ambush
 from onlyrunes.systems.world.journeys import leave_runs, start_journey
@@ -84,11 +84,11 @@ def _goto_service(p: Player, want: str) -> None:
     path = bfs_path(p, lambda room: ROOMS[room].get(flag))
     if path is None:
         say(
-            f"You don't know anywhere around here with a {want}. Explore, or 'travel' to a city.",
+            f"You don't know anywhere around here with {an(want)}. Explore, or 'travel' to a city.",
             "grey",
         )
     elif not path:
-        say(f"There's a {want} right here.", "grey")
+        say(f"There's {an(want)} right here.", "grey")
     else:
         start_journey(p, path=path)
 

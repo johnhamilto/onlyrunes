@@ -11,6 +11,7 @@ from onlyrunes.core.player import Player
 from onlyrunes.core.tables import Monster
 from onlyrunes.core.term import paint, say
 from onlyrunes.systems.combat.bosses import boss_take_turn
+from onlyrunes.systems.combat.status import end_monster_turn
 
 # --- THE NIGHTMARE ----------------------------------------------------------------
 
@@ -70,7 +71,7 @@ def _nightmare_take_turn(p: Player, m: Monster) -> Any:
                 "bmagenta",
                 "bold",
             )
-            return None
+            return end_monster_turn(p)
     return boss_take_turn(p, m, NIGHTMARE_ATTACKS)
 
 

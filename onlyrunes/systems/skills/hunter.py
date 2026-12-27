@@ -6,7 +6,7 @@ import random
 
 from onlyrunes.core.player import Player, cape_perk
 from onlyrunes.core.tables import command
-from onlyrunes.core.term import clamp, say
+from onlyrunes.core.term import an, clamp, say
 
 # Buy traps at the Feldip Hunting Grounds south of Ardougne, 'settrap' for a
 # creature, adventure a while, and 'check' your traps. More levels = more
@@ -52,7 +52,7 @@ def cmd_settrap(p: Player, arg: str) -> bool | None:
         say(f"You need hunter level {lvl} for {creature}s.", "byellow")
         return None
     if not p.has(trap):
-        say(f"You need a {trap} (sold here).", "byellow")
+        say(f"You need {an(trap)} (sold here).", "byellow")
         return None
     traps = p.traps
     if len(traps) >= _trap_slots(p):
@@ -66,7 +66,9 @@ def cmd_settrap(p: Player, arg: str) -> bool | None:
     slot = str(max([int(k) for k in traps] + [0]) + 1)
     traps[slot] = {"creature": creature, "at": p.actions}
     p.traps = traps
-    say(f"You set the {trap} for a {creature}. Give it ~{spring} actions, then 'check'.", "orange")
+    say(
+        f"You set the {trap} for {an(creature)}. Give it ~{spring} actions, then 'check'.", "orange"
+    )
     p.gain_xp("hunter", max(3, xp // 8))
     return True
 
@@ -104,7 +106,7 @@ def cmd_checktraps(p: Player, _a: str) -> bool | None:
             for i, q in loot.items():
                 p.add(i, q)
             p.add(trap)  # trap recovered
-            say(f"  Caught a {creature}! ({got})", "bgreen")
+            say(f"  Caught {an(creature)}! ({got})", "bgreen")
             p.gain_xp("hunter", xp)
         else:
             p.add(trap)

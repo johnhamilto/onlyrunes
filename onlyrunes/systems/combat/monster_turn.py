@@ -56,7 +56,7 @@ def resolve_monster_hit(p: Player, m: Monster) -> str | None:
     """Monster swings at the player. Prints, drains prayer. Returns 'died' or None."""
     if m.pop("stunned", None):  # dazed by Torag's hammers etc.
         print("  " + paint(f"The {m['name']} reels, dazed — it misses its turn!", "teal"))
-        return None
+        return end_monster_turn(p)
     if m.get("boss"):
         handler = BOSS_TURN.get(m["name"])
         if handler:
@@ -72,7 +72,7 @@ def resolve_monster_hit(p: Player, m: Monster) -> str | None:
             + paint("HP ", "white")
             + bar_meter(max(p.hp, 0), p.max_hp, 18)
         )
-        return "died" if p.hp <= 0 else None
+        return end_monster_turn(p)
     atype = monster_atk_type(m)
     m_att_roll = (m["attack"] + 9) * (m.get("abonus", 0) + 64)
     p_def_roll = player_def_roll(p, atype)

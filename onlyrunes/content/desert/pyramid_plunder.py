@@ -6,7 +6,7 @@ import random
 
 from onlyrunes.core.player import Player
 from onlyrunes.core.tables import EFFECT_NOTES, add_item, command
-from onlyrunes.core.term import say
+from onlyrunes.core.term import an, say
 from onlyrunes.systems.records.collection_log import log_loot
 from onlyrunes.systems.skills.jewellery import GEM_CUT
 
@@ -58,7 +58,7 @@ def cmd_plunder(p: Player, arg: str) -> bool | None:
     if random.random() < 0.10:
         gem = random.choices(list(GEM_CUT), weights=[8, 5, 2, 1])[0]
         p.add(gem)
-        say(f"Something glitters in the dust — an {gem}!", "bcyan")
+        say(f"Something glitters in the dust — {an(gem)}!", "bcyan")
     if tier == len(PLUNDER_TIERS) and random.random() < 0.04:
         p.add("pharaoh's sceptre")
         log_loot(p, "pharaoh's sceptre", 1, "pyramid plunder")

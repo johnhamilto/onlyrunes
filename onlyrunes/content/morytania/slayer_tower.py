@@ -14,8 +14,7 @@ def _has_slayer_helm(p: Player) -> bool:
 def _banshee_scream(p: Player, m: Monster, dmg: int) -> None:
     if _has_slayer_helm(p) or p.equipment.get("head") == "earmuffs":
         return
-    for s in ("attack", "strength"):
-        p.stat_drain[s] = p.stat_drain.get(s, 0) + 2
+    p.drain_stats(2, "attack", "strength")
     print(
         "  "
         + paint(
@@ -29,8 +28,7 @@ def _banshee_scream(p: Player, m: Monster, dmg: int) -> None:
 def _basilisk_gaze(p: Player, m: Monster, dmg: int) -> None:
     if p.equipment.get("shield") == "mirror shield":
         return
-    for s in ("attack", "defence"):
-        p.stat_drain[s] = p.stat_drain.get(s, 0) + 3
+    p.drain_stats(3, "attack", "defence")
     print(
         "  "
         + paint(
@@ -44,8 +42,7 @@ def _basilisk_gaze(p: Player, m: Monster, dmg: int) -> None:
 def _spectre_stench(p: Player, m: Monster, dmg: int) -> None:
     if _has_slayer_helm(p):
         return
-    for s in ("attack", "strength", "defence"):
-        p.stat_drain[s] = p.stat_drain.get(s, 0) + 3
+    p.drain_stats(3, "attack", "strength", "defence")
     print(
         "  "
         + paint(

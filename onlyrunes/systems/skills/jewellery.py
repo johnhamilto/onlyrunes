@@ -5,7 +5,7 @@ from __future__ import annotations
 from onlyrunes.core.hooks import extensible
 from onlyrunes.core.player import Player
 from onlyrunes.core.tables import command
-from onlyrunes.core.term import say
+from onlyrunes.core.term import an, say
 from onlyrunes.systems.combat.formulas import consume_runes
 from onlyrunes.systems.house.upgrades import room_view
 
@@ -43,7 +43,7 @@ def cmd_cutgem(p: Player, arg: str) -> bool | None:
         return None
     cut, lvl, xp = GEM_CUT[uncut]
     if p.lvl("crafting") < lvl:
-        say(f"You need crafting level {lvl} to cut a {uncut}.")
+        say(f"You need crafting level {lvl} to cut {an(uncut)}.")
         return None
     p.take(uncut)
     p.add(cut)
@@ -74,19 +74,19 @@ def craft_jewellery(p: Player, name: str) -> bool | None:
         say("You need a furnace to work gold (Lumbridge, Falador, Al Kharid, Edgeville).")
         return None
     if p.lvl("crafting") < lvl:
-        say(f"You need crafting level {lvl} to make a {name}.")
+        say(f"You need crafting level {lvl} to make {an(name)}.")
         return None
     if not p.has("gold bar"):
         say("You need a gold bar (smelt gold ore).")
         return None
     if gem and not p.has(gem):
-        say(f"You need a {gem} (cut an uncut {gem} with a chisel).")
+        say(f"You need {an(gem)} (cut an uncut {gem} with a chisel).")
         return None
     p.take("gold bar")
     if gem:
         p.take(gem)
     p.add(name)
-    say(f"You pour the gold into a mould and set it — a {name}!", "byellow")
+    say(f"You pour the gold into a mould and set it — {an(name)}!", "byellow")
     p.gain_xp("crafting", xp)
     return True
 
@@ -124,13 +124,13 @@ def cmd_enchant(p: Player, arg: str) -> bool | None:
         say(f"You have no {base} (craft one at a furnace).", "byellow")
         return None
     if p.lvl("magic") < lvl:
-        say(f"You need magic level {lvl} to enchant a {base}.", "byellow")
+        say(f"You need magic level {lvl} to enchant {an(base)}.", "byellow")
         return None
     if not consume_runes(p, runes):
         say("You need: " + ", ".join(f"{q}x {r}" for r, q in runes.items()) + ".", "byellow")
         return None
     p.take(base)
     p.add(enchanted)
-    say(f"The gem flares with power — your {base} is now a {enchanted}!", "bmagenta", "bold")
+    say(f"The gem flares with power — your {base} is now {an(enchanted)}!", "bmagenta", "bold")
     p.gain_xp("magic", xp)
     return True

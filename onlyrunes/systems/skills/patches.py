@@ -29,7 +29,10 @@ from onlyrunes.systems.skills.gardeners import gardener_report
 def _seed_to_plant(p: Player, want: str, patches: list[str]) -> str | None:
     """The seed named, or without a name the first one held that fits a patch here."""
     if want:
-        return want if want in SEEDS else next((s for s in SEEDS if want in s), None)
+        if want in SEEDS:  # "acorn" and the like have no "seed" in the name
+            return want
+        seed = want if want.endswith(" seed") else want + " seed"
+        return seed if seed in SEEDS else next((s for s in SEEDS if seed in s), None)
     return next((s for s in SEEDS if p.has(s) and SEEDS[s][0] in patches), None)
 
 
@@ -46,8 +49,6 @@ def cmd_plant(p: Player, arg: str) -> bool | None:
         )
         return None
     want = arg.strip().lower()
-    if want and not want.endswith(" seed"):
-        want += " seed"
     seed = _seed_to_plant(p, want, patches)
     if not seed:
         have = ", ".join(s for s in SEEDS if p.has(s))

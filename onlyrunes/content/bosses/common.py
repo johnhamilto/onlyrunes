@@ -113,7 +113,7 @@ def drains(skill: str, levels: int, text: str, *styles: str) -> Effect:
     """Every hit lowers a skill."""
 
     def effect(p: Player, m: Monster, dmg: int) -> None:
-        p.stat_drain[skill] = p.stat_drain.get(skill, 0) + levels
+        p.drain_stats(levels, skill)
         print("  " + paint(text, *styles))
 
     return effect

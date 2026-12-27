@@ -10,6 +10,7 @@ from onlyrunes.core.player import Player
 from onlyrunes.core.tables import REGIONS, ROOMS, Monster, add_item
 from onlyrunes.core.term import say
 from onlyrunes.systems.combat.bosses import boss_take_turn
+from onlyrunes.systems.combat.status import end_monster_turn
 
 # --- The Giant Mole beneath Falador Park -----------------------------------------
 add_item("mole claw", 3500)
@@ -57,7 +58,7 @@ def _mole_take_turn(p: Player, m: Monster) -> str | None:
             f"resurfaces, refreshed. (+{heal})",
             "brown",
         )
-        return None
+        return end_monster_turn(p)
     return boss_take_turn(p, m, MOLE_ATTACKS)
 
 

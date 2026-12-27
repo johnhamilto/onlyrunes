@@ -8,7 +8,7 @@ import io
 
 from onlyrunes.core.player import Player
 from onlyrunes.core.tables import BROTHERS, MONSTERS, ROOMS, command
-from onlyrunes.core.term import banner, paint, say
+from onlyrunes.core.term import an, banner, paint, say
 from onlyrunes.core.xp import SKILLS
 from onlyrunes.systems.character.consumables import eat_up, foods_carried
 from onlyrunes.systems.combat.auto_gear import auto_kit
@@ -262,7 +262,7 @@ def cmd_fight(p: Player, arg: str) -> None:
         return
     sreq = MONSTERS[target].get("slayer_req", 0)
     if sreq and p.lvl("slayer") < sreq:
-        say(f"You need slayer level {sreq} to know how to harm a {target}.", "byellow")
+        say(f"You need slayer level {sreq} to know how to harm {an(target)}.", "byellow")
         return
     if MONSTERS[target].get("boss"):
         why = boss_auto_block(p, target)

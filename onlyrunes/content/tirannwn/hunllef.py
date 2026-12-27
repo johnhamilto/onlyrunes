@@ -36,7 +36,7 @@ def _hunllef_take_turn(p: Player, m: Monster) -> str | None:
         dmg = min(random.randint(4, 12), max(0, p.hp - 1))
         if dmg:
             hurt(p, dmg, f"Crystal tornadoes rake you for {dmg} — keep moving!", "bcyan")
-        return "died" if p.hp <= 0 else None
+        return end_monster_turn(p)
     miss = "You weave between the crystal bolts."
     strike(p, m, m.get("hun_style", "magic"), "The Hunllef strikes", miss)
     return end_monster_turn(p)

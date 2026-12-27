@@ -100,7 +100,7 @@ shear	c75cb44b8e49	821bfd167857	89b0caf9911a
 unfuse	08b3fbfbcee8	3500f8c6fb5d	a04dcae5d337
 examine cow	9255b53e5128	821bfd167857	da17e7476f72
 stats cooking	b3eea02b0b52	821bfd167857	ec327bc826e2
-goto anvil	0642726beec2	3500f8c6fb5d	5dce1b893a5b
+goto anvil	d64e92d6f45e	3500f8c6fb5d	5dce1b893a5b
 examine cow	9255b53e5128	821bfd167857	c928ea60b5a8
 fight cow	31c3bbcb2cfe	34591e992e3f	679cc132dedc
 flee	7675b7a38eec	01fd7a054029	c9f8a66a8e9a

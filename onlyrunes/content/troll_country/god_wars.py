@@ -10,6 +10,7 @@ from onlyrunes.core.player import Player
 from onlyrunes.core.tables import MONSTERS, Monster, add_mob
 from onlyrunes.core.term import say
 from onlyrunes.systems.combat.bosses import boss_take_turn
+from onlyrunes.systems.combat.status import end_monster_turn
 
 # A frozen chasm in the deep Wilderness. Slay a god's followers for kill
 # count (10 opens their general's door — and is consumed). Each general
@@ -223,7 +224,7 @@ def _kril_take_turn(p: Player, m: Monster) -> str | None:
             "bold",
         )
         print(hp_bar(p))
-        return "died" if p.hp <= 0 else None
+        return end_monster_turn(p)
     return boss_take_turn(p, m, KRIL_ATTACKS)
 
 

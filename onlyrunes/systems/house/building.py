@@ -5,7 +5,7 @@ from __future__ import annotations
 from onlyrunes.core.hooks import extensible
 from onlyrunes.core.player import Player
 from onlyrunes.core.tables import command
-from onlyrunes.core.term import banner, paint, say, session
+from onlyrunes.core.term import an, banner, paint, say, session
 from onlyrunes.systems.house.upgrades import plank_xp
 from onlyrunes.systems.world.look import cmd_look
 
@@ -105,7 +105,7 @@ def cmd_build(p: Player, arg: str) -> bool | None:
         return None
     lvl, mats, xp, perk = FURNITURE[name]
     if p.lvl("construction") < lvl:
-        say(f"You need construction level {lvl} for a {name}.", "byellow")
+        say(f"You need construction level {lvl} for {an(name)}.", "byellow")
         return None
     if not p.find_tool("hammer"):
         say("You need a hammer.", "byellow")

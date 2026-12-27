@@ -6,7 +6,7 @@ from collections.abc import Callable
 
 from onlyrunes.core.player import Player
 from onlyrunes.core.tables import ROOMS
-from onlyrunes.core.term import say
+from onlyrunes.core.term import an, say
 from onlyrunes.systems.quests.journal import quest_stage
 
 # Each check takes the player and the room behind the door. It returns True to let them
@@ -88,7 +88,7 @@ def _locked_door(p: Player, dest: str) -> bool:
     if not key or p.location == dest:
         return True
     if not p.take(key):
-        say(f"The way is locked. You need a {key} to enter.", "byellow")
+        say(f"The way is locked. You need {an(key)} to enter.", "byellow")
         return False
     say(f"You unlock the door with the {key}.", "bgreen")
     return True

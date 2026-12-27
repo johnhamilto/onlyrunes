@@ -116,6 +116,12 @@ def show_art(art: str, *styles: str, center: bool = False) -> None:
         print(paint(line, *styles) if styles else line)
 
 
+def an(name: str) -> str:
+    """The name with its article: "a ruby", "an iron dagger"."""
+    vowel = name.lower().startswith(("a", "e", "i", "o", "u")) and not name.startswith("uni")
+    return f"{'an' if vowel else 'a'} {name}"
+
+
 def bar_meter(
     current: int,
     maximum: int,
@@ -126,7 +132,7 @@ def bar_meter(
     """Return a colored [#####-----] style meter."""
     current = max(0, current)
     ratio = (current / maximum) if maximum else 0
-    filled = int(round(ratio * width))
+    filled = min(width, int(round(ratio * width)))  # food can heal past the maximum
     if ratio > 0.5:
         fc = fill_color
     elif ratio > 0.25:

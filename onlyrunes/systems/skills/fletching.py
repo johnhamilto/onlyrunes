@@ -8,7 +8,7 @@ from collections.abc import Callable
 from onlyrunes.core.hooks import extensible
 from onlyrunes.core.player import Player, house_perk
 from onlyrunes.core.tables import command
-from onlyrunes.core.term import say
+from onlyrunes.core.term import an, say
 from onlyrunes.systems.house.upgrades import need_home
 
 # logs: [(unstrung bow, level, xp)]
@@ -57,18 +57,18 @@ def _say_bows(p: Player) -> None:
 def _string_bow(p: Player, unstrung: str) -> bool | None:
     bow, lvl, xp = FLETCH_STRING[unstrung]
     if not p.has(unstrung):
-        say(f"You need a {unstrung} first - fletch one from logs.", "byellow")
+        say(f"You need {an(unstrung)} first - fletch one from logs.", "byellow")
         return None
     if not p.has("bow string"):
         say("You need a bow string (spin flax on a spinning wheel).", "byellow")
         return None
     if p.lvl("fletching") < lvl:
-        say(f"You need Fletching level {lvl} to make a {bow}.", "byellow")
+        say(f"You need Fletching level {lvl} to make {an(bow)}.", "byellow")
         return None
     p.take(unstrung)
     p.take("bow string")
     p.add(bow)
-    say(f"You string the {unstrung} into a {bow}.", "bcyan")
+    say(f"You string the {unstrung} into {an(bow)}.", "bcyan")
     p.gain_xp("fletching", xp)
     return True
 
@@ -78,14 +78,14 @@ def _cut_bow(p: Player, unstrung: str, logs: str, lvl: int, xp: float) -> bool |
         say("You need a knife to fletch.", "byellow")
         return None
     if not p.has(logs):
-        say(f"You need {logs} to fletch a {unstrung}.", "byellow")
+        say(f"You need {logs} to fletch {an(unstrung)}.", "byellow")
         return None
     if p.lvl("fletching") < lvl:
-        say(f"You need Fletching level {lvl} to fletch a {unstrung}.", "byellow")
+        say(f"You need Fletching level {lvl} to fletch {an(unstrung)}.", "byellow")
         return None
     p.take(logs)
     p.add(unstrung)
-    say(f"You carve the {logs} into a {unstrung}.", "bcyan")
+    say(f"You carve the {logs} into {an(unstrung)}.", "bcyan")
     p.gain_xp("fletching", xp)
     return True
 

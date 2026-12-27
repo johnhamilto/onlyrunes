@@ -6,7 +6,7 @@ from collections.abc import Callable
 
 from onlyrunes.core.player import Player
 from onlyrunes.core.tables import REGIONS, ROOMS, TRAVEL_HUBS, command
-from onlyrunes.core.term import say
+from onlyrunes.core.term import an, say
 from onlyrunes.systems.combat.boss_access import SLAYER_UNLOCKS, has_unlock
 from onlyrunes.systems.quests.journal import quest_stage
 from onlyrunes.systems.quests.spawns import room_monsters
@@ -80,7 +80,7 @@ def _task_go(p: Player, where: str) -> bool | None:
     if not places:
         homes = sorted({r["name"] for r in ROOMS.values() if mon in r.get("monsters", [])})
         say(
-            f"The ring can't take you to a {mon} yet: {', '.join(homes[:4])} "
+            f"The ring can't take you to {an(mon)} yet: {', '.join(homes[:4])} "
             "is behind a quest, level or gear requirement you don't meet.",
             "byellow",
         )

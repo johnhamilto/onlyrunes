@@ -477,7 +477,7 @@ attack	65d4d964e5a3	6a5a45131eaf	3c300cdcdded
 attack	864fbb6d57b9	c55b9beda055	7a01e3ad99c9
 attack	416eaccd3ba1	89be8258466f	6cbcbefebc56
 attack	866538b0f873	89be8258466f	83dfac973c4a
-fight abyssal demon	29ca4b49a800	fd5b06d2bb9a	b54581b80254
+fight abyssal demon	df55ce7ebf13	fd5b06d2bb9a	b54581b80254
 start abyssal demon	3eaab8a0978b	e3b0c44298fc	e3b0c44298fc
 spec	bf4891c3a7be	7117802f94f4	311c0a6d93e8
 examine abyssal demon	704191ee89e7	7117802f94f4	1e022f5bb32c
@@ -950,7 +950,7 @@ attack	b4284c5cb071	0f5d5bf7d616	543f61b317bf
 eat shark	dcfae0ed93c9	1cfe3d372e69	7b38651344dc
 attack	b42c9f901fb1	e320e34df9aa	269c5298dbbe
 attack	7f6a5c6a3301	f0bd58e66c23	bd64b89e039e
-fight abyssal sire	0d616fec7ad7	2128386ab8c9	c00ac545b467
+fight abyssal sire	f5b7b7ec7567	2128386ab8c9	c00ac545b467
 start abyssal sire	1dc0d441c1c0	e3b0c44298fc	e3b0c44298fc
 attack	2584a176aa7f	6b20954c2766	3d6349cce7d8
 attack	5e5680145605	6b20954c2766	f1cb369e2e70

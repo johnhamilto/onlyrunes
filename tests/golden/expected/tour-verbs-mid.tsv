@@ -724,7 +724,7 @@ type claim an	6de573317437	e3b0c44298fc	e3b0c44298fc
 type claim ra 3	0a3c863a13b2	e3b0c44298fc	e3b0c44298fc
 claim	108dc82e9d0e	0daba39153d6	fb3066dfa407
 claim	108dc82e9d0e	0daba39153d6	2bb5e8f30e49
-clean	d4b84632aeab	cf7af92983c4	cb3bf403899b
+clean	8a76b863523f	cf7af92983c4	cb3bf403899b
 type cl	66d6e0c9bdea	e3b0c44298fc	e3b0c44298fc
 type claim	de6ca1cf55ee	e3b0c44298fc	e3b0c44298fc
 type claim 	a5ad2d7f0878	e3b0c44298fc	e3b0c44298fc
@@ -732,7 +732,7 @@ type claim r	43c1ed976941	e3b0c44298fc	e3b0c44298fc
 type claim an	6de573317437	e3b0c44298fc	e3b0c44298fc
 type claim ra 3	0a3c863a13b2	e3b0c44298fc	e3b0c44298fc
 claim	108dc82e9d0e	7dc230153e95	c6b365fc2604
-clean	d4b84632aeab	ead39f20fab2	507e777589c6
+clean	8a76b863523f	ead39f20fab2	507e777589c6
 clog	0478abb6f7fb	ead39f20fab2	45e850bb6e67
 type cl	66d6e0c9bdea	e3b0c44298fc	e3b0c44298fc
 type claim	de6ca1cf55ee	e3b0c44298fc	e3b0c44298fc
@@ -741,7 +741,7 @@ type claim r	43c1ed976941	e3b0c44298fc	e3b0c44298fc
 type claim an	6de573317437	e3b0c44298fc	e3b0c44298fc
 type claim ra 3	0a3c863a13b2	e3b0c44298fc	e3b0c44298fc
 claim	108dc82e9d0e	e9b169d29ef2	bd27283181a9
-clean	d4b84632aeab	dd149f713253	173fd580103c
+clean	8a76b863523f	dd149f713253	173fd580103c
 clog	0478abb6f7fb	dd149f713253	2b3bb5dd3fe6
 type cl	66d6e0c9bdea	e3b0c44298fc	e3b0c44298fc
 type clean	2554e1cbcaa5	e3b0c44298fc	e3b0c44298fc
@@ -749,7 +749,7 @@ type clean 	ccd49403f6e3	e3b0c44298fc	e3b0c44298fc
 type clean r	f6efdd16ed90	e3b0c44298fc	e3b0c44298fc
 type clean an	4c8ddfe63180	e3b0c44298fc	e3b0c44298fc
 type clean ra 3	239619cc34f1	e3b0c44298fc	e3b0c44298fc
-clean	d4b84632aeab	c580bbb05280	eb5781ff9105
+clean	8a76b863523f	c580bbb05280	eb5781ff9105
 clean grimy guam	37c7b993f276	0c2efc13b716	f6fabb858828
 clean grimy tarromin	043f023d71d1	0c2efc13b716	5bccd6fe2a2b
 type cl	66d6e0c9bdea	e3b0c44298fc	e3b0c44298fc
@@ -758,7 +758,7 @@ type clean 	ccd49403f6e3	e3b0c44298fc	e3b0c44298fc
 type clean r	f6efdd16ed90	e3b0c44298fc	e3b0c44298fc
 type clean an	4c8ddfe63180	e3b0c44298fc	e3b0c44298fc
 type clean ra 3	239619cc34f1	e3b0c44298fc	e3b0c44298fc
-clean	d4b84632aeab	cf7af92983c4	6d81824b9e0c
+clean	8a76b863523f	cf7af92983c4	6d81824b9e0c
 clean grimy tarromin	043f023d71d1	0daba39153d6	424075bd46f3
 clean grimy marrentill	fb105b7c1025	0daba39153d6	a10187bd2235
 type cl	66d6e0c9bdea	e3b0c44298fc	e3b0c44298fc
@@ -767,7 +767,7 @@ type clean 	ccd49403f6e3	e3b0c44298fc	e3b0c44298fc
 type clean r	f6efdd16ed90	e3b0c44298fc	e3b0c44298fc
 type clean an	4c8ddfe63180	e3b0c44298fc	e3b0c44298fc
 type clean ra 3	239619cc34f1	e3b0c44298fc	e3b0c44298fc
-clean	d4b84632aeab	1df7327fe8bc	e07bda7acfd4
+clean	8a76b863523f	1df7327fe8bc	e07bda7acfd4
 clean grimy guam	37c7b993f276	6f5be9eaebfa	8a08abb0aa5e
 claim	108dc82e9d0e	6f5be9eaebfa	8243916698bb
 type cl	66d6e0c9bdea	e3b0c44298fc	e3b0c44298fc
@@ -787,7 +787,7 @@ type clog an	4d0aef745e7d	e3b0c44298fc	e3b0c44298fc
 type clog ra 3	3b7bc815e010	e3b0c44298fc	e3b0c44298fc
 clog	0478abb6f7fb	ead39f20fab2	b8754fa2cf21
 clog	0478abb6f7fb	ead39f20fab2	952ff56e6919
-clean	d4b84632aeab	ead39f20fab2	1f026e08c028
+clean	8a76b863523f	ead39f20fab2	1f026e08c028
 type cl	66d6e0c9bdea	e3b0c44298fc	e3b0c44298fc
 type clog	f448fc5212cf	e3b0c44298fc	e3b0c44298fc
 type clog 	e16b936fd1d0	e3b0c44298fc	e3b0c44298fc
@@ -1800,7 +1800,7 @@ type fletch r	d0ff3b34a487	e3b0c44298fc	e3b0c44298fc
 type fletch an	21ec53f29d62	e3b0c44298fc	e3b0c44298fc
 type fletch ra 3	b228d36acfe7	e3b0c44298fc	e3b0c44298fc
 fletch	f02d61b0f933	c5eeaed45961	73daeb8f7dba
-fletch oak longbow (u)	e94c0c2d605a	c5eeaed45961	7940c86c40f1
+fletch oak longbow (u)	3548476128e6	c5eeaed45961	7940c86c40f1
 fletch	f02d61b0f933	c5eeaed45961	d2eaf13d6d8d
 type fl	6c6078da4a59	e3b0c44298fc	e3b0c44298fc
 type fletch	0c9b195e0550	e3b0c44298fc	e3b0c44298fc
@@ -1810,7 +1810,7 @@ type fletch an	21ec53f29d62	e3b0c44298fc	e3b0c44298fc
 type fletch ra 3	b228d36acfe7	e3b0c44298fc	e3b0c44298fc
 fletch	f02d61b0f933	82d7515c818b	85608442d297
 fletch willow longbow (u)	a4b71d72adfc	82d7515c818b	4c1d22d6a901
-fletch oak shortbow (u)	76ce654f289d	82d7515c818b	3a01dec4494a
+fletch oak shortbow (u)	33d0ba1d545d	82d7515c818b	3a01dec4494a
 type fl	6c6078da4a59	e3b0c44298fc	e3b0c44298fc
 type fletch	0c9b195e0550	e3b0c44298fc	e3b0c44298fc
 type fletch 	c2a07de9baa8	e3b0c44298fc	e3b0c44298fc

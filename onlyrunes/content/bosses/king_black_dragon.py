@@ -102,8 +102,7 @@ def _apply_kbd_effect(p: Player, key: str) -> None:
         p.frozen = True
         print("  " + paint("You are frozen solid — your next strike will fail!", "bcyan"))
     elif key == "shock":
-        for s in ("attack", "strength", "defence", "ranged", "magic"):
-            p.stat_drain[s] = p.stat_drain.get(s, 0) + 2
+        p.drain_stats(2, "attack", "strength", "defence", "ranged", "magic")
         print("  " + paint("Crackling energy saps your stats! (-2 combat levels)", "bblue"))
 
 

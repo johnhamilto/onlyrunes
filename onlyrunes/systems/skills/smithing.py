@@ -8,7 +8,7 @@ from collections.abc import Callable
 from onlyrunes.core.hooks import extensible
 from onlyrunes.core.player import Player, cape_perk, house_perk, wears_ring
 from onlyrunes.core.tables import ITEMS, ROOMS, SMELT, SMITH_BARS, SMITH_METAL_LVL, command
-from onlyrunes.core.term import say
+from onlyrunes.core.term import an, say
 from onlyrunes.systems.house.upgrades import room_view
 from onlyrunes.systems.skills.tools import smith_level
 
@@ -50,7 +50,7 @@ def cmd_smelt(p: Player, arg: str) -> bool | None:
         p.gain_xp("smithing", xp // 4)
         return False
     p.add(bar)
-    say(f"You smelt a {bar}.")
+    say(f"You smelt {an(bar)}.")
     if house_perk(p, "forge") and random.random() < 0.10:
         p.add(bar)
         say("The forge gives you a second one.", "bgreen")
@@ -88,23 +88,23 @@ def cmd_smith(p: Player, arg: str) -> bool | None:
         return None
     nbars = SMITH_BARS[item_type]
     bar = f"{metal} bar"
+    result = f"{metal} {item_type}"
     base_lvl = SMITH_METAL_LVL[metal]
     req = smith_level(metal, item_type)
     if p.lvl("smithing") < req:
-        say(f"You need smithing level {req} to smith a {metal} {item_type}.")
+        say(f"You need smithing level {req} to smith {an(result)}.")
         return None
     if not p.has(bar, nbars):
         say(f"You need {nbars}x {bar}.")
         return None
-    result = f"{metal} {item_type}"
     if result not in ITEMS:
-        say(f"You don't know how to smith a {result}.")
+        say(f"You don't know how to smith {an(result)}.")
         return None
     p.take(bar, nbars)
     if house_perk(p, "forge") and random.random() < 0.10:
         p.add(bar)
         say("The forge saves you a bar.", "bgreen")
     p.add(result)
-    say(f"You hammer out a {result}.")
+    say(f"You hammer out {an(result)}.")
     p.gain_xp("smithing", nbars * (12 + base_lvl // 3))
     return True

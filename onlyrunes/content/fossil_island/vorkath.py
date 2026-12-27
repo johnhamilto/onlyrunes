@@ -13,6 +13,7 @@ from onlyrunes.core.player import Player
 from onlyrunes.core.tables import Monster
 from onlyrunes.core.term import say
 from onlyrunes.systems.combat.bosses import boss_take_turn
+from onlyrunes.systems.combat.status import end_monster_turn
 
 # --- VORKATH  (the undead dragon of Ungael) ----------------------------------
 
@@ -82,7 +83,7 @@ def _vorkath_take_turn(p: Player, m: Monster) -> str | None:
         dmg = min(random.randint(4, 11), max(0, p.hp - 1))
         if dmg:
             hurt(p, dmg, f"The spawn savages you for {dmg} before you cut it down.")
-        return "died" if p.hp <= 0 else None
+        return end_monster_turn(p)
     return boss_take_turn(p, m, VORKATH_ATTACKS)
 
 

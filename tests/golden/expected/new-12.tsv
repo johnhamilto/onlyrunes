@@ -32,7 +32,7 @@ fish all	78ab7d4518c3	613b34f5386a	b83c1d6431ae
 fish	704e902a90ec	11efb1d751e7	5454f56d5e15
 fish	e78fa5002319	11efb1d751e7	2fd3aecda1ea
 fish	891c046b90c8	fc7b1e66efdc	779b24530173
-goto anvil	0642726beec2	1c583a67b0aa	e7398ad4a6df
+goto anvil	d64e92d6f45e	1c583a67b0aa	e7398ad4a6df
 fish all	7657ed429375	058648db76b2	43fd8fc23416
 fish all	334ca31083c6	53e2f9ff238d	4500ccb79b4f
 intro	4f56ccbb2dab	5f19ac5b8af3	d7a90ffc1b29
@@ -154,7 +154,7 @@ mine tin	2ddb1bdfa079	6160249cfade	1cd242d7f8c0
 servant	19528712d5c8	eb6901a02ce3	230737f671d0
 mine copper all	39ce01eebe25	5ace7485a100	e2af1c614a68
 mine tin all	594c7b59b5a9	f384cfe0c7a9	ece6aba30c62
-goto anvil	f9f577a49b77	c19f404f84cf	2cbdf39940aa
+goto anvil	fbdc60aad14b	c19f404f84cf	2cbdf39940aa
 agility	c73321906a1c	6f52c5e3d2c5	830265f0360f
 quests	67ef2748faf9	c19f404f84cf	248ff6ada337
 mine copper	7e9698db13b2	c19f404f84cf	c006ce1bf615

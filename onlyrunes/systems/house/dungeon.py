@@ -9,7 +9,7 @@ import io
 from onlyrunes.core.parsing import pick_boss
 from onlyrunes.core.player import Player
 from onlyrunes.core.tables import MONSTERS, ROOMS, Monster, command
-from onlyrunes.core.term import say, strip_ansi
+from onlyrunes.core.term import an, say, strip_ansi
 from onlyrunes.systems.combat.boss_access import boss_kills
 from onlyrunes.systems.combat.foes import new_monster
 from onlyrunes.systems.combat.formulas import accuracy, player_attack
@@ -139,7 +139,7 @@ def cmd_dungeon(p: Player, arg: str) -> None:
         say("Your dungeon is full. 'dungeon remove <monster>' makes room.", "byellow")
         return
     if not p.has("coins", cost):
-        say(f"Catching a {mon} costs {cost:,} coins.", "byellow")
+        say(f"Catching {an(mon)} costs {cost:,} coins.", "byellow")
         return
     p.take("coins", cost)
     kept.append(mon)

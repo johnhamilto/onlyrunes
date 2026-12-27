@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from onlyrunes.core.player import Player
 from onlyrunes.core.tables import ALL_QUESTS, NPC_NAMES, QUEST_SPAWNS, QUEST_TALK
-from onlyrunes.core.term import banner, say
+from onlyrunes.core.term import an, banner, say
 from onlyrunes.systems.combat.victory import on_kill
 from onlyrunes.systems.quests.journal import complete_quest, quest_stage
 from onlyrunes.systems.quests.searching import searches
@@ -342,7 +342,7 @@ def _find_machine_part(p: Player) -> bool:
     for part in ["oil can", "pressure gauge", "rubber tube"]:
         if not p.has(part):
             p.add(part)
-            say(f"You rummage through the manor and find a {part}.")
+            say(f"You rummage through the manor and find {an(part)}.")
             return True
     return False
 

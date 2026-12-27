@@ -6,7 +6,7 @@ import random
 
 from onlyrunes.core.player import Player, cape_perk
 from onlyrunes.core.tables import PICKPOCKET, ROOMS, command
-from onlyrunes.core.term import clamp, say
+from onlyrunes.core.term import an, clamp, say
 from onlyrunes.systems.combat.defeat import handle_death
 from onlyrunes.systems.skills.tools import gather_chance
 
@@ -22,7 +22,7 @@ def cmd_pickpocket(p: Player, arg: str) -> bool | None:
         return None
     target = arg.strip().lower() or targets[0]
     if target not in targets:
-        say(f"You can't pickpocket a {target} here. Targets: {', '.join(targets)}")
+        say(f"You can't pickpocket {an(target)} here. Targets: {', '.join(targets)}")
         return None
     lvl, xp, maxc, dmg = PICKPOCKET[target]
     if p.lvl("thieving") < lvl:

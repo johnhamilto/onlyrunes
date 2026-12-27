@@ -5,7 +5,7 @@ from __future__ import annotations
 from onlyrunes.core.hooks import extensible
 from onlyrunes.core.player import Player
 from onlyrunes.core.tables import ITEMS, command
-from onlyrunes.core.term import paint, say
+from onlyrunes.core.term import an, paint, say
 from onlyrunes.systems.character.consumables import foods_carried, heal_top, swallow
 
 
@@ -49,7 +49,9 @@ def autoeat_bite(p: Player) -> str | None:
     if "autoeat" not in p.tips_seen:
         p.tips_seen.append("autoeat")
         note = " 'autoeat off' to disable."
-    print("  " + paint(f"(autoeat: you wolf down a {food} — hp {p.hp}/{p.max_hp}.{note})", "lime"))
+    print(
+        "  " + paint(f"(autoeat: you wolf down {an(food)} — hp {p.hp}/{p.max_hp}.{note})", "lime")
+    )
     return food
 
 

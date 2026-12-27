@@ -23,7 +23,7 @@ from onlyrunes.core.tables import (
     add_item,
     command,
 )
-from onlyrunes.core.term import banner, paint, say
+from onlyrunes.core.term import an, banner, paint, say
 from onlyrunes.systems.quests.journal import complete_quest, quest_stage
 from onlyrunes.systems.records.guide import ItemGuide, guide_rows
 from onlyrunes.systems.skills.jewellery import GEM_CUT
@@ -221,7 +221,7 @@ def _miscellania_collect(inner: Callable[..., Any], p: Player, _a: str) -> None:
         if random.random() < 0.25:
             gem = random.choices(list(GEM_CUT), weights=[8, 5, 2, 1])[0]
             p.add(gem)
-            say(f"A grateful islander adds an {gem} to the pile.", "bcyan")
+            say(f"A grateful islander adds {an(gem)} to the pile.", "bcyan")
         return
     inner(p, _a)
 

@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from onlyrunes.core.tables import CURSES, ITEMS, MONSTERS, PRAYERS, SLAYER_TARGETS, SPELLS
-from onlyrunes.core.term import XP_RATE
+from onlyrunes.core.term import XP_RATE, an
 from onlyrunes.core.training import MEMBERS, Guide, Row, trains
 from onlyrunes.systems.quests.kills import SLAYER_POINTS
 from onlyrunes.systems.skills.jewellery import ENCHANT
@@ -117,7 +117,7 @@ def _magic() -> Guide:
                 )
             )
     for n, (made, lv, xp, runes) in ENCHANT.items():
-        rows.append((lv, "enchant " + n, xp, f"Makes a {made}. " + mats(runes)))
+        rows.append((lv, "enchant " + n, xp, f"Makes {an(made)}. " + mats(runes)))
     return (["Combat spells give XP for each cast and again for the kill."], rows)
 
 

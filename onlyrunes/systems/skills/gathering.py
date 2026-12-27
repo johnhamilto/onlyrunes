@@ -7,7 +7,7 @@ import random
 from onlyrunes.core.hooks import extensible
 from onlyrunes.core.player import Player
 from onlyrunes.core.tables import ROCKS, ROOMS, TREES, command
-from onlyrunes.core.term import say
+from onlyrunes.core.term import an, say
 from onlyrunes.systems.skills.jewellery import GEM_CUT, cmd_cutgem, gem_uncut
 from onlyrunes.systems.skills.nests import birds_nest
 from onlyrunes.systems.skills.tools import ROCK_CHANCE, best_tool, gather_chance
@@ -96,7 +96,7 @@ def cmd_mine(p: Player, arg: str) -> bool | None:
         if rock != "rune essence" and random.random() < 0.025:
             gem = random.choices(list(GEM_CUT), weights=[8, 5, 2, 1])[0]
             p.add(gem)
-            say(f"Your pickaxe strikes something hard — an {gem}!", "bcyan")
+            say(f"Your pickaxe strikes something hard — {an(gem)}!", "bcyan")
         return True
     say("You only chip the rock.")
     return False

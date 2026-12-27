@@ -7,7 +7,7 @@ import random
 from onlyrunes.core.hooks import extensible
 from onlyrunes.core.player import Player, house_perk
 from onlyrunes.core.tables import HERBS, POTIONS, command
-from onlyrunes.core.term import say
+from onlyrunes.core.term import an, say
 from onlyrunes.systems.skills.potions import brew_needs
 
 
@@ -50,7 +50,7 @@ def cmd_clean(p: Player, arg: str) -> bool | None:
         return None
     p.take(name)
     p.add(clean)
-    say(f"You clean the {name} into a {clean}.", "lime")
+    say(f"You clean the {name} into {an(clean)}.", "lime")
     p.gain_xp("herblore", xp)
     return True
 
@@ -88,9 +88,8 @@ def cmd_brew(p: Player, arg: str) -> bool | None:
         p.add(name)
         say("There is enough left for a second bottle.", "bgreen")
     p.potions_made = p.potions_made + 1
-    article = "an" if name[:1] in "aeiou" else "a"
     say(
-        f"You mix {rec['makes']} {name}s." if rec.get("makes") else f"You mix {article} {name}.",
+        f"You mix {rec['makes']} {name}s." if rec.get("makes") else f"You mix {an(name)}.",
         "lime",
         "bold",
     )

@@ -160,6 +160,12 @@ class Player:
         base += self.stat_boost.get(skill, 0)
         return max(1, base)
 
+    def drain_stats(self, levels: int, *skills: str) -> None:
+        """Lower levels for the rest of the fight, never below 1."""
+        for skill in skills:
+            lost = self.stat_drain.get(skill, 0) + levels
+            self.stat_drain[skill] = min(lost, self.base_lvl(skill) - 1)
+
     def base_lvl(self, skill: str) -> int:
         """Unboosted/undrained level (for requirements that ignore potions)."""
         return level_from_xp(self.skills[skill])

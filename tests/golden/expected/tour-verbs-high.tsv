@@ -1808,7 +1808,7 @@ type fletch r	45be82cc236c	e3b0c44298fc	e3b0c44298fc
 type fletch an	21ec53f29d62	e3b0c44298fc	e3b0c44298fc
 type fletch ra 3	b228d36acfe7	e3b0c44298fc	e3b0c44298fc
 fletch	44e952e02ea2	ac60a14715db	8cb2206a7a0e
-fletch oak shortbow (u)	76ce654f289d	ac60a14715db	a83d440ec720
+fletch oak shortbow (u)	33d0ba1d545d	ac60a14715db	a83d440ec720
 fletch willow longbow (u)	2bdbceb0d0d4	63cf9929cbb7	8cc15497a93b
 type fl	6c6078da4a59	e3b0c44298fc	e3b0c44298fc
 type fletch	e5f2fd8f9762	e3b0c44298fc	e3b0c44298fc
@@ -4383,7 +4383,7 @@ type string r	fc6ef49781d8	e3b0c44298fc	e3b0c44298fc
 type string an	e35511b1e6c4	e3b0c44298fc	e3b0c44298fc
 type string ra 3	0d8671f4e392	e3b0c44298fc	e3b0c44298fc
 string	e0be63cde56d	6946895028ba	d57855cc397b
-string oak longbow	f3ec8a6f77db	a630bda8245f	56b96a1d834f
+string oak longbow	14428398cdb8	a630bda8245f	56b96a1d834f
 stop	a55a01671a7f	2671b3256edb	b956aac59150
 type st	7ff2769216e8	e3b0c44298fc	e3b0c44298fc
 type string	aec1ed8df3a6	e3b0c44298fc	e3b0c44298fc
@@ -4401,7 +4401,7 @@ type string r	fc6ef49781d8	e3b0c44298fc	e3b0c44298fc
 type string an	e35511b1e6c4	e3b0c44298fc	e3b0c44298fc
 type string ra 3	0d8671f4e392	e3b0c44298fc	e3b0c44298fc
 string	44e952e02ea2	e5c01dacca61	3dccd46a3ac8
-string oak shortbow	29bb6c837b23	752eac8b8cf3	ca9efca962e1
+string oak shortbow	7631095e70cd	752eac8b8cf3	ca9efca962e1
 string shortbow	7c76631aea1f	44bdf3ca1c30	cf273eb4d1af
 type st	7ff2769216e8	e3b0c44298fc	e3b0c44298fc
 type style	511e87b0ba07	e3b0c44298fc	e3b0c44298fc

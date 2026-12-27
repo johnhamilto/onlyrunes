@@ -4,7 +4,7 @@ pickpocket	38d4ba823c27	56b76f118d55	3c54daaa06a6
 talk	365d15548440	c4926e3c41d9	7602299803a1
 steal	207eec7872f0	56b76f118d55	b8c1c58805ed
 talk	34f5bec33055	c4926e3c41d9	919a8a26768f
-string oak shortbow auto 2	29bb6c837b23	56b76f118d55	5c6e6b7ff703
+string oak shortbow auto 2	7631095e70cd	56b76f118d55	5c6e6b7ff703
 shop	670239752899	c4926e3c41d9	83c9613e5c2f
 contract	39b69b25a272	c4926e3c41d9	6656c3c238cc
 rest	2d1ec2844016	c4926e3c41d9	6656c3c238cc
@@ -62,9 +62,9 @@ use bronze med helm auto 2	50989384adb0	e2eeb06a0a23	a0e30b46aeca
 farm guam 3	50989384adb0	e2eeb06a0a23	eef6e00da912
 hint	50989384adb0	e2eeb06a0a23	55dd3067cc7b
 upgrade fish pond 3	50989384adb0	e2eeb06a0a23	4d629a249e9c
-eat anglerfish	e32507240c0a	ff4dc92b579b	03c4dc64cbdd
-flee	00731fcaa4b8	ff4dc92b579b	de0e4fc5a83d
-drink prayer potion	a4586ef508cf	c205b72c5374	c54cc5f8ed08
+eat anglerfish	ca3d4459bd7c	ff4dc92b579b	03c4dc64cbdd
+flee	f160e9c5d133	ff4dc92b579b	de0e4fc5a83d
+drink prayer potion	cef160eacc76	c205b72c5374	c54cc5f8ed08
 pray	57a6938e72e4	c205b72c5374	c241ecad91de
 pray	57a6938e72e4	c205b72c5374	cfa165cbc2a3
 firemake oak logs	50989384adb0	c205b72c5374	0b77ee7d655c
@@ -76,28 +76,28 @@ mill	50989384adb0	c205b72c5374	14ed2951e48b
 sell bronze axe	50989384adb0	c205b72c5374	cbb948ab3792
 autoeat on all	3a1948a5129a	c205b72c5374	36e639f94ea1
 examine scorpion	0205a941cb22	c205b72c5374	2b7db39e488d
-eat anglerfish	96d0308be908	ebfffb2368d7	236504366cc0
+eat anglerfish	814bb734b54d	ebfffb2368d7	236504366cc0
 pray	57a6938e72e4	ebfffb2368d7	27fffeeafa7f
 dial	50989384adb0	ebfffb2368d7	d7a131468eb2
 eat shark	4451e97af094	377f70f2cedc	828d7f14d3d4
 pray	57a6938e72e4	ebfffb2368d7	4972b06dd253
-	d1d916ffa016	e4613b36cd22	f4614de4143e
-drink prayer potion	fe015f780b7e	e4613b36cd22	1742640ecc51
-attack	c8b0530d638b	0d0a247a191a	dc8e7918006c
+	fa23148e94f3	e4613b36cd22	f4614de4143e
+drink prayer potion	75f2b6de1acd	e4613b36cd22	1742640ecc51
+attack	60a703e0a36d	0d0a247a191a	dc8e7918006c
 e	50989384adb0	a7e42810e957	2f7260bca88d
 automap compass 3	50989384adb0	0d0a247a191a	ec7872377631
-attack	2357abccf78e	08c2007571da	9fa62ca85c3a
+attack	892cafe28038	08c2007571da	9fa62ca85c3a
 pray	57a6938e72e4	08c2007571da	89c4d945a2a2
 examine scorpion	0205a941cb22	08c2007571da	c83d52d5e18c
 eat shark	4451e97af094	d063f64b6269	46caf314c855
 pray	57a6938e72e4	08c2007571da	58cf57271a1e
 talk	50989384adb0	08c2007571da	dc1a7fe8eee2
-attack	fc52e94b93f1	a9ec46ca7673	b782ca438c50
+attack	6021aee38ceb	a9ec46ca7673	b782ca438c50
 pray	57a6938e72e4	a9ec46ca7673	f9ca5cd22332
 wield magic shortbow auto 2	50989384adb0	a9ec46ca7673	d2a6d078ca13
 pray	57a6938e72e4	a9ec46ca7673	0b4bb710079c
 examine scorpion	0205a941cb22	a9ec46ca7673	ade3a31c46fe
-flee	59bfdfbe019d	a9ec46ca7673	dbfa7613f4f0
+flee	12cb8936eee5	a9ec46ca7673	dbfa7613f4f0
 s	50989384adb0	dc14b3cd0070	5a6098564286
 train shared all	50989384adb0	a9ec46ca7673	51c8f955fe5d
 attack scorpion auto 2	a54c9a8a2ed6	e5327235be2b	07329f371920
@@ -113,29 +113,29 @@ examine scorpion	fad5bc8e3a77	6705abc66ade	0b0ba0ab7057
 cook	2c4c1bdb9a6a	6a6f119d520a	6c8aba311977
 slayerbuy rock hammer auto 2	a1b3fe07ae49	6a6f119d520a	59aed6813b4e
 course	abbc51240ed8	6705abc66ade	abfa86d68b80
-fight scorpion	e208a6cf5230	959152bcc185	c472e610b4b0
+fight scorpion	2e4e29594d7d	959152bcc185	c472e610b4b0
 smith bronze scimitar 3	50989384adb0	959152bcc185	eb504b72ec72
 examine scorpion	fad5bc8e3a77	959152bcc185	c005012b4f41
 turn	50989384adb0	959152bcc185	d9f873639763
 xyzzy	50989384adb0	1c44e8a03b8e	f1bc4fa9b1c7
 eat shark	4451e97af094	1c44e8a03b8e	1b2b62285ad8
 saw	50989384adb0	959152bcc185	27d912b0f621
-drink prayer potion	4150449f348a	959152bcc185	efd179cd3bb9
+drink prayer potion	658b9007736b	959152bcc185	efd179cd3bb9
 kills	50989384adb0	959152bcc185	f9a9b42c403c
 examine scorpion	fad5bc8e3a77	959152bcc185	477c7d568996
 equipment	26f48629a6cb	959152bcc185	55e8627b8441
 examine scorpion	fad5bc8e3a77	959152bcc185	c11559eaee45
-drink prayer potion	4150449f348a	959152bcc185	3cdd38245a27
+drink prayer potion	658b9007736b	959152bcc185	3cdd38245a27
 slayer	50989384adb0	959152bcc185	e61026ead7fe
 pet off 3	50989384adb0	959152bcc185	f75f3742a53e
 wield bronze pickaxe all	50989384adb0	959152bcc185	c41d1b6dd754
 style stab all	5757302ce6d1	959152bcc185	6922b943b8d5
 pray	57a6938e72e4	959152bcc185	24d5a53d8b53
-flee	fc1a3471c32c	959152bcc185	002e3c7cbac8
+flee	8e661f07613a	959152bcc185	002e3c7cbac8
 diary	50989384adb0	959152bcc185	ac110f6bb2a6
-1	d0c5dd315a78	5804acb12c7d	4b5ab33e9962
+1	07eaae3eb4b5	5804acb12c7d	4b5ab33e9962
 fight scorpion 3	50989384adb0	5804acb12c7d	ac22e14daec1
-drink prayer potion	00094c5964b7	a48fe2da5f60	ac6374d038ed
+drink prayer potion	8f5bf475ccce	a48fe2da5f60	ac6374d038ed
 flee	3901515c4cea	6705abc66ade	7d27ae483f3a
 rest	2d1ec2844016	6705abc66ade	7d27ae483f3a
 bury dragon bones all	f55bad3d9bba	875222ca660b	527ff977d83f
@@ -143,7 +143,7 @@ gardener	a8d683a0bdfd	6705abc66ade	fb9054ade17d
 agility	8b5d2212d7ca	6705abc66ade	b308ad83d9b3
 bury superior dragon bones	42beeccd1397	6a6f119d520a	a6ebb821102c
 pickpocket man	055b0f0798a1	80943f708483	cbb08471e540
-fight scorpion	aa0d3848ce26	014e4c0ddecb	d39aae26fa22
+fight scorpion	2080cb64c87a	014e4c0ddecb	d39aae26fa22
 flee	3901515c4cea	80943f708483	a192b18354a1
 tan	d4132ddd1715	2a6de8dfe2bf	8aa71f99c0ef
 agility	c990e179dd63	80943f708483	b27d6b3b3a0f

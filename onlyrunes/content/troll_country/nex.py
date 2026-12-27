@@ -88,8 +88,7 @@ def _nex_phase_effect(p: Player, m: Monster, phase: str, dmg: int) -> None:
         m["cur"] += heal
         print("  " + paint(f"She drinks it in — Nex heals {heal}.", "bred"))
     elif phase == "shadow":  # shadow saps your stats
-        for s in ("attack", "strength", "defence"):
-            p.stat_drain[s] = p.stat_drain.get(s, 0) + 1
+        p.drain_stats(1, "attack", "strength", "defence")
         print("  " + paint("Shadow drains your strength. (-1 combat stats)", "purple"))
     elif phase == "ice" and not p.frozen and random.random() < 0.4:
         p.frozen = True
