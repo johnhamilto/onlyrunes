@@ -1,0 +1,36 @@
+/* The Look Up and My Buttons panels. */
+/* Look Up panel */
+#lookup { display: none; }
+html.lookup #lookup { display: flex; flex-direction: column; position: fixed; left: 0; right: 0;
+  top: var(--vtop, 0px); height: var(--vh, 100dvh); z-index: 50; background: #0e1014; color: #e6ebf2;
+  font: 15px/1.4 Inter, system-ui, sans-serif; }
+#lookup .top { flex: none; padding: 8px; display: grid; gap: 8px;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); border-bottom: 1px solid #2a2f3a; }
+#lookup input, #lookup .tabs { grid-column: 1 / -1; min-width: 0; }
+#lookup .tabs { display: flex; gap: 6px; }
+#lookup .tabs button { padding: 0 10px; }
+#lookup .tabs [aria-pressed="true"] { background: #2b5fa8; border-color: #2b5fa8; }
+#lookup .tabs .close { margin-left: auto; }
+#lookup .way { align-items: flex-start; }
+#lookup .row.way small { display: block; margin: 0; }
+#lookup .way i { text-align: right; white-space: nowrap; }
+#lookup .way em { display: block; font-style: normal; font-size: 13px; color: #56e04f; }
+#lookup .locked { opacity: .5; }
+#lookup input, #lookup select, #lookup button { min-height: 44px; font: inherit; font-size: 16px;
+  color: inherit; background: #1a1e27; border: 1px solid #2a2f3a; border-radius: 9px; padding: 0 12px; }
+#lookup .top select { width: 100%; }
+#lookup .coins { text-align: right; order: 1; color: #ffce42; font-variant-numeric: tabular-nums; }
+#lookup .say { font-size: 13px; color: #aeb6c4; }
+#lookup .list { flex: 1; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain; touch-action: pan-y; padding: 0 8px 24px; }
+#lookup .row { display: flex; width: 100%; min-height: 48px; align-items: center; gap: 10px;
+  background: none; border: 0; border-bottom: 1px solid #1d212b; border-radius: 0;
+  padding: 6px 4px; text-align: left; }
+#lookup .row b { flex: 1; min-width: 0; font-weight: 500; }
+#lookup .row small { color: #aeb6c4; font-weight: 400; margin-left: 8px; }
+#lookup .row i { font-style: normal; color: #ffce42; font-variant-numeric: tabular-nums; }
+#lookup .more { padding: 8px 4px 14px; border-bottom: 1px solid #1d212b; color: #c8cdd6; }
+#lookup .more p { margin: 0 0 4px; font-size: 14px; }
+#lookup .trade { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+#lookup button:disabled { opacity: .35; }
+@media (min-width: 900px) { html.lookup #lookup .top, html.lookup #lookup .list { width: 860px; max-width: 100%; margin-inline: auto; } }

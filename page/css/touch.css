@@ -1,0 +1,91 @@
+/* Small screens and touch: the terminal is the only thing that scrolls. */
+@media (max-width: 640px) {
+  header { padding: 14px 10px 4px; }
+  h1 { font-size: 23px; }
+  .tag { font-size: 12px; }
+  #shell { padding: 8px 10px 0; }
+  #terminal { height: 44vh; min-height: 220px; padding: 8px 4px 4px 8px; }
+  #statusbar { gap: 8px 12px; font-size: 12px; padding: 6px 9px; }
+  .meter { width: 56px; }
+  .hint { font-size: 12px; }
+  /* bigger, finger-friendly tap targets on phones (~44px min) */
+  .btn, .navbtn { padding: 10px 13px; font-size: 13px; min-height: 42px; }
+  .chip { padding: 6px 8px; }
+  .chip .name { font-size: 13px; }
+  .chip .act { padding: 10px 13px; font-size: 13px; min-height: 42px; }
+  #sendBtn { padding: 0 18px; min-height: 44px; }
+  footer { font-size: 11px; padding: 12px 10px 22px; }
+}
+
+/* ---- touch / small-screen layout: the terminal is the only scroller ---- */
+#menuBtn, #moreBtn { display: none; }
+html.touch, html.touch body { height: 100%; overflow: hidden; overscroll-behavior: none; }
+html.touch body { position: fixed; left: 0; right: 0; top: var(--vtop, 0px);
+  height: var(--vh, 100dvh); min-height: 0;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right)
+           env(safe-area-inset-bottom) env(safe-area-inset-left); }
+html.touch header, html.touch .hint, html.touch footer, html.touch #sidepanel { display: none; }
+html.touch #frame { flex: 1; min-height: 0; align-items: stretch; }
+html.touch #shell { padding: 6px 8px; min-height: 0; max-width: none; }
+html.touch #statusbar { gap: 4px 12px; font-size: 12px; padding: 5px 9px;
+  margin-bottom: 6px; flex: none; }
+html.touch .meter { width: 48px; }
+html.touch #terminal { flex: 1 1 0; height: auto; min-height: 0;
+  padding: 0; }
+html.touch #terminal .xterm { height: 100%; padding: 6px 0 4px 8px; }
+/* xterm rebuilds its rows while scrolling; if a swipe starts on a row, that
+   removes the touch target and the swipe dies. Target the stable parent. */
+html.touch #terminal .xterm-rows { pointer-events: none; }
+html.touch #terminal { touch-action: none; }
+html.touch #actions, html.touch #navbar, html.touch #quickbar,
+html.touch #inputbar { flex: none; margin: 6px 0 0; }
+html.touch #actions, html.touch #navbar, html.touch #quickbar, html.touch #sendBtn,
+html.touch #assist, html.touch #clearBtn,
+html.touch #menuBtn { touch-action: none; user-select: none; -webkit-user-select: none;
+  -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
+html.touch #actions { order: 1; } html.touch #quickbar { order: 2; }
+html.touch #navbar { order: 3; } html.touch #assist { order: 4; margin: 6px 0 0; flex: none; }
+html.touch #inputbar { order: 5; }
+html.touch .panel-title { display: none; }
+/* pageActions keeps this shorter; the limit protects the layout if it cannot */
+html.touch #actions { max-height: max(120px, calc(var(--vh, 100dvh) * .34)); overflow: hidden; }
+html.touch .chips { gap: 6px; }
+html.touch .chip { padding: 3px 4px; }
+html.touch .btn, html.touch .navbtn, html.touch .chip .act { min-height: 44px;
+  min-width: 44px; padding: 6px 12px; font-size: 14px; }
+html.touch #actions.combat { padding: 6px; }
+/* compass row: four equal columns directly above the input, never moves */
+html.touch #navbar { gap: 6px; }
+html.touch .navbtn.dir { flex: 1 0 calc(25% - 6px); padding: 6px 2px; }
+html.touch #navbar .navlbl { display: none; }
+html.touch .navbtn { flex: 1 1 auto; }
+html.touch .navbtn.off { opacity: .25; }
+html.touch #quickbar { display: none; }
+html.touch.menu #quickbar { display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(92px, 1fr)); }
+html.touch.menu #actions { display: none; }
+html.touch #menuBtn { display: block; }
+html.touch #cmdInput { padding: 8px 10px; }
+html.touch #sendBtn { min-height: 44px; }
+html.touch .held { filter: brightness(1.7); }
+html:not(.touch) #keepBtn { display: none; }
+/* keyboard open: give the room to the terminal, unless the player keeps the buttons */
+html.touch.kb:not(.keep) #actions, html.touch.kb:not(.keep) #navbar,
+html.touch.kb:not(.keep) #quickbar { display: none; }
+/* buttons kept: one row each, only exits that exist, so the terminal stays readable */
+html.touch.kb.keep #navbar { flex-wrap: nowrap; }
+html.touch.kb.keep #navbar .off, html.touch.kb.keep #navbar > i { display: none; }
+html.touch.kb.keep .navbtn { flex: 1 1 auto; min-width: 0; padding: 6px 4px;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+html.touch.kb.keep .chips { flex-wrap: nowrap; }
+html.touch.kb.keep #actions .chip { flex: none; }
+html.touch.kb.keep #actions .chip.wide { flex: 0 1 auto; min-width: 0; }
+html.touch.kb.keep .navbtn { font-size: 13px; }
+html.touch.kb.keep .navbtn:not(.dir) .ar { display: none; }
+html.touch.kb.keep #actions .chip .act { padding: 4px 7px; font-size: 13px; }
+/* A fight has one group of buttons: let it wrap, so that Flee is never cut off. */
+html.touch:not(.kb) #actions.combat .chip { flex-wrap: wrap; max-width: 100%; }
+html.touch:not(.kb) #actions.combat .chip .act { flex: 1 1 auto; white-space: nowrap; }
+html.touch.kb.keep #actions.combat .chip { overflow-x: auto; max-width: 100%; }
+html.touch.kb.keep #actions.combat .chip .act { flex: none; white-space: nowrap; }
+html.touch.kb.keep #moreBtn { flex: none; padding: 6px 8px; }

@@ -44,6 +44,7 @@ __all__ = [
     "web_logo",
     "web_lookup",
     "web_macros",
+    "web_new_player",
     "web_panel",
     "web_resume",
     "web_room_actions",
@@ -81,6 +82,10 @@ def web_logo() -> Any:
         rule("brown")
 
     return _capture(_show)
+
+
+def web_new_player(name: str) -> Player:
+    return Player(name)
 
 
 def web_welcome(player: Player) -> Any:
