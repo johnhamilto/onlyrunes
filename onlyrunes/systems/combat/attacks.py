@@ -12,7 +12,7 @@ from collections.abc import Callable
 from dataclasses import dataclass
 
 from onlyrunes.core.animation import animate
-from onlyrunes.core.hooks import Event
+from onlyrunes.core.hooks import Event, extensible
 from onlyrunes.core.player import Player
 from onlyrunes.core.tables import Monster
 from onlyrunes.core.term import live_meter, paint, say
@@ -55,6 +55,12 @@ def lands(p: Player, m: Monster, style: str) -> bool:
     return random.random() < accuracy(roll, player_def_roll(p, style))
 
 
+@extensible
+def soften(p: Player, style: str, dmg: int) -> int:
+    """What is left of a hit after what you wear. Only armour with such an effect changes it."""
+    return dmg
+
+
 def strike(p: Player, m: Monster, style: str, hit: str, miss: str) -> int:
     """A plain hit of up to the monster's maximum. Returns the damage."""
     if not lands(p, m, style):
@@ -63,6 +69,7 @@ def strike(p: Player, m: Monster, style: str, hit: str, miss: str) -> int:
     dmg = random.randint(0, m["max_hit"])
     if p.prayer_protects(prayer_style(style)):
         dmg = int(dmg * 0.5)
+    dmg = soften(p, style, dmg)
     wound(p, m, dmg, f"{hit} for {dmg}.")
     return dmg
 
@@ -105,6 +112,7 @@ def make_attack(p: Player, m: Monster, attack: Attack) -> None:
         note_threat(m, answer, attack.mult)
     if p.prayer_protects(answer):
         dmg = int(dmg * 0.5)
+    dmg = soften(p, attack.style, dmg)
     if dmg:
         wound(p, m, dmg, f"{attack.hit} for {dmg}.")
     else:

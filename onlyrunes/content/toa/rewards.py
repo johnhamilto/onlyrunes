@@ -25,6 +25,7 @@ add_item(
         "dmagic": 20,
         "two_handed": True,
         "powered": 34,
+        "multiplies": True,
         "rune_fed": {"soul rune": 2, "chaos rune": 5},
         "req": {"magic": 85},
     },

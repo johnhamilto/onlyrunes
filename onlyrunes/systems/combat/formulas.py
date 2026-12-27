@@ -119,17 +119,18 @@ def _magic_roll(p: Player, bonus: int) -> int:
 def _magic_attack(p: Player) -> Attack | None:
     weapon = equip_stats(p.equipment.get("weapon"))
     bonus, damage = p.equip_bonus("amagic"), p.equip_bonus("mdmg")
-    if weapon.get("rune_fed"):  # Tumeken's shadow multiplies the magic gear you wear
-        if not pay_runes(p, weapon["rune_fed"]):
-            say_short(p, "Tumeken's shadow", weapon["rune_fed"])
-            return None
+    fed = weapon.get("rune_fed")
+    if fed and not pay_runes(p, fed):
+        say_short(p, str(p.equipment["weapon"]), fed)
+        return None
+    if weapon.get("multiplies"):  # Tumeken's shadow multiplies the magic gear you wear
         kind = raid_of(p)
         times = kind.magic_times if kind else 3
         more = min(1.0, damage * times / 100)
         max_hit = int((p.lvl("magic") // 3 + 1) * (more + p.prayer_mult("mdmg")))
         return ("magic", "magic", _magic_roll(p, bonus * times), max_hit)
     if weapon.get("powered"):  # trident-class: casts its own magic
-        top = weapon["powered"]
+        top = max(weapon["powered"], p.lvl("magic") // 3 if fed else 0)
     else:
         spell = _cast_autocast(p)
         if not spell:

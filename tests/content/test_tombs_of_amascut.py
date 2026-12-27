@@ -56,7 +56,7 @@ def _raider(room="toa_lobby", level=99, invocations=(), **items):
     p.quests["beneath_cursed_sands"] = "complete"
     p.equipment.update(weapon="guthan's warspear", body="bandos chestplate", legs="bandos tassets")
     p.attack_type = "stab"
-    p.toa = {"clears": 0, "best": -1, "inv": list(invocations)}
+    p.raids["toa"] = {"clears": 0, "best": -1, "inv": list(invocations)}
     return p
 
 
@@ -176,7 +176,7 @@ def test_a_whole_raid_reading_the_signs(monkeypatch):
     assert send_flat(p, "go up")[1]["failed"] and p.location == "toa_vault", (
         "the vault holds you until you claim"
     )
-    monkeypatch.setattr(raid, "unique_chance", lambda _raid: 1)
+    monkeypatch.setattr(raid.Tombs, "unique_chance", lambda _kind, _run: 1)
     send_flat(p, "claim")
     got = [i for i in p.inventory if i in TOA_UNIQUES]
     assert len(got) == 1 and got[0] in p.log_first, f"one treasure, logged: {p.inventory}"
@@ -248,9 +248,9 @@ def test_auto_fights_and_skipping_puzzles_come_later():
     p.unlocks = ["auto boss"]
     send_flat(p, "raid start")
     assert "10 times" in boss_auto_block(p, "akkha"), "no auto before ten"
-    p.toa.update(clears=10, best=5)
+    toa(p).update(clears=10, best=5)
     assert "beaten (5)" in boss_auto_block(p, "akkha"), "nor above your best"
-    p.toa["best"] = 10
+    toa(p)["best"] = 10
     assert boss_auto_block(p, "akkha") is None, "then yes"
     send_flat(p, "go het")
     send_flat(p, "solve")

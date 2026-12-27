@@ -204,7 +204,7 @@ _GOALS: tuple[tuple[Condition, str], ...] = (
     ),
     (
         not_yet(finished("theatre_of_blood")),
-        "THE THEATRE OF BLOOD \u2014 Verzik Vitur runs three acts of "
+        "THE THEATRE OF BLOOD \u2014 Verzik Vitur puts on six acts of "
         "blood magic at Ver Sinhaza (east of Port Phasmatys). The "
         "SCYTHE OF VITUR waits at the finale.",
     ),

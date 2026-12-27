@@ -36,6 +36,7 @@ from onlyrunes.systems.beta import cmd_devmax
 from onlyrunes.systems.character.sheets import SKILL_COLOR, cmd_stats
 from onlyrunes.systems.combat.fight import combat_action
 from onlyrunes.systems.combat.foes import new_monster
+from onlyrunes.systems.raids.state import RAIDS
 from onlyrunes.systems.records.examine import _examine_monster
 from onlyrunes.systems.saves import deserialize, serialize
 from onlyrunes.systems.skills.fletching import FLETCH_CUT, FLETCH_STRING
@@ -45,8 +46,8 @@ from onlyrunes.web.api import web_logo, web_welcome
 from onlyrunes.web.status import web_status
 
 START = "lumbridge_castle"
-# 'raid start' leads to the first, beating the Wardens to the second
-RAID_ROOMS = ("toa_nexus", "toa_vault")
+# 'raid start' leads to the first room of a raid, beating its last boss to the vault
+RAID_ROOMS = tuple(room for kind in RAIDS.values() for room in (kind.first, kind.vault))
 ATTACK_WORDS = {*ATK_TYPES, "melee", "dragonfire", "ranged"}
 OLD_EQUIP_KEYS = {"att", "def", "ranged", "magic"}
 

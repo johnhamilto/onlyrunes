@@ -23,7 +23,26 @@ SAVES = HERE / "saves"
 EXPECTED = HERE / "expected"
 ROOMS, FOES, BUSY, TALKERS, STAGES, RAID = json.loads((HERE / "places.json").read_text())
 
-RAID_FOES = ("kephri", "akkha", "ba-ba", "zebak", "the wardens")
+THEATRE = {
+    "maiden": "the maiden",
+    "bloat": "pestilent bloat",
+    "nylocas": "nylocas vasilias",
+    "sotetseg": "sotetseg",
+    "xarpus": "xarpus",
+    "verzik": "verzik vitur",
+}
+
+
+def _raid_for(monster: str) -> dict[str, Any] | None:
+    """A run in which this boss is waiting."""
+    if monster in ("kephri", "akkha", "ba-ba", "zebak", "the wardens"):
+        return dict(json.loads(json.dumps(RAID)))
+    acts = list(THEATRE.values())
+    if monster not in acts:
+        return None
+    done = list(THEATRE)[: acts.index(monster)]
+    run = {"raid": "tob", "stages": [[[act], 1] for act in THEATRE], "inv": [], "level": 1}
+    return run | {"done": done, "deaths": 0, "points": 1000 * len(done), "loot": None}
 
 
 class Scenario(NamedTuple):
@@ -132,8 +151,7 @@ def _tour_monsters(api: Any, player: Any, scenario: Scenario) -> Iterator[list[s
         player.location, player.combat, player.inventory = room, None, dict(bag)
         player.equipment, player.hp = dict(worn), player.max_hp
         player.prayer_points = player.prayer_max()
-        if monster in RAID_FOES:
-            player.raid = json.loads(json.dumps(RAID))
+        player.raid = _raid_for(monster) or player.raid
         yield _step(api, player, f"fight {monster}")
         if player.combat is None:
             with contextlib.redirect_stdout(io.StringIO()) as intro:
@@ -319,6 +337,34 @@ SCRIPTED = [
             "fight akkha auto",
             "raid",
             "raid leave",
+        ),
+    ),
+    Scenario(
+        "theatre",
+        "raider",
+        6,
+        0,
+        (
+            "goto ver sinhaza",
+            "talk",
+            "theatre",
+            "raid",
+            "raid start hardest",
+            "raid start entry",
+            "raid",
+            "onward",
+            "fight the maiden",
+            *["attack", "step", "attack", "crush"] * 14,
+            "onward",
+            "fight pestilent bloat",
+            *["attack", "left", "back"] * 12,
+            "raid",
+            "claim",
+            "raid leave",
+            "raid start",
+            "raid leave",
+            "log theatre",
+            "use avernic defender hilt",
         ),
     ),
     Scenario(

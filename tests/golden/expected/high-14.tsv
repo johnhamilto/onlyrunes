@@ -1,160 +1,160 @@
-steal baker's stall	63402d106276	7396056dea04	0e93c9d88164
-equipment	2eb28d769488	7396056dea04	eb3ffd8c7fe9
-fight paladin auto all	a99762bac5c5	6017bd01ce58	cce642e79b42
-hire gardener	9c1121de6fc6	936566704bf3	50e94fc472b9
-bank	b9c2ba8b8e90	77b7c5e6eeb9	f1fd3f830163
-rest	cd05b924cf85	f50050240755	f216971c0e1e
-deposit seeds	df75c7eb578c	0114260f6c73	25c2b37a9b3d
-settrap copper longtail 3	af1a21aa772b	db708798e1c0	b3a9959f72eb
-task go	c8deb57d4c5a	db708798e1c0	6ecd0dd30a6b
-pickpocket woman	85dcb334416d	dcb7e55dfb5c	9d6214be74f8
-home	7cbc126b1085	0134b813891a	7f1af5427df1
-cook	1d3fab957291	16fb5b793c04	653264b429af
-smelt	948d453f3c99	bebb9256c540	da3abfb31508
-build	a48867ac447d	16fb5b793c04	713a5eb34d03
-hire gardener	3ada78311dcb	63a596e0c377	a77c42664091
-map	f1a7570462d8	63a596e0c377	573704b79e46
-pray recharge	8faec64477fb	2a8b4c904665	219151313786
-feast	ca0e1f851aa8	9cbd1fd112eb	bb93817fae6f
-farm	69b26e536486	9cbd1fd112eb	7fc60eba5d7e
-bestiary	1402fd57c575	9cbd1fd112eb	25698f94ddba
-farm	797540aacfc5	9cbd1fd112eb	c013b7b693fb
-goto range	0e4c20826db7	dac5fa8ac39a	a8a9de2f5dfd
-contract	4780e73203ea	7459a1176acf	29971a1d032f
-diary	d34168f2fa5d	7459a1176acf	60bb0323dd0d
-s	a24071172ec7	d820d9c49600	6a132f546294
-attack	b4b742e7429a	4788affef57b	5f2d0d120d5d
-thieve	38d4ba823c27	4788affef57b	677edb46019f
-button	18975f4c8aab	4788affef57b	c79e77a8c7e8
-n	209122c33998	7459a1176acf	2e9ca9832293
-rest	2d1ec2844016	7459a1176acf	2e9ca9832293
-agility	8f2b63248a0c	89c12a968ebc	50c3e4865c61
-contract new	2f88cbc8e686	f5a18d122373	5f465df7d20d
-talk	82841f6b964f	f5a18d122373	dc3af86a3fa7
-mine	a2fdf4af892a	a2c08782c346	7a4e247fa367
-contract go	5745722d44eb	6c7215c3f17c	9003683a1580
-collect	18b574f0b739	f5a18d122373	764063e83a1d
-contract	ad44041bd999	f5a18d122373	295fcc1d50e6
-s	a24071172ec7	c60e018b31ef	f32c3ba281d2
-u	57be341ecb8c	f415e7fa4648	e02ee80b1544
-walk furnace auto 2	230d9755cbfc	f415e7fa4648	8ccc20fdfd7f
-n	209122c33998	f5a18d122373	39ae2fa84522
-pickpocket woman	ae52834e5195	e7db2f83c7c6	886ebc0c0502
-pickpocket woman	cbbc1e859fca	12488431f219	3db72573d38f
-steal tea stall	eeefb9ec2b0e	23250f6a28f0	35cc2056290d
-guide	f67cc7ee535f	23250f6a28f0	3bf088a52d7e
-examine grimy cadantine 3	8b76cf166f11	3a0b5a895e85	53801c92be02
-agility	c24f3e35107a	23250f6a28f0	a5be669a66b0
-pickpocket man	81e3b28d016d	db993fdded30	9382d892060e
-talk	82841f6b964f	db993fdded30	df3b3996a106
-bathe	c517f52e25ca	56c5e7453d18	89c825c2ee68
-contract go	5745722d44eb	bbb8db1a0c2a	bb3ae8df0220
-contract go	0e815515fe6a	7ea4f10ff27d	4dbbd07e5bd2
-gardeners	aa304960f149	cba27859d51b	79337c606ecc
-pickpocket woman	a0e9748c8bb4	c9c0e623deaf	1114ccc126b8
-journal	2c390869fb3d	c9c0e623deaf	87c48e936eb2
-light mahogany logs	4943d2ec4fda	1ee3ea3a83e8	f72a60f24531
-steal silk stall	4ec03a1c2a75	f73c19bd161e	9a433c30e4ae
-goto anvil 3	1b9c2c260b69	47fa2a8ed018	f97b51fbb81f
-steal silk stall	78a26d2134eb	e107a2f5ab4d	c4e8062ea25f
-contract	ad44041bd999	e107a2f5ab4d	1de56f08f0ec
-button	18975f4c8aab	e107a2f5ab4d	983a6d958d50
-loot	002c0618ad56	ae4a275e8b11	e8a2545ea010
-goto shop	188a5bd14509	f75a9eeac7fe	5d5a8f041415
-shop	b8601a2a0755	9c3503c1cee8	f6dfa1910229
-stop	a55a01671a7f	9c3503c1cee8	fb601bb5aa52
-rack all 3	7a0cdb6b6019	80c3b8f4db37	2b3f8232407c
-shop	b8601a2a0755	9c3503c1cee8	437185b42f5c
-shop	b8601a2a0755	9c3503c1cee8	c21a79c5d9cc
-shop	b8601a2a0755	9c3503c1cee8	919c9a0ff5d5
-shop	b8601a2a0755	9c3503c1cee8	0b9935fe5c74
-imbue	be79babbe0cf	9c3503c1cee8	ac569fd64608
-shop	b8601a2a0755	9c3503c1cee8	68f143be0ad5
-drop grimy irit	7382ea9cbd43	005cd90e580b	641ec5d56cde
-fill	016055342499	3afada8b75f8	ac969a3c5041
-w	57be341ecb8c	3afada8b75f8	831f53786c15
-travel port sarim all	4d54b267a978	3afada8b75f8	aee472c59bc9
-imbue	be79babbe0cf	3afada8b75f8	46b14ed0d4c7
-accuse	016055342499	3afada8b75f8	dd46fceffba6
-shop	b8601a2a0755	005cd90e580b	784dd31460d7
-shop	b8601a2a0755	005cd90e580b	94f89db8d681
-s	57be341ecb8c	3afada8b75f8	4d1b5617a4a2
-shop	b8601a2a0755	005cd90e580b	6b5107f2d600
-w	57be341ecb8c	3afada8b75f8	990ece80554f
-use cake all	c7f02e23fb2e	3afada8b75f8	3361c8d2f507
-sow acorn auto 2	66f22a915bc2	3afada8b75f8	2acb5a5df0db
-dummy abyssal sire	3cd835490831	3afada8b75f8	87136097e89d
-bury superior dragon bones	42beeccd1397	3afada8b75f8	45e1bd0ecbf7
-goto furnace	f2b48ff6840d	bcccb896798f	2044c2eae01d
-shop	01cfbe8b7519	16c43a6572f6	4da89ff1d85f
-turn	016055342499	16c43a6572f6	bcb69db7224b
-gear melee	ccabe95811f0	5eb9196d2f0d	5df36556ea89
-goto Falador	82e0df652e6a	0747d744fdf9	12ddc38e34d3
-agility	dce286670e40	5eb9196d2f0d	e0d4dbc05cd0
-contract go	389da26bad33	87c795d29d6d	6e110a55dff7
-pickpocket man	c33c1c106079	c2e59eae83d0	d9085341ea4b
-look	efc59643c7c8	c2e59eae83d0	59589c623c85
-pickpocket woman	a1819ee3225e	9acdc5d3a203	656e24ec0012
-steal baker's stall	acbe7b16620f	2dcf80254efa	3ed6a07422f1
-agility	2e279e245eaa	4923bde5a695	5e75d50d7547
-bank	09c874b3c53c	2dcf80254efa	00f8df2d1adf
-sow snapdragon seed	2cba28d05cda	4923bde5a695	8833210cefd5
-goto anvil	e71395d2b789	2f9e701b08e7	000c28e737a6
-mine clay all	cee8a2a89432	c0ece7393f7e	d3842ceee8b7
-mine copper all	538888e687fd	88385c57da14	4fdec320b4a3
-mine clay all	e828a96edc97	d4c7e5dfc0a9	cad799ca92d9
-mine copper	e775cebba079	5123d109c82c	d6701d13ca2c
-rack ranged	7a0cdb6b6019	b4986a97dd2f	764e4279cffa
-look	14e259194786	5123d109c82c	c7ddac394b63
-mine tin	2ddb1bdfa079	e324028ce5f6	95ae0afe4067
-bathe	c517f52e25ca	4206838b66d4	9f54c4a43cb5
-mine copper	f3df6483f4a7	b6422572377c	c401a0075d3c
-mine tin all	178e37b7f9f6	94ceb50edb0b	b2c727d3d369
-ge buy  all	b87696e1b156	cd8b6fe45dc6	788328d519fa
-mine clay	c5d9835c0c59	9445ca81f179	53e537654039
-mine tin all	3aa78054bfaa	95fa96954df3	a171a2c0a842
-mine tin	27a66d584f61	036aa40fc55a	caad42751d52
-mine iron all	bda1193201d1	86d25956b430	3c826453fc43
-mine tin all	8d73f0f67a3c	f1ba3a8dd667	e90ed7b75154
-dial	46b8361a62e9	42a6eb27bced	dba737c92b69
-steal	207eec7872f0	354b4f01c62f	d537363bb2d3
-goto anvil	917248669ce3	354b4f01c62f	1408d6343aa8
-mine copper all	5d38331e97e1	e7c279f898a4	05cdee72caf1
-contract shop auto 2	551c9ad042ec	b886a678f7ee	228247e5f38e
-smith	39428d9b7e15	a69d22bac66d	ae65022504da
-d	57be341ecb8c	a69d22bac66d	2ce665745d78
-mine tin all	4023954901be	61958139e62f	dcdb5667ed09
-wear rune arrow	e6172fe72689	9c6f6810d823	74673e7527ca
-mine copper	9158bea0c9f6	4adfaa1399a1	c25de00e2627
-sow toadflax seed	66f22a915bc2	1bd64a73d9e6	fe2251b65d26
-mine copper all	c8d1b2a20d74	9afb83d8c181	dd162df2211e
-smith	508c04b75784	882aea8cf4c0	0603ea6e7b9f
-agility	adb39ff6ac2f	964757267de2	7df58e9cc491
-mine copper all	6c30e7563351	259056fff22b	f42c34bf7ef1
-exchange	b81db2340620	b8f154030cf4	2fbdc088c21c
-upgrade hall of mastery	5ab06d37db43	b8f154030cf4	aa5dd4cc5ed3
-cut emerald all	79bdb19569f6	a708cba4cf50	f3a6f019d131
-mine iron all	b5a3075f536d	0f562c456330	f76d4d90cff5
-servant	bbaf3306308f	9071c46a6b5e	180266ab9cb3
-mine iron	b2fe49454ef8	40c06af1d449	cdfcc7dd359d
-s	57be341ecb8c	41db5895e879	d4e2ea4e35e8
-w	57be341ecb8c	41db5895e879	ce430aa2e04f
-gear ranged	392ed21009b7	32dc3dd45f52	42a1970984a9
-mine copper all	3c7d8d6267b5	b609aba2833d	db3f0fb895b5
-mine tin	861a2c6d1ec4	b43347ee9009	5d9d7c656ef7
-guide	f67cc7ee535f	b43347ee9009	cb3f475b0ce7
-store	3edc159fe837	ff1191d10d92	e3f66752afcf
-mine copper	f50a5f11550d	4e6f5a9b84f1	77922ef3a216
-mine iron	6ad7867ee637	702b0ea30c59	deb006b1e6b8
-report	ccecc1bfb0b9	702b0ea30c59	3fe4fb821eec
-mine copper	499276e75a8e	34e34569a7ee	97cfd3fceaf3
-gardeners	7cecc2449e1a	34e34569a7ee	61ca50f1875e
-loot	002c0618ad56	34e34569a7ee	dc702b4c9b70
-mine tin all	e113bd3db015	fddb74afebb9	d78cfd844c6b
-mine clay	8686b000d683	ececdc16359d	65e3959bb174
-goto ge	2706a25e289d	bd7d6f2f1555	74259e6ba3c5
-deposit all	999a224f3b48	b6b66641699d	18e0a496714a
-bank	a56d7b4e113a	b6b66641699d	79459c9b8b1f
-bank	97e3138acdf7	b6b66641699d	3f6600eb8ab0
-collection king black dragon	9fbaac6b37df	b6b66641699d	b4e5bec80daf
-bonfire maple logs	e16d5341a8e7	60acaaf29a76	9824ee6badf3
+steal baker's stall	63402d106276	7396056dea04	52dfe23bfb46
+equipment	2eb28d769488	7396056dea04	bd009c14c012
+fight paladin auto all	a99762bac5c5	6017bd01ce58	63f5ca555fdd
+hire gardener	9c1121de6fc6	936566704bf3	e3427abd440d
+bank	b9c2ba8b8e90	77b7c5e6eeb9	02e3dbd65e42
+rest	cd05b924cf85	f50050240755	56a4a59f48a7
+deposit seeds	df75c7eb578c	0114260f6c73	3a063afc5e04
+settrap copper longtail 3	af1a21aa772b	db708798e1c0	a16b98e120c6
+task go	c8deb57d4c5a	db708798e1c0	9b10ddb48486
+pickpocket woman	85dcb334416d	dcb7e55dfb5c	c977e918cb26
+home	7cbc126b1085	0134b813891a	b19309e8a294
+cook	1d3fab957291	16fb5b793c04	e0e127776f83
+smelt	948d453f3c99	bebb9256c540	6476bb80a62c
+build	a48867ac447d	16fb5b793c04	8dbfe9a5225f
+hire gardener	3ada78311dcb	63a596e0c377	54a17bdacfa2
+map	f1a7570462d8	63a596e0c377	8393d5dfdfe7
+pray recharge	8faec64477fb	2a8b4c904665	d6d963956e30
+feast	ca0e1f851aa8	9cbd1fd112eb	8b74c7e06f02
+farm	69b26e536486	9cbd1fd112eb	dad42634fb4f
+bestiary	1402fd57c575	9cbd1fd112eb	13f384c78dc7
+farm	797540aacfc5	9cbd1fd112eb	b06786f13918
+goto range	0e4c20826db7	dac5fa8ac39a	d712a664a56f
+contract	4780e73203ea	7459a1176acf	0054f9853d06
+diary	d34168f2fa5d	7459a1176acf	7a48dfbf5d72
+s	a24071172ec7	d820d9c49600	51c4dbaaf2ee
+attack	b4b742e7429a	4788affef57b	de3f5ed8b35e
+thieve	38d4ba823c27	4788affef57b	cfe861ee5055
+button	18975f4c8aab	4788affef57b	6811dbd6d5f2
+n	209122c33998	7459a1176acf	80b81170934d
+rest	2d1ec2844016	7459a1176acf	80b81170934d
+agility	8f2b63248a0c	89c12a968ebc	b31e421b8f68
+contract new	2f88cbc8e686	f5a18d122373	aeaab6f9bb13
+talk	82841f6b964f	f5a18d122373	3e24e11bd46c
+mine	a2fdf4af892a	a2c08782c346	f6362373e628
+contract go	5745722d44eb	6c7215c3f17c	0e35ef5f97e1
+collect	18b574f0b739	f5a18d122373	61ab0eee7161
+contract	ad44041bd999	f5a18d122373	2e569335a5af
+s	a24071172ec7	c60e018b31ef	75371e045b7b
+u	57be341ecb8c	f415e7fa4648	bc5a9761d3b6
+walk furnace auto 2	230d9755cbfc	f415e7fa4648	f4442b39cf08
+n	209122c33998	f5a18d122373	1bcab8e4f455
+pickpocket woman	ae52834e5195	e7db2f83c7c6	6e01c04ec5fd
+pickpocket woman	cbbc1e859fca	12488431f219	9a7038d18d3f
+steal tea stall	eeefb9ec2b0e	23250f6a28f0	39b264296828
+guide	f67cc7ee535f	23250f6a28f0	05109c983d0f
+examine grimy cadantine 3	8b76cf166f11	3a0b5a895e85	6fb42697cf54
+agility	c24f3e35107a	23250f6a28f0	bcffff9a52fd
+pickpocket man	81e3b28d016d	db993fdded30	a25e75278456
+talk	82841f6b964f	db993fdded30	57dd5911d443
+bathe	c517f52e25ca	56c5e7453d18	28e2914f7051
+contract go	5745722d44eb	bbb8db1a0c2a	6291ef8ba031
+contract go	0e815515fe6a	7ea4f10ff27d	8481756e17f1
+gardeners	aa304960f149	cba27859d51b	1683b825ac51
+pickpocket woman	a0e9748c8bb4	c9c0e623deaf	ee2bb481d84e
+journal	2c390869fb3d	c9c0e623deaf	fc726efe0f19
+light mahogany logs	4943d2ec4fda	1ee3ea3a83e8	f06bd54393b3
+steal silk stall	4ec03a1c2a75	f73c19bd161e	1db97cd469d7
+goto anvil 3	1b9c2c260b69	47fa2a8ed018	489adc5858af
+steal silk stall	78a26d2134eb	e107a2f5ab4d	ccff18a2403e
+contract	ad44041bd999	e107a2f5ab4d	a8450032597b
+button	18975f4c8aab	e107a2f5ab4d	666bcf5fd3aa
+loot	002c0618ad56	ae4a275e8b11	bb2140e2f62e
+goto shop	188a5bd14509	f75a9eeac7fe	39ca1899d6e6
+shop	b8601a2a0755	9c3503c1cee8	c117e2845255
+stop	a55a01671a7f	9c3503c1cee8	e2e805ed3876
+rack all 3	7a0cdb6b6019	80c3b8f4db37	a92b9b07a0f2
+shop	b8601a2a0755	9c3503c1cee8	4a5b3fdfd7f6
+shop	b8601a2a0755	9c3503c1cee8	452a30229c94
+shop	b8601a2a0755	9c3503c1cee8	a5e9c1f49ffc
+shop	b8601a2a0755	9c3503c1cee8	ec6f30194fc3
+imbue	be79babbe0cf	9c3503c1cee8	2494a51e08f6
+shop	b8601a2a0755	9c3503c1cee8	171bb6e26d80
+drop grimy irit	7382ea9cbd43	005cd90e580b	1ec76f5efa6b
+fill	016055342499	3afada8b75f8	88f778bb08a1
+w	57be341ecb8c	3afada8b75f8	17d312086d27
+travel port sarim all	4d54b267a978	3afada8b75f8	4ef186e15eb5
+imbue	be79babbe0cf	3afada8b75f8	58cdfcf167ba
+accuse	016055342499	3afada8b75f8	37cffc2c377f
+shop	b8601a2a0755	005cd90e580b	ce3d54d22046
+shop	b8601a2a0755	005cd90e580b	75d8f60e2dc0
+s	57be341ecb8c	3afada8b75f8	ab13da177831
+shop	b8601a2a0755	005cd90e580b	77deabc23ff7
+w	57be341ecb8c	3afada8b75f8	3d278fbc5faf
+use cake all	c7f02e23fb2e	3afada8b75f8	5dce8f7b519b
+sow acorn auto 2	66f22a915bc2	3afada8b75f8	d95afaa542ea
+dummy abyssal sire	3cd835490831	3afada8b75f8	f71d4fb277e1
+bury superior dragon bones	42beeccd1397	3afada8b75f8	535c9c994f2c
+goto furnace	f2b48ff6840d	bcccb896798f	19d0be813279
+shop	01cfbe8b7519	16c43a6572f6	28b6b6be4689
+turn	016055342499	16c43a6572f6	ed7920e7cae9
+gear melee	ccabe95811f0	5eb9196d2f0d	1e2110a20c62
+goto Falador	82e0df652e6a	0747d744fdf9	379b145bfb1a
+agility	dce286670e40	5eb9196d2f0d	b9862212af65
+contract go	389da26bad33	87c795d29d6d	e9f3bced4729
+pickpocket man	c33c1c106079	c2e59eae83d0	f73fd1804faf
+look	efc59643c7c8	c2e59eae83d0	ae3463d3e07e
+pickpocket woman	a1819ee3225e	9acdc5d3a203	93c9219e5fc0
+steal baker's stall	acbe7b16620f	2dcf80254efa	8d0163ccf685
+agility	2e279e245eaa	4923bde5a695	75d4c6c3b413
+bank	09c874b3c53c	2dcf80254efa	a9a6f8a9efdb
+sow snapdragon seed	2cba28d05cda	4923bde5a695	2106d1194856
+goto anvil	e71395d2b789	2f9e701b08e7	9d0a12de27e3
+mine clay all	cee8a2a89432	c0ece7393f7e	dc380d4c4362
+mine copper all	538888e687fd	88385c57da14	78531a196914
+mine clay all	e828a96edc97	d4c7e5dfc0a9	6dcbbc61de4e
+mine copper	e775cebba079	5123d109c82c	797849d36e70
+rack ranged	7a0cdb6b6019	b4986a97dd2f	6bde077ddf6a
+look	14e259194786	5123d109c82c	5e434993ace0
+mine tin	2ddb1bdfa079	e324028ce5f6	2349f4f4c4ed
+bathe	c517f52e25ca	4206838b66d4	b9408e332250
+mine copper	f3df6483f4a7	b6422572377c	dc66ded742a9
+mine tin all	178e37b7f9f6	94ceb50edb0b	ca4b09a7acd7
+ge buy  all	b87696e1b156	cd8b6fe45dc6	22f17c8775dd
+mine clay	c5d9835c0c59	9445ca81f179	74943a2b5586
+mine tin all	3aa78054bfaa	95fa96954df3	bc9a1b3cc75c
+mine tin	27a66d584f61	036aa40fc55a	53a3cd6e1748
+mine iron all	bda1193201d1	86d25956b430	943a55fb672d
+mine tin all	8d73f0f67a3c	f1ba3a8dd667	7b698030e7e0
+dial	46b8361a62e9	42a6eb27bced	6340b1a352ca
+steal	207eec7872f0	354b4f01c62f	d0d6b232fd59
+goto anvil	917248669ce3	354b4f01c62f	e9005698d29f
+mine copper all	5d38331e97e1	e7c279f898a4	894dfa83ec76
+contract shop auto 2	551c9ad042ec	b886a678f7ee	23f99674dc1b
+smith	39428d9b7e15	a69d22bac66d	8fdfa461ca7c
+d	57be341ecb8c	a69d22bac66d	221c564e30b1
+mine tin all	4023954901be	61958139e62f	7dbbd0b37920
+wear rune arrow	e6172fe72689	9c6f6810d823	caf7432a9c18
+mine copper	9158bea0c9f6	4adfaa1399a1	1ced1501856e
+sow toadflax seed	66f22a915bc2	1bd64a73d9e6	7dabc762e978
+mine copper all	c8d1b2a20d74	9afb83d8c181	2621c3c27be7
+smith	508c04b75784	882aea8cf4c0	603236b228b4
+agility	adb39ff6ac2f	964757267de2	f6e440e6d351
+mine copper all	6c30e7563351	259056fff22b	a9c97072cfc5
+exchange	b81db2340620	b8f154030cf4	e3cd6bd41d3c
+upgrade hall of mastery	5ab06d37db43	b8f154030cf4	d3b738cbb492
+cut emerald all	79bdb19569f6	a708cba4cf50	4340d896fc28
+mine iron all	b5a3075f536d	0f562c456330	b6acd76f396b
+servant	bbaf3306308f	9071c46a6b5e	2a55b0f4002a
+mine iron	b2fe49454ef8	40c06af1d449	679b7a11aac5
+s	57be341ecb8c	41db5895e879	b6e8d97b9e1e
+w	57be341ecb8c	41db5895e879	797073fb0bf7
+gear ranged	392ed21009b7	32dc3dd45f52	2676a5ff28b2
+mine copper all	3c7d8d6267b5	b609aba2833d	e858bb3e2dee
+mine tin	861a2c6d1ec4	b43347ee9009	944d813644d3
+guide	f67cc7ee535f	b43347ee9009	21b146e4fb5e
+store	3edc159fe837	ff1191d10d92	c9db2b9a9095
+mine copper	f50a5f11550d	4e6f5a9b84f1	8cc0acc33bbe
+mine iron	6ad7867ee637	702b0ea30c59	6e7edbfdc249
+report	ccecc1bfb0b9	702b0ea30c59	8d2f2f829933
+mine copper	499276e75a8e	34e34569a7ee	f7b8100cadc9
+gardeners	7cecc2449e1a	34e34569a7ee	2e08698c6ac8
+loot	002c0618ad56	34e34569a7ee	08df0a0aa3ac
+mine tin all	e113bd3db015	fddb74afebb9	db5047f92634
+mine clay	8686b000d683	ececdc16359d	5b2d5c6755cb
+goto ge	2706a25e289d	bd7d6f2f1555	2ffb2bf01f9d
+deposit all	999a224f3b48	b6b66641699d	e65b20a73b89
+bank	a56d7b4e113a	b6b66641699d	dd91fa5a936a
+bank	97e3138acdf7	b6b66641699d	2efafcc5bb01
+collection king black dragon	9fbaac6b37df	b6b66641699d	3ee9776a01e1
+bonfire maple logs	e16d5341a8e7	60acaaf29a76	e3e3f9341621

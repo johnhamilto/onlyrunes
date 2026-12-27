@@ -6,7 +6,7 @@ Play it at **https://johnhamilto.github.io/onlyrunes/**.
 This is an unofficial fork of [OnlyRunes/onlyrunes](https://github.com/OnlyRunes/onlyrunes)
 whose page is the story itself: you tap its words, or type and complete commands. It also has
 auto-fights, commands of your own, a list to look things up in, and more to do at high
-levels, up to the Tombs of Amascut. What comes next is in [ROADMAP.md](ROADMAP.md).
+levels, up to two raids, the Theatre of Blood and the Tombs of Amascut. What comes next is in [ROADMAP.md](ROADMAP.md).
 
 ## Running it
 
@@ -28,7 +28,7 @@ the package into `page/onlyrunes.zip`, which is what the browser loads.
 | `onlyrunes/` | The game, in four layers: |
 | `onlyrunes/core/` | What everything stands on: the `Player`, the tables of items, monsters and rooms, events, text output |
 | `onlyrunes/systems/` | The rules: combat, skills, economy, house, travel, quests, records, saves |
-| `onlyrunes/content/` | The world: places, items, monsters, bosses, quests, the raid |
+| `onlyrunes/content/` | The world: places, items, monsters, bosses, quests, raids |
 | `onlyrunes/web/` | What the page asks for: the words of a room that can be tapped, what each offers, status, completions, the lists of `lookup` |
 | `page/` | The page's JavaScript modules, styles and packed game. `index.html` is at the top because GitHub Pages serves the top folder |
 | `scripts/` | `scripts/build` packs the game, `scripts/check` tests everything |
@@ -109,6 +109,28 @@ An enemy only supplies its action, a function of (player, monster) that returns 
 such as falling rocks. To add something that answers hits, listen to `struck`. Damage to the
 enemy other than your own swing goes through `foe_loses`, so second forms and wards still work.
 
+## How a raid works
+
+`onlyrunes/systems/raids/` has what every raid shares: the lobby and its options, supplies,
+doors, deaths, signs before an attack, the chest, its log page and its records. A raid is a
+subclass of `Raid` with its rooms, given to `add_raid`; its bosses go in `RAID_BOSSES`.
+
+`plan` returns the stages of a run. Each stage names the steps that are open together, and how
+many of them are needed:
+
+| Raid | Stages |
+|---|---|
+| Theatre of Blood: one after another | `(["maiden"], 1)`, `(["bloat"], 1)`, ... |
+| Tombs of Amascut: four paths in any order | `(["het", "crondis", ...], 4)`, `(["wardens"], 1)` |
+| rooms drawn at random | pick them in `plan`; a step without a boss ends with `finish_step` |
+| a choice of doors | `(["left boss", "right boss"], 1)`: taking one shuts the other |
+
+`tests/systems/test_raids.py` plays small raids of the last two kinds.
+
+Signs are in `signs.py`: `show_sign` for one answer, `lanes_sign` for lanes, `cue_style` for a
+prayer, `start_count` for something to do several times before the turns run out, and
+`start_path` for a path to remember.
+
 ## Checks
 
 ```bash
@@ -121,7 +143,7 @@ GitHub runs `scripts/check` on every push. It covers:
 
 - **Older checks.** `tests/golden/old_checks.tsv` lists all 1,586 checks from before the
   tests moved to pytest, and the test that makes each one now.
-- **Recordings.** `tests/golden/` holds 77 played games. Every reply, offer and save must
+- **Recordings.** `tests/golden/` holds 78 played games. Every reply, offer and save must
   still be the same.
 - **Shape.** Layers, no import cycles, functions of at most 60 lines, modules of at most 500.
 - **Types and style.** mypy (strict for `core` and `systems`) and ruff.

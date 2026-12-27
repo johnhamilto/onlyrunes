@@ -13,6 +13,7 @@ from onlyrunes.systems.combat.boss_access import boss_auto_block, has_unlock
 from onlyrunes.systems.house.upgrades import room_view
 from onlyrunes.systems.quests.journal import quest_stage
 from onlyrunes.systems.quests.spawns import room_monsters
+from onlyrunes.systems.raids.state import RAIDS
 from onlyrunes.systems.skills.prayer import in_book, prayer_words
 from onlyrunes.systems.skills.slayer import SLAYER_REWARDS
 from onlyrunes.systems.skills.slayer_unlocks import AUTO_TOGGLES
@@ -78,8 +79,17 @@ def _pray(p: Player, _verb: str) -> list[Offer]:
 
 @completes("raid")
 def _raid(p: Player, _verb: str) -> list[Offer]:
+    here = next((kind for kind in RAIDS.values() if kind.lobby == p.location), None)
+    modes = (
+        [(n, text) for n, (_l, group, text) in here.options.items() if group == "mode"]
+        if here
+        else []
+    )
+    if modes:
+        modes.insert(1, ("normal", "three deaths end it, 11% for a rare reward"))
     return [
-        ("start", "Begin at the lobby", p.location == "toa_lobby"),
+        ("start", "Begin at the lobby", bool(here)),
+        *((f"start {mode}", text.capitalize(), True) for mode, text in modes),
         ("leave", "End the raid", bool(p.raid)),
     ]
 

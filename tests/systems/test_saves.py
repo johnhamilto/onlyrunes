@@ -26,7 +26,11 @@ def _complete(saved):
     """These players were given things by hand; loading notes that they own them."""
     worn = [item for item in saved["equipment"].values() if item]
     held = {*saved["owned"], *saved["inventory"], *saved["bank"], *worn, *saved["log_first"]}
-    return saved | {"owned": sorted(held)}
+    saved = saved | {"owned": sorted(held)}
+    if "toa" in saved:  # the first raid's record had a field of its own
+        old = saved.pop("toa")
+        saved["raids"] = {"toa": old} if old else {}
+    return saved
 
 
 def test_there_are_saves_to_try():

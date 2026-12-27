@@ -132,12 +132,24 @@ def _resisted(p: Player, m: Monster, kind: str, atype: str, dmg: int) -> int:
     return dmg
 
 
+def _leech(p: Player, m: Monster, kind: str, dmg: int) -> None:
+    """The Sanguinesti staff: one hit in five does 8 more, and heals half of the damage."""
+    staff = equip_stats(p.equipment.get("weapon")).get("leech")
+    if not staff or kind != "magic" or dmg <= 0 or random.random() >= staff:
+        return
+    m["cur"] -= 8
+    healed = min((dmg + 8) // 2, max(0, p.max_hp - p.hp))
+    p.hp += healed
+    print("  " + paint(f"The staff drinks: 8 more damage, and you heal {healed}.", "bred"))
+
+
 def _hit_effects(p: Player, m: Monster, kind: str, dmg: int) -> None:
     """What the spell or the armour set adds to a hit that did damage."""
     if dmg > 0 and kind == "magic" and m["cur"] > 0 and session.spell_cast:
         effect = SPELLS.get(session.spell_cast, {}).get("effect")
         if effect:
             effect(p, m, dmg)  # ancient magicks bite twice
+    _leech(p, m, kind, dmg)
     barrows = barrows_set(p)
     if dmg > 0 and barrows and m["cur"] > 0:
         barrows_set_proc(p, m, barrows, kind, dmg)

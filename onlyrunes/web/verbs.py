@@ -110,7 +110,7 @@ VERB_HELP = {
     "bestiary": "What you have killed",
     "agility": "Run a lap",
     "ritual": "Touch the four seals",
-    "raid": "Your Tombs of Amascut raid",
+    "raid": "Your raid: start, progress, leave",
     "invoke": "Set the raid level",
     "claim": "Open the sarcophagus",
     "dial": "Turn the three dials",

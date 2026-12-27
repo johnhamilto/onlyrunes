@@ -177,9 +177,14 @@
 "ancient_prison",
 "nex_lair",
 "ver_sinhaza",
+"tob_lobby",
 "tob_maiden",
+"tob_bloat",
+"tob_nylocas",
+"tob_sotetseg",
 "tob_xarpus",
 "tob_verzik",
+"tob_vault",
 "soul_altar",
 "jaltevas",
 "toa_lobby",
@@ -757,15 +762,27 @@
 "culinaromancer"
 ],
 [
-"varrock_square",
+"tob_maiden",
 "the maiden"
 ],
 [
-"varrock_square",
+"tob_bloat",
+"pestilent bloat"
+],
+[
+"tob_nylocas",
+"nylocas vasilias"
+],
+[
+"tob_sotetseg",
+"sotetseg"
+],
+[
+"tob_xarpus",
 "xarpus"
 ],
 [
-"varrock_square",
+"tob_verzik",
 "verzik vitur"
 ],
 [

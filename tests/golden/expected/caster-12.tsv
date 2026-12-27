@@ -1,160 +1,160 @@
-bank	7b39140aa433	38640de5e415	174ab3450937
-deposit all	b1a6466edd3c	ac585e489146	fea4b4da19f7
-shop	a37c843aecb9	ac585e489146	b3febbead248
-task new auto 2	32145fc132e4	f55e028dfb9d	4805fd59164a
-raid start auto 2	2eb0bae51d0d	ac585e489146	c1c6a0cc175f
-outfit magic all	3a8356030e6a	f55e028dfb9d	aa1fe44e2c70
-bank	0a9f3ecceae8	ac585e489146	bcadce882aa0
-smith	0dcbb0a069fc	f55e028dfb9d	71eeeb62c492
-pick	02fc216bcb20	f55e028dfb9d	e3e3ee759729
-spin	5a6b13137861	f55e028dfb9d	90fe5cb86011
-collect	e32463ca4a5c	f55e028dfb9d	f30fab1a0333
-bank	0a9f3ecceae8	ac585e489146	cb72f70f4c1b
-deposit all	0c994088f7c0	f55e028dfb9d	f7e5b9203318
-deposit all	0c994088f7c0	f55e028dfb9d	671d4a32828d
-deposit all	0c994088f7c0	f55e028dfb9d	4aeea44aaab3
-smith	0dcbb0a069fc	f55e028dfb9d	0aa7632ed114
-withdraw blessed axe	dec830440546	893453a9a86c	e1ca63a4b04a
-smith	0dcbb0a069fc	d232d3b01a31	d24f97701284
-deposit all	a9a0e6204815	ac585e489146	68232579fa6f
-deposit all	0c994088f7c0	f55e028dfb9d	ece76fc57bf7
-goto ge	d68623ac5bd1	62036265f0e6	bf1e6c1ab233
-ge	89b9a3839a7a	a1aeae7aba6e	61f545d8a822
-goto ge	f7aa4a912190	760f31df6539	230c92f0ad55
-cook raw monkfish all	2f986f5e73b2	760f31df6539	117e5994bf01
-bank	0a9f3ecceae8	a1aeae7aba6e	66508c441688
-grace top	bfa56850e096	760f31df6539	847cd716df9f
-attack	b4b742e7429a	760f31df6539	41795c5a8ef5
-ge	89b9a3839a7a	a1aeae7aba6e	b04b779aba5a
-contract new beginner	c932eee659e9	760f31df6539	6f564f200880
-ge	89b9a3839a7a	a1aeae7aba6e	b1f760a2b7bd
-deposit all	0c994088f7c0	760f31df6539	44f86b3de111
-deposit all	0c994088f7c0	760f31df6539	e15bf5f0d97b
-ge	89b9a3839a7a	a1aeae7aba6e	ad06574de061
-worship bones auto 2	18d6728e600a	760f31df6539	0be51806af61
-ge	89b9a3839a7a	a1aeae7aba6e	715569f503a5
-ge	89b9a3839a7a	a1aeae7aba6e	4d798b85bc14
-turn	016055342499	760f31df6539	ee70b108b203
-equip	80690d442ba4	760f31df6539	6cec8a42c2a7
-task new all	32145fc132e4	760f31df6539	85d8d0894e7f
-xyzzy	2bd21eb7a4ad	760f31df6539	81e9489ab56e
-feast	28002ea21ea0	760f31df6539	3fbe08ba777c
-ge	89b9a3839a7a	a1aeae7aba6e	ad48f822e7b9
-ge	89b9a3839a7a	a1aeae7aba6e	d4cd924f0221
-bank	0a9f3ecceae8	a1aeae7aba6e	88ca874f3997
-ge	89b9a3839a7a	a1aeae7aba6e	69794630fe23
-prayer mystic might	99c8e67c688f	a1aeae7aba6e	0688cb41f0a4
-deposit all	0c994088f7c0	760f31df6539	4f5ddac3b2a8
-bank	0a9f3ecceae8	a1aeae7aba6e	ac5e4d54984a
-deposit all	0c994088f7c0	760f31df6539	2eaacac8b228
-bank	0a9f3ecceae8	a1aeae7aba6e	41b69e2e88c2
-skills magic auto 2	6b6d49904439	760f31df6539	73c974bc479d
-bank	0a9f3ecceae8	a1aeae7aba6e	da253909682c
-attack	b4b742e7429a	760f31df6539	8182ff77ab69
-s	495de4519182	12fe00862d99	2da414753470
-bank	0a9f3ecceae8	12fe00862d99	1108ed810bd0
-bank	0a9f3ecceae8	12fe00862d99	1270f47dcea4
-deposit all	0c994088f7c0	8108ed8c0b6b	9683caf3a64a
-bank	0a9f3ecceae8	12fe00862d99	7724b8493f80
-cut sapphire 3	44c01d9e20f7	8108ed8c0b6b	f32d1318b990
-bank	0a9f3ecceae8	12fe00862d99	e7ac883a2847
-look	495de4519182	12fe00862d99	f1bd5e8be8be
-deposit all	0c994088f7c0	8108ed8c0b6b	57ede47f6a7d
-goto shop	2bb888082030	c8fff9280623	feefa1938a8c
-farm	da653f20ea07	c8fff9280623	53341a15c77a
-steal tea stall	be5740aff022	26df9a69a604	0fdd9e44e4d2
-pickpocket man	51cdea2a1fad	10229e2f0f9c	a7e5d71672eb
-i coins	39835c75f3f2	10229e2f0f9c	71e555bbbdec
-talk	82841f6b964f	10229e2f0f9c	da5a8788ece0
-farm	da653f20ea07	10229e2f0f9c	522e7ee852ed
-steal tea stall	b1e272d60b0c	73f7dedffdd6	9d45acb1b976
-steal tea stall	10dfeb613263	13f67430ebe1	76ce2e40526b
-steal tea stall	3f4672de442a	b3a46249d0e1	df3e1201eb03
-contract new	7c062c14341c	4e37c5d9a24a	96261939ca99
-steal tea stall	28f6c3a94db8	8890e3d7c540	269e72ee47f9
-s	a24071172ec7	e0fb372d09d0	7f45f5d7b5b6
-servant	19528712d5c8	b789a2f2f54a	1f7536685e15
-me	b3f4019bc015	e0fb372d09d0	77313f9c206d
-store	3edc159fe837	b789a2f2f54a	be20234c230a
-skillcape	7ca575339f60	b789a2f2f54a	7afd4a5cb4a0
-rest	830cdc47739a	e0fb372d09d0	d0c790fe9ed4
-train strength auto 2	6b47e791572d	b789a2f2f54a	674333c61140
-worn	e08f086d31c6	e0fb372d09d0	3d7f46ac00d5
-hint	72ac82c2c5e9	e0fb372d09d0	9a2af0259456
-feast	28002ea21ea0	b789a2f2f54a	7b147c16374b
-inventory cup of tea all	7c2f5a3272d3	b789a2f2f54a	c6ad8283ef40
-smith mithril scimitar all	32675a2c610c	b789a2f2f54a	4e6691be48f5
-course	adb39ff6ac2f	b789a2f2f54a	f7b2955224d4
-course	adb39ff6ac2f	b789a2f2f54a	1868c4a8b194
-unrack	b02dbae4d2cd	b789a2f2f54a	47029da1b5d0
-hint	72ac82c2c5e9	e0fb372d09d0	0508fb675423
-achievements	8cb62e0a3214	e0fb372d09d0	014e90d8de76
-portal kalphite queen all	fb58fac74b74	b789a2f2f54a	737145c0c2cc
-bury bones	42beeccd1397	b789a2f2f54a	6f445d11cb6e
-drink	b8a5bf7661b6	b789a2f2f54a	35d047a1b507
-cook raw herring 3	2f986f5e73b2	b789a2f2f54a	4a255b56010e
-exchange	7d40cc7746ca	b789a2f2f54a	efa1da74375b
-	fd0220d4745c	e0fb372d09d0	390f61875018
-goto body altar 3	f5a4906017ac	b789a2f2f54a	5457dbcb1aea
-alch cup of tea	ffaec466facb	b789a2f2f54a	156674ff5153
-stop	a55a01671a7f	e0fb372d09d0	67ae3c5072dd
-contracts new beginner	d5047b277e61	e0fb372d09d0	03bbd14db247
-loadout melee auto 2	3a8356030e6a	b789a2f2f54a	5a9c6617e9b4
-inspect agility cape all	8b76cf166f11	b789a2f2f54a	8781fcc77af2
-unequip gloves	4ffc91fd1c46	e394100a7c1d	be5d832eeb1c
-duel	6bb6caf1590e	5f25735d017c	f3a994f09ec2
-hint	72ac82c2c5e9	e394100a7c1d	4c9e1caa81dd
-settrap barb-tailed kebbit	af1a21aa772b	5f25735d017c	5054ba34f4fb
-equipment	775a4f0f5f5b	e394100a7c1d	312f5feaf8a4
-smith iron kiteshield	32675a2c610c	5f25735d017c	99f0538c8f87
-chop	82d46cc02e70	5f25735d017c	b6b3c8881205
-remove weapon auto 2	7894580c939c	5f25735d017c	532ce6d8065a
-kills	9ee7f1e89dec	e394100a7c1d	3ffc29a5bc4a
-killlog	9ee7f1e89dec	e394100a7c1d	519de9b69b69
-pick	02fc216bcb20	5f25735d017c	594bb1931bfd
-auto potions off auto 2	bcecf5e76272	5f25735d017c	d3d6b698e16b
-traps	ae95e7c2a170	e394100a7c1d	e2d956e3ab44
-s	9126ad67104f	54a81076afcd	de140af20e33
-exits	9126ad67104f	54a81076afcd	ff331ee45ace
-fight goblin auto 5	246cfb625225	54a81076afcd	c3392e354f4e
-examine goblin	fbbb91267e38	54a81076afcd	f991d84ad186
-spin	5a6b13137861	272595cd14e3	1508e102fbcb
-gardener	da28d8ab7059	54a81076afcd	7c16bf82043b
-store	3edc159fe837	272595cd14e3	c39a5a4dfe51
-chop oak	a573ea5736ac	272595cd14e3	1b728835dd7c
-examine goblin	fbbb91267e38	54a81076afcd	b82604cfd902
-xyzzy	2bd21eb7a4ad	272595cd14e3	419ac86f1882
-chop tree	a573ea5736ac	272595cd14e3	4d0cabdebe06
-chop tree all	a573ea5736ac	272595cd14e3	a90235248da5
-chop oak all	a573ea5736ac	272595cd14e3	d5feaddd9675
-chop oak	a573ea5736ac	272595cd14e3	de9eead207d9
-steal	207eec7872f0	272595cd14e3	76883a18ff17
-examine goblin	fbbb91267e38	54a81076afcd	f939705ddb15
-examine goblin	fbbb91267e38	54a81076afcd	0fbc44448c30
-goto range	e312ec3a4f59	52eb05afc442	b5674614334b
-cook	2c4c1bdb9a6a	0849b4977d14	1e2091a62ace
-rule	6ea1adfd925b	26c953afc9c9	03c8d655b624
-bank	0a9f3ecceae8	26c953afc9c9	e6c66df7a701
-talk Gypsy Aris	4e5d06029ce0	26c953afc9c9	38a715077921
-talk Gypsy Aris	4e5d06029ce0	26c953afc9c9	ac9cfbddd52d
-sell leather gloves all	3edc159fe837	0849b4977d14	4ee145c207e5
-cook	2c4c1bdb9a6a	0849b4977d14	64fe61d94f6c
-talk Gypsy Aris	4e5d06029ce0	26c953afc9c9	fd0f13fc172d
-profile	c08c75a19b97	26c953afc9c9	99fffac3f3f5
-deposit all	b1bc68e0ddb8	7ffe1c8908e2	1c0eb82ad57d
-deposit all	0c994088f7c0	dab60bd1e3da	76e5dfd29089
-stop	a55a01671a7f	7ffe1c8908e2	5f6fbff4a698
-rest	2d1ec2844016	7ffe1c8908e2	5f6fbff4a698
-rest	2d1ec2844016	7ffe1c8908e2	5f6fbff4a698
-bestiary	9ee7f1e89dec	7ffe1c8908e2	5001fdd290aa
-cook	2c4c1bdb9a6a	dab60bd1e3da	97ff9f9b8afe
-fight	b4b742e7429a	dab60bd1e3da	cb1f2354efd8
-goto shop	eb3c86e39120	8b470212e36a	a5fd98b6bec6
-shop	884a2f24be8f	8b470212e36a	94135c52843d
-press	016055342499	0da783c09e90	4f430bf77b1b
-shop	884a2f24be8f	8b470212e36a	c28e38ae1c65
-shop	884a2f24be8f	8b470212e36a	da2535175e21
-inv	f226437a3ad6	8b470212e36a	f8ed9567293c
-shop	884a2f24be8f	8b470212e36a	9ceb1ad7efb6
-shop	884a2f24be8f	8b470212e36a	410c07b35990
-shop	884a2f24be8f	8b470212e36a	169f65daa420
+bank	7b39140aa433	38640de5e415	eccd5128f42f
+deposit all	b1a6466edd3c	ac585e489146	2b3f3966c895
+shop	a37c843aecb9	ac585e489146	e34014f0aaa9
+task new auto 2	32145fc132e4	f55e028dfb9d	f2936327d2d5
+raid start auto 2	5c93fc34f7a3	f55e028dfb9d	d5e8f4640a41
+outfit magic all	3a8356030e6a	f55e028dfb9d	ea2e4cecec64
+bank	0a9f3ecceae8	ac585e489146	0493463c972e
+smith	0dcbb0a069fc	f55e028dfb9d	9c19ad7f0b1b
+pick	02fc216bcb20	f55e028dfb9d	c00c050b9ef7
+spin	5a6b13137861	f55e028dfb9d	9a0e4867b4bf
+collect	e32463ca4a5c	f55e028dfb9d	e29abce763f0
+bank	0a9f3ecceae8	ac585e489146	d5da1a6a2ca5
+deposit all	0c994088f7c0	f55e028dfb9d	925892ce6a10
+deposit all	0c994088f7c0	f55e028dfb9d	94aa829fc93c
+deposit all	0c994088f7c0	f55e028dfb9d	463cfd5f9f9f
+smith	0dcbb0a069fc	f55e028dfb9d	3e54025231ae
+withdraw blessed axe	dec830440546	893453a9a86c	5b3dc2a7a55f
+smith	0dcbb0a069fc	d232d3b01a31	3435bbe4d072
+deposit all	a9a0e6204815	ac585e489146	6130bd3b9626
+deposit all	0c994088f7c0	f55e028dfb9d	f15806c18bea
+goto ge	d68623ac5bd1	62036265f0e6	741b82220677
+ge	89b9a3839a7a	a1aeae7aba6e	59f5f693fbba
+goto ge	f7aa4a912190	760f31df6539	3106600c063d
+cook raw monkfish all	2f986f5e73b2	760f31df6539	07823dd2d77b
+bank	0a9f3ecceae8	a1aeae7aba6e	15031adf5664
+grace top	bfa56850e096	760f31df6539	794db2968824
+attack	b4b742e7429a	760f31df6539	763c8898e062
+ge	89b9a3839a7a	a1aeae7aba6e	17f020adbaec
+contract new beginner	c932eee659e9	760f31df6539	7b85a179f654
+ge	89b9a3839a7a	a1aeae7aba6e	393a186eefb2
+deposit all	0c994088f7c0	760f31df6539	0fc1b46aa83e
+deposit all	0c994088f7c0	760f31df6539	ccdfc0f675e5
+ge	89b9a3839a7a	a1aeae7aba6e	51eb46784846
+worship bones auto 2	18d6728e600a	760f31df6539	87589364c7b3
+ge	89b9a3839a7a	a1aeae7aba6e	04edcdcfcb3b
+ge	89b9a3839a7a	a1aeae7aba6e	4c38ebcbb2f2
+turn	016055342499	760f31df6539	066b023784cd
+equip	80690d442ba4	760f31df6539	7f99ae40f9d7
+task new all	32145fc132e4	760f31df6539	e7e78deb0fe4
+xyzzy	2bd21eb7a4ad	760f31df6539	c7704104ca4a
+feast	28002ea21ea0	760f31df6539	c82114244018
+ge	89b9a3839a7a	a1aeae7aba6e	3b4856427d81
+ge	89b9a3839a7a	a1aeae7aba6e	3792db1cd68e
+bank	0a9f3ecceae8	a1aeae7aba6e	968a55d3148a
+ge	89b9a3839a7a	a1aeae7aba6e	1518cb945da4
+prayer mystic might	99c8e67c688f	a1aeae7aba6e	771010ce25fc
+deposit all	0c994088f7c0	760f31df6539	22d917733796
+bank	0a9f3ecceae8	a1aeae7aba6e	14871b3c0f21
+deposit all	0c994088f7c0	760f31df6539	b9e97b4d2ae4
+bank	0a9f3ecceae8	a1aeae7aba6e	ec7772714872
+skills magic auto 2	6b6d49904439	760f31df6539	0761e2c577b0
+bank	0a9f3ecceae8	a1aeae7aba6e	4faf11f14805
+attack	b4b742e7429a	760f31df6539	ad6d7efdcbec
+s	495de4519182	12fe00862d99	fa20605f3f93
+bank	0a9f3ecceae8	12fe00862d99	9ed8fcd8eaad
+bank	0a9f3ecceae8	12fe00862d99	1674b24ed432
+deposit all	0c994088f7c0	8108ed8c0b6b	9e8a4e2fb385
+bank	0a9f3ecceae8	12fe00862d99	94ea6e9ec068
+cut sapphire 3	44c01d9e20f7	8108ed8c0b6b	97d5ec337e94
+bank	0a9f3ecceae8	12fe00862d99	2688d52c9c11
+look	495de4519182	12fe00862d99	876b08e957fe
+deposit all	0c994088f7c0	8108ed8c0b6b	f2b5a6bd165d
+goto shop	2bb888082030	c8fff9280623	1a57b079b995
+farm	da653f20ea07	c8fff9280623	1c40c4b87376
+steal tea stall	be5740aff022	26df9a69a604	88c43c66d485
+pickpocket man	51cdea2a1fad	10229e2f0f9c	e70e903bc243
+i coins	39835c75f3f2	10229e2f0f9c	1c4e9ac8cfa1
+talk	82841f6b964f	10229e2f0f9c	97d633a00b38
+farm	da653f20ea07	10229e2f0f9c	c4e8dde2b5d8
+steal tea stall	b1e272d60b0c	73f7dedffdd6	567af3b99919
+steal tea stall	10dfeb613263	13f67430ebe1	fd539b4f66dc
+steal tea stall	3f4672de442a	b3a46249d0e1	b7f4e31737b4
+contract new	7c062c14341c	4e37c5d9a24a	2c709d0e09e1
+steal tea stall	28f6c3a94db8	8890e3d7c540	c20764ad33b0
+s	a24071172ec7	e0fb372d09d0	a4cb49fe472f
+servant	19528712d5c8	b789a2f2f54a	4303e5381a30
+me	2c1456f27ef8	e0fb372d09d0	44bdc2494080
+store	3edc159fe837	b789a2f2f54a	41564cd8af37
+skillcape	7ca575339f60	b789a2f2f54a	4ae3843c5f8d
+rest	830cdc47739a	e0fb372d09d0	6e4a216825a9
+train strength auto 2	6b47e791572d	b789a2f2f54a	84d5d4168336
+worn	e08f086d31c6	e0fb372d09d0	3ec8f9af6b52
+hint	72ac82c2c5e9	e0fb372d09d0	c30fd94deed1
+feast	28002ea21ea0	b789a2f2f54a	85f60505cb16
+inventory cup of tea all	7c2f5a3272d3	b789a2f2f54a	ec1764d03332
+smith mithril scimitar all	32675a2c610c	b789a2f2f54a	7c37402735fa
+course	adb39ff6ac2f	b789a2f2f54a	3c9a56ac9deb
+course	adb39ff6ac2f	b789a2f2f54a	799db775e04a
+unrack	b02dbae4d2cd	b789a2f2f54a	be7437d7cdfb
+hint	72ac82c2c5e9	e0fb372d09d0	05208548b427
+achievements	8cb62e0a3214	e0fb372d09d0	22129a56a5e9
+portal kalphite queen all	fb58fac74b74	b789a2f2f54a	7424d3cb560c
+bury bones	42beeccd1397	b789a2f2f54a	9b6c72e0c7b8
+drink	b8a5bf7661b6	b789a2f2f54a	bd69cae9d845
+cook raw herring 3	2f986f5e73b2	b789a2f2f54a	c666eafb5d12
+exchange	7d40cc7746ca	b789a2f2f54a	8d27a358228a
+	fd0220d4745c	e0fb372d09d0	bf683afd8055
+goto body altar 3	f5a4906017ac	b789a2f2f54a	dd0c15f9fa8d
+alch cup of tea	ffaec466facb	b789a2f2f54a	e716fc17ae31
+stop	a55a01671a7f	e0fb372d09d0	231d73ef2f6d
+contracts new beginner	d5047b277e61	e0fb372d09d0	4ae5322b175a
+loadout melee auto 2	3a8356030e6a	b789a2f2f54a	0e803b03fc21
+inspect agility cape all	8b76cf166f11	b789a2f2f54a	cbb1f60d28d8
+unequip gloves	4ffc91fd1c46	e394100a7c1d	74d492644087
+duel	6bb6caf1590e	5f25735d017c	43b2261ffde1
+hint	72ac82c2c5e9	e394100a7c1d	5989684f999f
+settrap barb-tailed kebbit	af1a21aa772b	5f25735d017c	e91564718e8b
+equipment	775a4f0f5f5b	e394100a7c1d	abff19eaaf4b
+smith iron kiteshield	32675a2c610c	5f25735d017c	e91114124574
+chop	82d46cc02e70	5f25735d017c	07379587c378
+remove weapon auto 2	7894580c939c	5f25735d017c	2b32e6840296
+kills	9ee7f1e89dec	e394100a7c1d	da783d9b1cbc
+killlog	9ee7f1e89dec	e394100a7c1d	8325cf60a025
+pick	02fc216bcb20	5f25735d017c	cf1164ca526d
+auto potions off auto 2	bcecf5e76272	5f25735d017c	8a3fbd37ab36
+traps	ae95e7c2a170	e394100a7c1d	ca86821c0614
+s	9126ad67104f	54a81076afcd	807b0f5689e7
+exits	9126ad67104f	54a81076afcd	3825e1e45bdf
+fight goblin auto 5	246cfb625225	54a81076afcd	0b61f307c89f
+examine goblin	fbbb91267e38	54a81076afcd	66290e6f80a7
+spin	5a6b13137861	272595cd14e3	9042a614f36b
+gardener	da28d8ab7059	54a81076afcd	93281fd08dde
+store	3edc159fe837	272595cd14e3	8f7026395ae0
+chop oak	a573ea5736ac	272595cd14e3	32fe12bda67d
+examine goblin	fbbb91267e38	54a81076afcd	b6c9a898e71c
+xyzzy	2bd21eb7a4ad	272595cd14e3	6becbb580c9a
+chop tree	a573ea5736ac	272595cd14e3	6a46d883bb43
+chop tree all	a573ea5736ac	272595cd14e3	b508a174d6b8
+chop oak all	a573ea5736ac	272595cd14e3	1a2c859d6220
+chop oak	a573ea5736ac	272595cd14e3	0668e3de5f47
+steal	207eec7872f0	272595cd14e3	f99650ad8bb6
+examine goblin	fbbb91267e38	54a81076afcd	cb5a40402c17
+examine goblin	fbbb91267e38	54a81076afcd	ca5fab4ce282
+goto range	e312ec3a4f59	52eb05afc442	053e33d96b5f
+cook	2c4c1bdb9a6a	0849b4977d14	9d7ea054aeac
+rule	6ea1adfd925b	26c953afc9c9	57fd8a012b36
+bank	0a9f3ecceae8	26c953afc9c9	d1e82c0fce4e
+talk Gypsy Aris	4e5d06029ce0	26c953afc9c9	c59a6434fef4
+talk Gypsy Aris	4e5d06029ce0	26c953afc9c9	fd1054e39ca4
+sell leather gloves all	3edc159fe837	0849b4977d14	55934406b830
+cook	2c4c1bdb9a6a	0849b4977d14	d22c82e0aeba
+talk Gypsy Aris	4e5d06029ce0	26c953afc9c9	e04aad38331f
+profile	964490b5a932	26c953afc9c9	35f3af368943
+deposit all	b1bc68e0ddb8	7ffe1c8908e2	6a4420df6e0a
+deposit all	0c994088f7c0	dab60bd1e3da	0b1ca88ff4ae
+stop	a55a01671a7f	7ffe1c8908e2	a7c9f769923b
+rest	2d1ec2844016	7ffe1c8908e2	a7c9f769923b
+rest	2d1ec2844016	7ffe1c8908e2	a7c9f769923b
+bestiary	9ee7f1e89dec	7ffe1c8908e2	0829b332e3f9
+cook	2c4c1bdb9a6a	dab60bd1e3da	dfad601b87b1
+fight	b4b742e7429a	dab60bd1e3da	4efa2c94d26e
+goto shop	eb3c86e39120	8b470212e36a	142b0125c0f4
+shop	884a2f24be8f	8b470212e36a	d3e934384042
+press	016055342499	0da783c09e90	2c6f4d7975b7
+shop	884a2f24be8f	8b470212e36a	f16aa4a1c58b
+shop	884a2f24be8f	8b470212e36a	c0285633722e
+inv	f226437a3ad6	8b470212e36a	116baee46934
+shop	884a2f24be8f	8b470212e36a	aad42831344d
+shop	884a2f24be8f	8b470212e36a	3219c5319d68
+shop	884a2f24be8f	8b470212e36a	9bdf6e8c6dda

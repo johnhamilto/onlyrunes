@@ -39,7 +39,6 @@ _LOG_GROUPS = {
     "rune dragon": "metal dragons",
     "adamant dragon": "metal dragons",
     "kolodion": "mage arena",
-    "verzik vitur": "theatre of blood",
 }
 # Share of the log needed for each rank, best first (Old School's rank names).
 LOG_RANKS = (
@@ -78,13 +77,7 @@ def log_pages() -> dict[str, LogPage]:
             else:
                 keep = 0 < c <= 0.05 and (item == "giant key" or ITEMS[item]["value"] >= 2000)
             if keep:
-                put(
-                    _LOG_GROUPS.get(m, m),
-                    "raids" if m == "verzik vitur" else "bosses" if d.get("boss") else "monsters",
-                    m,
-                    item,
-                    c,
-                )
+                put(_LOG_GROUPS.get(m, m), "bosses" if d.get("boss") else "monsters", m, item, c)
     for item in BARROWS_GEAR:
         put("barrows", "minigames", "barrows", item, 0.30 / len(BARROWS_GEAR))
     put("fight caves", "minigames", "tztok-jad", "fire cape", 1)

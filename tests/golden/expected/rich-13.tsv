@@ -1,160 +1,160 @@
-portal cerberus	d6ec30327d6a	2b6791a8c3ab	49503678b1d4
-settrap barb-tailed kebbit	af1a21aa772b	58cd9862b3b8	1da7da7af973
-patches potato	e15bd132d3b6	58cd9862b3b8	01e7822667ab
-spec	ea77a34fa2a9	58cd9862b3b8	3bb2f1a0fd4e
-fight cerberus	c4ea138f5007	dc87996f0921	893e4b6c7223
-spells chaos auto 2	b72c19e56969	dc87996f0921	c62af009e0e6
-pray	d1943b435e4d	dc87996f0921	03bde720c0e6
-drink antifire	827711410fbe	1fe5f159758c	a75cec39850f
-flee	6cf0d6896644	8bdfd7fba243	d5654d4092e1
-tutorial	50989384adb0	8bdfd7fba243	898ed0022121
-examine cerberus	4aba78d8cb55	8bdfd7fba243	277f70b8777c
-goto Cerberus' Lair	50989384adb0	8bdfd7fba243	16ec53ea47f6
-drink antifire	34f9af2d4001	06fac8c17d90	da12759c1331
-attack	39ce3b0b571f	84561e07cbb8	d81100fd14c9
-spec	45658b85560b	f1efc597285e	31f163c9fecb
-enchant ruby ring	50989384adb0	f1efc597285e	10d10c6c6f9b
-contracts fix	50989384adb0	f1efc597285e	ef0d0265e419
-examine cerberus	4aba78d8cb55	f1efc597285e	62c582d41ea9
-eat honey locust	c49ebf2f2de3	ce37056c87b0	4e9898e69bd1
-worship big bones auto 2	50989384adb0	ce37056c87b0	23871b35a9d7
-eat honey locust	687e9a3fb0ce	fb249472e1db	b7db6d22530b
-pray	d1943b435e4d	fb249472e1db	3d348d95e049
-goals	72ac82c2c5e9	fb249472e1db	7416ed2341eb
-attack	41a817d781fd	279a43a34e5a	59449596814e
-examine cerberus	4aba78d8cb55	279a43a34e5a	b8cf620c3dba
-plunder	50989384adb0	279a43a34e5a	b55a7e953c0a
-eat honey locust	687e9a3fb0ce	13a156a8b221	0b10debd1287
-goto ge	50989384adb0	13a156a8b221	d2ea003febf3
-enchant diamond amulet	50989384adb0	13a156a8b221	32d4f66ceea4
-eat honey locust	4451e97af094	d56e9a0fa6a5	b263ec08dad9
-attack	c237ba3b47aa	13a156a8b221	67aa0ff48cae
-pray	d1943b435e4d	13a156a8b221	6ce988e2062b
-pickpocket	50989384adb0	13a156a8b221	c7a020cf7167
-cast low alchemy callisto cub	50989384adb0	13a156a8b221	8419221d28ad
-goto Cerberus' Lair	50989384adb0	13a156a8b221	9f680ddceceb
-flee	3901515c4cea	e662569893b8	6b22f3f95dfa
-fight cerberus	c4ea138f5007	bf628d21497e	934138640b88
-pray	d1943b435e4d	bf628d21497e	1f4023232424
-drink magic potion	18935a938673	93045a83943a	7e1d7a509149
-drop bucket of milk	50989384adb0	93045a83943a	d3b549d0ae92
-drink magic potion	d7693c3584f1	36ac17d2ec96	8bdf3dcbd1ec
-goto range	50989384adb0	36ac17d2ec96	e1677a9ef1cf
-log kraken auto 2	50989384adb0	36ac17d2ec96	58259ed5bf6a
-pray	d1943b435e4d	36ac17d2ec96	df4508894e04
-drink magic potion	0367fea072d0	b0d1bb0e392f	8c77c41aa20a
-pray	d1943b435e4d	b0d1bb0e392f	cb98c95b15a9
-discard berserker helm auto 2	50989384adb0	b0d1bb0e392f	8ad0cd91164e
-pray	d1943b435e4d	b0d1bb0e392f	59d3f34afc63
-automap off 3	50989384adb0	b0d1bb0e392f	a2b9d5896e1d
-spec	6d279a8d6ef3	526006e05a92	6b5a9a85fdf6
-drop burnt swordfish auto 2	50989384adb0	526006e05a92	1444a3364eca
-flee	3559b1a6e7ea	89404e92efc5	9a6c37e9ab1f
-attack	e9348d9b8476	6094faeff9a4	1deac7b3bad6
-e	50989384adb0	8e69103a3f03	dab6eb381e6f
-flee	b8d8738c3ac7	c9fcc354ee05	9c60ee93f0ae
-spec	6b8d6f9728ea	c9fcc354ee05	fd494a539f90
-goto furnace	50989384adb0	c9fcc354ee05	c08d98d5bf4e
-attack	5dcfd54bab3d	b7a3dd907e29	a6958da2252c
-eat honey locust	f0bb2f718c9d	a484f68258b6	9a2c5e7d8054
-pray	d1943b435e4d	a484f68258b6	a8d5c7b221e5
-attack	29f25880a956	2e6f464b8fcc	4463f594c1d9
-u	50989384adb0	93bea9bafebe	c76ff34b56f4
-flee	3901515c4cea	99d04d960476	0097ac89da0e
-grace legs 3	bfa56850e096	0b69497a3792	d6268c488d7f
-saw	63e62408be5b	aad713704e46	8c1cc3b077f5
-drink prayer potion	71e71e2175f3	0b49a509bb22	0be1bbb6fdf4
-fight cerberus auto 5	e295eea8ab16	6547b08d5fbf	dd92084598a2
-spin	9caf8f21e364	405c1ebb45f9	957b362c6668
-bank	2dab93e42923	50715229e783	c0b51a9cea1b
-deposit all	28ecd2b0357c	4a20fc74caa3	b44996315a18
-rest	cd05b924cf85	a120cbd287c2	90d4bc1db8ca
-deposit all	0c994088f7c0	4a715b1ac871	4d02a3d8eb9c
-talk the Cook	172543825c1d	a120cbd287c2	a660ad895184
-fish	b9451b984572	4a715b1ac871	aad145f4a874
-talk the Cook	172543825c1d	a120cbd287c2	fa92e8aba0fa
-rest	2d1ec2844016	a120cbd287c2	fa92e8aba0fa
-bank	06869346127b	a120cbd287c2	00f3223c5491
-fight	b4b742e7429a	4a715b1ac871	06d65430ba2a
-eat	e1b00a0da3e0	4a715b1ac871	d6a6c6f6d10e
-stop	a55a01671a7f	a120cbd287c2	fa09f75e219b
-map	a2ec4328fc6b	a120cbd287c2	918d6e050ebf
-rule	6ea1adfd925b	a120cbd287c2	09790e94ea31
-rest	2d1ec2844016	a120cbd287c2	09790e94ea31
-talk the Cook	172543825c1d	a120cbd287c2	1ca5a9c02c95
-	b836b706c415	a120cbd287c2	9f887d09a734
-alch	7af8e055987d	4a715b1ac871	617125076667
-talk the Cook	172543825c1d	a120cbd287c2	21b6e59fc797
-plant cabbage seed	66f22a915bc2	4a715b1ac871	281e1cc0b20d
-rest	2d1ec2844016	a120cbd287c2	281e1cc0b20d
-spin	9caf8f21e364	4a715b1ac871	e6655198c83f
-cook	2c4c1bdb9a6a	4a715b1ac871	1bde07de83c1
-dig	174f24e8a9e4	4a715b1ac871	2bf757a1a816
-fill	016055342499	4a715b1ac871	3a2058554419
-w	027a6cfb9edc	91a789c7097f	14420c610be4
-fight cow	82350a7284b4	af238baa38bb	ab909f363da3
-pray	a9f024dbf858	af238baa38bb	ab2037890bed
-attack	aa6edc513476	6072f4fa6959	e6d503a7c385
-examine cow	db160a727508	6072f4fa6959	3624699fd7f4
-shear	3c8791c22532	4eb861e5ff71	15ce6b891a92
-fight cow auto 5	bdb1077216e7	6b2fe711ff3c	71ea6ce86f8a
-examine cow	285d63be11d9	d559ab6fadbb	4dfa77e5df36
-stats slayer	991911854fcf	002b4be94510	aa4d0c04e9a8
-examine cow	285d63be11d9	355a1fe394fc	b399c879e5e7
-use raw beef all	252e2a898ffd	3ec483003e95	86da6b612b11
-autoeat off all	3a1948a5129a	138a9cbb7649	afa62dd42977
-fight cow auto 5	bdb1077216e7	88200bd03788	c4fcf02be5b2
-fight cow auto 5	bdb1077216e7	fc3b4af9c017	1305838f2ac3
-upgrade trophy hall all	29ff9fc00bd8	106ac79742a8	fe7e2c64d26a
-attack cow auto 2	ab75def760fd	a5804fa22673	9061a8e5280f
-examine cow	874c9c4a1922	57aed6b84e40	1a96992437b1
-fight cow auto 5	bdb1077216e7	8eaa4477bc51	245e919c7acb
-empty	016055342499	fe7865f843b3	3350b70552c8
-stop	a55a01671a7f	8ab3c7203e74	8ede73c976e1
-examine cow	78e3617cf44d	2bb12d79db5a	fb9f12671501
-look	027a6cfb9edc	8fbf7ce078a7	798c554adc55
-examine cow	78e3617cf44d	a1bcb1d923f8	b448cd42a76e
-press	016055342499	5c393752e15a	627b11e51c47
-fight cow auto 5	bdb1077216e7	e3e350b93d98	a0f3677f2aa5
-fight cow auto 5	bdb1077216e7	f9ee1ffa5e95	009b5c8e6fc1
-shear	3c8791c22532	4c8c60a39f10	71a565a2ea13
-shop	3edc159fe837	18a30312304f	0efe1d8a5b3c
-withdraw armadyl hilt auto 2	808c0c3fe76c	11ce6e26a747	611f66a8f3e9
-contracts new expert all	c932eee659e9	9e226c4579a9	111a0da26702
-shear	3c8791c22532	d06db56ebb37	83355ec539fe
-contracts new adept 3	c932eee659e9	d06db56ebb37	bc37ece309ef
-fight cow	0e5baf5de7a5	68afa7c5f1f6	f3cd982b8317
-pickpocket	50989384adb0	68afa7c5f1f6	7ae648ba5355
-spec	13347ba6eee6	62e1f1ccb4be	9e362b9fd577
-i cowhide auto 2	af7177814119	0453f6123f61	45e8274ffa2f
-examine cow	848061e36f6a	12f369b77f6e	9b6f7c996b9b
-fight cow auto 5	bdb1077216e7	45df8f22c42e	1c876d095aa2
-shear	3c8791c22532	5312914b3e64	95eb837cb737
-fight cow auto all	d5ce6e1f6ab0	38e1d79dd750	8d77da01937c
-shear	d3cf4406ac09	3b332fb5a7d7	03699b02c018
-nests	def2a1b53f9b	d043dc5b6379	173d6089dc2d
-shear	3c8791c22532	63a61e5a3329	3d911f383e1d
-character	25869a5428a2	3cdc11e0384a	a1d1dc8028c0
-fight cow	0e5baf5de7a5	75c0473c3083	08e455c929a4
-loadout melee all	3a8356030e6a	75c0473c3083	e7800d0953e9
-flee	3901515c4cea	bb68abd2476b	786a8193c659
-fight cow auto all	d5ce6e1f6ab0	3e32403213f2	05d06e131520
-fight cow auto all	80a8cf53961e	a8bf7fb26ee5	3913b2a34652
-examine cow	284f9f27bb37	f134c6b712a2	8045a433cc3c
-gardeners	da28d8ab7059	42fb61f289ba	16394a9c1e8c
-fight cow auto all	d5ce6e1f6ab0	042f362dc78a	8921cf1f9bda
-shear	d3cf4406ac09	8834c3409aed	287fc1e24faf
-fight cow auto all	d5ce6e1f6ab0	eb9977464489	770ba68591a8
-fight cow	475774b45425	b2a1646afb1d	f441424c2b66
-goto range	50989384adb0	b2a1646afb1d	e96098cb4ef6
-w	50989384adb0	05390a52bba3	98b8656f4ac1
-pray	a9f024dbf858	b2a1646afb1d	4ce2b9ca00d5
-bury superior dragon bones	50989384adb0	b2a1646afb1d	e801b0d1a3fa
-pray	a9f024dbf858	b2a1646afb1d	4ed302412820
-attack	d418cb4af7e4	2498d5a88e81	e338bfe86210
-shear	3c8791c22532	be841b0b8e81	6ba1e9b7283c
-fight cow auto all	d5ce6e1f6ab0	5e6c22da5be0	5a6b3fa125d3
-fight cow auto all	80a8cf53961e	8c21c9262ce7	edfe49e48e23
-examine cow	992b22885b89	bc309afffa18	78cc86800e82
-examine adamant scimitar auto 2	8b76cf166f11	eae87dd0698b	e7a5bb73b597
-fight cow auto 5	bdb1077216e7	ec0ef82ffe2f	b068264e7494
+portal cerberus	d6ec30327d6a	2b6791a8c3ab	9d18b0a5d27c
+settrap barb-tailed kebbit	af1a21aa772b	58cd9862b3b8	8e3c7deab7e8
+patches potato	e15bd132d3b6	58cd9862b3b8	d26189be829f
+spec	ea77a34fa2a9	58cd9862b3b8	4fef0fe33315
+fight cerberus	c4ea138f5007	dc87996f0921	1c3b852b3137
+spells chaos auto 2	b72c19e56969	dc87996f0921	26e0e3104af2
+pray	d1943b435e4d	dc87996f0921	f8dc2c08dce8
+drink antifire	827711410fbe	1fe5f159758c	e67859251a34
+flee	6cf0d6896644	8bdfd7fba243	5fd8454a7da9
+tutorial	50989384adb0	8bdfd7fba243	3c4585976ca0
+examine cerberus	4aba78d8cb55	8bdfd7fba243	27f059a599d8
+goto Cerberus' Lair	50989384adb0	8bdfd7fba243	0665a8adb939
+drink antifire	34f9af2d4001	06fac8c17d90	f553f20f1de6
+attack	39ce3b0b571f	84561e07cbb8	fed94e4091b2
+spec	45658b85560b	f1efc597285e	1382886ad33c
+enchant ruby ring	50989384adb0	f1efc597285e	56ef352cc928
+contracts fix	50989384adb0	f1efc597285e	92c7f3004d79
+examine cerberus	4aba78d8cb55	f1efc597285e	afebc68874db
+eat honey locust	c49ebf2f2de3	ce37056c87b0	c3882dca68ed
+worship big bones auto 2	50989384adb0	ce37056c87b0	53302108eef9
+eat honey locust	687e9a3fb0ce	fb249472e1db	d24bfd57b09e
+pray	d1943b435e4d	fb249472e1db	0761e071dc57
+goals	72ac82c2c5e9	fb249472e1db	433fd515c1d3
+attack	41a817d781fd	279a43a34e5a	2af3aaf2608b
+examine cerberus	4aba78d8cb55	279a43a34e5a	83113421cb7e
+plunder	50989384adb0	279a43a34e5a	a90f7ab4603d
+eat honey locust	687e9a3fb0ce	13a156a8b221	b9a83a4a5dcc
+goto ge	50989384adb0	13a156a8b221	a026393b9bc0
+enchant diamond amulet	50989384adb0	13a156a8b221	6b37607db762
+eat honey locust	4451e97af094	d56e9a0fa6a5	224218ced9b9
+attack	c237ba3b47aa	13a156a8b221	3e0b954d3a2a
+pray	d1943b435e4d	13a156a8b221	c74c728608f7
+pickpocket	50989384adb0	13a156a8b221	6ec9275df98d
+cast low alchemy callisto cub	50989384adb0	13a156a8b221	015b1cea7ac2
+goto Cerberus' Lair	50989384adb0	13a156a8b221	74bf7a19361e
+flee	3901515c4cea	e662569893b8	e08be3fd60b1
+fight cerberus	c4ea138f5007	bf628d21497e	9af36d0a8918
+pray	d1943b435e4d	bf628d21497e	43968e3c6f33
+drink magic potion	18935a938673	93045a83943a	20635f23b096
+drop bucket of milk	50989384adb0	93045a83943a	a9e12560f4c3
+drink magic potion	d7693c3584f1	36ac17d2ec96	c714b0dd8d66
+goto range	50989384adb0	36ac17d2ec96	5d51e01d7337
+log kraken auto 2	50989384adb0	36ac17d2ec96	8976701e7645
+pray	d1943b435e4d	36ac17d2ec96	5b73b7930fd0
+drink magic potion	0367fea072d0	b0d1bb0e392f	a5eb14506ed9
+pray	d1943b435e4d	b0d1bb0e392f	ff0ed7e2742a
+discard berserker helm auto 2	50989384adb0	b0d1bb0e392f	5a6796ef03cf
+pray	d1943b435e4d	b0d1bb0e392f	a886d76af176
+automap off 3	50989384adb0	b0d1bb0e392f	e7eef30772ec
+spec	6d279a8d6ef3	526006e05a92	5bbe7303c380
+drop burnt swordfish auto 2	50989384adb0	526006e05a92	a944a87a5190
+flee	3559b1a6e7ea	89404e92efc5	a17edd207269
+attack	e9348d9b8476	6094faeff9a4	d9c1b9fcd9dd
+e	50989384adb0	8e69103a3f03	ec1770aa804b
+flee	b8d8738c3ac7	c9fcc354ee05	4fb11b5dfbe1
+spec	6b8d6f9728ea	c9fcc354ee05	00b5c4338a8a
+goto furnace	50989384adb0	c9fcc354ee05	f2e80c6402b3
+attack	5dcfd54bab3d	b7a3dd907e29	f7809e8fbf02
+eat honey locust	f0bb2f718c9d	a484f68258b6	e70b0a309a31
+pray	d1943b435e4d	a484f68258b6	e93a05b12c6b
+attack	29f25880a956	2e6f464b8fcc	ba558c05a52c
+u	50989384adb0	93bea9bafebe	218c062bc524
+flee	3901515c4cea	99d04d960476	868981f9589e
+grace legs 3	bfa56850e096	0b69497a3792	5f8d287b5104
+saw	63e62408be5b	aad713704e46	dfeb71a17d97
+drink prayer potion	71e71e2175f3	0b49a509bb22	21327c44a9ec
+fight cerberus auto 5	e295eea8ab16	6547b08d5fbf	6ce914b383e1
+spin	9caf8f21e364	405c1ebb45f9	4b15404731e9
+bank	2dab93e42923	50715229e783	ab645b3ec84d
+deposit all	28ecd2b0357c	4a20fc74caa3	26650b85f3a7
+rest	cd05b924cf85	a120cbd287c2	dd35e63eba24
+deposit all	0c994088f7c0	4a715b1ac871	0bb6c31720f2
+talk the Cook	172543825c1d	a120cbd287c2	7917b076d0ab
+fish	b9451b984572	4a715b1ac871	b1e36920257f
+talk the Cook	172543825c1d	a120cbd287c2	e3602f5ab35f
+rest	2d1ec2844016	a120cbd287c2	e3602f5ab35f
+bank	06869346127b	a120cbd287c2	d066d3f03ce9
+fight	b4b742e7429a	4a715b1ac871	dc2e8a0b31d9
+eat	e1b00a0da3e0	4a715b1ac871	7f36df6aa10e
+stop	a55a01671a7f	a120cbd287c2	a159c37b5eab
+map	a2ec4328fc6b	a120cbd287c2	a95a5ee9b9e2
+rule	6ea1adfd925b	a120cbd287c2	c76792953793
+rest	2d1ec2844016	a120cbd287c2	c76792953793
+talk the Cook	172543825c1d	a120cbd287c2	a01a09a553f6
+	b836b706c415	a120cbd287c2	e6f7c2d8a18b
+alch	7af8e055987d	4a715b1ac871	aaca421bf6db
+talk the Cook	172543825c1d	a120cbd287c2	ebd39c92b324
+plant cabbage seed	66f22a915bc2	4a715b1ac871	189ad485588d
+rest	2d1ec2844016	a120cbd287c2	189ad485588d
+spin	9caf8f21e364	4a715b1ac871	6182e488114d
+cook	2c4c1bdb9a6a	4a715b1ac871	c025d3988238
+dig	174f24e8a9e4	4a715b1ac871	0ca32d88c3bc
+fill	016055342499	4a715b1ac871	d6f764d17e74
+w	027a6cfb9edc	91a789c7097f	6931c0a337ee
+fight cow	82350a7284b4	af238baa38bb	778650534a8e
+pray	a9f024dbf858	af238baa38bb	f89cbe4755d7
+attack	aa6edc513476	6072f4fa6959	d896f46b67c8
+examine cow	db160a727508	6072f4fa6959	8a016a02512d
+shear	3c8791c22532	4eb861e5ff71	0b690225f424
+fight cow auto 5	bdb1077216e7	6b2fe711ff3c	9de6a1b2962b
+examine cow	285d63be11d9	d559ab6fadbb	33c98856497d
+stats slayer	991911854fcf	002b4be94510	3a2824ab9bf4
+examine cow	285d63be11d9	355a1fe394fc	bcaa52b03e25
+use raw beef all	252e2a898ffd	3ec483003e95	4ca5af777f14
+autoeat off all	3a1948a5129a	138a9cbb7649	a32b0bb59190
+fight cow auto 5	bdb1077216e7	88200bd03788	d6f4b0e20d87
+fight cow auto 5	bdb1077216e7	fc3b4af9c017	ca3ac1be304d
+upgrade trophy hall all	29ff9fc00bd8	106ac79742a8	39c28ea029f1
+attack cow auto 2	ab75def760fd	a5804fa22673	013d4378a0e0
+examine cow	874c9c4a1922	57aed6b84e40	65ebd01875f6
+fight cow auto 5	bdb1077216e7	8eaa4477bc51	3d1f2e4a768c
+empty	016055342499	fe7865f843b3	50aafdead4b7
+stop	a55a01671a7f	8ab3c7203e74	1d6d2367de13
+examine cow	78e3617cf44d	2bb12d79db5a	6654d11eff30
+look	027a6cfb9edc	8fbf7ce078a7	71b25b43e977
+examine cow	78e3617cf44d	a1bcb1d923f8	b848d8db1e82
+press	016055342499	5c393752e15a	3de2ca46cf7c
+fight cow auto 5	bdb1077216e7	e3e350b93d98	ba571f72d885
+fight cow auto 5	bdb1077216e7	f9ee1ffa5e95	d411573933bd
+shear	3c8791c22532	4c8c60a39f10	60f9fddb9173
+shop	3edc159fe837	18a30312304f	ae32b6e8fdf4
+withdraw armadyl hilt auto 2	808c0c3fe76c	11ce6e26a747	00b38bf71aec
+contracts new expert all	c932eee659e9	9e226c4579a9	41e37fb096d1
+shear	3c8791c22532	d06db56ebb37	b5e959d1b12b
+contracts new adept 3	c932eee659e9	d06db56ebb37	293841bf7902
+fight cow	0e5baf5de7a5	68afa7c5f1f6	8deda8a322c1
+pickpocket	50989384adb0	68afa7c5f1f6	58b87c393188
+spec	13347ba6eee6	62e1f1ccb4be	cdcd3a18d273
+i cowhide auto 2	af7177814119	0453f6123f61	d8bdf98218a4
+examine cow	848061e36f6a	12f369b77f6e	ac6d4be2af22
+fight cow auto 5	bdb1077216e7	45df8f22c42e	d29cf963aca8
+shear	3c8791c22532	5312914b3e64	203f418af805
+fight cow auto all	d5ce6e1f6ab0	38e1d79dd750	9a29ba5b5074
+shear	d3cf4406ac09	3b332fb5a7d7	4a9f3cb4a1ad
+nests	def2a1b53f9b	d043dc5b6379	a6977b3d2781
+shear	3c8791c22532	63a61e5a3329	5e1e48477a52
+character	169f37b58b90	3cdc11e0384a	3c163bff7e4d
+fight cow	0e5baf5de7a5	75c0473c3083	8e04d9453d39
+loadout melee all	3a8356030e6a	75c0473c3083	a6febe5cb943
+flee	3901515c4cea	bb68abd2476b	f80170abc00a
+fight cow auto all	d5ce6e1f6ab0	3e32403213f2	89dacb07c77d
+fight cow auto all	80a8cf53961e	a8bf7fb26ee5	994506fa4343
+examine cow	284f9f27bb37	f134c6b712a2	20a05c0fd3f4
+gardeners	da28d8ab7059	42fb61f289ba	57ef6e272260
+fight cow auto all	d5ce6e1f6ab0	042f362dc78a	f8e737243f5b
+shear	d3cf4406ac09	8834c3409aed	ce626a0d25b9
+fight cow auto all	d5ce6e1f6ab0	eb9977464489	a0c88d1d7774
+fight cow	475774b45425	b2a1646afb1d	0beee44baa59
+goto range	50989384adb0	b2a1646afb1d	9f99133d710d
+w	50989384adb0	05390a52bba3	6916c5b97570
+pray	a9f024dbf858	b2a1646afb1d	b468c4f260a9
+bury superior dragon bones	50989384adb0	b2a1646afb1d	85f55de72407
+pray	a9f024dbf858	b2a1646afb1d	8091520e7517
+attack	d418cb4af7e4	2498d5a88e81	3fb69a01567e
+shear	3c8791c22532	be841b0b8e81	689eb43c0d2f
+fight cow auto all	d5ce6e1f6ab0	5e6c22da5be0	487a16ba8f42
+fight cow auto all	80a8cf53961e	8c21c9262ce7	4e665e3f1a91
+examine cow	992b22885b89	bc309afffa18	f12b2c05f66c
+examine adamant scimitar auto 2	8b76cf166f11	eae87dd0698b	da3fdf7d6dc2
+fight cow auto 5	bdb1077216e7	ec0ef82ffe2f	6ea11c107059

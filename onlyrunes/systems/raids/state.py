@@ -127,6 +127,10 @@ class Raid:
     def loot_size(self, run: Run) -> float:
         return 0.5 + min(1, float(run["points"]) / self.full_points) / 2
 
+    def words(self, run: Run) -> str:
+        """The difficulty of a run, in words."""
+        return f"Raid level {run['level']}"
+
     # --- worked out from the above ---
     @property
     def rooms(self) -> tuple[str, ...]:

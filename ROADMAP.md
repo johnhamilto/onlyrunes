@@ -9,6 +9,7 @@ further written plan, so this one is ours.
 | 1 | High-level skilling | Next |
 | 2 | Tombs of Amascut | Done |
 | 3 | Collection log | Done |
+| 4 | Theatre of Blood: six bosses on the shared raid system | Done |
 | – | Zeah | Deferred |
 
 ## 1. High-level skilling
@@ -59,8 +60,8 @@ without them.
 Build in this order: quest and entrance, one path from start to finish, the
 other three paths, the Wardens and the chest, then invocations.
 
-Reuse the staged rooms from the Theatre of Blood
-(`onlyrunes/content/morytania/theatre_of_blood.py`), and the style-switching boss turns from the
+Reuse the shared raid system
+(`onlyrunes/systems/raids/`), and the style-switching boss turns from the
 Hunllef and Zulrah.
 
 **Done when:** the lowest raid level is beatable at level 85 to 90 with

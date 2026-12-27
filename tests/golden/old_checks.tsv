@@ -966,18 +966,18 @@ test_nex_tob.py	95	Nex is slain	content/test_nex.py	test_the_fight	nex is slain
 test_nex_tob.py	96	Nex cycled multiple phases	content/test_nex.py	test_the_fight	nex cycled multiple phases
 test_nex_tob.py	98	Nex drops the Torva armoury or ran her table	content/test_nex.py	test_the_fight	
 test_nex_tob.py	100	Death's End achievement	content/test_nex.py	test_the_fight	death s end achievement
-test_nex_tob.py	106	Ver Sinhaza reachable east of Phasmatys	content/test_theatre_of_blood.py	test_the_three_acts	ver sinhaza reachable east of phasmatys
-test_nex_tob.py	111	theatre sealed before the quest	content/test_theatre_of_blood.py	test_the_three_acts	theatre sealed before the quest
-test_nex_tob.py	115	the Lady starts the raid	content/test_theatre_of_blood.py	test_the_three_acts	the lady starts the raid
-test_nex_tob.py	119	only the Maiden is on stage now	content/test_theatre_of_blood.py	test_the_three_acts	only the maiden is on stage now
-test_nex_tob.py	124	the theatre admits the raider	content/test_theatre_of_blood.py	test_the_three_acts	the theatre admits the raider
-test_nex_tob.py	128	Maiden falls -> Act II (Xarpus), auto-advanced	content/test_theatre_of_blood.py	test_the_three_acts	maiden falls act ii xarpus auto advanced
-test_nex_tob.py	132	Xarpus falls -> Finale (Verzik), auto-advanced	content/test_theatre_of_blood.py	test_the_three_acts	xarpus falls finale verzik auto advanced
-test_nex_tob.py	137	Verzik falls, the Theatre is complete	content/test_theatre_of_blood.py	test_the_three_acts	verzik falls the theatre is complete
-test_nex_tob.py	139	scythe of vitur + big xp granted	content/test_theatre_of_blood.py	test_the_three_acts	scythe of vitur big xp granted
-test_nex_tob.py	141	swept back to the lobby after the show	content/test_theatre_of_blood.py	test_the_three_acts	swept back to the lobby after the show
-test_nex_tob.py	144	The Final Boss achievement	content/test_theatre_of_blood.py	test_the_three_acts	the final boss achievement
-test_nex_tob.py	148	theatre replayable after completion (Lady welcomes back)	content/test_theatre_of_blood.py	test_the_three_acts	theatre replayable after completion lady welcomes back
+test_nex_tob.py	106	Ver Sinhaza reachable east of Phasmatys	content/test_theatre_of_blood.py	test_the_quest_and_the_six_acts	ver sinhaza reachable east of phasmatys
+test_nex_tob.py	111	theatre sealed before the quest	content/test_theatre_of_blood.py	test_the_quest_and_the_six_acts	theatre sealed before the quest
+test_nex_tob.py	115	the Lady starts the raid	content/test_theatre_of_blood.py	test_the_quest_and_the_six_acts	the lady starts the raid
+test_nex_tob.py	119	only the Maiden is on stage now	content/test_theatre_of_blood.py	test_the_quest_and_the_six_acts	only the maiden is on stage now
+test_nex_tob.py	124	the theatre admits the raider	content/test_theatre_of_blood.py	test_the_quest_and_the_six_acts	the theatre admits the raider
+test_nex_tob.py	128	Maiden falls -> Act II (Xarpus), auto-advanced	content/test_theatre_of_blood.py	_play	falls
+test_nex_tob.py	132	Xarpus falls -> Finale (Verzik), auto-advanced	content/test_theatre_of_blood.py	_play	falls
+test_nex_tob.py	137	Verzik falls, the Theatre is complete	content/test_theatre_of_blood.py	test_the_quest_and_the_six_acts	verzik falls the theatre is complete
+test_nex_tob.py	139	scythe of vitur + big xp granted	content/test_theatre_of_blood.py	test_the_quest_and_the_six_acts	scythe of vitur big xp granted
+test_nex_tob.py	141	swept back to the lobby after the show	content/test_theatre_of_blood.py	test_the_quest_and_the_six_acts	swept back to the lobby after the show
+test_nex_tob.py	144	The Final Boss achievement	content/test_theatre_of_blood.py	test_the_quest_and_the_six_acts	the final boss achievement
+test_nex_tob.py	148	theatre replayable after completion (Lady welcomes back)	content/test_theatre_of_blood.py	test_the_quest_and_the_six_acts	theatre replayable after completion lady welcomes back
 test_nex_tob.py	152	scythe of vitur is slash BIS (2h)	content/test_theatre_of_blood.py	test_its_gear_is_the_best	scythe of vitur is slash bis 2h
 test_nex_tob.py	156	torva platebody is body BIS	content/test_theatre_of_blood.py	test_its_gear_is_the_best	torva platebody is body bis
 test_nex_tob.py	164	scythe equips at 80/80	content/test_theatre_of_blood.py	test_the_scythe_can_be_wielded	scythe equips at 80 80

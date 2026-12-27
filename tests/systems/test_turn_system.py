@@ -29,8 +29,8 @@ from onlyrunes.systems.combat.quickfight import fight_auto
 from onlyrunes.systems.combat.turns import monster_turn
 
 PACKAGE = Path(turns.__file__).parents[2]
-IN_THE_TOMBS = [name for name in MONSTERS if MONSTERS[name].get("toa")]
-ELSEWHERE = [name for name in MONSTERS if name not in IN_THE_TOMBS]
+IN_A_RAID = [name for name in MONSTERS if MONSTERS[name].get("raid")]
+ELSEWHERE = [name for name in MONSTERS if name not in IN_A_RAID]
 
 
 def _foe(name="cow", **changes):
@@ -120,7 +120,7 @@ def test_dying_comes_before_winning():
     assert monster_turn(p, m) == "died"
 
 
-@pytest.mark.parametrize("name", IN_THE_TOMBS)
+@pytest.mark.parametrize("name", IN_A_RAID)
 def test_nothing_but_your_hits_ends_a_boss_of_the_tombs(name):
     m = _foe(name)
     foe_loses(champion(), m, 10**6)

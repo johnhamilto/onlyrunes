@@ -1,160 +1,160 @@
-talk Olaf the Bard	42e0d8613c04	6db0f4806d13	d57803ed1830
-equipment	2eb28d769488	6db0f4806d13	b06a2c3bb6fd
-talk Brundt the Chieftain	7011d684482f	6db0f4806d13	407de1647f46
-bank	005519672d65	6db0f4806d13	f3a46acb08d2
-rest	2d1ec2844016	6db0f4806d13	f3a46acb08d2
-deposit all	606745350a86	80e317413584	1c999f8b3fe6
-bank	cee11df40f73	80e317413584	e8dd394ede01
-settrap copper longtail 3	af1a21aa772b	a708dfb06e32	501f16155fa7
-task go	c8deb57d4c5a	a708dfb06e32	ec3281960a7a
-talk Olaf the Bard	18fe8514cc5f	80e317413584	b326f0f102c2
-home	25d72fd1f7ca	924771746c19	7dd608599f59
-smith	0dcbb0a069fc	f6da4fc9de30	aa92a3ffb497
-buy	3edc159fe837	f6da4fc9de30	b269ddfade62
-upgrades	03512999a60d	924771746c19	068ab2213573
-smith	0dcbb0a069fc	f6da4fc9de30	4ae963905b0b
-farm	da653f20ea07	924771746c19	2ba4e9e6218d
-smith	0dcbb0a069fc	f6da4fc9de30	b88b886d7491
-smith	0dcbb0a069fc	f6da4fc9de30	a10fff03fac9
-xyzzy	2bd21eb7a4ad	f6da4fc9de30	3ce75da47321
-fish	97d2d9a5d810	f6da4fc9de30	76446a46c6da
-farm	da653f20ea07	924771746c19	82639fd53cbe
-goto range	069dc92a8df0	fbc92e2f8759	6d852d3b7ed2
-contract	4780e73203ea	dad7809855be	abf1d4ebb386
-diary	43d3a9574569	78a69c2702e9	b62c5713c438
-s	a24071172ec7	ca30638b258f	2a8fcc4af066
-attack	b4b742e7429a	bea4baab31c5	4ee842d8fa94
-thieve	38d4ba823c27	bea4baab31c5	40034b55e165
-button	18975f4c8aab	bea4baab31c5	6f4757f21441
-n	209122c33998	78a69c2702e9	b71a766b9c68
-rest	2d1ec2844016	78a69c2702e9	b71a766b9c68
-agility	d2f44327f934	78a69c2702e9	833348459f33
-contract new	9f8584fc7a1d	5c155227a6bb	d36213fa69c7
-talk	fb3658184ece	a6466b1596f0	516379ddbcd8
-mine	a2fdf4af892a	fb7da3a8172a	6d895ed1e3da
-contract go	d1f7844baf60	080b87b306ec	755e1fb50a65
-collect	e32463ca4a5c	ccedf2ddee15	3592a6bc0f29
-rest	2d1ec2844016	89f1e1c187c6	3592a6bc0f29
-talk	8aa96b8fdb37	89f1e1c187c6	d898825f483b
-rest	2d1ec2844016	89f1e1c187c6	d898825f483b
-walk furnace auto 2	230d9755cbfc	ccedf2ddee15	064c6854677a
-n	57be341ecb8c	ccedf2ddee15	df646a9782b0
-agility	dce286670e40	89f1e1c187c6	794af144aa9e
-agility	2beb2de88aff	89f1e1c187c6	0ef82c0f749d
-agility	b443d120d827	89f1e1c187c6	5ae9167b9f6a
-guide	f67cc7ee535f	89f1e1c187c6	7131ac270092
-examine ambrosia 3	8b76cf166f11	ccedf2ddee15	85322bc7b7ed
-contract fix	5a0ef3a5eb19	ccedf2ddee15	e7b128bd0da5
-talk	8aa96b8fdb37	89f1e1c187c6	d52b9d7048e0
-talk	8aa96b8fdb37	89f1e1c187c6	76f33fc50e81
-bathe	c517f52e25ca	ccedf2ddee15	4b29aa138adf
-contract	fec6832d9fdb	89f1e1c187c6	0225ce02add0
-contract	fec6832d9fdb	89f1e1c187c6	ecf33d28f8dd
-contract fix	5a0ef3a5eb19	ccedf2ddee15	137bd37a1ee7
-agility	2465b4b833de	89f1e1c187c6	53814ca3c8aa
-journal	f411da8ea8c6	89f1e1c187c6	a8b1e9a4664a
-light mahogany logs	e16d5341a8e7	ccedf2ddee15	b25bb2474419
-rest	2d1ec2844016	89f1e1c187c6	b25bb2474419
-rest	2d1ec2844016	89f1e1c187c6	b25bb2474419
-rest	2d1ec2844016	89f1e1c187c6	b25bb2474419
-empty	016055342499	ccedf2ddee15	c4eeeca5db6a
-tutorial	f67cc7ee535f	89f1e1c187c6	fe92848108f4
-feast	28002ea21ea0	ccedf2ddee15	5bf39bc320c9
-contract	fec6832d9fdb	89f1e1c187c6	c8e2458b873a
-button	18975f4c8aab	ccedf2ddee15	208648a77e8e
-loot	002c0618ad56	ccedf2ddee15	1c78a89d347b
-goto shop	69838af3f595	ccedf2ddee15	0729e40b9583
-contract fix	5a0ef3a5eb19	ccedf2ddee15	8d2894992cd3
-stop	a55a01671a7f	89f1e1c187c6	035ef008a03e
-rack all 3	7a0cdb6b6019	ccedf2ddee15	3fb8a97c58eb
-contract fix	5a0ef3a5eb19	ccedf2ddee15	521c322490d0
-rest	2d1ec2844016	89f1e1c187c6	521c322490d0
-craftrune	f67726da39e5	ccedf2ddee15	e7c3625c795e
-rest	2d1ec2844016	89f1e1c187c6	e7c3625c795e
-smith mithril dagger all	32675a2c610c	ccedf2ddee15	b9c155e29272
-contract fix	5a0ef3a5eb19	ccedf2ddee15	36548c7f1f25
-imbue	be79babbe0cf	ccedf2ddee15	15c248a9a241
-contract fix	5a0ef3a5eb19	ccedf2ddee15	7d42119dcca9
-drop message 3	b42cfe1f0937	de2e62338c65	f47e06a9f4a7
-w	a36ab3d2a5a0	5e4fc70ee2ed	568ba40b4bb3
-travel port sarim all	4d54b267a978	f75b469b9e7b	b1fb570f0a8f
-imbue	be79babbe0cf	f75b469b9e7b	a2c871f5d744
-accuse	016055342499	f75b469b9e7b	1dcd3ce518d0
-bank	cee11df40f73	5e4fc70ee2ed	a713d69a52c8
-deposit all	0c994088f7c0	f75b469b9e7b	bab15d16bf0d
-s	14e259194786	eba731feef98	321a2c0733f8
-mine clay all	3f9b7187b8a0	fa761475bb89	bee8fed6d60b
-w	57be341ecb8c	fa761475bb89	255b82be211c
-use	b4190e22921b	eba731feef98	fcf884c78dc3
-smith	0dcbb0a069fc	fa761475bb89	6c5035732ad9
-rest	2d1ec2844016	eba731feef98	6c5035732ad9
-wield	80690d442ba4	fa761475bb89	186339b110f9
-gardeners	da28d8ab7059	eba731feef98	bcc78bbf50cf
-mine copper	3f9b7187b8a0	fa761475bb89	a0f33d90fb22
-goto Rimmington	82e0df652e6a	fa761475bb89	0dbd20658794
-rest	2d1ec2844016	eba731feef98	0dbd20658794
-mine copper	3f9b7187b8a0	fa761475bb89	6994234db15b
-mine iron all	3f9b7187b8a0	fa761475bb89	60621791bd94
-goto range	fea57e0eb102	f2ef43aca225	c70a25e613cf
-xyzzy	f4defb80748a	823aa083dbf9	4e4b3dcc8be2
-drop	e36cd5ee1503	bea4baab31c5	1f538700247e
-lap	adb39ff6ac2f	bea4baab31c5	aba779fb7d25
-dial	427b7ec7b099	bea4baab31c5	a65dc16e6a51
-hint	72ac82c2c5e9	ca30638b258f	7df301db4612
-collection king black dragon all	4e6e517ea81c	bea4baab31c5	7a62172fc85b
-translate	13439d50e63d	bea4baab31c5	e692b716d6ad
-loot	002c0618ad56	bea4baab31c5	52589ac4555c
-u	57be341ecb8c	bea4baab31c5	a8fd07a343e9
-feedback	ccecc1bfb0b9	ca30638b258f	8e2acd9c2530
-next	7b6683f92d1e	bea4baab31c5	8b5c97170d24
-traps	ae95e7c2a170	ca30638b258f	b4035c4625af
-pets pet snakeling	e445cc80d93f	ca30638b258f	8d31e1e6919c
-goto anvil	67b38ea13245	04e2bbb370f9	8479ad3c3c6d
-smith	0dcbb0a069fc	45b6ce3b3ab3	797ad61ca13d
-bank	cee11df40f73	f287711e2b47	46209b25eb09
-smith	0dcbb0a069fc	45b6ce3b3ab3	bdd1631fd052
-bank	cee11df40f73	f287711e2b47	d86b815d192f
-rack all	7a0cdb6b6019	45b6ce3b3ab3	78532c456ffd
-look	7836413bb891	f287711e2b47	7145c2fd48ba
-deposit all	0c994088f7c0	45b6ce3b3ab3	1d20a424f763
-bathe	c517f52e25ca	45b6ce3b3ab3	0dfafd05f9fa
-bank	cee11df40f73	f287711e2b47	02848a48fe00
-deposit all	0c994088f7c0	45b6ce3b3ab3	be4213c135bd
-ge buy  all	5ba78fd43a5c	45b6ce3b3ab3	38f1bbad27e4
-smith	0dcbb0a069fc	45b6ce3b3ab3	432fed763596
-deposit all	0c994088f7c0	45b6ce3b3ab3	5f88c126dd7f
-deposit all	0c994088f7c0	45b6ce3b3ab3	b8b503dd05c7
-shop	a37c843aecb9	f287711e2b47	36ef830edc73
-deposit all	0c994088f7c0	45b6ce3b3ab3	adf0102065bf
-dial	427b7ec7b099	45b6ce3b3ab3	773d037fd0e9
-steal	207eec7872f0	45b6ce3b3ab3	b7368a860102
-goto anvil	917248669ce3	45b6ce3b3ab3	ca7847f20810
-bank	cee11df40f73	f287711e2b47	d92992dd2ad4
-contract shop auto 2	b46fa55eb7f6	f287711e2b47	ae7a157117cb
-smith	0dcbb0a069fc	45b6ce3b3ab3	9758b2229581
-deposit all	0c994088f7c0	45b6ce3b3ab3	62f6b4ff26f8
-wear	80690d442ba4	45b6ce3b3ab3	58a0b8a899c2
-goto ge	f066e2d0aec3	de2ed904b460	c1405b8942e6
-bank	cee11df40f73	db950f988f04	935553269f07
-sow toadflax seed	66f22a915bc2	57849b280a02	7050682f75a5
-ge	89b9a3839a7a	db950f988f04	d631bd4b72c6
-deposit all	0c994088f7c0	57849b280a02	aa86e72a45f3
-profile	8789505c55a2	db950f988f04	15758f551410
-agility	adb39ff6ac2f	57849b280a02	ea2e71b5e7ba
-ge	89b9a3839a7a	db950f988f04	930e8ca0ad8b
-exchange	7d40cc7746ca	57849b280a02	42d409e47698
-upgrade hall of mastery	a3a442e5a63f	db950f988f04	64689bf948e0
-cut emerald all	79bdb19569f6	57849b280a02	0db5a0760aeb
-deposit all	0c994088f7c0	57849b280a02	9d7d51ac02bb
-servant	19528712d5c8	57849b280a02	d4059a5f8f84
-deposit all	0c994088f7c0	57849b280a02	a55ee3d7c2d1
-s	b15d6a9d56eb	8311ce729147	1d29a1a4fef4
-w	bfd07fbc8270	5c155227a6bb	480e9dd0ee50
-gear ranged	79cbc70a0167	3e48511544e2	164ef9b26284
-pickpocket man	95c693a91977	f79f799a6418	2d55beebb6c9
-pickpocket woman	c6190ff3eea8	bf02e44f80f7	27897b126534
-guide	f67cc7ee535f	bf02e44f80f7	016a23f729a6
-store	8b0aed553fcc	bf02e44f80f7	53de6630fc0d
-talk	b9df71829c50	bf02e44f80f7	e87ed09a001b
-farm	da653f20ea07	bf02e44f80f7	26f25792fc40
-report	ccecc1bfb0b9	bf02e44f80f7	03f516a2fcd0
+talk Olaf the Bard	42e0d8613c04	6db0f4806d13	3847e95d9ed7
+equipment	2eb28d769488	6db0f4806d13	bac23abefb01
+talk Brundt the Chieftain	7011d684482f	6db0f4806d13	1ce7afdf62b6
+bank	005519672d65	6db0f4806d13	1d1e3e7ae44c
+rest	2d1ec2844016	6db0f4806d13	1d1e3e7ae44c
+deposit all	606745350a86	80e317413584	7298e884b57b
+bank	cee11df40f73	80e317413584	422d393cd8d3
+settrap copper longtail 3	af1a21aa772b	a708dfb06e32	ca349e101015
+task go	c8deb57d4c5a	a708dfb06e32	fa21f469a16c
+talk Olaf the Bard	18fe8514cc5f	80e317413584	ae0da3dcd2c3
+home	25d72fd1f7ca	924771746c19	abc6a7857711
+smith	0dcbb0a069fc	f6da4fc9de30	1e436e5a33b4
+buy	3edc159fe837	f6da4fc9de30	246857158bb7
+upgrades	03512999a60d	924771746c19	526a2dc3cd62
+smith	0dcbb0a069fc	f6da4fc9de30	7f77e9c989cd
+farm	da653f20ea07	924771746c19	94b29ee3e088
+smith	0dcbb0a069fc	f6da4fc9de30	0cdbfda24a7d
+smith	0dcbb0a069fc	f6da4fc9de30	47ad841fbfbb
+xyzzy	2bd21eb7a4ad	f6da4fc9de30	84934664916c
+fish	97d2d9a5d810	f6da4fc9de30	1c796ef527d8
+farm	da653f20ea07	924771746c19	08896e9be8d0
+goto range	069dc92a8df0	fbc92e2f8759	fcf04915ff0c
+contract	4780e73203ea	dad7809855be	dd128113c570
+diary	43d3a9574569	78a69c2702e9	efab1a4b7e5e
+s	a24071172ec7	ca30638b258f	5b7fb3d88646
+attack	b4b742e7429a	bea4baab31c5	61b87ce4bf1e
+thieve	38d4ba823c27	bea4baab31c5	ef8a3caff9d5
+button	18975f4c8aab	bea4baab31c5	17ae42cd070b
+n	209122c33998	78a69c2702e9	5a2f1a74536c
+rest	2d1ec2844016	78a69c2702e9	5a2f1a74536c
+agility	d2f44327f934	78a69c2702e9	00f81fa179fe
+contract new	9f8584fc7a1d	5c155227a6bb	41fe499be462
+talk	fb3658184ece	a6466b1596f0	845d17f57cca
+mine	a2fdf4af892a	fb7da3a8172a	6a358079efa9
+contract go	d1f7844baf60	080b87b306ec	da1e32ed05c2
+collect	e32463ca4a5c	ccedf2ddee15	047511cfbc9c
+rest	2d1ec2844016	89f1e1c187c6	047511cfbc9c
+talk	8aa96b8fdb37	89f1e1c187c6	28d811261da1
+rest	2d1ec2844016	89f1e1c187c6	28d811261da1
+walk furnace auto 2	230d9755cbfc	ccedf2ddee15	40dc93e58cc1
+n	57be341ecb8c	ccedf2ddee15	158b4b7b5b27
+agility	dce286670e40	89f1e1c187c6	65bf99ddcca0
+agility	2beb2de88aff	89f1e1c187c6	d8244ca92f40
+agility	b443d120d827	89f1e1c187c6	df2f8a0e4ef7
+guide	f67cc7ee535f	89f1e1c187c6	870a039fa76c
+examine ambrosia 3	8b76cf166f11	ccedf2ddee15	640a293e8793
+contract fix	5a0ef3a5eb19	ccedf2ddee15	7a4af5460091
+talk	8aa96b8fdb37	89f1e1c187c6	baae8be49bd6
+talk	8aa96b8fdb37	89f1e1c187c6	dc88a77e7df6
+bathe	c517f52e25ca	ccedf2ddee15	4574d79dba81
+contract	fec6832d9fdb	89f1e1c187c6	01ec0f84b674
+contract	fec6832d9fdb	89f1e1c187c6	91c377108a9a
+contract fix	5a0ef3a5eb19	ccedf2ddee15	a7b1a214872e
+agility	2465b4b833de	89f1e1c187c6	6d724cfa905c
+journal	f411da8ea8c6	89f1e1c187c6	04ef6860ac81
+light mahogany logs	e16d5341a8e7	ccedf2ddee15	df169c8cf732
+rest	2d1ec2844016	89f1e1c187c6	df169c8cf732
+rest	2d1ec2844016	89f1e1c187c6	df169c8cf732
+rest	2d1ec2844016	89f1e1c187c6	df169c8cf732
+empty	016055342499	ccedf2ddee15	41cc3f638aa9
+tutorial	f67cc7ee535f	89f1e1c187c6	7d7e221c0d49
+feast	28002ea21ea0	ccedf2ddee15	a50e1d499ada
+contract	fec6832d9fdb	89f1e1c187c6	e12e50261c32
+button	18975f4c8aab	ccedf2ddee15	e18a38362dd0
+loot	002c0618ad56	ccedf2ddee15	5fe73841b8d1
+goto shop	69838af3f595	ccedf2ddee15	fb716390a5df
+contract fix	5a0ef3a5eb19	ccedf2ddee15	b4c2f60f46a6
+stop	a55a01671a7f	89f1e1c187c6	3a677dfff577
+rack all 3	7a0cdb6b6019	ccedf2ddee15	5a4c9157d34f
+contract fix	5a0ef3a5eb19	ccedf2ddee15	5b5d7f0032f7
+rest	2d1ec2844016	89f1e1c187c6	5b5d7f0032f7
+craftrune	f67726da39e5	ccedf2ddee15	9648ce9119e7
+rest	2d1ec2844016	89f1e1c187c6	9648ce9119e7
+smith mithril dagger all	32675a2c610c	ccedf2ddee15	cfc6825a915b
+contract fix	5a0ef3a5eb19	ccedf2ddee15	7e97faac9154
+imbue	be79babbe0cf	ccedf2ddee15	0a4d74fbd878
+contract fix	5a0ef3a5eb19	ccedf2ddee15	c4c64f83b076
+drop message 3	b42cfe1f0937	de2e62338c65	f4fdf397a028
+w	a36ab3d2a5a0	5e4fc70ee2ed	17e2f5a4600e
+travel port sarim all	4d54b267a978	f75b469b9e7b	484791bab21f
+imbue	be79babbe0cf	f75b469b9e7b	e2f1ae3f0be2
+accuse	016055342499	f75b469b9e7b	5e5f7706c8db
+bank	cee11df40f73	5e4fc70ee2ed	5624795e8793
+deposit all	0c994088f7c0	f75b469b9e7b	d09a75bc5c1f
+s	14e259194786	eba731feef98	b0dbd8ae8370
+mine clay all	3f9b7187b8a0	fa761475bb89	76a24312f992
+w	57be341ecb8c	fa761475bb89	27879532ca52
+use	b4190e22921b	eba731feef98	25d2d0abb64a
+smith	0dcbb0a069fc	fa761475bb89	590f3b4e7075
+rest	2d1ec2844016	eba731feef98	590f3b4e7075
+wield	80690d442ba4	fa761475bb89	f4262ea7029e
+gardeners	da28d8ab7059	eba731feef98	4c7fa437d2fe
+mine copper	3f9b7187b8a0	fa761475bb89	a0bddf01f202
+goto Rimmington	82e0df652e6a	fa761475bb89	48c907431694
+rest	2d1ec2844016	eba731feef98	48c907431694
+mine copper	3f9b7187b8a0	fa761475bb89	feabda7f2242
+mine iron all	3f9b7187b8a0	fa761475bb89	6a13ab106248
+goto range	fea57e0eb102	f2ef43aca225	63cc47a21164
+xyzzy	f4defb80748a	823aa083dbf9	5620d201a8d3
+drop	e36cd5ee1503	bea4baab31c5	0a761ccd7de0
+lap	adb39ff6ac2f	bea4baab31c5	36e4080d3964
+dial	427b7ec7b099	bea4baab31c5	f64b5ff60271
+hint	72ac82c2c5e9	ca30638b258f	9ed16081db5b
+collection king black dragon all	4e6e517ea81c	bea4baab31c5	a09c5e003b93
+translate	13439d50e63d	bea4baab31c5	bfa1ab5a09ed
+loot	002c0618ad56	bea4baab31c5	1d78c362a080
+u	57be341ecb8c	bea4baab31c5	70eccb596f0d
+feedback	ccecc1bfb0b9	ca30638b258f	1459ffe6b3bb
+next	7b6683f92d1e	bea4baab31c5	5e4f92f89432
+traps	ae95e7c2a170	ca30638b258f	09a024b99dc0
+pets pet snakeling	e445cc80d93f	ca30638b258f	20a39987e968
+goto anvil	67b38ea13245	04e2bbb370f9	f655be5b88ff
+smith	0dcbb0a069fc	45b6ce3b3ab3	d0fdb473baa2
+bank	cee11df40f73	f287711e2b47	7bf7a99aaa6e
+smith	0dcbb0a069fc	45b6ce3b3ab3	d499335d9e92
+bank	cee11df40f73	f287711e2b47	27b2653c7619
+rack all	7a0cdb6b6019	45b6ce3b3ab3	5eac2f7393d2
+look	7836413bb891	f287711e2b47	5f57bf624fb3
+deposit all	0c994088f7c0	45b6ce3b3ab3	88dac750fc43
+bathe	c517f52e25ca	45b6ce3b3ab3	2734ad76bcfc
+bank	cee11df40f73	f287711e2b47	da97c46a3747
+deposit all	0c994088f7c0	45b6ce3b3ab3	2ba151c74eb4
+ge buy  all	5ba78fd43a5c	45b6ce3b3ab3	8028dc04b937
+smith	0dcbb0a069fc	45b6ce3b3ab3	52fa2b92da73
+deposit all	0c994088f7c0	45b6ce3b3ab3	b284eab14246
+deposit all	0c994088f7c0	45b6ce3b3ab3	9f618d071bd4
+shop	a37c843aecb9	f287711e2b47	3d8ea490783e
+deposit all	0c994088f7c0	45b6ce3b3ab3	34d839ddc35e
+dial	427b7ec7b099	45b6ce3b3ab3	cf9f3069d73b
+steal	207eec7872f0	45b6ce3b3ab3	b928d1b0dcc3
+goto anvil	917248669ce3	45b6ce3b3ab3	86bd355ea2d8
+bank	cee11df40f73	f287711e2b47	0f8fbe688cb8
+contract shop auto 2	b46fa55eb7f6	f287711e2b47	81a752a3964f
+smith	0dcbb0a069fc	45b6ce3b3ab3	21ea0014f95a
+deposit all	0c994088f7c0	45b6ce3b3ab3	ba3c2913966b
+wear	80690d442ba4	45b6ce3b3ab3	a876a5f696df
+goto ge	f066e2d0aec3	de2ed904b460	d70031809207
+bank	cee11df40f73	db950f988f04	3e92ed43dba2
+sow toadflax seed	66f22a915bc2	57849b280a02	19fc010cafd1
+ge	89b9a3839a7a	db950f988f04	8b6df2f03fb9
+deposit all	0c994088f7c0	57849b280a02	0d31d7e6fb8a
+profile	26b4448511a9	db950f988f04	56877360e5d5
+agility	adb39ff6ac2f	57849b280a02	882bd6d6d1ec
+ge	89b9a3839a7a	db950f988f04	4257c41174b3
+exchange	7d40cc7746ca	57849b280a02	8167ae8c0f27
+upgrade hall of mastery	a3a442e5a63f	db950f988f04	cab5b1f11483
+cut emerald all	79bdb19569f6	57849b280a02	65498df1fb4c
+deposit all	0c994088f7c0	57849b280a02	8232ace02793
+servant	19528712d5c8	57849b280a02	fadb4fb40a9c
+deposit all	0c994088f7c0	57849b280a02	649bc6199963
+s	b15d6a9d56eb	8311ce729147	ff382d2bf022
+w	bfd07fbc8270	5c155227a6bb	994312105816
+gear ranged	79cbc70a0167	3e48511544e2	eb0a7dd15af5
+pickpocket man	95c693a91977	f79f799a6418	5bd75c9a642f
+pickpocket woman	c6190ff3eea8	bf02e44f80f7	5b72c8ddb3d8
+guide	f67cc7ee535f	bf02e44f80f7	6d5c4ebe4279
+store	8b0aed553fcc	bf02e44f80f7	73d37e269362
+talk	b9df71829c50	bf02e44f80f7	bff07d445e62
+farm	da653f20ea07	bf02e44f80f7	ac552e4d51a2
+report	ccecc1bfb0b9	bf02e44f80f7	3f98ba3907bd

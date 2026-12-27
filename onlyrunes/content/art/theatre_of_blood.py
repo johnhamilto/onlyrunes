@@ -28,3 +28,30 @@ VERZIK_ART = r"""
      /   \  ||  /   \
     ~     ''    ''    ~
 """
+BLOAT_ART = r"""
+          ________
+        .'  x  x  '.
+       /     __     \       PESTILENT BLOAT walks
+      |  o  (__)  o  |       his round, and the flies
+      |  ~ ~ ~ ~ ~   |        come with him.
+       \_  _____   _/
+         ||     ||
+        _||     ||_
+"""
+NYLOCAS_ART = r"""
+      /\  /\__/\  /\
+     /  \/ o  o \/  \
+    /   (   vv   )   \      NYLOCAS VASILIAS
+       /|\ '--' /|\          changes colour.
+      / | \    / | \
+     /  |  \  /  |  \
+"""
+SOTETSEG_ART = r"""
+       \_\__     __/_/
+          \ \___/ /
+         ( (@) (@) )        SOTETSEG weighs an
+          \   ^   /          orb in each claw.
+        o--\ vvv /--O
+           /|   |\
+          /_|   |_\
+"""

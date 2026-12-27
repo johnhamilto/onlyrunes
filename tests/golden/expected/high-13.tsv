@@ -1,160 +1,160 @@
-rest	061963acbcaa	8122280284ce	fee275669598
-settrap barb-tailed kebbit	af1a21aa772b	d71edd4abfed	d7a8b40e2469
-patches onion	e3d5be48874a	d71edd4abfed	848539e3e9b1
-spec	ea77a34fa2a9	d71edd4abfed	88a42bd40496
-fight paladin auto 5	08e640b2f9c3	092ffcea88d3	96c8ca8893dc
-spells chaos auto 2	4345cf2a524f	176696cc32b3	4172e0c1af53
-pickpocket woman	4b9db1489461	33bb706795ae	fe0a40a7814b
-pick	02fc216bcb20	2abfee2f6f06	63c2f58e2de7
-wyson all	c778c52639fa	784a08636ea8	a00ae2115c8e
-craft dragonfire ward	af818ecb78fb	57e64bb2e434	1641d12ec25e
-agility	2e279e245eaa	57e64bb2e434	25074c1399c9
-pickpocket woman	b9e4b57d85a0	2da064d0f6cb	8f817f31997e
-enchant ruby ring	cfb4b2351023	695454f24890	58337eba708e
-contracts fix	70daf5b6a0fe	695454f24890	e700ad2c06cb
-farm	da653f20ea07	2da064d0f6cb	a5a0d27c0ac8
-examine paladin	1dc563d301e5	2da064d0f6cb	0fa2ec3fc957
-stats herblore auto 2	6b6d49904439	695454f24890	6268e48d2f6f
-hire gardener	eaf49cc03bd1	a7e1b1ce6fe7	822a14dd9532
-rest	2d1ec2844016	a7e1b1ce6fe7	822a14dd9532
-stop	a55a01671a7f	a7e1b1ce6fe7	0979a4c45428
-cast low alchemy godsword blade all	e99e344a6084	a9436374ad03	4db8b54b0d66
-farm	b42bf498b8dd	a7e1b1ce6fe7	ad08ecf38ea1
-goto ge	992207b7f7a6	2f5c09afae76	f98147eb54a2
-enchant diamond amulet	b986a40b9d05	ed7f4611acd0	786c2bbf72db
-guide	f67cc7ee535f	ce98a7d345e9	81759396c099
-build chapel altar auto 2	b8700bdccca3	ed7f4611acd0	9a5d210a599f
-pickpocket	38d4ba823c27	ed7f4611acd0	281723fa634f
-cast low alchemy grimy tarromin	e99e344a6084	ed7f4611acd0	7f3242e54a2a
-goto The Gates of Prifddinas	82e0df652e6a	ed7f4611acd0	523763d04925
-spellbook nature	0d6127fea097	ce98a7d345e9	852de6713e58
-quest	2c390869fb3d	ce98a7d345e9	b0843585e629
-loadout magic	344a56504c1c	642903aab81b	2f1f64ac0ce4
-spec	fd6a888465a9	4aee07eaef23	ac65dc4912fe
-next	7b6683f92d1e	4aee07eaef23	1c81f26160ae
-goto range	369187a351e8	87f7d21fb9b6	7d3871cd48d8
-log kraken auto 2	d1db9b6a0c47	78f8414d1465	b587c01e9611
-bank	b9c2ba8b8e90	6f9f0e425f67	4ca85f6816ed
-deposit seeds	df75c7eb578c	bd3166802575	e6f06d360a8f
-rest	2d1ec2844016	bd3166802575	e6f06d360a8f
-discard bronze chainbody auto 2	891c65d7edda	37c49bd00f62	2f1726921ce9
-rest	2d1ec2844016	bd3166802575	adaa8d07c7fe
-automap off 3	319e8dbfa985	bd3166802575	858341ab0c2d
-farm	2b8c3fe49fde	bd3166802575	47b97861ca72
-drop fishing rod auto 2	c40ed55753dd	37c49bd00f62	c789e2aeb4e9
-deposit all	fd9cf0dc9416	54e78320064a	294fdb23f28f
-dungeon	be893e2651cd	54e78320064a	74ea75b00bfb
-bank	ca3c9f1d1855	54e78320064a	db1f43fb1fbf
-kills	be1e012b901b	54e78320064a	1f4cc4457bbb
-talk	14518b47ab2e	31db7a860143	5eeb9781d08f
-bank	ca3c9f1d1855	31db7a860143	116a0cb61ad9
-rest	2d1ec2844016	31db7a860143	116a0cb61ad9
-talk	d7ca0b7fcb3d	31db7a860143	b9269f6761e6
-u	57be341ecb8c	c9ee59489b12	aaf5e40068af
-farm	13ba93432ec7	31db7a860143	9762384ea689
-bank	ca3c9f1d1855	31db7a860143	30c2cc100504
-saw	63e62408be5b	c9ee59489b12	07b9a875d58c
-drink	b8a5bf7661b6	c9ee59489b12	600d0decf9aa
-bank	ca3c9f1d1855	31db7a860143	0d138420b7a9
-goto ge	2706a25e289d	b1fc3914fb51	551d0e687732
-tan	5e8fb4539cf0	8892213ddc93	e48e0a93fbc3
-deposit all	0c994088f7c0	e9b6cc87fcc6	640bdd8a9598
-deposit all	0c994088f7c0	e9b6cc87fcc6	05eee7a612ec
-deposit all	0c994088f7c0	e9b6cc87fcc6	161eee759876
-fight	b4b742e7429a	e9b6cc87fcc6	b07a72fb87fe
-deposit all	0c994088f7c0	e9b6cc87fcc6	4e757eb0f1cc
-bank	1a04361707c1	8892213ddc93	f7d523d3e248
-deposit all	0c994088f7c0	e9b6cc87fcc6	9b7820ca089a
-upgrades trophy hall 3	29ff9fc00bd8	e9b6cc87fcc6	5d871ec83eea
-eat	e1b00a0da3e0	e9b6cc87fcc6	72b5e48cd20c
-stop	a55a01671a7f	8892213ddc93	bbe51a8d434f
-map	e610f94c6104	8892213ddc93	0149f963db9a
-rule	6ea1adfd925b	8892213ddc93	9b6d63495ae1
-deposit all	0c994088f7c0	e9b6cc87fcc6	e06d010ffc9b
-deposit all	0c994088f7c0	e9b6cc87fcc6	f525d1587d97
-bank	4220f4be078c	8892213ddc93	3405bd37bb64
-bank	4220f4be078c	8892213ddc93	d4af1deda05d
-plant cabbage seed	66f22a915bc2	e9b6cc87fcc6	2d67eacb1165
-bank	4220f4be078c	8892213ddc93	a73c5c686052
-deposit all	0c994088f7c0	e9b6cc87fcc6	9eb9675df47a
-	dcf3b010c522	8892213ddc93	b4cab49c481b
-deposit all	0c994088f7c0	e9b6cc87fcc6	3672a569b0be
-bank	4220f4be078c	8892213ddc93	328d303b1fd9
-e	72ddcdc3ba5c	de83c9d3bbee	cbc6925d3402
-automap compass 3	17eac2432f47	de83c9d3bbee	8123551c9f1b
-talk	7fe90e389dda	de83c9d3bbee	346b8e174f8a
-pray recharge	8faec64477fb	6c64d81e5449	c54e94f8d4ae
-talk	7fe90e389dda	de83c9d3bbee	0a488088477f
-talk	7fe90e389dda	de83c9d3bbee	2120d0ee316f
-steal	207eec7872f0	6c64d81e5449	c072f2401fac
-talk	7fe90e389dda	de83c9d3bbee	557a3409a459
-pray recharge	8faec64477fb	6c64d81e5449	cb95e0ce4f4c
-use	b4190e22921b	de83c9d3bbee	e0eb5b295ecf
-traps	ae95e7c2a170	de83c9d3bbee	7a48c5104eb2
-string maple shortbow all	e5463107c4bd	6c64d81e5449	79163ca6607f
-talk	7fe90e389dda	de83c9d3bbee	e8b9f3a4b88d
-talk	7fe90e389dda	de83c9d3bbee	96d2d78e68fe
-upgrade trophy hall all	29ff9fc00bd8	6c64d81e5449	64def6ce9c03
-attack	b4b742e7429a	6c64d81e5449	3a99e06b9ddd
-fight	b4b742e7429a	6c64d81e5449	9976f2cd8d1f
-automap full all	17eac2432f47	de83c9d3bbee	54458e18f3c9
-talk	7fe90e389dda	de83c9d3bbee	28427687cf4d
-empty	016055342499	6c64d81e5449	97701d6d9080
-stop	a55a01671a7f	de83c9d3bbee	93f274db2e40
-pray recharge	8faec64477fb	6c64d81e5449	cdabe5ef435c
-look	72ddcdc3ba5c	de83c9d3bbee	7c5d2ea55674
-pray recharge	8faec64477fb	6c64d81e5449	23552a22b4a1
-press	016055342499	de83c9d3bbee	7bddb7b2d02c
-talk	7fe90e389dda	de83c9d3bbee	29b90799234b
-talk	7fe90e389dda	de83c9d3bbee	be5aaa6413b7
-pray recharge	8faec64477fb	6c64d81e5449	0261ff9fbef0
-goto range	ae4da4cfdb15	b64f2afa28b5	5efd87d28a69
-s	fbee365af6dd	f568bea65ea8	37cb69cd570b
-mine copper	3f9b7187b8a0	7a4eb1d16793	56ac9e458253
-skills ranged 3	6b6d49904439	7a4eb1d16793	73f458066722
-mine clay	3f9b7187b8a0	7a4eb1d16793	7fcd708c8c65
-thieve	38d4ba823c27	7a4eb1d16793	a6931e5eb0ca
-xyzzy	2bd21eb7a4ad	7a4eb1d16793	d72af5de90eb
-mine copper all	3f9b7187b8a0	7a4eb1d16793	219692ff38a9
-rewards rock hammer 3	a1b3fe07ae49	7a4eb1d16793	4c5ca0a406a1
-journal	2c390869fb3d	f568bea65ea8	0a7d6022055a
-mine clay	3f9b7187b8a0	7a4eb1d16793	5a48bda2e667
-enchant diamond amulet auto 2	b986a40b9d05	7a4eb1d16793	350a54b3e7a3
-mine tin	3f9b7187b8a0	7a4eb1d16793	7b36af867296
-shear	ccce97f7e0d3	7a4eb1d16793	107fe82e8376
-nests	def2a1b53f9b	7a4eb1d16793	667fe756cb44
-mine clay	3f9b7187b8a0	7a4eb1d16793	24efb5420013
-character	332109c00567	f568bea65ea8	097fdb316787
-mine copper	3f9b7187b8a0	7a4eb1d16793	1ce55afa0b53
-loadout melee all	3a8356030e6a	7a4eb1d16793	01d2914d2149
-mine clay all	3f9b7187b8a0	7a4eb1d16793	1cb3160b20a7
-deposit	808c0c3fe76c	7a4eb1d16793	97879636de1a
-1	2bd21eb7a4ad	7a4eb1d16793	8c53f1f25cb0
-feast	c27264cc4ff4	7a4eb1d16793	4928da30bfe5
-store	3edc159fe837	7a4eb1d16793	3cc62c5a5bb5
-gardeners	8eece8018cf8	f568bea65ea8	fe9120e2f798
-mine tin	3f9b7187b8a0	7a4eb1d16793	b441b9e90169
-mine clay	3f9b7187b8a0	7a4eb1d16793	dea4accdc437
-mine clay all	3f9b7187b8a0	7a4eb1d16793	5d043ceb797a
-bury bones all	42beeccd1397	7a4eb1d16793	0a96e78848b2
-worn	05b90eef1ace	f568bea65ea8	103c67f09e16
-mine tin	3f9b7187b8a0	7a4eb1d16793	ce202c294e34
-bury superior dragon bones	42beeccd1397	7a4eb1d16793	9fe23d264971
-mine tin	3f9b7187b8a0	7a4eb1d16793	13d466c88563
-mine copper	3f9b7187b8a0	7a4eb1d16793	ec647e943e7b
-mine clay	3f9b7187b8a0	7a4eb1d16793	4676f6adfcc5
-mine clay all	3f9b7187b8a0	7a4eb1d16793	4bd7ad58dc4d
-mine tin	3f9b7187b8a0	7a4eb1d16793	f572f52a4993
-mine clay all	3f9b7187b8a0	7a4eb1d16793	fa1e56e77495
-mine copper all	3f9b7187b8a0	7a4eb1d16793	2842c79e2c8f
-train strength	d53352d0b2bb	f568bea65ea8	b8aa5b00fbfe
-goto range	41e3f62da5a6	26a87af3f5e4	3f73e8805be8
-goto ge	1e8b7c96f35a	75ffb3a6668a	5a5c29b9c445
-bank	f03ec1cf5d5f	2adad305d1f0	dc197d27d055
-deposit all	0c994088f7c0	92ebd5236a80	86757b746030
-bank	6f3be48872b0	2adad305d1f0	e4c45db9f307
-ge	89b9a3839a7a	2adad305d1f0	6d66013fd9a6
-goto furnace	9e43e36a0e2d	c50932670a93	d24b1cb89c9e
-n	2ac4e251b5ee	66bf9bfe34e2	ead77f6cc0b2
-examine skeleton	3e16f89bd73f	66bf9bfe34e2	534fb955f5a1
-traps	ae95e7c2a170	66bf9bfe34e2	e7e30705c099
+rest	061963acbcaa	8122280284ce	dfc2ba57b6ad
+settrap barb-tailed kebbit	af1a21aa772b	d71edd4abfed	aa30712fa9ba
+patches onion	e3d5be48874a	d71edd4abfed	e992a8d661e4
+spec	ea77a34fa2a9	d71edd4abfed	5702d273d023
+fight paladin auto 5	08e640b2f9c3	092ffcea88d3	4aa655f8a868
+spells chaos auto 2	4345cf2a524f	176696cc32b3	648b76eb325e
+pickpocket woman	4b9db1489461	33bb706795ae	aad118af68de
+pick	02fc216bcb20	2abfee2f6f06	b6614bb6b55c
+wyson all	c778c52639fa	784a08636ea8	448c71d38ec9
+craft dragonfire ward	af818ecb78fb	57e64bb2e434	2b29ad7dc378
+agility	2e279e245eaa	57e64bb2e434	da7310447be1
+pickpocket woman	b9e4b57d85a0	2da064d0f6cb	c8186df84a9f
+enchant ruby ring	cfb4b2351023	695454f24890	ac86096d6241
+contracts fix	70daf5b6a0fe	695454f24890	531e31ac32cd
+farm	da653f20ea07	2da064d0f6cb	41e4e934fc5b
+examine paladin	1dc563d301e5	2da064d0f6cb	f4eddb4a508d
+stats herblore auto 2	6b6d49904439	695454f24890	3694b4cae6e1
+hire gardener	eaf49cc03bd1	a7e1b1ce6fe7	5a1ade13a33e
+rest	2d1ec2844016	a7e1b1ce6fe7	5a1ade13a33e
+stop	a55a01671a7f	a7e1b1ce6fe7	467d21a10846
+cast low alchemy godsword blade all	e99e344a6084	a9436374ad03	7092ec330179
+farm	b42bf498b8dd	a7e1b1ce6fe7	1fe73f670001
+goto ge	992207b7f7a6	2f5c09afae76	44101f554567
+enchant diamond amulet	b986a40b9d05	ed7f4611acd0	cb70ccebbafb
+guide	f67cc7ee535f	ce98a7d345e9	4f11785b53b6
+build chapel altar auto 2	b8700bdccca3	ed7f4611acd0	12f8d3b5022f
+pickpocket	38d4ba823c27	ed7f4611acd0	7fcbca12420d
+cast low alchemy grimy tarromin	e99e344a6084	ed7f4611acd0	1571eef7e8a3
+goto The Gates of Prifddinas	82e0df652e6a	ed7f4611acd0	48aab7f0a53e
+spellbook nature	0d6127fea097	ce98a7d345e9	e83bd5d107b4
+quest	2c390869fb3d	ce98a7d345e9	19d143948f58
+loadout magic	344a56504c1c	642903aab81b	bf43a54ca4d9
+spec	fd6a888465a9	4aee07eaef23	bbd5b83fd538
+next	7b6683f92d1e	4aee07eaef23	604a8c88b7b2
+goto range	369187a351e8	87f7d21fb9b6	642048bf488c
+log kraken auto 2	d1db9b6a0c47	78f8414d1465	ea615149cfe5
+bank	b9c2ba8b8e90	6f9f0e425f67	0f6600e8b6ef
+deposit seeds	df75c7eb578c	bd3166802575	db4419538be0
+rest	2d1ec2844016	bd3166802575	db4419538be0
+discard bronze chainbody auto 2	891c65d7edda	37c49bd00f62	e95b41ad413d
+rest	2d1ec2844016	bd3166802575	41f1677ee9e2
+automap off 3	319e8dbfa985	bd3166802575	4d82725b77f7
+farm	2b8c3fe49fde	bd3166802575	8909ddbfa703
+drop fishing rod auto 2	c40ed55753dd	37c49bd00f62	7aba36703041
+deposit all	fd9cf0dc9416	54e78320064a	e4189942c301
+dungeon	be893e2651cd	54e78320064a	9078bc259d6b
+bank	ca3c9f1d1855	54e78320064a	23a7b6177428
+kills	be1e012b901b	54e78320064a	6ef2866b6ec0
+talk	14518b47ab2e	31db7a860143	bf77693a286f
+bank	ca3c9f1d1855	31db7a860143	f9348f43e360
+rest	2d1ec2844016	31db7a860143	f9348f43e360
+talk	d7ca0b7fcb3d	31db7a860143	5fb339394b26
+u	57be341ecb8c	c9ee59489b12	d4372c17f6e1
+farm	13ba93432ec7	31db7a860143	22c81136b119
+bank	ca3c9f1d1855	31db7a860143	702aa3c0518a
+saw	63e62408be5b	c9ee59489b12	37599b025ac0
+drink	b8a5bf7661b6	c9ee59489b12	247dd12537fd
+bank	ca3c9f1d1855	31db7a860143	29d6eead6a0e
+goto ge	2706a25e289d	b1fc3914fb51	67ec07c813d1
+tan	5e8fb4539cf0	8892213ddc93	0031886356a1
+deposit all	0c994088f7c0	e9b6cc87fcc6	106fb467d81b
+deposit all	0c994088f7c0	e9b6cc87fcc6	3edf1516c122
+deposit all	0c994088f7c0	e9b6cc87fcc6	c0f0aa006d05
+fight	b4b742e7429a	e9b6cc87fcc6	9a1a9da1d090
+deposit all	0c994088f7c0	e9b6cc87fcc6	f2cb90bae7e8
+bank	1a04361707c1	8892213ddc93	e698960cbb78
+deposit all	0c994088f7c0	e9b6cc87fcc6	0dea0626af47
+upgrades trophy hall 3	29ff9fc00bd8	e9b6cc87fcc6	81439b37eeef
+eat	e1b00a0da3e0	e9b6cc87fcc6	d80213b89529
+stop	a55a01671a7f	8892213ddc93	a922d868601c
+map	e610f94c6104	8892213ddc93	7f1abfc0d30b
+rule	6ea1adfd925b	8892213ddc93	4ce4cd601eed
+deposit all	0c994088f7c0	e9b6cc87fcc6	12c046d02a70
+deposit all	0c994088f7c0	e9b6cc87fcc6	3011d8e41bfd
+bank	4220f4be078c	8892213ddc93	697639b9b739
+bank	4220f4be078c	8892213ddc93	ae35a1ff08d8
+plant cabbage seed	66f22a915bc2	e9b6cc87fcc6	f0f54cc3fce3
+bank	4220f4be078c	8892213ddc93	14e98942e0cd
+deposit all	0c994088f7c0	e9b6cc87fcc6	3632bf1d6c99
+	dcf3b010c522	8892213ddc93	914cf0ad1570
+deposit all	0c994088f7c0	e9b6cc87fcc6	9f495d8f4450
+bank	4220f4be078c	8892213ddc93	25967c5a79d3
+e	72ddcdc3ba5c	de83c9d3bbee	af8ace2dc398
+automap compass 3	17eac2432f47	de83c9d3bbee	cdf8b6955ee3
+talk	7fe90e389dda	de83c9d3bbee	4797279b0857
+pray recharge	8faec64477fb	6c64d81e5449	748decf1a805
+talk	7fe90e389dda	de83c9d3bbee	d268ebdd1a61
+talk	7fe90e389dda	de83c9d3bbee	1e01561a34fa
+steal	207eec7872f0	6c64d81e5449	22c69f7def65
+talk	7fe90e389dda	de83c9d3bbee	3ef740fdc978
+pray recharge	8faec64477fb	6c64d81e5449	9fa89ad92b70
+use	b4190e22921b	de83c9d3bbee	d7cc87495ebc
+traps	ae95e7c2a170	de83c9d3bbee	98dac981f0fb
+string maple shortbow all	e5463107c4bd	6c64d81e5449	02786114c499
+talk	7fe90e389dda	de83c9d3bbee	d4735707ea9e
+talk	7fe90e389dda	de83c9d3bbee	09c10bf986c2
+upgrade trophy hall all	29ff9fc00bd8	6c64d81e5449	a52820df5c68
+attack	b4b742e7429a	6c64d81e5449	448be0a00ca0
+fight	b4b742e7429a	6c64d81e5449	35c4c196c024
+automap full all	17eac2432f47	de83c9d3bbee	480f2f484b0e
+talk	7fe90e389dda	de83c9d3bbee	bf2c6c210845
+empty	016055342499	6c64d81e5449	f8ece30701be
+stop	a55a01671a7f	de83c9d3bbee	63ffd07a59e9
+pray recharge	8faec64477fb	6c64d81e5449	13ac79964e68
+look	72ddcdc3ba5c	de83c9d3bbee	cd907611c9cd
+pray recharge	8faec64477fb	6c64d81e5449	4d3cf2c88768
+press	016055342499	de83c9d3bbee	eea115ae9cb3
+talk	7fe90e389dda	de83c9d3bbee	50136b849e10
+talk	7fe90e389dda	de83c9d3bbee	197e68696cfd
+pray recharge	8faec64477fb	6c64d81e5449	9da3b802d63a
+goto range	ae4da4cfdb15	b64f2afa28b5	c94dfbfef7df
+s	fbee365af6dd	f568bea65ea8	8b815ed0e771
+mine copper	3f9b7187b8a0	7a4eb1d16793	54f2ff0df991
+skills ranged 3	6b6d49904439	7a4eb1d16793	d6a80dea4612
+mine clay	3f9b7187b8a0	7a4eb1d16793	9d0997f5b811
+thieve	38d4ba823c27	7a4eb1d16793	ff89c231292e
+xyzzy	2bd21eb7a4ad	7a4eb1d16793	b6a01226b325
+mine copper all	3f9b7187b8a0	7a4eb1d16793	991ba8b3ba3e
+rewards rock hammer 3	a1b3fe07ae49	7a4eb1d16793	c9d16a844a67
+journal	2c390869fb3d	f568bea65ea8	c86469b8f84c
+mine clay	3f9b7187b8a0	7a4eb1d16793	97335298128d
+enchant diamond amulet auto 2	b986a40b9d05	7a4eb1d16793	2f69f60ca4d6
+mine tin	3f9b7187b8a0	7a4eb1d16793	e389bef81711
+shear	ccce97f7e0d3	7a4eb1d16793	95c8570c54ea
+nests	def2a1b53f9b	7a4eb1d16793	5af65b8cd1d3
+mine clay	3f9b7187b8a0	7a4eb1d16793	cb9f367f4979
+character	f1cc96f7b867	f568bea65ea8	5f4c670dc545
+mine copper	3f9b7187b8a0	7a4eb1d16793	b0adc3f826a6
+loadout melee all	3a8356030e6a	7a4eb1d16793	990b89d3411f
+mine clay all	3f9b7187b8a0	7a4eb1d16793	cee984cf0b86
+deposit	808c0c3fe76c	7a4eb1d16793	c740a8ea0599
+1	2bd21eb7a4ad	7a4eb1d16793	9c3d41aced3c
+feast	c27264cc4ff4	7a4eb1d16793	565bba169add
+store	3edc159fe837	7a4eb1d16793	22c3d50f763d
+gardeners	8eece8018cf8	f568bea65ea8	3d903a7055e6
+mine tin	3f9b7187b8a0	7a4eb1d16793	235ebae5a6cc
+mine clay	3f9b7187b8a0	7a4eb1d16793	0841d90d49b0
+mine clay all	3f9b7187b8a0	7a4eb1d16793	2e97e86e7188
+bury bones all	42beeccd1397	7a4eb1d16793	e793d1bf54bb
+worn	05b90eef1ace	f568bea65ea8	f1a51ed8476f
+mine tin	3f9b7187b8a0	7a4eb1d16793	11d4a80e39c6
+bury superior dragon bones	42beeccd1397	7a4eb1d16793	9b0adb3e8eae
+mine tin	3f9b7187b8a0	7a4eb1d16793	6b24c0ef79b6
+mine copper	3f9b7187b8a0	7a4eb1d16793	b2967867ac7f
+mine clay	3f9b7187b8a0	7a4eb1d16793	71299f36c4e1
+mine clay all	3f9b7187b8a0	7a4eb1d16793	2d10a5e6bc3b
+mine tin	3f9b7187b8a0	7a4eb1d16793	e09da98612ee
+mine clay all	3f9b7187b8a0	7a4eb1d16793	8ca57d513ee8
+mine copper all	3f9b7187b8a0	7a4eb1d16793	c816aecb79c7
+train strength	d53352d0b2bb	f568bea65ea8	8fbce9687b9f
+goto range	41e3f62da5a6	26a87af3f5e4	0f528fb5f618
+goto ge	1e8b7c96f35a	75ffb3a6668a	b2f9f479b4b0
+bank	f03ec1cf5d5f	2adad305d1f0	9954df9840bc
+deposit all	0c994088f7c0	92ebd5236a80	f5351d8c1044
+bank	6f3be48872b0	2adad305d1f0	b731d4a87e4b
+ge	89b9a3839a7a	2adad305d1f0	7a7c6de8ae8d
+goto furnace	9e43e36a0e2d	c50932670a93	21eb93b1034a
+n	2ac4e251b5ee	66bf9bfe34e2	14995bfad018
+examine skeleton	3e16f89bd73f	66bf9bfe34e2	78579cd77940
+traps	ae95e7c2a170	66bf9bfe34e2	fb05d1eabcfc

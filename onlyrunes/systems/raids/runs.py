@@ -139,12 +139,13 @@ def _show_records(p: Player) -> None:
         best = f" Best raid level: {done['best']}." if done["best"] >= 0 else ""
         say(f"{kind.name[0].upper()}{kind.name[1:]}: {done['clears']} finished.{best}", "bcyan")
     if here:
-        level = here.level_of(record(p, here.key)["inv"])
-        say(f"Next raid level: {level}. 'raid start' begins.", "bcyan")
+        options = record(p, here.key)["inv"]
+        nxt = here.words({"inv": options, "level": here.level_of(options)})
+        say(f"Next run: {nxt[0].lower()}{nxt[1:]}. 'raid start' begins.", "bcyan")
 
 
 def _show_progress(p: Player, kind: Raid, run: Run) -> None:
-    say(f"Raid level {run['level']}. Deaths: {run['deaths']}. Points: {run['points']:,}.", "bcyan")
+    say(f"{kind.words(run)}. Deaths: {run['deaths']}. Points: {run['points']:,}.", "bcyan")
     now = open_steps(kind, run)
     for steps, _needed in run["stages"]:
         for name in steps:
