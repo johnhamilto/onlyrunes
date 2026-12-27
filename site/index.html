@@ -1190,6 +1190,7 @@
       try { renderPanel(); } catch (e) {}
       try { ensureStopChip(autoRunning && mode === "play"); } catch (e) {}
       inCombat = !!(st && st.in_combat);
+      foe = inCombat && st.enemy ? st.enemy.name : "";
       macros.draw();
       drawBox();
     };
@@ -1226,7 +1227,7 @@
     setKeep(keepSaved === "1", false);
 
     // ---- input box (reliable typing, esp. on mobile) ----
-    let lastFailed = false, died = false;
+    let lastFailed = false, died = false, lastText = "", foe = "";
     const DIED = /YOU HAVE DIED/;
 
     // ---- several commands in a row, for the player's own buttons ----
@@ -1234,7 +1235,9 @@
     // chain stops if a step fails (unless goOn), a fight starts, you die, or you do
     // anything else.
     let chain = null;
-    const FIGHTING = /^(attack|a|hit|spec|special|eat|drink|pray|flee|run|escape|style|gear|autocast|[1-5])\b/i;
+    // what the game accepts during a fight (combat_action in src/30_combat.py)
+    const FIGHTING = /^((attack|a|hit|spec|special|eat|drink|pray|flee|run|escape|style|gear|loadout|outfit|autocast|autoeat|quests|goals?|stats|skills|inventory|inv|i|equipment|worn|examine|look|l|help|commands|[1-5])\b|task$)/i;
+    const STARTS_FIGHT = /^(fight|attack|dig|next|challenge|duel)\b/i;
     const splitSteps = (s) => s.split(/[;\n]+/).map(x => x.trim()).filter(Boolean).slice(0, 20);
     const runSteps = async (steps, goOn = false) => {
       const me = chain = {};
@@ -1244,20 +1247,34 @@
         term.write("\r\x1b[K\x1b[93m(" + why + ")\x1b[0m\r\n"); prompt(); toEnd();
         return at;
       };
+      const send = async (cmd) => {       // false if something else took over
+        follow = true; lastFailed = false;
+        term.write(cmd + "\r\n");
+        handleLine(cmd);
+        refreshUI();
+        while (chain === me && animating) await pause(40);
+        return chain === me;
+      };
       died = false;
       for (let i = 0; i < steps.length; i++) {
         while (chain === me && (animating || autoRunning)) await pause(40);
         if (chain !== me) return steps.length;
         if (mode !== "play") { chain = null; return steps.length; }
         if (died) return stop("Stopped: you died.", i);
-        if (i && inCombat && !FIGHTING.test(steps[i]))
-          return stop("Stopped: you are in a fight.", i);
-        follow = true; lastFailed = false;
-        term.write(steps[i] + "\r\n");
-        handleLine(steps[i]);
-        refreshUI();
-        while (chain === me && animating) await pause(40);
+        // The game refuses most commands during a fight, so leave it first. A fight
+        // that this chain started on purpose, or a duel with a stake, is not dropped.
+        let move = "flee";
+        for (let n = 0; inCombat && !FIGHTING.test(steps[i]); n++) {
+          if ((i && STARTS_FIGHT.test(steps[i - 1])) || foe === "arena duelist")
+            return stop("Stopped: you are in a fight.", i);
+          if (n === 30) return stop("Stopped: you could not get away.", i);
+          if (!await send(move)) return steps.length;
+          if (died) return stop("Stopped: you died.", i);
+          move = /frozen solid!/.test(lastText) ? "attack" : "flee";   // attacking thaws you
+          await pause(120);
+        }
         if (chain !== me) return steps.length;
+        if (!await send(steps[i])) return steps.length;
         if (lastFailed && !goOn)
           return steps.length > 1 ? stop("Stopped at: " + steps[i], i) : i;
       }
@@ -1570,7 +1587,7 @@
         let res;
         try {
           res = JSON.parse(mod.web_command(player, cmd));
-          lastFailed = !!res.failed; if (DIED.test(res.text)) died = true;
+          lastText = res.text; lastFailed = !!res.failed; if (DIED.test(res.text)) died = true;
         }
         catch (e) { w("\r\n\x1b[91mError: " + e + "\x1b[0m\r\n"); prompt(); return; }
         writeWithAnim(res.text, () => {

@@ -345,6 +345,23 @@ t, bad = cmd(p, "dig auto")
 check("dig auto clears the mounds", len(p.barrows) == 6 and "loot" in t, t[-300:])
 check("then the chest opens", "CHEST" in cmd(p, "loot")[0])
 
+# --- a slayer task raises the auto-fight limit ---
+for left, ask, want in ((28, "all", 28), (28, "50", 28), (3, "all", 5), (28, "10", 10)):
+    p = player(where)
+    p.members = True
+    for s_ in a.SKILLS:
+        p.skills[s_] = a._XP_TABLE[99]
+    p.hp = p.max_hp
+    p.equipment.update({"weapon": "abyssal whip", "body": "rune platebody"})
+    p.attack_type = "slash"
+    p.inventory["shark"] = 50
+    p.slayer_task = {"monster": "hellhound", "amount": 30, "remaining": left}
+    a.web_command(p, f"fight hellhound {ask}")
+    check(f"limit with {left} left, asking {ask}", p.auto["count"] == want, str(p.auto))
+p.auto, p.slayer_task = None, {"monster": "cow", "amount": 30, "remaining": 30}
+a.web_command(p, "fight hellhound all")
+check("off task the limit is unchanged", p.auto["count"] == 5)
+
 # --- exits of two words ---
 p = player("ancient_prison")
 p.members = True

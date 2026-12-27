@@ -5708,6 +5708,9 @@ def cmd_fight(p, arg):
         return _start_combat(p, target)       # interactive turn-based
 
     cap = RANK_CAP.get(rank, 20)
+    task = getattr(p, "slayer_task", None)
+    if task and task["monster"] == target and rank != "boss":
+        cap = max(cap, task["remaining"])     # a task can be fought to its end
     if count > cap:
         say(f"Auto-fight is capped at {cap} for {rank}-rank monsters.", "grey")
     count = clamp(count, 1, cap)
