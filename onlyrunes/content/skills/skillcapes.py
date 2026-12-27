@@ -1,4 +1,4 @@
-"""Skilling synergies  (jewellery enchanting, thieving stalls)."""
+"""Skill capes for level 99, sold by the Wise Old Man."""
 
 from __future__ import annotations
 

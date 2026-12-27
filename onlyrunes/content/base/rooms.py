@@ -1,4 +1,4 @@
-"""World map."""
+"""The first rooms, their regions on the map and the places 'travel' goes to."""
 
 from __future__ import annotations
 

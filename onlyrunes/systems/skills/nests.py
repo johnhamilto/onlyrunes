@@ -10,7 +10,7 @@ from onlyrunes.core.term import paint, say
 from onlyrunes.systems.house.upgrades import NEST_ACTIONS, NEST_CAP, need_home
 
 # --- bird's nests (woodcutting's little jackpot) --------------------------------
-NEST_LOOT = [
+NEST_LOOT: list[tuple[str, float]] = [
     ("potato seed", 18),
     ("onion seed", 14),
     ("cabbage seed", 12),

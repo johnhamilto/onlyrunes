@@ -1,4 +1,4 @@
-"""Kandarin completion  (camelot, the waterfall, gnomes, and two guilds)."""
+"""Camelot, the Baxtorian Falls, the gnomes and two guilds; King Arthur and the Lady of the Lake."""
 
 from __future__ import annotations
 
@@ -24,7 +24,8 @@ from onlyrunes.core.tables import (
 )
 from onlyrunes.core.term import banner, paint, say
 from onlyrunes.systems.combat.specials import SPECIAL_ATTACKS
-from onlyrunes.systems.quests.journal import quest_stage
+from onlyrunes.systems.quests.journal import complete_quest, quest_stage
+from onlyrunes.systems.quests.searching import searches
 from onlyrunes.systems.skills.crafting import CRAFT_RECIPES, TAN_HIDES
 from onlyrunes.systems.world.maps import TRAVEL_NAMES
 
@@ -304,6 +305,30 @@ def talk_lady(p: Player) -> None:
         say('The Lady of the Lake: "The sword knows its work. To Camelot."')
     else:
         say("A woman watches the water at the shore's edge. Lake-light clings to her.")
+
+
+@searches("camelot")
+def _strike_the_crystal(p: Player) -> bool:
+    if quest_stage(p, "merlins_crystal") not in ("excalibur", "shatter"):
+        return False
+    if p.has("excalibur") or "excalibur" in p.equipment.values():
+        complete_quest(
+            p,
+            "merlins_crystal",
+            "You climb the tower and strike the crystal with EXCALIBUR. "
+            "It rings once, like a bell, and falls away in shards. "
+            "Merlin steps out, brushing centuries off his robes: "
+            '"Took your time." King Arthur is overjoyed!',
+            "gold",
+            "bold",
+        )
+    else:
+        say(
+            "The crystal atop the tower shrugs off everything you try. "
+            "Only EXCALIBUR will crack it.",
+            "byellow",
+        )
+    return True
 
 
 QUEST_TALK["merlins_crystal"] = talk_arthur

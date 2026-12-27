@@ -1,4 +1,4 @@
-"""Tombs of amascut: a raid with a difficulty the player sets."""
+"""The raid's unique items, its supplies, its pet and its page in the collection log."""
 
 from __future__ import annotations
 
@@ -20,54 +20,54 @@ from onlyrunes.systems.records.collection_log import LOG_PAGES, log_pages
 
 
 # --- treasures -----------------------------------------------------------------
-def _toa_items() -> None:
-    fang = {"slot": "weapon", "astab": 105, "aslash": 75, "str": 103, "req": {"attack": 82}}
-    add_item("osmumten's fang", 12_000_000, members=True, equip=fang)
+_fang = {"slot": "weapon", "astab": 105, "aslash": 75, "str": 103, "req": {"attack": 82}}
+add_item("osmumten's fang", 12_000_000, members=True, equip=_fang)
+add_item(
+    "tumeken's shadow",
+    20_000_000,
+    members=True,
+    equip={
+        "slot": "weapon",
+        "amagic": 35,
+        "dmagic": 20,
+        "two_handed": True,
+        "powered": 34,
+        "rune_fed": {"soul rune": 2, "chaos rune": 5},
+        "req": {"magic": 85},
+    },
+)
+_MASORI = ("arange", "dstab", "dslash", "dcrush", "dmagic", "drange", "rstr")
+for _name, _value, _slot, _stats in (
+    ("masori mask", 6_000_000, "head", (12, 3, 4, 3, 6, 4, 2)),
+    ("masori body", 14_000_000, "body", (43, 37, 35, 38, 25, 33, 4)),
+    ("masori chaps", 10_000_000, "legs", (27, 26, 24, 29, 19, 22, 2)),
+):
     add_item(
-        "tumeken's shadow",
-        20_000_000,
+        _name,
+        _value,
         members=True,
         equip={
-            "slot": "weapon",
-            "amagic": 35,
-            "dmagic": 20,
-            "two_handed": True,
-            "powered": 34,
-            "rune_fed": {"soul rune": 2, "chaos rune": 5},
-            "req": {"magic": 85},
+            "slot": _slot,
+            **dict(zip(_MASORI, _stats, strict=True)),
+            "req": {"ranged": 80, "defence": 30},
         },
     )
-    for name, value, slot, stats in (
-        ("masori mask", 6_000_000, "head", (12, 3, 4, 3, 6, 4, 2)),
-        ("masori body", 14_000_000, "body", (43, 37, 35, 38, 25, 33, 4)),
-        ("masori chaps", 10_000_000, "legs", (27, 26, 24, 29, 19, 22, 2)),
-    ):
-        keys = ("arange", "dstab", "dslash", "dcrush", "dmagic", "drange", "rstr")
-        add_item(
-            name,
-            value,
-            members=True,
-            equip={"slot": slot, **dict(zip(keys, stats)), "req": {"ranged": 80, "defence": 30}},
-        )
-    add_item("lightbearer", 3_000_000, members=True, equip={"slot": "ring"})
-    add_item(
-        "elidinis' ward",
-        5_000_000,
-        members=True,
-        equip={
-            "slot": "shield",
-            "amagic": 25,
-            "dmagic": 25,
-            "mdmg": 3,
-            "prayer": 4,
-            "req": {"magic": 80},
-        },
-    )
-    for name, heal in (("honey locust", 20), ("ambrosia", 60)):
-        add_item(name, 1, members=True, no_ge=True, heal=heal)
-
-
-_toa_items()
+add_item("lightbearer", 3_000_000, members=True, equip={"slot": "ring"})
+add_item(
+    "elidinis' ward",
+    5_000_000,
+    members=True,
+    equip={
+        "slot": "shield",
+        "amagic": 25,
+        "dmagic": 25,
+        "mdmg": 3,
+        "prayer": 4,
+        "req": {"magic": 80},
+    },
+)
+for _name, _heal in (("honey locust", 20), ("ambrosia", 60)):
+    add_item(_name, 1, members=True, no_ge=True, heal=_heal)
 EFFECT_NOTES.update(
     {
         "osmumten's fang": "stabs roll for accuracy twice, and hit for 15% to 85% of your max",
@@ -96,7 +96,7 @@ TOA_UNIQUES = {
     "masori chaps": 2,
     "tumeken's shadow": 1,
 }
-_LOG_PAGES_TOA = "tombs of amascut"
+_LOG_PAGE = "tombs of amascut"
 PETS["the wardens"] = "tumeken's guardian"
 add_item("tumeken's guardian", 1, members=True, no_ge=True)
 EFFECT_NOTES["tumeken's guardian"] = "a pet from the wardens. 'pet guardian' lets it follow you"
@@ -104,11 +104,11 @@ EFFECT_NOTES["tumeken's guardian"] = "a pet from the wardens. 'pet guardian' let
 
 # --- the log, and the buttons ------------------------------------------------------------
 @log_pages.around
-def _toa_log_pages(inner: Callable[..., Any]) -> dict[str, dict[str, Any]]:
+def _add_raid_page(inner: Callable[..., Any]) -> dict[str, dict[str, Any]]:
     if not LOG_PAGES:
         pets = inner().pop("boss pets")
         total = sum(TOA_UNIQUES.values())
-        LOG_PAGES[_LOG_PAGES_TOA] = {
+        LOG_PAGES[_LOG_PAGE] = {
             "section": "raids",
             "from": ["the wardens"],
             "items": {i: [("the wardens", 0.09 * w / total)] for i, w in TOA_UNIQUES.items()},

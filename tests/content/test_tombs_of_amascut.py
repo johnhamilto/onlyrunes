@@ -9,7 +9,8 @@ import pytest
 from helpers import buttons, captured, player, send_flat
 from toa_solver import solve
 
-from onlyrunes.content.toa import art, raid
+from onlyrunes.content.art import tombs_of_amascut as art
+from onlyrunes.content.toa import raid
 from onlyrunes.content.toa.beneath_cursed_sands import _DIAL, talk_maisa
 from onlyrunes.content.toa.raid import toa_level
 from onlyrunes.content.toa.rewards import TOA_UNIQUES
@@ -175,7 +176,7 @@ def test_a_whole_raid_reading_the_signs(monkeypatch):
     assert send_flat(p, "go up")[1]["failed"] and p.location == "toa_vault", (
         "the vault holds you until you claim"
     )
-    monkeypatch.setattr(raid, "_toa_chance", lambda _raid: 1)
+    monkeypatch.setattr(raid, "unique_chance", lambda _raid: 1)
     send_flat(p, "claim")
     got = [i for i in p.inventory if i in TOA_UNIQUES]
     assert len(got) == 1 and got[0] in p.log_first, f"one treasure, logged: {p.inventory}"

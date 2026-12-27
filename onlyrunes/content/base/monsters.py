@@ -1,4 +1,4 @@
-"""Monsters."""
+"""The first monsters, their ranks, and which of them are bosses."""
 
 from __future__ import annotations
 

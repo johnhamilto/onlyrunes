@@ -1,4 +1,4 @@
-"""Higher herbs and potions."""
+"""Herbs and potions of higher levels, and where their ingredients come from."""
 
 from __future__ import annotations
 
@@ -36,15 +36,15 @@ for _rm, _i in (
 ):
     ROOMS[_rm]["pick"] = ROOMS[_rm].get("pick", []) + [_i]
     ROOMS[_rm]["desc"] += f" You could pick some {_i} here."
-for _mob, _i, _ch in (
+for _mob, _i, _chance in (
     ("deadly red spider", "red spiders' eggs", 0.5),
     ("aberrant spectre", "grimy avantoe", 0.12),
     ("gargoyle", "grimy lantadyme", 0.08),
     ("abyssal demon", "grimy snapdragon", 0.08),
 ):
-    MONSTERS[_mob]["drops"].append((_i, 1, 2, _ch))
-for _n, (_lvl, _xp, _v, _eff, _mats, _note) in HIGH_POTIONS.items():
-    POTIONS[_n] = {"lvl": _lvl, "xp": _xp, "value": _v, "effect": _eff}
+    MONSTERS[_mob]["drops"].append((_i, 1, 2, _chance))
+for _n, (_lvl, _gained, _v, _eff, _mats, _note) in HIGH_POTIONS.items():
+    POTIONS[_n] = {"lvl": _lvl, "xp": _gained, "value": _v, "effect": _eff}
     if isinstance(_mats, dict):
         POTIONS[_n]["needs"] = _mats
     else:

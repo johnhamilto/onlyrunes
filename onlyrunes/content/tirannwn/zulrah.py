@@ -1,41 +1,19 @@
-"""Zulrah."""
+"""Zulrah, who changes form every three turns, and Zul-Andra."""
 
 from __future__ import annotations
 
-import random
 from typing import Any
 
-from onlyrunes.core.animation import tint
+from onlyrunes.content.art.zulrah import ZULRAH_ART
+from onlyrunes.content.bosses.common import add_boss, frames, poisons, strike
 from onlyrunes.core.player import Player
-from onlyrunes.core.tables import (
-    BOSS_DEATH,
-    BOSS_INTRO,
-    BOSS_TURN,
-    BOSSES,
-    MONSTER_ART,
-    MONSTERS,
-    REGIONS,
-    ROOMS,
-    TRAVEL_HUBS,
-    Monster,
-    add_mob,
-)
-from onlyrunes.core.term import bar_meter, paint, say
-from onlyrunes.systems.combat.formulas import accuracy, player_def_roll
+from onlyrunes.core.tables import REGIONS, ROOMS, TRAVEL_HUBS, Monster
+from onlyrunes.core.term import say
 from onlyrunes.systems.combat.status import end_monster_turn
 from onlyrunes.systems.world.maps import TRAVEL_NAMES
 
 # --- the serpent ----------------------------------------------------------------
-ZULRAH_ART = r"""
-              ______
-           .-'      '-.
-          /   .-""-.   \
-         |   /  @@  \   |
-          \  \ vvvv /  /
-        ~~~\  '----' /~~~
-      ~~~~  '-.____.-'  ~~~~
-"""
-_ZULRAH_FORMS = {
+_ZULRAH_FORMS: dict[str, dict[str, Any]] = {
     "green": {
         "atype": "ranged",
         "weak": "magic",
@@ -61,56 +39,28 @@ _ZULRAH_FORMS = {
 _ZULRAH_ORDER = ["green", "red", "blue"]
 
 
-def _zulrah_poison(p: Player, m: Monster, dmg: int) -> None:
-    if dmg > 0 and not p.poison and random.random() < 0.4:
-        p.poison = 3
-        print("  " + paint("Zulrah's venom takes hold — POISONED!", "green"))
+_zulrah_poison = poisons(0.4, 3, "Zulrah's venom takes hold — POISONED!")
 
 
-def _zulrah_take_turn(p: Player, m: Monster) -> Any:
+def _zulrah_take_turn(p: Player, m: Monster) -> str | None:
     turn = m.get("zul_turn", 0)
     m["zul_turn"] = turn + 1
     if turn % 3 == 0:  # a new form every three turns
         form = _ZULRAH_ORDER[(turn // 3) % 3]
         f = _ZULRAH_FORMS[form]
         m["zul_form"] = form
-        m["shows"] = _ZULRAH_FORMS[form]["atype"]
+        m["shows"] = f["atype"]
         m["dbonus"] = dict(f["dbonus"])
         m["weakness"] = f["weak"]
         say(f["cry"], {"green": "bgreen", "red": "bred", "blue": "bblue"}[form], "bold")
-    f = _ZULRAH_FORMS[m.get("zul_form", "green")]
-    atype = f["atype"]
-    m_att_roll = (m["attack"] + 9) * (m.get("abonus", 0) + 64)
-    p_def_roll = player_def_roll(p, atype)
-    if random.random() < accuracy(m_att_roll, p_def_roll):
-        dmg = random.randint(0, m["max_hit"])
-        prot = "magic" if atype == "magic" else ("ranged" if atype == "ranged" else "melee")
-        if p.prayer_protects(prot):
-            dmg = int(dmg * 0.5)
-        p.hp -= dmg
-        print(
-            "  "
-            + paint(f"Zulrah strikes for {dmg}.", "bred")
-            + "  "
-            + paint("HP ", "white")
-            + bar_meter(max(p.hp, 0), p.max_hp, 18)
-        )
-        if dmg > 0 and p.hp > 0:
-            _zulrah_poison(p, m, dmg)
-    else:
-        print("  " + paint("You slip aside from the strike.", "grey"))
+    kind = _ZULRAH_FORMS[m.get("zul_form", "green")]["atype"]
+    dmg = strike(p, m, kind, "Zulrah strikes", "You slip aside from the strike.")
+    if dmg > 0 and p.hp > 0:
+        _zulrah_poison(p, m, dmg)
     return end_monster_turn(p)
 
 
-def _zulrah_intro(name: str) -> list[str]:
-    return [tint(ZULRAH_ART, "grey"), tint(ZULRAH_ART, "bgreen", "bold")]
-
-
-def _zulrah_death(name: str) -> list[str]:
-    return [tint(ZULRAH_ART, "bgreen"), tint(ZULRAH_ART, "grey", "dim")]
-
-
-add_mob(
+add_boss(
     "zulrah",
     {
         "abonus": 50,
@@ -137,15 +87,11 @@ add_mob(
         ("grimy ranarr", 3, 8, 0.5),
         ("antipoison", 2, 4, 0.6),
     ],
-    members=True,
+    _zulrah_take_turn,
+    intro=frames((ZULRAH_ART, "grey"), (ZULRAH_ART, "bgreen", "bold")),
+    death=frames((ZULRAH_ART, "bgreen"), (ZULRAH_ART, "grey", "dim")),
+    art=ZULRAH_ART,
 )
-MONSTERS["zulrah"]["boss"] = True
-MONSTERS["zulrah"]["rank"] = "boss"
-BOSSES.add("zulrah")
-BOSS_TURN["zulrah"] = _zulrah_take_turn
-BOSS_INTRO["zulrah"] = _zulrah_intro
-BOSS_DEATH["zulrah"] = _zulrah_death
-MONSTER_ART["zulrah"] = ZULRAH_ART
 # --- zul-andra --------------------------------------------------------------------
 ROOMS.update(
     {

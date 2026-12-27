@@ -1,4 +1,4 @@
-"""Tools."""
+"""Axe and pickaxe shops and speeds, rooftop courses, runite, and the higher rune altars."""
 
 from __future__ import annotations
 
@@ -25,7 +25,9 @@ from onlyrunes.systems.skills.tools import (
 for _kind, _prices in TOOL_PRICES.items():
     SHOPS[_kind + "s"] = {
         f"{_m} {_kind}": _c
-        for _m, _c in zip(("bronze", "iron", "steel", "mithril", "adamant", "rune"), _prices)
+        for _m, _c in zip(
+            ("bronze", "iron", "steel", "mithril", "adamant", "rune"), _prices, strict=True
+        )
     }
     for _n, _c in SHOPS[_kind + "s"].items():
         ITEMS[_n]["value"] = _c
@@ -51,8 +53,8 @@ for _n, _i in ITEMS.items():
             f"{TOOL_SKILL[_i['tool']]} level {TOOL_LEVEL[_t]}"
             + ("; " + EFFECT_NOTES[_n] if _n in EFFECT_NOTES else "")
         )
-for _rm, (_lvl, _lap, _n, _dmg) in ROOFTOPS.items():
-    ROOMS[_rm]["agility_course"] = (_lvl, _lap / _n, _dmg, _n)
+for _rm, (_lvl, _lap, _steps, _dmg) in ROOFTOPS.items():
+    ROOMS[_rm]["agility_course"] = (_lvl, _lap / _steps, _dmg, _steps)
     ROOMS[_rm]["desc"] += " A rooftop course starts at a wall here ('agility')."
 add_item("runite ore", 700, members=True, no_ge=True)
 ROCKS["runite"] = ("runite ore", 85, 125)

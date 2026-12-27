@@ -1,4 +1,4 @@
-"""Dragons."""
+"""The red and metal dragons of Brimhaven Dungeon."""
 
 from __future__ import annotations
 

@@ -258,8 +258,8 @@ def _guide_materials(guide: ItemGuide) -> None:
                 parts.setdefault(i, []).append(f"{n} {q}")
         for i, names in parts.items():
             guide.put(i, "use", f"{title} ('build <name>'): " + ", ".join(names))
-    for kind, row in CONTRACTS.items():
-        guide.put(row[1], "use", f"{kind} carpentry contracts")
+    for kind, contract in CONTRACTS.items():
+        guide.put(contract[1], "use", f"{kind} carpentry contracts")
 
 
 def _tool_use(tool: str | None) -> str | None:

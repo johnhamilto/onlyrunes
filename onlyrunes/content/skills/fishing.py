@@ -1,4 +1,4 @@
-"""Fishing."""
+"""Higher fish, where they swim, and the dragon and crystal harpoons."""
 
 from __future__ import annotations
 

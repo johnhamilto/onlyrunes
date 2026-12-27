@@ -1,4 +1,4 @@
-"""Godswords."""
+"""Reforging the four godswords, their special attacks, and counting kills of a god's followers."""
 
 from __future__ import annotations
 

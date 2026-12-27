@@ -1,4 +1,4 @@
-"""Wyson: mole parts for seed nests."""
+"""Wyson the gardener, who trades seed nests for mole claws and skins."""
 
 from __future__ import annotations
 
@@ -8,7 +8,7 @@ from onlyrunes.core.player import Player
 from onlyrunes.core.tables import NPC_NAMES, QUEST_TALK, ROOMS, command
 from onlyrunes.core.term import say
 from onlyrunes.systems.commands.repeat import split_count
-from onlyrunes.systems.records.guide import guide_rows
+from onlyrunes.systems.records.guide import ItemGuide, guide_rows
 from onlyrunes.systems.skills.farming import SEEDS
 
 MOLE_PARTS = ("mole claw", "mole skin")
@@ -58,7 +58,8 @@ def cmd_wyson(p: Player, arg: str) -> bool | None:
         return None
     parts = [i for i in MOLE_PARTS if not want or want in i]
     n = have if n is None else n
-    got, used = {}, 0
+    got: dict[str, int] = {}
+    used = 0
     for i in parts:
         q = min(p.count(i), n - used)
         if q > 0:

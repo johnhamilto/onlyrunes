@@ -1,10 +1,9 @@
-"""Morytania & the barrows  (priest in peril -> canifis -> the six brothers)."""
+"""Priest in Peril, the way into Morytania: Paterdomus, Canifis, Mort Myre and the mounds."""
 
 from __future__ import annotations
 
 import random
 
-from onlyrunes.content.quests.misthalin import complete_banner
 from onlyrunes.core.player import Player
 from onlyrunes.core.tables import (
     ALL_QUESTS,
@@ -25,7 +24,7 @@ from onlyrunes.core.tables import (
 )
 from onlyrunes.core.term import banner, paint, say
 from onlyrunes.systems.combat.victory import on_kill
-from onlyrunes.systems.quests.journal import quest_stage
+from onlyrunes.systems.quests.journal import complete_quest, quest_stage
 from onlyrunes.systems.world.maps import TRAVEL_NAMES
 
 # Across the River Salve lies haunted Morytania: complete Priest in Peril
@@ -211,14 +210,14 @@ def talk_drezel(p: Player) -> None:
     elif stage == "guardian":
         say("Drezel: \"The guardian still prowls the temple — 'fight temple guardian'!\"")
     elif stage == "cleansed":
-        complete_banner("Priest in Peril")
-        say(
+        complete_quest(
+            p,
+            "priest_in_peril",
             "Drezel blesses the river and throws open the eastern doors. "
             '"Morytania lies beyond — tread carefully, friend." '
-            "1406 prayer xp awarded!"
+            "1406 prayer xp awarded!",
+            xp={"prayer": 1406},
         )
-        p.gain_xp("prayer", 1406)
-        p.quests["priest_in_peril"] = "complete"
     elif stage == "complete":
         say('Drezel: "The Salve holds. May it always."')
     else:

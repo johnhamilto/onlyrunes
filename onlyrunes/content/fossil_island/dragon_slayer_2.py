@@ -1,31 +1,23 @@
-"""Fossil island, dragon slayer ii & vorkath  (the undead dragon of ungael)."""
+"""Dragon Slayer II: Dallas Jones, the metal dragons of Lithkren, Galvek and dragon-hunter gear."""
 
 from __future__ import annotations
 
-import random
-
-from onlyrunes.content.art.superbosses import fx, fx_charge, fx_hellfire, fx_slag
-from onlyrunes.core.banners import ART_QUEST
+from onlyrunes.content.art.dragon_slayer_2 import GALVEK_ART
+from onlyrunes.content.bosses.common import add_boss, bursts, frames, moveset
+from onlyrunes.content.bosses.effects import fx_charge, fx_hellfire, fx_slag
 from onlyrunes.core.player import Player
 from onlyrunes.core.tables import (
-    BOSS_DEATH,
-    BOSS_INTRO,
-    BOSS_TURN,
-    BOSSES,
     EFFECT_NOTES,
     ITEMS,
-    MONSTER_ART,
     MONSTERS,
     QUEST_SPAWNS,
     QUEST_TALK,
-    Monster,
     add_item,
     add_mob,
 )
-from onlyrunes.core.term import banner, paint, say, show_art
-from onlyrunes.systems.combat.bosses import boss_take_turn
+from onlyrunes.core.term import banner, say
 from onlyrunes.systems.combat.victory import AFTER_SLAYER, on_kill
-from onlyrunes.systems.quests.journal import quest_stage
+from onlyrunes.systems.quests.journal import complete_quest, quest_stage
 from onlyrunes.systems.skills.crafting import CRAFT_RECIPES
 
 # Sail from Port Phasmatys to Fossil Island, where Dallas Jones digs up the
@@ -192,22 +184,6 @@ for _bar in ("mithril bar", "adamant bar", "rune bar"):
             no_ge=_bar == "rune bar",
         )
 # --- GALVEK  (Dragon Slayer II final boss) -----------------------------------
-GALVEK_ART = r"""
-        \___/                     \___/
-     /\_(o o)_/\   ~ GALVEK ~   ___
-    /  =\_v_/=  \  the Dragonkin's  \
-   //    ) (    \\   last dragon    /
-  ~~    /   \    ~~___          ___/
-        ^^^^^     /  ~~~~~~~~~~~~
-"""
-
-
-def _galvek_bomb(p: Player, m: Monster, dmg: int) -> None:
-    if dmg > 0 and random.random() < 0.35:
-        extra = min(random.randint(3, 8), max(0, p.hp - 1))
-        if extra:
-            p.hp -= extra
-            print("  " + paint(f"A firebomb bursts at your feet for {extra} more!", "orange"))
 
 
 GALVEK_ATTACKS = [
@@ -238,20 +214,12 @@ GALVEK_ATTACKS = [
         "mult": 0.9,
         "w": 2,
         "atype": "ranged",
-        "effect": _galvek_bomb,
+        "effect": bursts(0.35, 3, 8, "A firebomb bursts at your feet for {} more!", "orange"),
     },
 ]
 
 
-def _galvek_intro(name: str) -> list[str]:
-    return fx((GALVEK_ART, "grey"), (GALVEK_ART, "bred", "bold"), (GALVEK_ART, "orange", "bold"))
-
-
-def _galvek_death(name: str) -> list[str]:
-    return fx((GALVEK_ART, "bred"), (GALVEK_ART, "grey", "dim"))
-
-
-add_mob(
+add_boss(
     "galvek",
     {
         "abonus": 40,
@@ -270,16 +238,14 @@ add_mob(
         "weak": "stab",
     },
     [("coins", 10000, 30000, 1.0), ("dragon bones", 2, 4, 1.0), ("draconic visage", 1, 1, 0.05)],
-    members=True,
+    moveset(GALVEK_ATTACKS),
+    intro=frames(
+        (GALVEK_ART, "grey"), (GALVEK_ART, "bred", "bold"), (GALVEK_ART, "orange", "bold")
+    ),
+    death=frames((GALVEK_ART, "bred"), (GALVEK_ART, "grey", "dim")),
+    art=GALVEK_ART,
+    dragon=True,
 )
-MONSTERS["galvek"]["boss"] = True
-MONSTERS["galvek"]["rank"] = "boss"
-MONSTERS["galvek"]["dragon"] = True
-BOSSES.add("galvek")
-BOSS_TURN["galvek"] = lambda p, m: boss_take_turn(p, m, GALVEK_ATTACKS)
-BOSS_INTRO["galvek"] = _galvek_intro
-BOSS_DEATH["galvek"] = _galvek_death
-MONSTER_ART["galvek"] = GALVEK_ART
 
 
 def talk_dallas(p: Player) -> None:
@@ -340,7 +306,7 @@ QUEST_SPAWNS.append(
 
 # --- quest-on-kill: relic drops, Galvek's fall, Vorkath's trophy --------------
 @on_kill.listen(order=AFTER_SLAYER)
-def _vorkath_kill(p: Player, target: str) -> None:
+def _relic_or_galvek_kill(p: Player, target: str) -> None:
     if (
         quest_stage(p, "dragon_slayer_2") == "relics"
         and target in _METAL_DRAGONS
@@ -353,19 +319,17 @@ def _vorkath_kill(p: Player, target: str) -> None:
             "bold",
         )
     if target == "galvek" and quest_stage(p, "dragon_slayer_2") == "galvek":
-        show_art(ART_QUEST, "gold", center=True)
-        banner("QUEST COMPLETE: Dragon Slayer II", color="byellow", line_color="gold")
-        say(
+        complete_quest(
+            p,
+            "dragon_slayer_2",
             "Galvek sinks beneath the waves at last. Dallas was right — the "
             "Dragonkin ward over Ungael's crater fades, and something old "
             "stirs within. 25,000 attack and 25,000 defence xp awarded, and "
             "Dallas presses the DRAGON HUNTER LANCE into your hands.",
             "bgreen",
+            xp={"attack": 25000, "defence": 25000},
+            items={"dragon hunter lance": 1},
         )
-        p.gain_xp("attack", 25000)
-        p.gain_xp("defence", 25000)
-        p.add("dragon hunter lance")
-        p.quests["dragon_slayer_2"] = "complete"
 
 
 # relic item (quest token)

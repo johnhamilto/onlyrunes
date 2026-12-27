@@ -1,11 +1,10 @@
-"""Animal magnetism: ava's ammo-saving backpacks."""
+"""Animal Magnetism, and the ammo-saving devices Ava builds."""
 
 from __future__ import annotations
 
 from collections.abc import Callable, Iterator
 from typing import Any
 
-from onlyrunes.core.banners import ART_QUEST
 from onlyrunes.core.buttons import Group, room_buttons
 from onlyrunes.core.player import Player
 from onlyrunes.core.tables import (
@@ -22,8 +21,8 @@ from onlyrunes.core.tables import (
     command,
     npcs_in,
 )
-from onlyrunes.core.term import banner, paint, say, show_art
-from onlyrunes.systems.quests.journal import quest_stage
+from onlyrunes.core.term import banner, paint, say
+from onlyrunes.systems.quests.journal import complete_quest, quest_stage
 from onlyrunes.systems.records.recipes import recipe_source
 from onlyrunes.systems.skills.gathering import cmd_chop
 from onlyrunes.systems.skills.slayer import talk_turael
@@ -119,31 +118,51 @@ def _am_stage(p: Player, stage: str | None = None) -> str:
     return quest_stage(p, "animal_magnetism")
 
 
-def talk_ava(p: Player) -> Any:
+def _offer_magnetism(p: Player) -> None:
+    if not p.members:
+        say("Ava: \"Members only, I'm afraid. ('membership' unlocks it.)\"", "bmagenta")
+        return
+    short = [f"{s} {n}" for s, n in _AM_SKILLS.items() if p.base_lvl(s) < n] + [
+        ALL_QUESTS[q] for q in _AM_QUESTS if quest_stage(p, q) != "complete"
+    ]
+    if short:
+        say(
+            'Ava: "I have an idea for something wonderful, but not for a '
+            "beginner. Come back with: " + ", ".join(short) + '."',
+            "bmagenta",
+        )
+        return
+    banner("Quest Start: Animal Magnetism", color="purple", line_color="bmagenta")
+    say(
+        'Ava: "Picture a backpack that catches your arrows after you '
+        "fire them. I need something undead to power it. Chickens are "
+        'small. Bring me two."'
+    )
+    _am_stage(p, "chickens")
+
+
+def _finish_magnetism(p: Player) -> None:
+    p.take("leather")
+    if p.has("blessed axe"):
+        p.take("blessed axe")
+    gift = "ava's accumulator" if p.base_lvl("ranged") >= 50 else "ava's attractor"
+    p.add(gift)
+    complete_quest(
+        p,
+        "animal_magnetism",
+        f"Ava straps the clucking device to your back. You receive {gift}: "
+        f"{EFFECT_NOTES[gift]}. 'equip {gift}' wears it.",
+        "bgreen",
+        xp={"crafting": 1000, "fletching": 1000, "slayer": 1000, "woodcutting": 2500},
+    )
+
+
+def talk_ava(p: Player) -> bool | None:
     stage = _am_stage(p)
     if stage == "complete":
         return cmd_ava(p, "")
     if stage == "not_started":
-        if not p.members:
-            say("Ava: \"Members only, I'm afraid. ('membership' unlocks it.)\"", "bmagenta")
-            return None
-        short = [f"{s} {n}" for s, n in _AM_SKILLS.items() if p.base_lvl(s) < n] + [
-            ALL_QUESTS[q] for q in _AM_QUESTS if quest_stage(p, q) != "complete"
-        ]
-        if short:
-            say(
-                'Ava: "I have an idea for something wonderful, but not for a '
-                "beginner. Come back with: " + ", ".join(short) + '."',
-                "bmagenta",
-            )
-            return None
-        banner("Quest Start: Animal Magnetism", color="purple", line_color="bmagenta")
-        say(
-            'Ava: "Picture a backpack that catches your arrows after you '
-            "fire them. I need something undead to power it. Chickens are "
-            'small. Bring me two."'
-        )
-        _am_stage(p, "chickens")
+        _offer_magnetism(p)
     elif stage == "chickens" and p.has("undead chicken", 2):
         p.take("undead chicken", 2)
         say('Ava: "Perfectly horrid! Now a magnet. The Witch next door knows how to make one."')
@@ -164,28 +183,10 @@ def talk_ava(p: Player) -> Any:
         )
         _am_stage(p, "notes")
     elif stage == "pattern" and p.has("leather"):
-        p.take("leather")
-        if p.has("blessed axe"):
-            p.take("blessed axe")
-        p.quests["animal_magnetism"] = "complete"
-        gift = "ava's accumulator" if p.base_lvl("ranged") >= 50 else "ava's attractor"
-        p.add(gift)
-        show_art(ART_QUEST, "gold", center=True)
-        banner("QUEST COMPLETE: Animal Magnetism", color="byellow", line_color="gold")
-        say(
-            f"Ava straps the clucking device to your back. You receive {gift}: "
-            f"{EFFECT_NOTES[gift]}. 'equip {gift}' wears it.",
-            "bgreen",
-        )
-        for skill, xp in (
-            ("crafting", 1000),
-            ("fletching", 1000),
-            ("slayer", 1000),
-            ("woodcutting", 2500),
-        ):
-            p.gain_xp(skill, xp)
+        _finish_magnetism(p)
     else:
         say('Ava: "Not yet: ' + QUEST_HINTS["animal_magnetism"][stage] + '."')
+    return None
 
 
 def talk_malcolm(p: Player) -> None:
@@ -247,7 +248,7 @@ QUEST_TALK.update(
 
 
 @cmd_chop.around
-def _curses_chop(inner: Callable[..., Any], p: Player, arg: str) -> bool | None:
+def _chop_undead_tree(inner: Callable[..., Any], p: Player, arg: str) -> bool | None:
     if p.location != "draynor_manor" or "undead" not in (arg.lower() or "undead"):
         return inner(p, arg)
     if _am_stage(p) != "twigs" or p.has("undead twigs"):

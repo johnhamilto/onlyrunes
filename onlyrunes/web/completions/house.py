@@ -105,7 +105,7 @@ def _contract(p: Player, _verb: str) -> list[Offer]:
             (
                 "fix",
                 job_text(job) if job else "No job yet",
-                bool(job) and job.town == p.location,
+                job is not None and job.town == p.location,
             ),
             ("drop", "Give up the job", bool(job)),
             ("shop", "Spend carpenter points", True),

@@ -1,16 +1,15 @@
-"""Temple senntisten."""
+"""The Temple at Senntisten: Ali the Wise, Azzanadra, two relics and the ritual of seals."""
 
 from __future__ import annotations
 
 from collections.abc import Callable
 from typing import Any
 
-from onlyrunes.content.quests.misthalin import complete_banner
 from onlyrunes.core.player import Player
 from onlyrunes.core.tables import BROTHERS, FIRE_LEVELS, ITEMS, QUEST_HINTS, QUEST_TALK, command
 from onlyrunes.core.term import banner, say
 from onlyrunes.systems.combat.victory import AFTER_SLAYER, on_kill
-from onlyrunes.systems.quests.journal import quest_stage
+from onlyrunes.systems.quests.journal import complete_quest, quest_stage
 from onlyrunes.systems.skills.firemaking import cmd_light
 
 
@@ -73,7 +72,7 @@ QUEST_TALK.update({"temple_senntisten": talk_ali_wise, "ts_nabanik": talk_nabani
 
 
 @on_kill.listen(order=AFTER_SLAYER)
-def _curses_kill(p: Player, target: str) -> None:
+def _find_relic(p: Player, target: str) -> None:
     if quest_stage(p, "temple_senntisten") not in ("relics", "thawed"):
         return
     if target == "ice demon" and not p.has("frostenhorn"):
@@ -93,7 +92,7 @@ def _curses_kill(p: Player, target: str) -> None:
 
 
 @cmd_light.around
-def _curses_light(inner: Callable[..., Any], p: Player, arg: str) -> bool | None:
+def _melt_the_ice(inner: Callable[..., Any], p: Player, arg: str) -> bool | None:
     logs = arg.strip().lower() or "logs"
     if (
         p.location != "ghorrock"
@@ -156,14 +155,14 @@ def cmd_ritual(p: Player, arg: str) -> bool | None:
         return None
     for i in ("barrows icon", "frostenhorn"):
         p.take(i)
-    p.quests["temple_senntisten"] = "complete"
-    complete_banner("The Temple at Senntisten")
-    say(
+    complete_quest(
+        p,
+        "temple_senntisten",
         "The altar opens onto somewhere without light, and something there looks back. "
         "You have learned the ANCIENT CURSES. 'pray curses' here, or at your own chapel "
         "altar, changes to them. 'pray normal' changes back.",
         "bmagenta",
         "bold",
+        xp={"prayer": 10000},
     )
-    p.gain_xp("prayer", 10000)
     return True

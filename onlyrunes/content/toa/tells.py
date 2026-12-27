@@ -1,4 +1,4 @@
-"""The fight engine."""
+"""Signs before a special attack and the answers to them, and the turn all raid bosses share."""
 
 from __future__ import annotations
 
@@ -7,12 +7,12 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from typing import Any
 
-from onlyrunes.content.toa.art import lane_frames, layer_frames
+from onlyrunes.content.bosses.common import hurt, lands
+from onlyrunes.content.toa.scenes import lane_frames, layer_frames
 from onlyrunes.content.toa.state import invoked, raid_level
 from onlyrunes.core.player import Player
 from onlyrunes.core.tables import Monster
-from onlyrunes.core.term import bar_meter, paint, say
-from onlyrunes.systems.combat.formulas import accuracy, player_def_roll
+from onlyrunes.core.term import paint, say
 from onlyrunes.systems.combat.monster_turn import player_recoil
 from onlyrunes.systems.combat.status import end_monster_turn
 
@@ -33,36 +33,20 @@ def toa_big(p: Player, m: Monster, share: float, text: str) -> None:
     dmg = max(
         1, int(p.max_hp * share * min(1.5, 1 + raid_level(p) * 0.001) * random.uniform(0.85, 1.15))
     )
-    p.hp -= dmg
-    print(
-        "  "
-        + paint(f"{text} for {dmg}!", "bred", "bold")
-        + "  "
-        + paint("HP ", "white")
-        + bar_meter(max(p.hp, 0), p.max_hp, 18)
-    )
+    hurt(p, dmg, f"{text} for {dmg}!", "bred", "bold")
 
 
 def toa_strike(p: Player, m: Monster, style: str, mult: float, text: str, *frames: Any) -> int:
     """An ordinary attack: rolls to hit, and protection prayers help."""
     if frames:
         layer_frames(*frames)
-    kind = {"melee": "crush"}.get(style, style)
-    roll = (m["attack"] + 9) * (m.get("abonus", 0) + 64)
-    if random.random() >= accuracy(roll, player_def_roll(p, kind)):
+    if not lands(p, m, "crush" if style == "melee" else style):
         print("  " + paint(f"{text}. It misses.", "grey"))
         return 0
     dmg = random.randint(1, max(1, int(m["max_hit"] * mult)))
     if p.prayer_protects(style):
         dmg = int(dmg * (0.6 if invoked(p, "quiet prayers") else 0.5))
-    p.hp -= dmg
-    print(
-        "  "
-        + paint(f"{text}: {dmg}.", "bred")
-        + "  "
-        + paint("HP ", "white")
-        + bar_meter(max(p.hp, 0), p.max_hp, 18)
-    )
+    hurt(p, dmg, f"{text}: {dmg}.")
     if p.hp > 0:
         player_recoil(p, m, dmg)
     return dmg
@@ -81,7 +65,7 @@ def toa_tell(
     m["tell"] = {"ask": ask, "choices": choices, "safe": safe, "bad": bad, "good": good}
 
 
-def _toa_answer(p: Player, m: Monster, tell: dict[str, Any]) -> str:
+def _answer_given(p: Player, m: Monster, tell: dict[str, Any]) -> str:
     """What the player did about the sign. An auto-fight gets it right 85% of the
     time."""
     if p.combat is m:
@@ -97,7 +81,7 @@ def toa_resolve(p: Player, m: Monster) -> bool:
     tell = m.pop("tell", None)
     if not tell:
         return False
-    if _toa_answer(p, m, tell) in tell["safe"]:
+    if _answer_given(p, m, tell) in tell["safe"]:
         say(tell["good"], "bgreen")
     else:
         tell["bad"](p, m)

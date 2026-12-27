@@ -1,4 +1,4 @@
-"""The temple at senntisten (2 qp)."""
+"""The Temple at Senntisten: its rooms, relics, ice demon and journal entry (temple_senntisten.py has the talk)."""
 
 from __future__ import annotations
 

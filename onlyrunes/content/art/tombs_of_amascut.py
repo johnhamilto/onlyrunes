@@ -1,12 +1,8 @@
-"""Tombs of amascut: art and animations."""
+"""The bosses, puzzles and treasure of the Tombs of Amascut."""
 
 from __future__ import annotations
 
 import re
-from typing import Any
-
-from onlyrunes.content.art.superbosses import fx
-from onlyrunes.core.animation import animate
 
 # Drawn for this game, at most 42 columns wide so that a phone shows them whole.
 KEPHRI_ART = r"""
@@ -238,13 +234,11 @@ AKKHA_ARMS = {  # what he holds, drawn at the right
         r"    |  ",
     ],
 }
-
-
-def akkha_art(style: str = "melee") -> str:
-    return "\n".join((a + b).rstrip() for a, b in zip(AKKHA_BODY, AKKHA_ARMS[style]))
-
-
-AKKHA_SHADOW = "\n".join(re.sub(r"[^\s]", ":", ln) for ln in akkha_art("melee").split("\n"))
+AKKHA_ART = {
+    style: "\n".join((a + b).rstrip() for a, b in zip(AKKHA_BODY, arms, strict=True))
+    for style, arms in AKKHA_ARMS.items()
+}
+AKKHA_SHADOW = "\n".join(re.sub(r"[^\s]", ":", ln) for ln in AKKHA_ART["melee"].split("\n"))
 AKKHA_DEAD = r"""
 
               .  '  .
@@ -378,39 +372,3 @@ CHEST_OPEN = r"""
       |  .  *  .  *  .   |
       '------------------'
 """
-
-
-def layer_frames(*pairs: Any, delay: float = 0.14, still: str | None = None) -> None:
-    animate(fx(*pairs), delay=delay, center=True, still=still)
-
-
-SECTIONS = ("hawk", "eye", "asp", "lotus")
-
-
-def section_frame(lit: str | None = None) -> str:
-    """Akkha's floor: four sections, one of them alight."""
-
-    def cell(name: str) -> list[str]:
-        on = name == lit
-        fill = "#" * 14 if on else " " * 14
-        word = f" {name.upper()} ".center(14, "#" if on else " ")
-        return [fill, word, fill]
-
-    rows = []
-    for left, right in (SECTIONS[:2], SECTIONS[2:]):
-        rows.append("+" + "-" * 14 + "+" + "-" * 14 + "+")
-        rows += [f"|{a}|{b}|" for a, b in zip(cell(left), cell(right))]
-    return "\n".join([*rows, rows[0]])
-
-
-def lane_frames(lanes: int, open_lane: int, thing: str) -> list[str]:
-    """Something rolling down every lane but one. The last frame still shows it."""
-    solid, gap = {
-        "boulder": ("(####)", "      "),
-        "wave": ("~^~^~^", "      "),
-        "bolt": (" \\/\\/ ", "      "),
-    }[thing]
-    row = "|" + "|".join(f" {gap if n == open_lane else solid} " for n in range(1, lanes + 1)) + "|"
-    blank = "|" + "|".join([" " * 8] * lanes) + "|"
-    feet = "|" + "|".join(f"   {n}    " for n in range(1, lanes + 1)) + "|"
-    return ["\n".join([row if y == at else blank for y in range(4)] + [feet]) for at in range(3)]

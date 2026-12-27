@@ -1,20 +1,19 @@
-"""Akkha."""
+"""Akkha: three stances, a memory test, four shadows and a last stand."""
 
 from __future__ import annotations
 
 import random
 
-from onlyrunes.content.toa.art import (
+from onlyrunes.content.art.tombs_of_amascut import (
+    AKKHA_ART,
     AKKHA_DEAD,
     AKKHA_SHADOW,
     ORBS1,
     ORBS2,
     ORBS3,
-    SECTIONS,
-    akkha_art,
-    layer_frames,
-    section_frame,
 )
+from onlyrunes.content.bosses.common import hurt
+from onlyrunes.content.toa.scenes import SECTIONS, layer_frames, section_frame
 from onlyrunes.content.toa.state import invoked, path_level, raid_level
 from onlyrunes.content.toa.tells import (
     RAID_BOSSES,
@@ -28,7 +27,7 @@ from onlyrunes.content.toa.tells import (
 )
 from onlyrunes.core.player import Player
 from onlyrunes.core.tables import Monster
-from onlyrunes.core.term import bar_meter, paint, say, session
+from onlyrunes.core.term import paint, say, session
 
 # --- Akkha: three stances, a memory test, four shadows, a last stand ---------------
 AKKHA_CYCLE = ("melee", "ranged", "magic")
@@ -42,7 +41,7 @@ _AKKHA_COLOR = {"melee": "bred", "ranged": "bgreen", "magic": "bblue"}
 
 def _akkha_stance(m: Monster, style: str) -> None:
     m["guard"], m["autos"] = style, 0
-    layer_frames((akkha_art(style), "grey"), (akkha_art(style), _AKKHA_COLOR[style], "bold"))
+    layer_frames((AKKHA_ART[style], "grey"), (AKKHA_ART[style], _AKKHA_COLOR[style], "bold"))
     toa_cue(m, style, _AKKHA_WORDS[style])
 
 
@@ -50,7 +49,7 @@ def _akkha_shadow(p: Player, m: Monster) -> None:
     m.pop("tell", None)
     say("Akkha steps back, and a SHADOW of him takes your blows!", "purple", "bold")
     layer_frames(
-        (akkha_art(m["guard"]), "white"),
+        (AKKHA_ART[m["guard"]], "white"),
         (AKKHA_SHADOW, "purple"),
         (AKKHA_SHADOW, "bmagenta", "bold"),
         delay=0.2,
@@ -60,7 +59,7 @@ def _akkha_shadow(p: Player, m: Monster) -> None:
 
 def _akkha_lit(p: Player, m: Monster) -> None:
     say("The shadow tears. Akkha stands in the light again.", "bgreen", "bold")
-    layer_frames((AKKHA_SHADOW, "purple", "dim"), (akkha_art(m["guard"]), "bwhite"))
+    layer_frames((AKKHA_SHADOW, "purple", "dim"), (AKKHA_ART[m["guard"]], "bwhite"))
 
 
 def _akkha_stand(p: Player, m: Monster) -> None:
@@ -71,8 +70,8 @@ def _akkha_stand(p: Player, m: Monster) -> None:
     )
     layer_frames(
         (AKKHA_DEAD, "grey"),
-        (akkha_art("magic"), "byellow"),
-        (akkha_art("magic"), "bwhite", "bold"),
+        (AKKHA_ART["magic"], "byellow"),
+        (AKKHA_ART["magic"], "bwhite", "bold"),
         delay=0.2,
     )
 
@@ -104,6 +103,11 @@ def _akkha_memory(p: Player, m: Monster) -> None:
     )
 
 
+def _orbs_burst(p: Player, m: Monster) -> None:
+    layer_frames((ORBS3, "bwhite", "bold"))
+    toa_big(p, m, 0.30, "The orbs burst around you")
+
+
 def _akkha_orbs(p: Player, m: Monster) -> None:
     say("White orbs gather at your heels. They burst when you MOVE.", "byellow", "bold")
     layer_frames((ORBS1, "grey"), (ORBS2, "bwhite"), (ORBS1, "bwhite", "bold"))
@@ -112,10 +116,7 @@ def _akkha_orbs(p: Player, m: Monster) -> None:
         "Orbs wait for you to move",
         [("Step away", "step"), ("Dodge", "sidestep")],
         {""},
-        lambda p, m: (
-            layer_frames((ORBS3, "bwhite", "bold")),
-            toa_big(p, m, 0.30, "The orbs burst around you"),
-        ),
+        _orbs_burst,
         "You hold your ground, and the orbs fade.",
     )
 
@@ -126,14 +127,7 @@ def _akkha_turn(p: Player, m: Monster) -> None:
         hit = min(25, random.randint(4, 14) + raid_level(p) // 40)
         layer_frames((ORBS1, "bwhite"), (ORBS3, "bwhite", "bold"))
         if random.random() < 0.7:
-            p.hp -= hit
-            print(
-                "  "
-                + paint(f"A white orb strikes for {hit}.", "bred")
-                + "  "
-                + paint("HP ", "white")
-                + bar_meter(max(p.hp, 0), p.max_hp, 18)
-            )
+            hurt(p, hit, f"A white orb strikes for {hit}.")
         else:
             print("  " + paint("The orbs fly wide.", "grey"))
         return

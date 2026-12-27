@@ -1,4 +1,4 @@
-"""Item database."""
+"""The first items: materials, runes, food, tools, metal gear, bows, robes and jewellery."""
 
 from __future__ import annotations
 

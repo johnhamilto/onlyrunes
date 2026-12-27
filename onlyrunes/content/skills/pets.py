@@ -1,4 +1,4 @@
-"""Pets."""
+"""Which boss gives which pet."""
 
 from __future__ import annotations
 

@@ -1,4 +1,4 @@
-"""Defenders."""
+"""Defenders, the cyclopes of the Warriors' Guild that drop them, and the trolls."""
 
 from __future__ import annotations
 

@@ -1,4 +1,4 @@
-"""Collection log."""
+"""Achievements for filling the collection log."""
 
 from __future__ import annotations
 

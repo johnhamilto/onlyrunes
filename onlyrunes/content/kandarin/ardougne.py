@@ -1,4 +1,4 @@
-"""World expansion  (kandarin route, karamja, guilds, wilderness, fishing)."""
+"""Catherby, Ardougne and the towns beyond, the guilds, the deep Wilderness, and big fish."""
 
 from __future__ import annotations
 

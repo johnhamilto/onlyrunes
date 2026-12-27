@@ -1,4 +1,4 @@
-"""Classic bosses."""
+"""The King Black Dragon and his breaths, Count Draynor as a bat, and Obor."""
 
 from __future__ import annotations
 

@@ -1,26 +1,15 @@
-"""Lunar isle."""
+"""Lunar Diplomacy: the Oneiromancer, your double in the dream, and the lunar spellbook."""
 
 from __future__ import annotations
 
-from onlyrunes.content.art.superbosses import fx, fx_bolt, fx_bolt_blue, fx_jaws
-from onlyrunes.core.banners import ART_QUEST
+from onlyrunes.content.art.lunar_isle import ME_ART
+from onlyrunes.content.bosses.common import add_boss, frames, moveset
+from onlyrunes.content.bosses.effects import fx_bolt, fx_bolt_blue, fx_jaws
 from onlyrunes.core.player import Player
-from onlyrunes.core.tables import (
-    BOSS_DEATH,
-    BOSS_INTRO,
-    BOSS_TURN,
-    BOSSES,
-    MONSTER_ART,
-    MONSTERS,
-    QUEST_SPAWNS,
-    QUEST_TALK,
-    SPELLS,
-    add_mob,
-)
-from onlyrunes.core.term import banner, say, show_art
-from onlyrunes.systems.combat.bosses import boss_take_turn
+from onlyrunes.core.tables import QUEST_SPAWNS, QUEST_TALK, SPELLS
+from onlyrunes.core.term import banner, say
 from onlyrunes.systems.combat.victory import AFTER_SLAYER, on_kill
-from onlyrunes.systems.quests.journal import quest_stage
+from onlyrunes.systems.quests.journal import complete_quest, quest_stage
 from onlyrunes.systems.world.membership import ALTARS
 
 
@@ -52,15 +41,6 @@ def talk_oneiromancer(p: Player) -> None:
 
 QUEST_TALK["lunar_diplomacy"] = talk_oneiromancer
 # --- 'Me': the dream trial ------------------------------------------------------------
-ME_ART = r"""
-        .-''''''-.
-       /  ______  \
-      | |( .  . )| |       ME — it has your stance,
-      | |   ..   | |        your scars, your grin.
-      | | '----' | |
-       \ \______/ /
-        |_|    |_|
-"""
 ME_ATTACKS = [
     {
         "label": "your own favourite feint",
@@ -92,15 +72,7 @@ ME_ATTACKS = [
 ]
 
 
-def _me_intro(name: str) -> list[str]:
-    return fx((ME_ART, "grey", "dim"), (ME_ART, "bwhite"), (ME_ART, "bmagenta", "bold"))
-
-
-def _me_death(name: str) -> list[str]:
-    return fx((ME_ART, "bmagenta"), (ME_ART, "grey", "dim"))
-
-
-add_mob(
+add_boss(
     "me",
     {
         "abonus": 30,
@@ -119,15 +91,11 @@ add_mob(
         "weak": "crush",
     },
     [("astral rune", 10, 30, 1.0), ("coins", 4000, 12000, 1.0), ("grimy ranarr", 1, 4, 0.5)],
-    members=True,
+    moveset(ME_ATTACKS),
+    intro=frames((ME_ART, "grey", "dim"), (ME_ART, "bwhite"), (ME_ART, "bmagenta", "bold")),
+    death=frames((ME_ART, "bmagenta"), (ME_ART, "grey", "dim")),
+    art=ME_ART,
 )
-MONSTERS["me"]["boss"] = True
-MONSTERS["me"]["rank"] = "boss"
-BOSSES.add("me")
-BOSS_TURN["me"] = lambda p, m: boss_take_turn(p, m, ME_ATTACKS)
-BOSS_INTRO["me"] = _me_intro
-BOSS_DEATH["me"] = _me_death
-MONSTER_ART["me"] = ME_ART
 QUEST_SPAWNS.append(("dream_world", "me", lambda pl: quest_stage(pl, "lunar_diplomacy") == "dream"))
 
 
@@ -231,19 +199,17 @@ ALTARS["lunar_isle"] = _astral_altar
 
 # --- kill hook: out-dream yourself ---------------------------------------------------
 @on_kill.listen(order=AFTER_SLAYER)
-def _miscellania_kill(p: Player, target: str) -> None:
+def _double_kill(p: Player, target: str) -> None:
     if target == "me" and quest_stage(p, "lunar_diplomacy") == "dream":
-        show_art(ART_QUEST, "gold", center=True)
-        banner("QUEST COMPLETE: Lunar Diplomacy", color="byellow", line_color="gold")
-        say(
+        complete_quest(
+            p,
+            "lunar_diplomacy",
             "Your double smiles your smile, bows your bow, and comes "
             "apart into moonlight. You wake holding a SEAL OF PASSAGE — "
             "and the astral altar's patterns suddenly make sense. "
             "15,000 magic xp awarded. ('pray altar' on Lunar Isle to "
             "take up the lunar spellbook.)",
             "bgreen",
+            xp={"magic": 15000},
+            items={"seal of passage": 1, "astral rune": 30},
         )
-        p.gain_xp("magic", 15000)
-        p.add("seal of passage")
-        p.add("astral rune", 30)
-        p.quests["lunar_diplomacy"] = "complete"

@@ -1,4 +1,4 @@
-"""Two-handed weapons  (both hands or none — no shield alongside these)."""
+"""Which weapons need both hands and so rule out a shield, and longer room descriptions."""
 
 from __future__ import annotations
 

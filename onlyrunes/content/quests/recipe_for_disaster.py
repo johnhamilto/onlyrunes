@@ -1,12 +1,18 @@
-"""Recipe for disaster  (the culinaromancer, the frozen banquet, and the barrows gloves)."""
+"""Recipe for Disaster: the frozen banquet, its courses, the Culinaromancer and his gloves."""
 
 from __future__ import annotations
 
-import random
 from collections.abc import Callable
 from typing import Any
 
-from onlyrunes.content.art.superbosses import (
+from onlyrunes.content.art.recipe_for_disaster import (
+    AGRITH_ART,
+    CULINAROMANCER_ART,
+    FLAMBEED_ART,
+    KARAMEL_ART,
+)
+from onlyrunes.content.bosses.common import add_boss, freezes, moveset
+from onlyrunes.content.bosses.effects import (
     fx_bolt,
     fx_bolt_blue,
     fx_hellfire,
@@ -15,14 +21,10 @@ from onlyrunes.content.art.superbosses import (
     fx_slag,
     fx_smash,
 )
-from onlyrunes.core.banners import ART_QUEST
 from onlyrunes.core.player import Player
 from onlyrunes.core.tables import (
     ALL_QUESTS,
-    BOSS_TURN,
-    BOSSES,
     EFFECT_NOTES,
-    MONSTER_ART,
     MONSTERS,
     NPC_NAMES,
     QUEST_HINTS,
@@ -33,14 +35,11 @@ from onlyrunes.core.tables import (
     REGIONS,
     ROOMS,
     SHOPS,
-    Monster,
     add_item,
-    add_mob,
 )
-from onlyrunes.core.term import banner, paint, say, show_art
-from onlyrunes.systems.combat.bosses import boss_take_turn
+from onlyrunes.core.term import banner, say
 from onlyrunes.systems.combat.victory import AFTER_SLAYER, on_kill
-from onlyrunes.systems.quests.journal import quest_points, quest_stage
+from onlyrunes.systems.quests.journal import complete_quest, quest_points, quest_stage
 
 # The Duke's centenary banquet goes horribly wrong: the CULINAROMANCER, a
 # chef-mage older than kingdoms, crashes the feast. Gypsy Aris freezes the
@@ -85,50 +84,9 @@ EFFECT_NOTES["barrows gloves"] = (
     "the Culinaromancer's masterwork — the finest gloves ever stitched, for any style of fight"
 )
 # --- the courses ------------------------------------------------------------------
-AGRITH_ART = r"""
-        \    _____    /
-        (\ /     \ /)
-         ( o     o )        AGRITH-NA-NA —
-         /|  ___  |\         a demon of boiling banana!
-        ( | (___) | )
-         \|_______|/
-          )/     \(
-"""
-FLAMBEED_ART = r"""
-        (  )  (   )  (
-       ) ____________ (
-      ( /  (o)  (o)  \ )      FLAMBEED — a giant
-       |     ____     |        served flambé!
-      /|    (____)    |\
-     ( |______________| )
-        //    ||    \\
-"""
-KARAMEL_ART = r"""
-         *   /\   *
-          __/  \__
-         | (o  o) |   *       KARAMEL — the ice
-       * |   ..   |            queen of dessert!
-         |  '--'  |  *
-        /|________|\
-       * _|_    _|_  *
-"""
-CULINAROMANCER_ART = r"""
-           _______
-          (  ___  )
-          | (o o) |          the CULINAROMANCER —
-         /|  \_/  |\          chef of the last supper!
-        / |_______| \
-       (__|  ) (  |__)
-          |__| |__|
-"""
 
 
-def _karamel_freeze(p: Player, m: Monster, dmg: int) -> None:
-    if dmg > 0 and not p.frozen and random.random() < 0.4:
-        p.frozen = True
-        print("  " + paint("Caramel hardens around your legs — FROZEN solid!", "bcyan"))
-
-
+_caramel = freezes(0.4, "Caramel hardens around your legs — FROZEN solid!", "bcyan")
 AGRITH_ATTACKS = [
     {
         "label": "a jet of boiling banana",
@@ -178,7 +136,7 @@ KARAMEL_ATTACKS = [
         "mult": 1.05,
         "w": 3,
         "atype": "magic",
-        "effect": _karamel_freeze,
+        "effect": _caramel,
     },
     {
         "label": "a brittle shriek",
@@ -217,7 +175,7 @@ CULINAROMANCER_ATTACKS = [
         "mult": 0.9,
         "w": 1,
         "atype": "magic",
-        "effect": _karamel_freeze,
+        "effect": _caramel,
     },
 ]
 _RFD_BOSSES = {
@@ -307,12 +265,7 @@ _RFD_BOSSES = {
     ),
 }
 for _b, (_art, _atk, _st, _drops) in _RFD_BOSSES.items():
-    add_mob(_b, _st, _drops, members=True)
-    MONSTERS[_b]["boss"] = True
-    MONSTERS[_b]["rank"] = "boss"
-    BOSSES.add(_b)
-    BOSS_TURN[_b] = (lambda atk: lambda p, m: boss_take_turn(p, m, atk))(_atk)
-    MONSTER_ART[_b] = _art
+    add_boss(_b, _st, _drops, moveset(_atk), art=_art)
 MONSTERS["flambeed"]["needs_water"] = True
 # --- the frozen banquet --------------------------------------------------------------
 ROOMS.update(
@@ -444,17 +397,15 @@ def _rfd_kill(p: Player, target: str) -> None:
             "bold",
         )
     elif target == "culinaromancer" and stage == "culinaromancer":
-        show_art(ART_QUEST, "gold", center=True)
-        banner("QUEST COMPLETE: Recipe for Disaster", color="byellow", line_color="gold")
-        say(
+        complete_quest(
+            p,
+            "recipe_for_disaster",
             "The Culinaromancer comes apart into spilt flour and old "
             "hunger, and time snaps back — the banquet resumes "
             "mid-toast, none the wiser. In his larder chest you find his "
             "masterwork: the BARROWS GLOVES, the finest ever stitched. "
             "25,000 cooking and 15,000 defence xp awarded.",
             "bgreen",
+            xp={"cooking": 25000, "defence": 15000},
+            items={"barrows gloves": 1},
         )
-        p.gain_xp("cooking", 25000)
-        p.gain_xp("defence", 15000)
-        p.add("barrows gloves")
-        p.quests["recipe_for_disaster"] = "complete"

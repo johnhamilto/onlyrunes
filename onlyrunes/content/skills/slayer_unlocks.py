@@ -1,4 +1,4 @@
-"""Slayer unlocks."""
+"""Unlocks bought with slayer points, and which dragons breathe fire."""
 
 from __future__ import annotations
 

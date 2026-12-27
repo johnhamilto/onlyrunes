@@ -15,7 +15,7 @@ from onlyrunes.systems.skills.thieving import STALLS
 from onlyrunes.web.completions.wording import recipe
 
 
-def _gather(p: Player, rows: list[tuple[str, int, int]], skill: str) -> list[Offer]:
+def _gather(p: Player, rows: list[tuple[str, int, float]], skill: str) -> list[Offer]:
     return [
         (
             n,

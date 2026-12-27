@@ -1,4 +1,4 @@
-"""Jewellery."""
+"""Rings and amulets, the elemental altars, and yew and magic trees."""
 
 from __future__ import annotations
 

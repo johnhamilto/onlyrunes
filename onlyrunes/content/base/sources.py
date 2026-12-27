@@ -1,4 +1,4 @@
-"""Every item has a first source."""
+"""Shops and drops for items that had no other way to be found."""
 
 from __future__ import annotations
 

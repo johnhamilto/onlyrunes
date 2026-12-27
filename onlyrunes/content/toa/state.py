@@ -1,4 +1,4 @@
-"""State."""
+"""The raid in progress and the invocations a player can choose."""
 
 from __future__ import annotations
 
@@ -74,6 +74,12 @@ def raid(p: Player) -> dict[str, Any] | None:
     return r
 
 
+def current_raid(p: Player) -> dict[str, Any]:
+    """The raid in progress, where there must be one."""
+    assert p.raid, "only called inside the tombs"
+    return p.raid
+
+
 def end_raid(p: Player) -> None:
     p.raid = None
     for i in ("honey locust", "ambrosia"):
@@ -82,7 +88,7 @@ def end_raid(p: Player) -> None:
 
 def invoked(p: Player, name: str) -> bool:
     r = p.raid
-    return bool(r) and name in r["inv"]
+    return r is not None and name in r["inv"]
 
 
 def raid_level(p: Player) -> int:

@@ -1,10 +1,10 @@
-"""Kephri."""
+"""Kephri: fireballs, dung and eggs, in three rounds with a swarm between them."""
 
 from __future__ import annotations
 
 import random
 
-from onlyrunes.content.toa.art import (
+from onlyrunes.content.art.tombs_of_amascut import (
     EGGS_ART,
     FIREBALL1,
     FIREBALL2,
@@ -12,8 +12,8 @@ from onlyrunes.content.toa.art import (
     KEPHRI_ART,
     KEPHRI_BROOD,
     KEPHRI_WINGS,
-    layer_frames,
 )
+from onlyrunes.content.toa.scenes import layer_frames
 from onlyrunes.content.toa.state import invoked, path_level
 from onlyrunes.content.toa.tells import (
     RAID_BOSSES,
@@ -68,55 +68,52 @@ def _kephri_burst(p: Player, m: Monster) -> None:
     toa_big(p, m, 0.30, "The pale egg bursts")
 
 
-def _kephri_turn(p: Player, m: Monster) -> None:
-    if m.get("agile"):
-        m["agile"] -= 1
-        bite = random.randint(2, 5)
-        p.hp -= bite
-        print("  " + paint(f"Agile scarabs bite for {bite}.", "bred"))
-    if m.get("ward"):
-        m["n"] = m.get("n", 0) + 1
-        style = ("ranged", "magic", "melee")[m["n"] % 3]
-        m["hun_style"] = ("ranged", "magic", "melee")[(m["n"] + 1) % 3]
-        toa_strike(p, m, style, 0.6, f"A {style} scarab strikes")
-        heal = min(max(1, m["hp"] // 40), m["hp"] - m["cur"])
-        m["cur"] += heal
-        print("  " + paint(f"The swarm mends Kephri: +{heal}.", "bgreen"))
-        return
-    if toa_resolve(p, m):
-        return
+_KEPHRI_MOVES = [("Sidestep", "sidestep"), ("Smash the egg", "smash"), ("Back away", "back")]
+
+
+def _scarab_strikes(p: Player, m: Monster) -> None:
+    """While the swarm shields her, its scarabs attack and heal her."""
     m["n"] = m.get("n", 0) + 1
-    if m["n"] % (4 - (path_level(p) >= 2)):
-        m["hun_style"] = "magic"
-        toa_strike(
-            p,
-            m,
-            "magic",
-            1.2 if invoked(p, "aerial assault") else 1.0,
-            "A fireball lands on you",
-            (FIREBALL1, "orange"),
-            (FIREBALL2, "orange", "bold"),
-            (FIREBALL3, "bred", "bold"),
-        )
-        return
-    m["sp"] = m.get("sp", 0) + 1
-    both = [("Sidestep", "sidestep"), ("Smash the egg", "smash"), ("Back away", "back")]
-    if m["sp"] % 2:
-        say(
-            "Flies begin to buzz around you. Kephri rears up and rolls something behind her.",
-            "byellow",
-            "bold",
-        )
-        layer_frames((KEPHRI_ART, "orange"), (KEPHRI_WINGS, "orange", "bold"))
-        toa_tell(
-            m,
-            "Flies buzz around you",
-            both,
-            {"sidestep"},
-            _kephri_dung,
-            "The ball of dung rolls past.",
-        )
-        return
+    style = ("ranged", "magic", "melee")[m["n"] % 3]
+    m["hun_style"] = ("ranged", "magic", "melee")[(m["n"] + 1) % 3]
+    toa_strike(p, m, style, 0.6, f"A {style} scarab strikes")
+    heal = min(max(1, m["hp"] // 40), m["hp"] - m["cur"])
+    m["cur"] += heal
+    print("  " + paint(f"The swarm mends Kephri: +{heal}.", "bgreen"))
+
+
+def _kephri_fireball(p: Player, m: Monster) -> None:
+    m["hun_style"] = "magic"
+    toa_strike(
+        p,
+        m,
+        "magic",
+        1.2 if invoked(p, "aerial assault") else 1.0,
+        "A fireball lands on you",
+        (FIREBALL1, "orange"),
+        (FIREBALL2, "orange", "bold"),
+        (FIREBALL3, "bred", "bold"),
+    )
+
+
+def _kephri_rolls_dung(m: Monster) -> None:
+    say(
+        "Flies begin to buzz around you. Kephri rears up and rolls something behind her.",
+        "byellow",
+        "bold",
+    )
+    layer_frames((KEPHRI_ART, "orange"), (KEPHRI_WINGS, "orange", "bold"))
+    toa_tell(
+        m,
+        "Flies buzz around you",
+        _KEPHRI_MOVES,
+        {"sidestep"},
+        _kephri_dung,
+        "The ball of dung rolls past.",
+    )
+
+
+def _kephri_lays_eggs(m: Monster) -> None:
     dark = random.random() < 0.5
     say(
         "Kephri lays a ring of eggs. The one at your feet is "
@@ -128,11 +125,33 @@ def _kephri_turn(p: Player, m: Monster) -> None:
     toa_tell(
         m,
         f"A {'dark' if dark else 'pale'} egg lies at your feet",
-        both,
+        _KEPHRI_MOVES,
         {"smash"} if dark else {"back"},
         _kephri_hatch if dark else _kephri_burst,
         "You smash it before it hatches." if dark else "It bursts behind you.",
     )
+
+
+def _kephri_turn(p: Player, m: Monster) -> None:
+    if m.get("agile"):
+        m["agile"] -= 1
+        bite = random.randint(2, 5)
+        p.hp -= bite
+        print("  " + paint(f"Agile scarabs bite for {bite}.", "bred"))
+    if m.get("ward"):
+        _scarab_strikes(p, m)
+        return
+    if toa_resolve(p, m):
+        return
+    m["n"] = m.get("n", 0) + 1
+    if m["n"] % (4 - (path_level(p) >= 2)):
+        _kephri_fireball(p, m)
+        return
+    m["sp"] = m.get("sp", 0) + 1
+    if m["sp"] % 2:
+        _kephri_rolls_dung(m)
+    else:
+        _kephri_lays_eggs(m)
 
 
 RAID_BOSSES["kephri"] = RaidBoss(_kephri_turn, [(2 / 3, _kephri_swarm), (1 / 3, _kephri_swarm)])

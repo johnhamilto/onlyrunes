@@ -1,4 +1,4 @@
-"""Happenings."""
+"""Bird's nests, places where monsters attack first, and regions of the outlying rooms."""
 
 from __future__ import annotations
 

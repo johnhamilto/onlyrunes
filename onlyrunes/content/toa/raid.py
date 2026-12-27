@@ -1,4 +1,4 @@
-"""The raid itself."""
+"""Starting, leaving and finishing the raid: invocations, progress, the chest and the rooms."""
 
 from __future__ import annotations
 
@@ -6,14 +6,16 @@ import random
 from collections.abc import Callable
 from typing import Any
 
-from onlyrunes.content.toa.art import CHEST_OPEN, CHEST_SHUT, layer_frames
+from onlyrunes.content.art.tombs_of_amascut import CHEST_OPEN, CHEST_SHUT
 from onlyrunes.content.toa.puzzles import puzzle_shown
 from onlyrunes.content.toa.rewards import TOA_UNIQUES
+from onlyrunes.content.toa.scenes import layer_frames
 from onlyrunes.content.toa.state import (
     INVOCATIONS,
     TOA_PACK,
     TOA_PATHS,
     TOA_ROOMS,
+    current_raid,
     end_raid,
     invoked,
     raid,
@@ -39,13 +41,60 @@ from onlyrunes.core.term import banner, paint, say
 from onlyrunes.systems.combat.victory import AFTER_SLAYER, on_kill
 from onlyrunes.systems.quests.journal import quest_stage
 from onlyrunes.systems.records.collection_log import log_loot
-from onlyrunes.systems.records.guide import guide_rows
+from onlyrunes.systems.records.guide import ItemGuide, guide_rows
 from onlyrunes.systems.world.look import cmd_look
 from onlyrunes.systems.world.walking import cmd_go
 
 
 def toa_level(names: list[str]) -> int:
     return sum(INVOCATIONS[n][0] for n in names)
+
+
+def _highest_level() -> int:
+    best: dict[str, int] = {}
+    for n, (lvl, g, _t) in INVOCATIONS.items():
+        best[g or n] = max(best.get(g or n, 0), lvl)
+    return sum(best.values())
+
+
+def _list_invocations(chosen: list[str]) -> None:
+    banner("Invocations", color="gold", line_color="brown")
+    group = None
+    for n, (lvl, g, text) in INVOCATIONS.items():
+        if g and g != group:
+            say(f"  One of these ({g}):", "grey")
+        group = g
+        on = n in chosen
+        print(
+            "  "
+            + paint("✓ " if on else "  ", "bgreen")
+            + paint(f"{n:18}", "bgreen" if on else "bwhite")
+            + paint(f"+{lvl:<3}", "gold")
+            + paint(text, "grey")
+        )
+    say(
+        f"  Raid level {toa_level(chosen)} of {_highest_level()}. 'invoke <name>' switches one, "
+        "'invoke none' clears them.",
+        "bcyan",
+    )
+
+
+def _switch_invocation(t: dict[str, Any], name: str) -> None:
+    """Turn one on or off. Only one of a group can be on, and insanity needs overclocked."""
+    _level, group, text = INVOCATIONS[name]
+    if name in t["inv"]:
+        t["inv"].remove(name)
+        if name == "overclocked" and "insanity" in t["inv"]:
+            t["inv"].remove("insanity")
+    else:
+        t["inv"] = [n for n in t["inv"] if not group or INVOCATIONS[n][1] != group] + [name]
+        if name == "insanity" and "overclocked" not in t["inv"]:
+            t["inv"].append("overclocked")
+    say(
+        f"{name.capitalize()} {'on' if name in t['inv'] else 'off'}: {text}. Raid level "
+        f"{toa_level(t['inv'])}.",
+        "bcyan",
+    )
 
 
 @command("invoke", "invocations")
@@ -64,99 +113,65 @@ def cmd_invoke(p: Player, arg: str) -> bool | None:
         say("No invocations. Raid level 0.", "bcyan")
         return None
     if not want:
-        banner("Invocations", color="gold", line_color="brown")
-        group = None
-        for n, (lvl, g, text) in INVOCATIONS.items():
-            if g and g != group:
-                say(f"  One of these ({g}):", "grey")
-            group = g
-            on = n in t["inv"]
-            print(
-                "  "
-                + paint("✓ " if on else "  ", "bgreen")
-                + paint(f"{n:18}", "bgreen" if on else "bwhite")
-                + paint(f"+{lvl:<3}", "gold")
-                + paint(text, "grey")
-            )
-        say(
-            f"  Raid level {toa_level(t['inv'])} of {_toa_top()}. 'invoke <name>' switches one, "
-            "'invoke none' clears them.",
-            "bcyan",
-        )
+        _list_invocations(t["inv"])
         return None
     name = want if want in INVOCATIONS else next((n for n in INVOCATIONS if want in n), None)
     if not name:
         say("No such invocation. 'invoke' lists them.")
         return None
-    lvl, group, text = INVOCATIONS[name]
-    if name in t["inv"]:
-        t["inv"].remove(name)
-        if name == "overclocked" and "insanity" in t["inv"]:
-            t["inv"].remove("insanity")
-    else:
-        t["inv"] = [n for n in t["inv"] if not group or INVOCATIONS[n][1] != group] + [name]
-        if name == "insanity" and "overclocked" not in t["inv"]:
-            t["inv"].append("overclocked")
-    say(
-        f"{name.capitalize()} {'on' if name in t['inv'] else 'off'}: {text}. Raid level "
-        f"{toa_level(t['inv'])}.",
-        "bcyan",
-    )
+    _switch_invocation(t, name)
     return True
 
 
-def _toa_top() -> int:
-    best = {}
-    for n, (lvl, g, _t) in INVOCATIONS.items():
-        best[g or n] = max(best.get(g or n, 0), lvl)
-    return sum(best.values())
-
-
-@command("raid")
-def cmd_raid(p: Player, arg: str) -> bool | None:
-    want, r, t = arg.strip().lower(), raid(p), toa(p)
-    if want in ("start", "begin", "enter"):
-        if r:
-            say("You are already in a raid. ('raid leave' ends it)", "byellow")
-            return None
-        if p.location != "toa_lobby":
-            say("Raids start in the lobby of the Tombs of Amascut, south of Sophanem.", "grey")
-            return None
-        packed = sum(
-            n
-            for i, n in p.inventory.items()
-            if "heal" in ITEMS.get(i, {}) or ITEMS.get(i, {}).get("potion")
+def _start_raid(p: Player) -> bool | None:
+    t = toa(p)
+    if raid(p):
+        say("You are already in a raid. ('raid leave' ends it)", "byellow")
+        return None
+    if p.location != "toa_lobby":
+        say("Raids start in the lobby of the Tombs of Amascut, south of Sophanem.", "grey")
+        return None
+    packed = sum(
+        n
+        for i, n in p.inventory.items()
+        if "heal" in ITEMS.get(i, {}) or ITEMS.get(i, {}).get("potion")
+    )
+    if packed > TOA_PACK:
+        say(
+            f"The Tombs let you bring {TOA_PACK} pieces of food and potion in all. You carry "
+            f"{packed}. The camp bank and the lobby bank take the rest ('deposit').",
+            "byellow",
         )
-        if packed > TOA_PACK:
-            say(
-                f"The Tombs let you bring {TOA_PACK} pieces of food and potion in all. You carry "
-                f"{packed}. The camp bank and the lobby bank take the rest ('deposit').",
-                "byellow",
-            )
-            return None
-        p.raid = {
-            "inv": list(t["inv"]),
-            "level": toa_level(t["inv"]),
-            "done": [],
-            "solved": [],
-            "puzzle": {},
-            "deaths": 0,
-            "points": 0,
-            "loot": None,
-        }
-        p.location = "toa_nexus"
-        say(f"The stone closes behind you. Raid level {p.raid['level']}.", "gold", "bold")
-        cmd_look(p, "")
-        return True
-    if want in ("leave", "quit", "end"):
-        if not r:
-            say("You are not in a raid.", "grey")
-            return None
-        end_raid(p)
-        p.location = "toa_lobby"
-        say("You leave the Tombs. The raid is over.", "byellow")
-        cmd_look(p, "")
-        return True
+        return None
+    p.raid = {
+        "inv": list(t["inv"]),
+        "level": toa_level(t["inv"]),
+        "done": [],
+        "solved": [],
+        "puzzle": {},
+        "deaths": 0,
+        "points": 0,
+        "loot": None,
+    }
+    p.location = "toa_nexus"
+    say(f"The stone closes behind you. Raid level {p.raid['level']}.", "gold", "bold")
+    cmd_look(p, "")
+    return True
+
+
+def _leave_raid(p: Player) -> bool | None:
+    if not raid(p):
+        say("You are not in a raid.", "grey")
+        return None
+    end_raid(p)
+    p.location = "toa_lobby"
+    say("You leave the Tombs. The raid is over.", "byellow")
+    cmd_look(p, "")
+    return True
+
+
+def _show_progress(p: Player) -> None:
+    r, t = raid(p), toa(p)
     if not r:
         say(
             f"Raids finished: {t['clears']}."
@@ -165,7 +180,7 @@ def cmd_raid(p: Player, arg: str) -> bool | None:
             "and 'raid start' begins.",
             "bcyan",
         )
-        return None
+        return
     say(f"Raid level {r['level']}. Deaths: {r['deaths']}. Points: {r['points']:,}.", "bcyan")
     for path, boss in TOA_PATHS.items():
         print(
@@ -183,10 +198,22 @@ def cmd_raid(p: Player, arg: str) -> bool | None:
         )
     if len(r["done"]) == 4:
         say("  The Wardens' door is open ('wardens').", "gold")
+
+
+@command("raid")
+def cmd_raid(p: Player, arg: str) -> bool | None:
+    want = arg.strip().lower()
+    raid(p)  # ends one that you walked out of
+    toa(p)
+    if want in ("start", "begin", "enter"):
+        return _start_raid(p)
+    if want in ("leave", "quit", "end"):
+        return _leave_raid(p)
+    _show_progress(p)
     return None
 
 
-def _toa_supplies(p: Player) -> None:
+def _leave_supplies(p: Player) -> None:
     share = next(
         (
             s
@@ -198,18 +225,18 @@ def _toa_supplies(p: Player) -> None:
     if not share:
         return
     p.add("honey locust", 2 * share)
-    if share == 3 or len(p.raid["done"]) % 2 == 0:
+    if share == 3 or len(current_raid(p)["done"]) % 2 == 0:
         p.add("ambrosia")
     say(
         f"A helpful spirit leaves supplies: {2 * share} honey locusts"
-        + (" and ambrosia" if share == 3 or len(p.raid["done"]) % 2 == 0 else "")
+        + (" and ambrosia" if share == 3 or len(current_raid(p)["done"]) % 2 == 0 else "")
         + ".",
         "bgreen",
     )
 
 
 @on_kill.listen(order=AFTER_SLAYER)
-def _toa_kill(p: Player, target: str) -> None:
+def _raid_kill(p: Player, target: str) -> None:
     if target == "menaphite akh" and quest_stage(p, "beneath_cursed_sands") == "akh":
         p.quests["beneath_cursed_sands"] = "door"
         say(
@@ -252,10 +279,10 @@ def _toa_kill(p: Player, target: str) -> None:
         "bgreen",
         "bold",
     )
-    _toa_supplies(p)
+    _leave_supplies(p)
 
 
-def _toa_chance(r: Any) -> Any:
+def unique_chance(r: Any) -> Any:
     """Chance of a unique: 3% at raid level 0, 15% at 300, less for lost points."""
     return min(0.25, 0.03 + r["level"] * 0.0004) * min(1, r["points"] / 9000)
 
@@ -282,8 +309,8 @@ def cmd_claim(p: Player, arg: str) -> bool | None:
         return None
     r["loot"] = "taken"
     unique = None
-    if random.random() < _toa_chance(r):
-        unique = random.choices(list(TOA_UNIQUES), weights=TOA_UNIQUES.values())[0]
+    if random.random() < unique_chance(r):
+        unique = random.choices(list(TOA_UNIQUES), weights=list(TOA_UNIQUES.values()))[0]
     glow = "purple" if unique else "white"
     layer_frames(
         (CHEST_SHUT, "brown"),
@@ -308,7 +335,7 @@ def cmd_claim(p: Player, arg: str) -> bool | None:
 
 
 @guide_rows.listen(order=110)
-def _guide_toa(guide: ItemGuide) -> None:
+def _guide_rewards(guide: ItemGuide) -> None:
     for i, w in TOA_UNIQUES.items():
         guide.put(i, "get", f"the Tombs of Amascut, {w} in 24 of its rare rewards")
     for i in ("honey locust", "ambrosia"):
@@ -401,7 +428,9 @@ for _path, _boss in TOA_PATHS.items():
             _boss,
             (
                 lambda k: (
-                    lambda p: bool(p.raid) and k in p.raid["solved"] and k not in p.raid["done"]
+                    lambda p: (
+                        bool(p.raid) and k in p.raid["solved"] and k not in current_raid(p)["done"]
+                    )
                 )
             )(_path),
         )
@@ -410,13 +439,13 @@ QUEST_SPAWNS.append(
     (
         "toa_wardens",
         "the wardens",
-        lambda p: bool(p.raid) and not p.raid["loot"] and len(p.raid["done"]) == 4,
+        lambda p: bool(p.raid) and not p.raid["loot"] and len(current_raid(p)["done"]) == 4,
     )
 )
 
 
 @cmd_go.around
-def _toa_go(inner: Callable[..., Any], p: Player, arg: str) -> Any:
+def _guard_the_doors(inner: Callable[..., Any], p: Player, arg: str) -> Any:
     here = p.location
     dest = ROOMS[here]["exits"].get(DIRECTIONS.get(arg.strip().lower(), arg.strip().lower()))
     if dest == "toa_wardens" and len((raid(p) or {"done": ()})["done"]) < 4:
@@ -431,8 +460,8 @@ def _toa_go(inner: Callable[..., Any], p: Player, arg: str) -> Any:
 
 
 @cmd_look.around
-def _toa_look(inner: Callable[..., Any], p: Player, arg: str) -> Any:
-    r = inner(p, arg)
+def _look_at_puzzle(inner: Callable[..., Any], p: Player, _a: str) -> Any:
+    r = inner(p, _a)
     if p.raid:
         puzzle_shown(p)
     return r

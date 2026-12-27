@@ -1,4 +1,4 @@
-"""Zulrah  (the toxic serpent of zul-andra, and the gear it bleeds)."""
+"""Desert Treasure: ancient magicks, four guardians with diamonds, Sophanem and the pyramid Jaldraocht."""
 
 from __future__ import annotations
 
@@ -6,13 +6,10 @@ import random
 from collections.abc import Callable
 from typing import Any
 
-from onlyrunes.content.quests.misthalin import complete_banner
+from onlyrunes.content.bosses.common import add_boss
 from onlyrunes.core.player import Player
 from onlyrunes.core.tables import (
     ALL_QUESTS,
-    BOSSES,
-    EFFECT_NOTES,
-    MONSTERS,
     NPC_NAMES,
     QUEST_HINTS,
     QUEST_POINTS,
@@ -24,12 +21,10 @@ from onlyrunes.core.tables import (
     SPELLS,
     Monster,
     add_item,
-    add_mob,
 )
 from onlyrunes.core.term import banner, paint, say
 from onlyrunes.systems.combat.victory import on_kill
-from onlyrunes.systems.quests.journal import quest_stage
-from onlyrunes.systems.skills.crafting import CRAFT_RECIPES
+from onlyrunes.systems.quests.journal import complete_quest, quest_stage
 from onlyrunes.systems.world.membership import ALTARS
 
 
@@ -140,8 +135,13 @@ SPELLS.update(
 def _jaldraocht_altar(p: Player) -> None:
     stage = quest_stage(p, "desert_treasure")
     if stage == "pyramid":
-        complete_banner("Desert Treasure")
-        say(
+        for gem in ("smoke diamond", "shadow diamond", "blood diamond", "ice diamond"):
+            if p.has(gem):
+                p.take(gem)
+        p.spellbook = "ancient"
+        complete_quest(
+            p,
+            "desert_treasure",
             "You set the four diamonds in the altar's carvings. The "
             "pyramid HUMS — and knowledge older than the gods floods "
             "your mind. ANCIENT MAGICKS unlocked: smoke, shadow, blood "
@@ -149,13 +149,8 @@ def _jaldraocht_altar(p: Player) -> None:
             "spellbook any time)",
             "bmagenta",
             "bold",
+            xp={"magic": 20000},
         )
-        for gem in ("smoke diamond", "shadow diamond", "blood diamond", "ice diamond"):
-            if p.has(gem):
-                p.take(gem)
-        p.quests["desert_treasure"] = "complete"
-        p.spellbook = "ancient"
-        p.gain_xp("magic", 20000)
     elif stage == "complete":
         p.spellbook = "ancient" if p.spellbook == "standard" else "standard"
         say(
@@ -274,10 +269,7 @@ def _diamond_kill(p: Player, target: str) -> None:
 
 for _g, (_gem, _room, _st) in _DT_GUARDIANS.items():
     add_item(_gem, 5000, members=True)
-    add_mob(_g, _st, [("coins", 500, 2000, 1.0)], members=True, rank="elite")
-    MONSTERS[_g]["boss"] = True
-    MONSTERS[_g]["rank"] = "boss"
-    BOSSES.add(_g)
+    add_boss(_g, _st, [("coins", 500, 2000, 1.0)])
     QUEST_SPAWNS.append((_room, _g, _dt_guardian_alive(_gem)))
 # --- the region --------------------------------------------------------------------
 ROOMS.update(
@@ -375,44 +367,3 @@ QUEST_TALK["desert_treasure"] = talk_archaeologist
 # blue — each attacking differently and each soft to a different style.
 # Its fangs and scales build the toxic arsenal: blowpipe, serpentine
 # helm, swamp trident.
-
-# --- the toxic arsenal --------------------------------------------------------
-add_item("tanzanite fang", 800000, members=True)
-add_item("magic fang", 800000, members=True)
-add_item("serpentine visage", 800000, members=True)
-add_item(
-    "toxic blowpipe",
-    2500000,
-    members=True,
-    equip={"slot": "weapon", "arange": 60, "rstr": 40, "self_ammo": True, "req": {"ranged": 75}},
-)
-EFFECT_NOTES["toxic blowpipe"] = "chews its own scales for darts — ranged with no ammo needed"
-add_item(
-    "serpentine helm",
-    1800000,
-    members=True,
-    equip={
-        "slot": "head",
-        "dstab": 30,
-        "dslash": 32,
-        "dcrush": 34,
-        "dmagic": 10,
-        "drange": 30,
-        "str": 3,
-        "req": {"defence": 75},
-    },
-)
-EFFECT_NOTES["serpentine helm"] = "venom cannot touch you while it watches from your brow"
-add_item(
-    "trident of the swamp",
-    3000000,
-    members=True,
-    equip={"slot": "weapon", "amagic": 28, "dmagic": 3, "powered": 25, "req": {"magic": 78}},
-)
-EFFECT_NOTES["trident of the swamp"] = "the sea trident, envenomed — runeless magic, max 25"
-CRAFT_RECIPES.update(
-    {
-        "toxic blowpipe": ("tanzanite fang", 1, 73, 500),
-        "serpentine helm": ("serpentine visage", 1, 52, 400),
-    }
-)

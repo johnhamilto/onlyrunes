@@ -1,4 +1,4 @@
-"""The slayer tower & slayer overhaul."""
+"""The Duel Arena's stakes and rules, and the gear that counters slayer monsters."""
 
 from __future__ import annotations
 
@@ -58,6 +58,7 @@ def cmd_duel(p: Player, arg: str) -> None:
     start_combat(p, "arena duelist")
     # the house matches champions to your measure
     m = p.combat
+    assert m, "the duel has begun"
     cb = p.combat_level()
     m["attack"] = max(20, int(cb * 0.9))
     m["defence"] = max(15, int(cb * 0.7))
