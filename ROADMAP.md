@@ -42,7 +42,7 @@ without them.
 ## 2. Tombs of Amascut
 
 **Done, December 2026.** 27 invocations, raid levels 0 to 410. Code in
-`src/105_toa_art.py` and `src/106_toa.py`, tests in `tests/test_toa.py`.
+`onlyrunes/content/toa/`.
 
 **Goal:** a replayable raid with a difficulty the player chooses.
 
@@ -60,7 +60,7 @@ Build in this order: quest and entrance, one path from start to finish, the
 other three paths, the Wardens and the chest, then invocations.
 
 Reuse the staged rooms from the Theatre of Blood
-(`src/95_content_nex_tob.py`), and the style-switching boss turns from the
+(`onlyrunes/content/morytania/theatre_of_blood.py`), and the style-switching boss turns from the
 Hunllef and Zulrah.
 
 **Done when:** the lowest raid level is beatable at level 85 to 90 with
@@ -73,7 +73,7 @@ dying partway never traps the player.
 minigames and monsters. `log <page>`, `log missing` and `log recent` go deeper.
 The save records all loot from kills, so later pages can count it too. New rare
 drops join the log by themselves (rules at the top of
-`src/79_collection_log.py`). Buying an item never
+`onlyrunes/systems/records/collection_log.py`). Buying an item never
 counts.
 
 For show only for now. Perks for finished pages or ranks may come later.

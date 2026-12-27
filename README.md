@@ -25,6 +25,7 @@ the package into `page/onlyrunes.zip`, which is what the browser loads.
 
 | Path | What it holds |
 |---|---|
+| `onlyrunes/` | The game, in four layers: |
 | `onlyrunes/core/` | What everything stands on: the `Player`, the tables of items, monsters and rooms, events, text output |
 | `onlyrunes/systems/` | The rules: combat, skills, economy, house, travel, quests, records, saves |
 | `onlyrunes/content/` | The world: places, items, monsters, bosses, quests, the raid |
@@ -34,7 +35,7 @@ the package into `page/onlyrunes.zip`, which is what the browser loads.
 | `tests/` | The tests, in the same folders as the package |
 | `archive/` | The original project's Discord bot, landing pages, deploy files and notes. Nothing uses them |
 
-Each layer only imports from the ones above it in this table: `core`, then `systems`, then
+Each layer only imports from the ones above it: `core`, then `systems`, then
 `content`, then `web`. A test checks that, and that nothing imports in circles.
 
 ## How the parts connect
