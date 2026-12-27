@@ -1,4 +1,4 @@
-"""Command box  (coloring, suggestions and a preview while you type)."""
+"""What the command box knows about each command: help, the place it needs, its kind."""
 
 from __future__ import annotations
 

@@ -1,4 +1,4 @@
-"""Status."""
+"""The status bar, the side panel, the exits and the list of commands, as JSON."""
 
 from __future__ import annotations
 

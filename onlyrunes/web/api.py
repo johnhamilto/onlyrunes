@@ -11,9 +11,6 @@ import io
 import json
 from typing import Any
 
-import onlyrunes.content
-import onlyrunes.systems
-import onlyrunes.web.raid_buttons  # noqa: F401  (loads the whole game)
 from onlyrunes.core.banners import LOGO
 from onlyrunes.core.player import Player
 from onlyrunes.core.tables import ROOMS
@@ -24,14 +21,14 @@ from onlyrunes.systems.commands.runs import auto_step, run_beat
 from onlyrunes.systems.help import intro_tips
 from onlyrunes.systems.records.achievements import check_achievements
 from onlyrunes.systems.records.goals import next_goal
-from onlyrunes.systems.saves import deserialize, serialize
+from onlyrunes.systems.saves import clean_macros, deserialize, serialize
 from onlyrunes.systems.world.clock import pass_time
 from onlyrunes.systems.world.look import cmd_look
 from onlyrunes.web.actions import web_room_actions
+from onlyrunes.web.chain import suggest_chain
 from onlyrunes.web.lookup import web_lookup
-from onlyrunes.web.outcome import command_failed, progress
+from onlyrunes.web.outcome import Attempt, command_failed, progress
 from onlyrunes.web.status import web_commands, web_panel, web_status
-from onlyrunes.web.suggest import web_macros, web_suggest
 
 __all__ = [
     "enable_beta",
@@ -146,7 +143,7 @@ def web_command(player: Player, line: str) -> str:
     with contextlib.redirect_stdout(buf):
         alive = dispatch(player, line)
     failed = bool(alive) and command_failed(
-        player, line, before, hp, fighting, session.attempted, buf.getvalue()
+        Attempt(player, line, before, hp, session.attempted, buf.getvalue()), fighting
     )
     return json.dumps(
         {
@@ -176,6 +173,22 @@ def web_autostep(player: Player) -> str:
             "steady": bool((player.auto or {}).get("steady")),
         }
     )
+
+
+def web_macros(player: Player, new: str | None = None) -> str:
+    """The player's own buttons as JSON; pass JSON to replace them."""
+    if new is not None:
+        player.macros = clean_macros(json.loads(new))
+    return json.dumps(player.macros)
+
+
+def web_suggest(player: Player, text: str) -> str:
+    """JSON for the command box: {spans, suggest, hint, ghost}. spans always
+    join back to the exact text; suggest rows are [full command, label, usable]."""
+    try:
+        return json.dumps(suggest_chain(player, text))
+    except Exception:  # typing must never break the game
+        return json.dumps({"spans": [[text, ""]], "suggest": [], "hint": "", "ghost": ""})
 
 
 def player_to_json(player: Player) -> str:

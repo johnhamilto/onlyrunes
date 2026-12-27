@@ -6,6 +6,7 @@ from collections.abc import Callable, Iterator
 from typing import Any
 
 from onlyrunes.core.banners import ART_QUEST
+from onlyrunes.core.buttons import Group, room_buttons
 from onlyrunes.core.player import Player
 from onlyrunes.core.tables import (
     ALL_QUESTS,
@@ -386,27 +387,18 @@ def _ava_recipes() -> Iterator[Any]:
         yield (f"ava {kind}", f"ava's {kind}", 1, mats, f"ranged {lvl}", "Ava in Draynor Manor")
 
 
-def ava_actions(p: Player) -> list[dict[str, Any]]:
-    """Page buttons for the undead tree, the notes and the upgrades."""
-    if p.location != "draynor_manor":
+@room_buttons(order=91)
+def _workshop_buttons(p: Player) -> list[Group]:
+    """The undead tree, the notes and the devices you could make."""
+    if p.location != "draynor_manor" or not p.members:
         return []
-    stage, acts = _am_stage(p), []
+    stage, buttons = _am_stage(p), []
     if stage == "twigs" and not p.has("undead twigs"):
-        acts = [("Chop undead tree", "chop undead tree")]
+        buttons = [("Chop undead tree", "chop undead tree")]
     elif stage == "notes":
-        acts = [("Read notes", "translate")]
+        buttons = [("Read notes", "translate")]
     elif stage == "complete":
-        acts = [
+        buttons = [
             (f"Make {d}", f"ava {d}") for d in ("accumulator", "assembler") if not ava_short(p, d)
         ]
-    return (
-        [
-            {
-                "name": "Ava's workshop",
-                "kind": "gather",
-                "actions": [{"label": l, "cmd": c} for l, c in acts],
-            }
-        ]
-        if acts
-        else []
-    )
+    return [Group("Ava's workshop", "gather", buttons)] if buttons else []
