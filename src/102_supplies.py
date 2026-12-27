@@ -139,7 +139,7 @@ def _bonfire_hp(p):
 
 
 def cmd_bonfire(p, arg):
-    fire = getattr(p, "bonfire", None)
+    fire = p.bonfire
     logs = arg.strip().lower()
     if not logs:
         if fire:
@@ -181,7 +181,7 @@ def _bonfire_kills(p, logs):
 
 def _bonfire_burns(p):
     """Called once per kill."""
-    fire = getattr(p, "bonfire", None)
+    fire = p.bonfire
     if fire:
         fire["left"] -= 1
         if fire["left"] <= 0:

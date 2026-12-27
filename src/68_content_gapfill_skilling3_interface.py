@@ -187,7 +187,7 @@ SLAYER_REWARDS = {
 
 
 def cmd_slayerbuy(p, arg):
-    if not getattr(p, "members", False):
+    if not p.members:
         say("Slayer is a members skill. Type 'membership' to unlock it.",
             "bmagenta")
         return
@@ -212,7 +212,7 @@ def cmd_slayerbuy(p, arg):
         say(f"You need {cost} slayer points ({p.slayer_points} held). "
             "Complete tasks to earn more.", "byellow")
         return
-    if name == "task skip" and not getattr(p, "slayer_task", None):
+    if name == "task skip" and not p.slayer_task:
         say("You have no task to skip — see Vannaka ('talk').", "grey")
         return
     p.slayer_points -= cost
@@ -247,11 +247,11 @@ def cmd_me(p, _a):
     total = sum(p.lvl(s) for s in SKILLS)
     txp = sum(p.skills[s] for s in SKILLS)
     done = sum(1 for k in ALL_QUESTS if _q(p, k) == "complete")
-    ach = len(getattr(p, "achievements", []))
-    bosses = getattr(p, "bosses", [])
+    ach = len(p.achievements)
+    bosses = p.bosses
     bank_val = sum(ITEMS.get(i, {}).get("value", 0) * q
                    for i, q in p.bank.items())
-    task = getattr(p, "slayer_task", None)
+    task = p.slayer_task
     task_str = (f"  ·  task: {task['remaining']}/{task['amount']} "
                 f"{task['monster']}s" if task and task.get("remaining")
                 else "")
@@ -266,18 +266,18 @@ def cmd_me(p, _a):
         ("Collection", f"{_log_count(p, log)}/{len(log)} items  \u00b7  {pages}/"
                        f"{len(_log_pages())} pages"
                        + (f"  \u00b7  {_log_rank(p)}" if _log_rank(p) else "")),
-        ("Combat", f"{getattr(p, 'kills', 0):,} kills  ·  "
+        ("Combat", f"{p.kills:,} kills  ·  "
                    f"{len(bosses)}/{len(_BOSSES)} bosses slain"),
         ("Slayer", f"level {p.lvl('slayer')}  ·  "
                    f"{p.slayer_points} points{task_str}"),
-        ("Barrows", f"{getattr(p, 'barrows_loots', 0)} chest(s) looted"),
+        ("Barrows", f"{p.barrows_loots} chest(s) looted"),
         ("Wealth", f"{p.coins:,} coins held  ·  bank worth ~{bank_val:,} gp"),
         ("Location", ROOMS[p.location]["name"]
                      + ("  ·  member" if p.members else "")),
     ]
     for k, v in rows:
         print("  " + paint(f"{k:13}", "byellow") + paint(v, "white"))
-    first = getattr(p, "log_first", None)
+    first = p.log_first
     if first:
         say("  Latest log find: " + list(first)[-1], "grey")
     if bosses:

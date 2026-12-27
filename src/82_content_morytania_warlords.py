@@ -349,7 +349,7 @@ def _chaos_disrobe(p, m, dmg):
 
 
 def _scorpia_sting(p, m, dmg):
-    if dmg > 0 and not getattr(p, "poison", 0) and random.random() < 0.5:
+    if dmg > 0 and not p.poison and random.random() < 0.5:
         p.poison = 3
         print("  " + paint("Scorpia's sting pumps venom into you — "
                            "POISONED!", "green"))
@@ -357,7 +357,7 @@ def _scorpia_sting(p, m, dmg):
 
 def _venenatis_web(p, m, dmg):
     if dmg > 0 and random.random() < 0.3:
-        p.run_energy = max(0, getattr(p, "run_energy", 100) - 20)
+        p.run_energy = max(0, p.run_energy - 20)
         print("  " + paint("Sticky silk tangles your legs. (-20 run "
                            "energy)", "grey"))
 

@@ -66,8 +66,8 @@ def _log_items():
 
 def _source_kills(p, source):
     if source == "barrows":
-        return getattr(p, "barrows_loots", 0)
-    return (getattr(p, "kill_log", None) or {}).get(source, 0)
+        return p.barrows_loots
+    return p.kill_log.get(source, 0)
 
 
 def _page_kills(p, page):
@@ -76,7 +76,7 @@ def _page_kills(p, page):
 
 def _log_count(p, items):
     """How many of these log items the player has found."""
-    return sum(1 for i in items if i in (getattr(p, "log_first", None) or {}))
+    return sum(1 for i in items if i in p.log_first)
 
 
 def _log_rank(p):
@@ -91,12 +91,9 @@ def _log_loot(p, item, qty, source):
     p.log_news afterwards."""
     if item == "coins" or qty <= 0:
         return
-    p.loot_log = getattr(p, "loot_log", None) or {}
     p.loot_log[item] = p.loot_log.get(item, 0) + qty
     if item not in _log_items():
         return
-    p.log_first = getattr(p, "log_first", None) or {}
-    p.log_last = getattr(p, "log_last", None) or {}
     pages = _log_pages()
     mine = [n for n, pg in pages.items() if item in pg["items"]]
     for n in mine:
@@ -118,7 +115,7 @@ def _log_loot(p, item, qty, source):
         news.append((f"\u2605 COLLECTION RANK: {_log_rank(p)}", "bmagenta"))
     for text, color in news:
         print("  " + paint(text, color, "bold"))
-    p.log_news = (getattr(p, "log_news", None) or []) + news
+    p.log_news = p.log_news + news
 
 
 # --- reading it -------------------------------------------------------------------
@@ -152,11 +149,11 @@ def _log_page(p, page):
     banner(f"Log: {page}  ({have}/{of})", color="bgreen" if have == of else "gold")
     kills = _page_kills(p, page)
     if kills:
-        last = (getattr(p, "log_last", None) or {}).get(page)
+        last = p.log_last.get(page)
         print("  " + paint(_log_kills_text(p, page), "bcyan") + paint(
             "" if last is None else f"  ({kills - last:,} since the last log item)",
             "grey"))
-    first = getattr(p, "log_first", None) or {}
+    first = p.log_first
     for i, sources in pg["items"].items():
         if i in first:
             where, at = first[i]
@@ -184,7 +181,7 @@ def _log_page(p, page):
 def _log_missing(p):
     rows = []
     for n, pg in _log_pages().items():
-        left = [i for i in pg["items"] if i not in (getattr(p, "log_first", None) or {})]
+        left = [i for i in pg["items"] if i not in p.log_first]
         if left and (len(left) < len(pg["items"]) or _page_kills(p, n)):
             rows.append((len(left), n, left))
     banner("Log: closest to done", color="gold")
@@ -196,7 +193,7 @@ def _log_missing(p):
 
 
 def _log_recent(p):
-    first = getattr(p, "log_first", None) or {}
+    first = p.log_first
     banner("Log: latest finds", color="gold")
     if not first:
         say("  Nothing yet.", "grey")
@@ -226,9 +223,9 @@ def cmd_log(p, arg):
                 return
             if opened and pool is items:
                 item = opened[0]
-                n = (getattr(p, "loot_log", None) or {}).get(item, 0)
+                n = p.loot_log.get(item, 0)
                 say(f"{item}: " + (f"{n:,} found" if item in (
-                    getattr(p, "log_first", None) or {}) else "not found yet") + ".", "bwhite")
+                    p.log_first) else "not found yet") + ".", "bwhite")
                 say("  Pages: " + ", ".join(k for k in pages
                                             if item in pages[k]["items"]), "grey")
                 return
@@ -267,9 +264,9 @@ def _log_note(p, item):
     """For 'examine <item>'."""
     if item not in _log_items():
         return ""
-    n = (getattr(p, "loot_log", None) or {}).get(item, 0)
+    n = p.loot_log.get(item, 0)
     return "collection log: " + (f"found, {n:,} in all" if item in (
-        getattr(p, "log_first", None) or {}) else "not found yet")
+        p.log_first) else "not found yet")
 
 
 # --- achievements -------------------------------------------------------------------
@@ -283,7 +280,7 @@ _earned_before_log = _earned_achievements
 
 def _earned_achievements(p):                        # noqa: F811 (wraps prior)
     got = _earned_before_log(p)
-    first = getattr(p, "log_first", None)
+    first = p.log_first
     if first:
         items = _log_items()
         have = _log_count(p, items)

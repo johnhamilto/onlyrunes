@@ -175,13 +175,13 @@ NPC_NAMES["duelmaster"] = "the Duelmaster"
 
 
 def cmd_duel(p, arg):
-    if not getattr(p, "members", False):
+    if not p.members:
         say("The Duel Arena is members-only. Type 'membership'.", "bmagenta")
         return
     if p.location != "duel_arena":
         say("The Duel Arena is east of Al Kharid.", "grey")
         return
-    if getattr(p, "combat", None) is not None:
+    if p.combat is not None:
         say("You're already fighting!", "bred")
         return
     try:
@@ -214,7 +214,7 @@ def cmd_duel(p, arg):
 
 
 def _duel_loss(p):
-    duel = getattr(p, "duel", None)
+    duel = p.duel
     p.duel = None
     p.combat = None
     _clear_status(p)
@@ -402,14 +402,14 @@ def _assign_task(p, master, targets, lo, hi):
 
 
 def talk_turael(p):
-    if not getattr(p, "members", False):
+    if not p.members:
         say("Turael: \"Slayer is a members art, friend.\"", "bmagenta")
         return
     _assign_task(p, "Turael", TURAEL_TARGETS, 8, 15)
 
 
 def talk_duradel(p):
-    if not getattr(p, "members", False):
+    if not p.members:
         say("Duradel: \"Members only, and I don't repeat myself.\"",
             "bmagenta")
         return

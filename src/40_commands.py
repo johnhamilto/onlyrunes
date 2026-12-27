@@ -90,7 +90,7 @@ def local_compass(p):
 
 
 def _show_automap(p):
-    mode = getattr(p, "automap", "compass")
+    mode = p.automap
     if mode == "compass":
         print(local_compass(p))
     elif mode == "full":
@@ -118,7 +118,7 @@ def cmd_map(p, arg):
 
 def cmd_automap(p, arg):
     if not arg.strip():
-        say(f"Mini-map mode: {getattr(p, 'automap', 'compass')}  "
+        say(f"Mini-map mode: {p.automap}  "
             f"(use 'automap off|compass|full')", "grey")
         return
     cmd_map(p, arg)
@@ -220,7 +220,7 @@ def cmd_pray(p, arg):
 
 
 def cmd_pickpocket(p, arg):
-    if not getattr(p, "members", False):
+    if not p.members:
         say("Thieving is a members skill. Type 'membership' to unlock it.",
             "bmagenta")
         return
@@ -255,7 +255,7 @@ def cmd_pickpocket(p, arg):
 
 
 def cmd_agility(p, arg):
-    if not getattr(p, "members", False):
+    if not p.members:
         say("Agility is a members skill. Type 'membership' to unlock it.",
             "bmagenta")
         return
@@ -268,8 +268,8 @@ def cmd_agility(p, arg):
     if p.lvl("agility") < lvl:
         say(f"You need agility level {lvl} for this course.", "byellow")
         return
-    at = getattr(p, "lap", None) or (p.location, 0)
-    n = at[1] + 1 if at[0] == p.location else 1
+    course, done = p.lap
+    n = done + 1 if course == p.location else 1
     p.lap = (p.location, n % laps)
     where = f"obstacle {n} of {laps}" if laps > 1 else "the course"
     if laps > 1:
@@ -312,21 +312,21 @@ def _teleport_for(dest_room):
 
 
 def _regen_energy(p):
-    p.actions = getattr(p, "actions", 0) + 1     # the world's clock ticks
+    p.actions = p.actions + 1     # the world's clock ticks
     _bank_work(p)
-    if getattr(p, "run_energy", 100) < 100:
+    if p.run_energy < 100:
         p.run_energy = min(100, p.run_energy + _energy_regen(p))
     # special energy and hitpoints recover slowly, out of combat only
     # (but nothing recovers under the desert sun)
     in_desert = ROOMS.get(p.location, {}).get("desert")
-    if getattr(p, "combat", None) is None:
-        if getattr(p, "spec_energy", 100) < 100:
+    if p.combat is None:
+        if p.spec_energy < 100:
             p.spec_energy = min(100, p.spec_energy + (
                 20 if p.equipment.get("ring") == "lightbearer" else 10))
         if 0 < p.hp < p.max_hp and not in_desert:
             p.hp += 1
     if in_desert:                                   # the sun is a monster too
-        p.heat = getattr(p, "heat", 0) + 1
+        p.heat = p.heat + 1
         if p.heat >= 8:
             p.heat = 0
             if p.has("waterskin"):
@@ -340,7 +340,7 @@ def _regen_energy(p):
                     print("  " + paint(f"The desert sun sears you for {dmg}! "
                                        "(carry waterskins — Shantay sells "
                                        "them)", "orange"))
-    f = getattr(p, "fire", None)         # campfires burn down over time
+    f = p.fire         # campfires burn down over time
     if f:
         f["left"] -= 1
         if f["left"] <= 0:
@@ -353,7 +353,7 @@ def cmd_travel(p, arg):
     dest = arg.strip().lower()
     if not dest:
         say("Travel to which city? " + ", ".join(TRAVEL_NAMES), "bcyan")
-        say(f"Run energy: {int(getattr(p,'run_energy',100))}/100. Each room "
+        say(f"Run energy: {int(p.run_energy)}/100. Each room "
             f"you run costs {_step_energy(p):.1f}; without energy you walk. A "
             "teleport is instant.", "grey")
         return
@@ -364,7 +364,7 @@ def cmd_travel(p, arg):
         say(f"You don't know the way to '{arg}'.{hint} Cities: "
             + ", ".join(TRAVEL_NAMES))
         return
-    if ROOMS[room].get("members") and not getattr(p, "members", False):
+    if ROOMS[room].get("members") and not p.members:
         say(f"{ROOMS[room]['name']} is in members' lands — you can't travel "
             "there yet. Type 'membership' to unlock it.", "bmagenta")
         return
@@ -396,8 +396,8 @@ def cmd_rest(p, _a):
         say("You can only rest in a major city — or your own bed at home.",
             "grey")
         return
-    if getattr(p, "run_energy", 100) >= 100 and p.hp >= p.max_hp and \
-            getattr(p, "spec_energy", 100) >= 100 and \
+    if p.run_energy >= 100 and p.hp >= p.max_hp and \
+            p.spec_energy >= 100 and \
             (not in_bed or p.prayer_points >= p.prayer_max()):
         say("You're already fully rested.", "grey")
         return
@@ -411,7 +411,7 @@ def cmd_rest(p, _a):
     else:
         say("You rest a while in the city — hitpoints and special energy "
             "restored. Your breath comes back more slowly.", "bgreen")
-        if getattr(p, "run_energy", 100) < 100:
+        if p.run_energy < 100:
             _steady_run(p, {"rest": True})
 
 
@@ -440,17 +440,17 @@ def cmd_look(p, _a):
     if r.get("pick"):
         services.append(paint("'pick': " + ", ".join(r["pick"]), "lime"))
     if p.location == "your_house":
-        built = getattr(p, "house", [])
+        built = p.house
         services.append(paint("furniture: " + (", ".join(built) if built
                               else "none yet — 'build'"), "brown"))
     if r.get("gwd"):
-        kc = getattr(p, "gwd_kc", {})
+        kc = p.gwd_kc
         kcs = ", ".join(f"{g} {n}" for g, n in sorted(kc.items()) if n)
         services.append(paint("kill count: " + (kcs or "none — slay "
                               "followers (10 opens a god's door)"),
                               "bmagenta"))
     for ptype in r.get("patches", []):
-        crop = getattr(p, "farm", {}).get(f"{p.location}:{ptype}")
+        crop = p.farm.get(f"{p.location}:{ptype}")
         if crop:
             ready, left = _patch_state(p, crop)
             services.append(paint(
@@ -485,7 +485,7 @@ def cmd_go(p, arg):
         say("You can't go that way.")
         return
     dest = r["exits"][d]
-    if ROOMS[dest].get("members") and not getattr(p, "members", False):
+    if ROOMS[dest].get("members") and not p.members:
         say("A magical barrier blocks the way — that area is members-only.",
             "bmagenta")
         say("(Type 'membership' to unlock members content in this tribute game.)",
@@ -516,7 +516,7 @@ def cmd_go(p, arg):
     kcl = ROOMS[dest].get("kc_lock")    # god doors drink kill count
     if kcl:
         god, need = kcl
-        have = getattr(p, "gwd_kc", {}).get(god, 0)
+        have = p.gwd_kc.get(god, 0)
         if have < need:
             say(f"The great door of {god.title()} is sealed. Slay {god}'s "
                 f"followers in this dungeon to earn entry "
@@ -541,13 +541,13 @@ def cmd_go(p, arg):
             return
         p.take("coins", cost)
         say(f"You pay the {cost} coin entry fee.", "grey")
-    if p.location == "fight_caves" and getattr(p, "cave_wave", 0):
+    if p.location == "fight_caves" and p.cave_wave:
         p.cave_wave = 0             # walking out abandons the run
         say("You leave the Fight Caves — your run is abandoned.", "byellow")
-    if ROOMS[p.location].get("inferno") and getattr(p, "inferno_wave", 0):
+    if ROOMS[p.location].get("inferno") and p.inferno_wave:
         p.inferno_wave = 0
         say("You leave the Inferno — your run is abandoned.", "byellow")
-    if p.location == "plunder_pyramid" and getattr(p, "plunder_tier", 0):
+    if p.location == "plunder_pyramid" and p.plunder_tier:
         p.plunder_tier = 0          # daylight resets the pyramid's depths
     if ROOMS[p.location].get("toll") and dest == "al_kharid_square":
         if _q(p, "prince_ali") == "complete":       # Prince Ali Rescue reward
@@ -561,7 +561,7 @@ def cmd_go(p, arg):
             p.take("coins", toll)
             say(f"You pay the {toll} coin toll.")
     p.location = dest
-    getattr(p, "seen", set()).add(dest)
+    p.seen.add(dest)
     cmd_look(p, "")
     _ambient(p)
     _maybe_ambush(p)
@@ -572,7 +572,7 @@ def _bfs_path(p, is_target):
     """Shortest walk from here to a target, through discovered rooms only.
     Returns a list of exit directions, or None. You can only auto-walk
     roads you've walked before — exploring stays a hands-on affair."""
-    seen = (getattr(p, "seen", None) or set()) | {p.location}
+    seen = p.seen | {p.location}
     if is_target(p.location):
         return []
     came = {p.location: None}           # room -> (previous room, direction)
@@ -613,7 +613,7 @@ def cmd_goto(p, arg, quiet_fail=False):
     """Auto-walk to any place you've discovered: 'goto draynor village',
     'goto bank'. Stops at locked doors and ambushes, like honest feet."""
     want = arg.strip().lower().replace("_", " ")
-    if getattr(p, "combat", None) is not None:
+    if p.combat is not None:
         say("Not while something is trying to kill you!", "bred")
         return True
     if not want:
@@ -631,7 +631,7 @@ def cmd_goto(p, arg, quiet_fail=False):
         else:
             _walk_path(p, path)
         return True
-    seen = (getattr(p, "seen", None) or set()) | {p.location}
+    seen = p.seen | {p.location}
 
     def label(k):
         return ROOMS[k]["name"].lower()
@@ -721,8 +721,8 @@ def _show_skill_detail(p, skill):
               + bar_meter(into, span, 24, fill_color=color)
               + paint(f" L{lvl + 1}", "grey"))
         say(f"  {to_next:,} xp to level {lvl + 1}.", "bcyan")
-    boost = getattr(p, "stat_boost", {}).get(skill, 0)
-    drain = getattr(p, "stat_drain", {}).get(skill, 0)
+    boost = p.stat_boost.get(skill, 0)
+    drain = p.stat_drain.get(skill, 0)
     if boost:
         say(f"  Temporarily boosted +{boost}.", "lime")
     if drain:
@@ -745,7 +745,7 @@ def cmd_stats(p, arg=""):
         style_str += paint(f" ({p.autocast})", "grey")
     print("  " + paint("Style: ", "white") + style_str
           + paint("    Run energy ", "white")
-          + bar_meter(int(getattr(p, "run_energy", 100)), 100, 16, fill_color="lime")
+          + bar_meter(int(p.run_energy), 100, 16, fill_color="lime")
           + (paint("   [member]", "bmagenta") if p.members else ""))
     say()
     total = 0
@@ -807,7 +807,7 @@ def cmd_equipment(p, _a):
     print("  " + paint("Other  ", "white")
           + paint(f" melee-str {eb('str'):+d}  ranged-str {eb('rstr'):+d}  "
                   f"magic-dmg {eb('mdmg'):+d}%  prayer {eb('prayer'):+d}", "grey"))
-    print("  " + paint(f"Melee stance: {getattr(p, 'attack_type', 'slash')}  "
+    print("  " + paint(f"Melee stance: {p.attack_type}  "
                        f"(change with 'style stab|slash|crush')", "grey"))
 
 
@@ -860,12 +860,12 @@ def cmd_style(p, arg):
         p.style = s
         extra = ""
         if s == "melee":
-            extra = f" (attack type: {getattr(p, 'attack_type', 'slash')})"
+            extra = f" (attack type: {p.attack_type})"
         say(f"Combat style set to {s}.{extra}")
         if s == "magic":
             # auto-pick the strongest spell you can cast, unless the player
             # has deliberately chosen something beyond the starter spell
-            book = getattr(p, "spellbook", "standard")
+            book = p.spellbook
             castable = [n for n, d in SPELLS.items() if d["type"] == "combat"
                         and d.get("book", "standard") == book
                         and p.lvl("magic") >= d["lvl"]]
@@ -876,14 +876,14 @@ def cmd_style(p, arg):
                     "change.)", "grey")
         return
     say(f"Current style: {p.style} "
-        f"(melee type: {getattr(p, 'attack_type', 'slash')}).", "bcyan")
+        f"(melee type: {p.attack_type}).", "bcyan")
     say("Choose a style: melee, ranged, magic — or a melee stance: "
         "stab, slash, crush.", "grey")
 
 
 def cmd_autocast(p, arg):
     spell = arg.strip().lower()
-    book = getattr(p, "spellbook", "standard")
+    book = p.spellbook
     if spell not in SPELLS or SPELLS[spell]["type"] != "combat":
         combat_spells = [s for s in SPELLS if SPELLS[s]["type"] == "combat"
                          and SPELLS[s].get("book", "standard") == book]
@@ -993,13 +993,13 @@ def cmd_mine(p, arg):
 
 # --- processing -----------------------------------------------------------
 def _has_fire(p):
-    f = getattr(p, "fire", None)
+    f = p.fire
     return bool(f and f["room"] == p.location and f["left"] > 0)
 
 
 def _house_perk(p, furniture):
     """True when standing in your house with that furniture built."""
-    return p.location == "your_house" and furniture in getattr(p, "house", [])
+    return p.location == "your_house" and furniture in p.house
 
 
 def cmd_cook(p, arg):
@@ -1349,14 +1349,14 @@ def cmd_eat(p, arg):
 
 def _autoeat_bite(p):
     """Reflex-eat when badly hurt in interactive combat ('autoeat' toggles)."""
-    if getattr(p, "duel", None) and p.duel["rule"] == "no food":
+    if p.duel and p.duel["rule"] == "no food":
         return
     food = next(iter(_foods(p)), None)
     if not food:
         return
     _swallow(p, food)
     note = ""
-    seen = getattr(p, "tips_seen", None)
+    seen = p.tips_seen
     if seen is None:
         seen = p.tips_seen = []
     if "autoeat" not in seen:
@@ -1375,7 +1375,7 @@ def cmd_autoeat(p, arg):
         say("'autoeat on' or 'autoeat off'.", "grey")
         return
     else:
-        p.autoeat = not getattr(p, "autoeat", True)
+        p.autoeat = not p.autoeat
     say("Autoeat is " + ("ON — you'll reflexively eat when badly hurt in "
                          "combat." if p.autoeat
                          else "OFF — you eat only when you say so."), "bcyan")
@@ -1383,7 +1383,7 @@ def cmd_autoeat(p, arg):
 
 # --- Herblore: clean grimy herbs, brew potions, drink them -----------------
 def _herblore_gate(p):
-    if not getattr(p, "members", False):
+    if not p.members:
         say("Herblore is members-only. Type 'membership' to unlock it.", "bmagenta")
         return False
     return True
@@ -1452,7 +1452,7 @@ def cmd_brew(p, arg):
     if _house_perk(p, "brewing bench") and random.random() < 0.10:
         p.add(name)
         say("There is enough left for a second bottle.", "bgreen")
-    p.potions_made = getattr(p, "potions_made", 0) + 1
+    p.potions_made = p.potions_made + 1
     article = "an" if name[:1] in "aeiou" else "a"
     say(f"You mix {rec['makes']} {name}s." if rec.get("makes") else
         f"You mix {article} {name}.", "lime", "bold")
@@ -1504,7 +1504,7 @@ def cmd_drink(p, arg):
         say(f"You drink the {name}. Prayer points: {p.prayer_points}/{p.prayer_max()}.",
             "bwhite", "bold")
     elif kind == "restore" and target == "energy":
-        p.run_energy = min(100, getattr(p, "run_energy", 100)
+        p.run_energy = min(100, p.run_energy
                            + (80 if tier else 40))
         say(f"You drink the {name}. Run energy: {int(p.run_energy)}/100.", "lime")
     elif kind == "cure" and target == "poison":
@@ -1518,7 +1518,7 @@ def cmd_cast(p, arg):
         say("Known spells: " + ", ".join(SPELLS))
         return
     s = SPELLS[spell]
-    if s.get("book", "standard") != getattr(p, "spellbook", "standard"):
+    if s.get("book", "standard") != p.spellbook:
         say(f"{spell.title()} belongs to the {s.get('book')} spellbook — "
             "swap books at its altar.", "byellow")
         return
@@ -1536,7 +1536,7 @@ def cmd_cast(p, arg):
         cmd_autocast(p, spell)
         return
     if s["type"] == "tele":
-        if ROOMS[s["dest"]].get("members") and not getattr(p, "members", False):
+        if ROOMS[s["dest"]].get("members") and not p.members:
             say(f"{ROOMS[s['dest']]['name']} is in members' lands.", "bmagenta")
             return
         if s["dest"] == "trollheim" and "trollheim" not in p.seen:
@@ -1564,7 +1564,7 @@ def cmd_alch(p, arg):
     if words and words[0] in ("high", "low"):
         spells = [words.pop(0) + " alchemy"]
     item = " ".join(words)
-    if getattr(p, "spellbook", "standard") != "standard":
+    if p.spellbook != "standard":
         say("Alchemy belongs to the standard spellbook. Swap books at your altar.", "byellow")
         return
     spell = next((n for n in spells if p.lvl("magic") >= SPELLS[n]["lvl"]), None)
@@ -1879,7 +1879,7 @@ def cmd_ge(p, arg):
 
 # --- combat & farm actions ------------------------------------------------
 def _handle_death(p):
-    if getattr(p, "god", False):        # [dev] god mode refuses death
+    if p.god:        # [dev] god mode refuses death
         p.hp = p.max_hp
         say("[dev] God mode shrugs off the killing blow.", "bmagenta",
             "bold")
@@ -1888,10 +1888,10 @@ def _handle_death(p):
     show_art(ART_DEATH, "bred")
     banner("YOU HAVE DIED", color="bred", line_color="red")
     say("You wake in Lumbridge, your wounds bound. Your items are safe.", "grey")
-    if getattr(p, "cave_wave", 0):
+    if p.cave_wave:
         p.cave_wave = 0
         say("Your Fight Caves run is over.", "byellow")
-    if getattr(p, "inferno_wave", 0):
+    if p.inferno_wave:
         p.inferno_wave = 0
         say("Your Inferno run ends in the flames.", "byellow")
     p.hp = p.max_hp
@@ -1914,9 +1914,9 @@ def _start_auto(p, target, count, barrows=False):
         _auto_step(p)          # first kill now; the browser paces the rest
         return
     try:                       # terminal: live pacing with real seconds
-        while getattr(p, "auto", None):
+        while p.auto:
             _auto_step(p)
-            if getattr(p, "auto", None) and sys.stdout.isatty():
+            if p.auto and sys.stdout.isatty():
                 time.sleep(REPEAT_SECONDS)
             elif count is None and p.auto and p.auto["done"] >= 1000:
                 _auto_finish(p, "stopped")      # nobody is there to stop it
@@ -1943,7 +1943,7 @@ def _eat_up(p):
 def _auto_step(p):
     """One autopilot kill, or one action of a repeated skilling command.
     Clears p.auto when the run ends."""
-    a = getattr(p, "auto", None)
+    a = p.auto
     if not a:
         return
     if a.get("steady"):
@@ -1969,7 +1969,7 @@ def _auto_step(p):
         _auto_finish(p, "retreat")
         return
     _auto_kit(p, _new_monster(target))
-    task, points = getattr(p, "slayer_task", None), p.slayer_points
+    task, points = p.slayer_task, p.slayer_points
     p.auto_drank, p.log_news = {}, []
     before_xp = {s: p.skills[s] for s in SKILLS}
     before_inv = {i: q for i, q in p.inventory.items()}
@@ -2035,7 +2035,7 @@ def _auto_step(p):
 
 def _auto_finish(p, outcome):
     """Close out an autopilot run with the totals."""
-    a = getattr(p, "auto", None)
+    a = p.auto
     p.auto = None
     if not a:
         return
@@ -2066,7 +2066,7 @@ def _auto_finish(p, outcome):
 
 
 def _boss_kills(p, name):
-    return (getattr(p, "kill_log", None) or {}).get(name, 0)
+    return p.kill_log.get(name, 0)
 
 
 def cmd_fight(p, arg):
@@ -2092,7 +2092,7 @@ def cmd_fight(p, arg):
         else:
             words.append(t)
     if words == ["task"]:               # 'fight task all'
-        task = getattr(p, "slayer_task", None)
+        task = p.slayer_task
         if not task or task["remaining"] <= 0:
             say("You have no slayer task.", "byellow")
             return
@@ -2125,7 +2125,7 @@ def cmd_fight(p, arg):
     if not auto:
         return _start_combat(p, target)       # interactive turn-based
 
-    task = getattr(p, "slayer_task", None)
+    task = p.slayer_task
     if count is None and task and task["monster"] == target:
         count = task["remaining"] or None       # on task: to the end of the task
     _start_auto(p, target, count)

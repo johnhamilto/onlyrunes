@@ -408,7 +408,7 @@ def _barrows_set_proc(p, m, bro, kind, dmg):
 
 def _cave_on_kill(p, target):
     """Advance the Fight Caves after each wave kill; crown the champion."""
-    wave = getattr(p, "cave_wave", 0)
+    wave = p.cave_wave
     if not wave or p.location != "fight_caves" \
             or target != CAVE_WAVES[wave - 1]:
         return

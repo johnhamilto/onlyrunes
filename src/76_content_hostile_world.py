@@ -13,7 +13,7 @@ def cmd_train(p, arg):
              "defence": "defence", "defensive": "defence", "def": "defence",
              "shared": "shared", "controlled": "shared", "all": "shared"}
     if not want:
-        cur = getattr(p, "train", "shared")
+        cur = p.train
         say(f"Melee training focus: {cur}. "
             "('train attack|strength|defence|shared' \u2014 ranged and magic "
             "train themselves)", "bcyan")
@@ -72,9 +72,9 @@ def _maybe_ambush(p):
     adventurers get left alone (double a monster's level and it ignores
     you), and bosses never lurk."""
     r = ROOMS[p.location]
-    if not r.get("hostile") or getattr(p, "combat", None) is not None:
+    if not r.get("hostile") or p.combat is not None:
         return
-    if getattr(p, "auto", None) is not None:
+    if p.auto is not None:
         return
     cb = p.combat_level()
     lurkers = [m for m in _room_monsters(p)

@@ -68,7 +68,7 @@ def _best_seed(p, ptype, store):
 
 def _patch_seed(p, ptype):
     """What 'farm <patch>' would sow: the crop in it again, or the best held."""
-    crop = getattr(p, "farm", {}).get(f"{p.location}:{ptype}")
+    crop = p.farm.get(f"{p.location}:{ptype}")
     if crop and p.has(crop["seed"]):
         return crop["seed"]
     return _best_seed(p, ptype, p.inventory)
@@ -92,7 +92,7 @@ def cmd_farm(p, arg):                               # noqa: F811 (wraps prior)
     want = " ".join(arg.lower().split())
     if not want:
         _farm_list(p, "")
-        if getattr(p, "members", False):
+        if p.members:
             _gardener_report(p)
         return
     if not _farm_gate(p):
@@ -138,7 +138,7 @@ def cmd_farm(p, arg):                               # noqa: F811 (wraps prior)
             "and Wyson.", "byellow")
         return
     p.take(seed)
-    p.farm[pid] = {"seed": seed, "at": getattr(p, "actions", 0)}
+    p.farm[pid] = {"seed": seed, "at": p.actions}
     say(f"You plant the {seed}. (~{SEEDS[seed][2]} actions; 'farm {ptype}' again "
         "waters it)", "green")
     p.gain_xp("farming", _plant_xp(seed))
@@ -150,7 +150,7 @@ def _pick_crop(p, ptype, crop):
     qty = random.randint(lo, hi)
     p.add(product, qty)
     del p.farm[f"{p.location}:{ptype}"]
-    p.crops = getattr(p, "crops", 0) + (1 if ptype == "tree" else qty)
+    p.crops = p.crops + (1 if ptype == "tree" else qty)
     say(f"The {_crop_name(crop['seed'])} tree is fully grown. You take {qty} "
         f"{product}." if ptype == "tree" else
         f"You harvest {qty}x {product} from the {ptype} patch!", "bgreen")
@@ -184,14 +184,13 @@ def _gardener_beds(room):
 
 
 def _garden_work(p):
-    now = getattr(p, "actions", 0)
-    for beds in (getattr(p, "gardeners", None) or {}).values():
+    now = p.actions
+    for beds in p.gardeners.values():
         for ptype, crop in beds.items():
             if crop and now - crop["at"] >= SEEDS[crop["seed"]][2]:
                 _t, _l, _g, product, lo, hi, _x = SEEDS[crop["seed"]]
                 qty = random.randint(lo, hi)
                 p.bank[product] = p.bank.get(product, 0) + qty
-                p.garden_haul = getattr(p, "garden_haul", None) or {}
                 p.garden_haul[product] = p.garden_haul.get(product, 0) + qty
                 crop = beds[ptype] = None
             if not crop:
@@ -213,7 +212,7 @@ def _bank_work(p):
 
 def _gardener_haul(p):
     """Say what came in since the last look."""
-    haul = getattr(p, "garden_haul", None)
+    haul = p.garden_haul
     if haul:
         say("  Your gardeners put in your bank: "
             + ", ".join(f"{q:,} {i}" for i, q in haul.items()) + ".", "bgreen")
@@ -221,7 +220,7 @@ def _gardener_haul(p):
 
 
 def _gardener_report(p):
-    mine = getattr(p, "gardeners", None) or {}
+    mine = p.gardeners
     if not mine:
         say("  Gardeners plant the seeds in your bank and bring the harvest there. "
             "'gardeners' lists who you can hire.", "grey")
@@ -230,7 +229,7 @@ def _gardener_report(p):
         work = []
         for t, crop in beds.items():
             left = crop and max(0, SEEDS[crop["seed"]][2]
-                                - getattr(p, "actions", 0) + crop["at"])
+                                - p.actions + crop["at"])
             work.append(f"{_crop_name(crop['seed'])} (~{left})" if crop
                         else f"no {t} seeds")
         print("  " + paint(f"{GARDENERS[room][0]:9}", "bcyan") + paint(
@@ -245,7 +244,7 @@ def cmd_gardeners(p, _a):
     if not _farm_gate(p):
         return
     banner("Gardeners", color="green", line_color="green")
-    mine = getattr(p, "gardeners", None) or {}
+    mine = p.gardeners
     for room, (name, lvl, fee) in GARDENERS.items():
         if room not in mine:
             print("  " + paint(f"{name:9}", "bwhite" if p.lvl("farming") >= lvl
@@ -265,7 +264,6 @@ def cmd_hire(p, arg):
         say("There's no gardener here to hire. 'gardeners' lists them.", "grey")
         return
     name, lvl, fee = who
-    p.gardeners = getattr(p, "gardeners", None) or {}
     if p.location in p.gardeners:
         say(f"{name} already works for you.", "grey")
         return
@@ -358,7 +356,7 @@ def _farm_actions(p):
     """Page buttons for the patches, the gardener and Wyson."""
     out = []
     for ptype in _room_view(p).get("patches", []):
-        crop = getattr(p, "farm", {}).get(f"{p.location}:{ptype}")
+        crop = p.farm.get(f"{p.location}:{ptype}")
         seed = _patch_seed(p, ptype)
         what = f"farm {_crop_name(seed)}" if seed else f"farm {ptype}"
         if crop:
@@ -371,9 +369,9 @@ def _farm_actions(p):
         else:
             name, acts = f"{ptype} patch", [("No seeds", "farm")]
         out.append((name, acts))
-    if p.location in GARDENERS and getattr(p, "members", False):
+    if p.location in GARDENERS and p.members:
         name, lvl, fee = GARDENERS[p.location]
-        hired = p.location in (getattr(p, "gardeners", None) or {})
+        hired = p.location in p.gardeners
         can = p.lvl("farming") >= lvl and p.has("coins", fee)
         out.append((name, [("Report", "gardeners") if hired else
                            (f"Hire ({fee:,})", "hire gardener") if can else
@@ -381,7 +379,7 @@ def _farm_actions(p):
     if p.location == "falador_park" and any(p.has(i) for i in MOLE_PARTS):
         out.append((f"mole parts {sum(p.count(i) for i in MOLE_PARTS)}",
                     [("Trade", "wyson all")]))
-    if _room_view(p).get("bank") and getattr(p, "gardeners", None) \
+    if _room_view(p).get("bank") and p.gardeners \
             and any(p.has(s) for s in SEEDS):
         out.append(("seeds", [("Bank them", "deposit seeds")]))
     return [{"name": n, "kind": "gather",

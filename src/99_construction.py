@@ -39,8 +39,6 @@ for _r, (_h, _who, _c) in CARPENTERS.items():
 
 
 def _carpentry(p):
-    if not getattr(p, "carpentry", None):
-        p.carpentry = {"job": None, "points": 0, "done": 0, "outfit": False}
     return p.carpentry
 
 
@@ -168,7 +166,7 @@ def _contract_shop(p, want):
 
 
 def cmd_contract(p, arg):
-    if not getattr(p, "members", False):
+    if not p.members:
         say("Construction is a members skill. Type 'membership' to unlock "
             "it.", "bmagenta")
         return

@@ -67,7 +67,7 @@ CULINAROMANCER_ART = r"""
 
 
 def _karamel_freeze(p, m, dmg):
-    if dmg > 0 and not getattr(p, "frozen", False) and random.random() < 0.4:
+    if dmg > 0 and not p.frozen and random.random() < 0.4:
         p.frozen = True
         print("  " + paint("Caramel hardens around your legs — FROZEN "
                            "solid!", "bcyan"))

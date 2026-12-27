@@ -403,7 +403,7 @@ def _best_defender(p):
     best = -1
     for i, d in enumerate(DEFENDER_ORDER):
         if p.has(d) or d in p.equipment.values() \
-                or d in getattr(p, "bank", {}):
+                or d in p.bank:
             best = i
     return best
 

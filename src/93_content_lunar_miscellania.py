@@ -68,7 +68,7 @@ def talk_vargas(p):
             p.take("raw tuna", 10)
             p.quests["throne_of_miscellania"] = "complete"
             p.kingdom = {"coffers": 0, "focus": "wood",
-                         "at": getattr(p, "actions", 0)}
+                         "at": p.actions}
             show_art(ART_QUEST, "gold", center=True)
             banner("QUEST COMPLETE: Throne of Miscellania",
                    color="byellow", line_color="gold")
@@ -100,17 +100,17 @@ _KINGDOM_MAX_UNITS = 30     # stockpile cap per collection
 
 
 def _kingdom_pending(p):
-    k = getattr(p, "kingdom", None)
+    k = p.kingdom
     if not k:
         return 0
-    elapsed = max(0, getattr(p, "actions", 0) - k.get("at", 0))
+    elapsed = max(0, p.actions - k.get("at", 0))
     return min(elapsed // _KINGDOM_RATE, _KINGDOM_MAX_UNITS,
                k.get("coffers", 0) // _KINGDOM_COST)
 
 
 def cmd_kingdom(p, arg):
     if _q(p, "throne_of_miscellania") != "complete" or \
-            getattr(p, "kingdom", None) is None:
+            p.kingdom is None:
         say("You rule nothing — yet. King Vargas of Miscellania is "
             "looking for a regent. (sail 'misc' from Rellekka)", "grey")
         return
@@ -156,7 +156,7 @@ _prev_cmd_collect_misc = cmd_collect
 def cmd_collect(p, _a):                              # noqa: F811 (wraps prior)
     if p.location == "miscellania" and \
             _q(p, "throne_of_miscellania") == "complete" and \
-            getattr(p, "kingdom", None):
+            p.kingdom:
         k = p.kingdom
         units = _kingdom_pending(p)
         if units <= 0:
@@ -168,7 +168,7 @@ def cmd_collect(p, _a):                              # noqa: F811 (wraps prior)
         qty = units * 2
         cost = units * _KINGDOM_COST
         k["coffers"] -= cost
-        k["at"] = getattr(p, "actions", 0)
+        k["at"] = p.actions
         p.add(item, qty)
         say(f"Your subjects present the harvest: {qty}x {item} "
             f"(wages: {cost:,} coins from the coffers).", "bgreen")
@@ -297,7 +297,7 @@ QUEST_SPAWNS.append(("dream_world", "me",
 
 # --- the lunar spellbook -------------------------------------------------------------
 def _lunar_venge(p):
-    if getattr(p, "venge", False):
+    if p.venge:
         say("Vengeance already crackles around you.", "grey")
         return
     p.venge = True
@@ -306,7 +306,7 @@ def _lunar_venge(p):
 
 
 def _lunar_cure(p):
-    if getattr(p, "poison", 0) > 0:
+    if p.poison > 0:
         p.poison = 0
         say("Moonlight washes the venom from your blood — cured.",
             "bcyan")
@@ -349,7 +349,7 @@ def _astral_altar(p):
             "share their dreams with strangers. (Quest: Lunar Diplomacy)",
             "grey")
         return
-    book = getattr(p, "spellbook", "standard")
+    book = p.spellbook
     p.spellbook = "lunar" if book != "lunar" else "standard"
     if p.spellbook == "lunar":
         say("The altar fills your mind with moonlit patterns — the LUNAR "

@@ -92,14 +92,14 @@ TOA_PACK = 28
 
 
 def _toa(p):
-    if not getattr(p, "toa", None):
+    if not p.toa:
         p.toa = {"clears": 0, "best": -1, "inv": []}
     return p.toa
 
 
 def _raid(p):
     """The raid in progress. Being anywhere else ends it."""
-    r = getattr(p, "raid", None)
+    r = p.raid
     if r and p.location not in TOA_ROOMS:
         _end_raid(p)
         return None
@@ -113,12 +113,12 @@ def _end_raid(p):
 
 
 def _inv(p, name):
-    r = getattr(p, "raid", None)
+    r = p.raid
     return bool(r) and name in r["inv"]
 
 
 def _raid_level(p):
-    r = getattr(p, "raid", None)
+    r = p.raid
     return r["level"] if r else 0
 
 
@@ -168,7 +168,7 @@ def _toa_tell(m, ask, choices, safe, bad, good="You avoid it."):
 def _toa_answer(p, m, tell):
     """What the player did about the sign. An auto-fight gets it right 85% of the
     time."""
-    if getattr(p, "combat", None) is m:
+    if p.combat is m:
         return m.pop("answer", "")
     wrong = [c for _l, c in tell["choices"] if c not in tell["safe"]] + (
         [] if "" in tell["safe"] else [""])
@@ -524,7 +524,7 @@ def _zebak_ask(m):
 def _zebak_roar(p, m):
     """One turn of the countdown. The last turn is the roar."""
     r, tell = m["roar"], m.pop("tell", None)
-    if getattr(p, "combat", None) is m:
+    if p.combat is m:
         did = m.pop("answer", "")
     else:
         did = "" if random.random() < 0.06 else "jug" if r["jugs"] < r["need"] else "hide"
@@ -540,7 +540,7 @@ def _zebak_roar(p, m):
     if did != "hide":
         _toa_big(p, m, 0.60, "The ROAR throws you against the wall")
     elif r["jugs"] < r["need"]:
-        p.poison = max(getattr(p, "poison", 0), 4)
+        p.poison = max(p.poison, 4)
         _toa_big(p, m, 0.22 * (r["need"] - r["jugs"]), "You hide in the acid, and it burns")
     else:
         say("The roar breaks around the stone. You are safe behind it.", "bgreen", "bold")
@@ -684,7 +684,7 @@ def _wardens_turn(p, m):
         if m["siphon"].pop("new", False):
             return
         s, _t = m["siphon"], m.pop("tell", None)
-        did = m.pop("answer", "") if getattr(p, "combat", None) is m else (
+        did = m.pop("answer", "") if p.combat is m else (
             "smash" if random.random() < 0.85 else "")
         s["left"] -= 1
         if did == "smash":
@@ -721,7 +721,7 @@ def _wardens_turn(p, m):
             _phantom(p, m)
         return
     # the last warden: a slam on a fixed cycle, and light between slams
-    if getattr(p, "combat", None) is m:
+    if p.combat is m:
         went = m.pop("answer", "")
         if went in _SLAMS:
             m["pos"] = went
@@ -731,7 +731,7 @@ def _wardens_turn(p, m):
         return _phantom(p, m)
     zone = _SLAMS[m["slam"] % 3]
     m["slam"] += 1
-    if getattr(p, "combat", None) is not m and random.random() < 0.85:
+    if p.combat is not m and random.random() < 0.85:
         m["pos"] = next(z for z in _SLAMS if z != zone)
     if m["pos"] == zone:
         _toa_big(p, m, 0.40, f"The fist comes down on the {zone}, on YOU,")
@@ -883,7 +883,7 @@ _foods_plain = _foods
 
 def _foods(p):                                      # noqa: F811 (wraps prior)
     food = _foods_plain(p)
-    if getattr(p, "raid", None):
+    if p.raid:
         food = [i for i in food if not _inv(p, "dehydration" if i == "saradomin brew"
                                             else "on a diet")]
     return food
@@ -940,7 +940,7 @@ _death_plain = _handle_death
 
 def _handle_death(p):                               # noqa: F811 (wraps prior)
     r = _raid(p)
-    if not r or getattr(p, "god", False):
+    if not r or p.god:
         return _death_plain(p)
     p.combat = None
     _clear_status(p)
@@ -1218,7 +1218,7 @@ def _toa_level(names):
 
 def cmd_invoke(p, arg):
     t, want = _toa(p), arg.strip().lower().rstrip("?!")
-    if getattr(p, "raid", None):
+    if p.raid:
         say("The raid has begun. Its invocations are: "
             + (", ".join(p.raid["inv"]) or "none") + f". Raid level {p.raid['level']}.", "bcyan")
         return
@@ -1336,7 +1336,7 @@ def _quest_on_kill(p, target):                      # noqa: F811 (wraps prior)
         say("The akh comes apart in the wind. Behind it, the pyramid's door has three dials. "
             "('dial')", "byellow", "bold")
         return
-    r = getattr(p, "raid", None)
+    r = p.raid
     if not r or not MONSTERS[target].get("toa"):
         return
     if target == "the wardens":
@@ -1445,9 +1445,9 @@ ROOMS["sophanem"]["desc"] += " MAISA waits by the south gate, on the road to Jal
 ROOMS["sophanem"]["npc"] = _npcs("sophanem") + ["beneath_cursed_sands"]
 for _path, _boss in TOA_PATHS.items():
     QUEST_SPAWNS.append((f"toa_{_path}", _boss, (lambda k: lambda p: bool(
-        getattr(p, "raid", None)) and k in p.raid["solved"] and k not in p.raid["done"])(_path)))
+        p.raid) and k in p.raid["solved"] and k not in p.raid["done"])(_path)))
 QUEST_SPAWNS.append(("toa_wardens", "the wardens",
-                     lambda p: bool(getattr(p, "raid", None)) and not p.raid["loot"]
+                     lambda p: bool(p.raid) and not p.raid["loot"]
                      and len(p.raid["done"]) == 4))
 _go_plain = cmd_go
 
@@ -1473,7 +1473,7 @@ _look_before_toa = cmd_look
 
 def cmd_look(p, arg):                               # noqa: F811 (wraps prior)
     r = _look_before_toa(p, arg)
-    if getattr(p, "raid", None):
+    if p.raid:
         _puzzle_shown(p)
     return r
 
@@ -1570,7 +1570,7 @@ _room_actions_plain = web_room_actions
 
 def web_room_actions(player):                       # noqa: F811 (wraps prior)
     out = json.loads(_room_actions_plain(player))
-    if getattr(player, "combat", None) is not None:
+    if player.combat is not None:
         extra = _toa_fight_buttons(player.combat) if player.combat.get("toa") else []
         out[0]["actions"] = extra + out[0]["actions"]
         return json.dumps(out)

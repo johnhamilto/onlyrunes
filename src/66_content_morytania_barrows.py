@@ -227,7 +227,7 @@ def _brother_take_turn(p, m):
                     print("  " + paint(f"Guthan's spear siphons your life "
                                        f"(+{heal}).", "lime"))
             elif name == "torag" and random.random() < 0.25:
-                p.run_energy = max(0, getattr(p, "run_energy", 100) - 20)
+                p.run_energy = max(0, p.run_energy - 20)
                 print("  " + paint("Torag's hammers crush your stamina "
                                    "(-20 energy).", "bblue"))
             elif name == "karil" and random.random() < 0.25:
@@ -265,7 +265,7 @@ def cmd_dig(p, arg):
     if not p.find_tool("spade"):
         say("You need a spade (general store).", "byellow")
         return
-    slain = set(getattr(p, "barrows", []))
+    slain = set(p.barrows)
     left = [b for b in BROTHERS if b not in slain]
     if not left:
         say("All six mounds lie quiet. The tunnel below is open — 'loot' "
@@ -282,14 +282,14 @@ def cmd_loot(p, _a):
     if p.location != "barrows_mounds":
         say("There's no chest to loot here.", "grey")
         return
-    slain = set(getattr(p, "barrows", []))
+    slain = set(p.barrows)
     left = [b for b in BROTHERS if b not in slain]
     if left:
         say(f"The tunnel is sealed while brothers still stir — {len(left)} "
             "mound(s) to go. ('dig')", "byellow")
         return
     p.barrows = []
-    p.barrows_loots = getattr(p, "barrows_loots", 0) + 1
+    p.barrows_loots = p.barrows_loots + 1
     show_art(ART_QUEST, "gold", center=True)
     banner("THE BARROWS CHEST", color="purple", line_color="bmagenta")
     coins = random.randint(4000, 20000)

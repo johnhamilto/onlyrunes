@@ -91,13 +91,13 @@ def _nex_take_turn(p, m):
                 print("  " + paint(f"She drinks it in — Nex heals {heal}.",
                                    "bred"))
             elif phase == "shadow":                 # shadow saps your stats
-                sd = getattr(p, "stat_drain", None) or {}
+                sd = p.stat_drain
                 p.stat_drain = sd
                 for s in ("attack", "strength", "defence"):
                     sd[s] = sd.get(s, 0) + 1
                 print("  " + paint("Shadow drains your strength. (-1 combat "
                                    "stats)", "purple"))
-            elif phase == "ice" and not getattr(p, "frozen", False) \
+            elif phase == "ice" and not p.frozen \
                     and random.random() < 0.4:
                 p.frozen = True
                 print("  " + paint("A prison of ice locks around you — "
@@ -173,7 +173,7 @@ _prev_victory_nex = _victory
 def _victory(p, m):                                 # noqa: F811 (wraps prior)
     _prev_victory_nex(p, m)
     if m["name"] == "spiritual warrior" and p.location == "ancient_prison":
-        kc = getattr(p, "gwd_kc", None)
+        kc = p.gwd_kc
         if kc is None:
             kc = p.gwd_kc = {}
         kc["ancient"] = kc.get("ancient", 0) + 1
@@ -242,13 +242,13 @@ def _maiden_bloodspawn(p, m, dmg):
 
 
 def _xarpus_venom(p, m, dmg):
-    if dmg > 0 and getattr(p, "poison", 0) < 4 and random.random() < 0.5:
+    if dmg > 0 and p.poison < 4 and random.random() < 0.5:
         p.poison = 4
         print("  " + paint("Xarpus spits acid — VENOM burns in.", "green"))
 
 
 def _verzik_web(p, m, dmg):
-    if dmg > 0 and not getattr(p, "frozen", False) and random.random() < 0.35:
+    if dmg > 0 and not p.frozen and random.random() < 0.35:
         p.frozen = True
         print("  " + paint("Verzik's web pins you fast — FROZEN!", "purple"))
 

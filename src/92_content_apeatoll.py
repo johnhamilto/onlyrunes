@@ -47,7 +47,7 @@ JUNGLE_DEMON_ART = r"""
 
 def _jdemon_quake(p, m, dmg):
     if dmg > 0 and random.random() < 0.3:
-        p.run_energy = max(0, getattr(p, "run_energy", 100) - 15)
+        p.run_energy = max(0, p.run_energy - 15)
         print("  " + paint("The island itself bucks underfoot. (-15 run "
                            "energy)", "brown"))
 

@@ -72,7 +72,7 @@ _VERB_PLACE = {
     "tan": (lambda p, r: r.get("tanner"), "tanner"),
     "agility": (lambda p, r: r.get("agility_course"), "agility course"),
     "cook": (lambda p, r: r.get("range") or _house_perk(p, "kitchen range")
-             or ((getattr(p, "fire", None) or {}).get("room") == p.location),
+             or ((p.fire or {}).get("room") == p.location),
              "range or fire"),
     "spin": (lambda p, r: r.get("spinning_wheel"), "spinning wheel"),
     "plant": (lambda p, r: r.get("patches"), "farming patch"),
@@ -126,7 +126,7 @@ def _alch_pool(p, name=None):
 def _spell_pool(p, combat_only):
     out = []
     for n, s in SPELLS.items():
-        if s.get("book", "standard") != getattr(p, "spellbook", "standard") \
+        if s.get("book", "standard") != p.spellbook \
                 or (combat_only and s["type"] != "combat"):
             continue
         ok = p.lvl("magic") >= s["lvl"]
@@ -154,7 +154,7 @@ def _command_pool(p, verb):
         return [(d, ROOMS[t]["name"], True) for d, t in r["exits"].items()
                 if t in ROOMS]
     if verb == "goto":
-        seen = (getattr(p, "seen", None) or set()) | {p.location}
+        seen = p.seen | {p.location}
         names = {ROOMS[k]["name"].lower() for k in seen if k in ROOMS}
         return [(s, "The nearest one you know", True) for s in _GOTO_SERVICES] \
             + [(n, "You have been there", True) for n in sorted(names)]
@@ -257,7 +257,7 @@ def _command_pool(p, verb):
              and b != _prayer_book(p)]
     if verb == "raid":
         return [("start", "Begin at the lobby", p.location == "toa_lobby"),
-                ("leave", "End the raid", bool(getattr(p, "raid", None)))]
+                ("leave", "End the raid", bool(p.raid))]
     if verb == "invoke":
         return [("none", "Clear them all", True)] + [
             (n, f"+{lvl}{' (on)' if n in _toa(p)['inv'] else ''}: {text}", True)
@@ -326,7 +326,7 @@ def _command_pool(p, verb):
     if verb == "harvest":
         out = []
         for t in r.get("patches", []):
-            crop = getattr(p, "farm", {}).get(f"{p.location}:{t}")
+            crop = p.farm.get(f"{p.location}:{t}")
             ready = bool(crop) and _patch_state(p, crop)[0]
             out.append((t, "Ready" if ready else "Still growing" if crop
                         else "Nothing planted", ready))
@@ -418,7 +418,7 @@ def _command_pool(p, verb):
         return [(n, "Built" if n in p.house else d[4], True)
                 for n, d in HOUSE_UPGRADES.items()]
     if verb == "dummy":
-        return [(m, "", True) for m in (getattr(p, "kill_log", None) or MONSTERS)]
+        return [(m, "", True) for m in (p.kill_log or MONSTERS)]
     if verb == "portal":
         return [(b, "", True) for b in _portal_rooms(p)]
     if verb == "mount":
@@ -497,7 +497,7 @@ def _suggest(p, text):
 
     if lead:
         spans.append((0, lead, ""))
-    fighting = getattr(p, "combat", None) is not None
+    fighting = p.combat is not None
     exits = ROOMS[p.location]["exits"]
     verb = body.split()[0]
     vend = lead + len(verb)
@@ -761,7 +761,7 @@ def web_macros(player, new=None):
     """The player's own buttons as JSON; pass JSON to replace them."""
     if new is not None:
         player.macros = clean_macros(json.loads(new))
-    return json.dumps(getattr(player, "macros", []))
+    return json.dumps(player.macros)
 
 
 def web_suggest(player, text):
@@ -793,9 +793,9 @@ def _progress(p):
     for k in ("actions", "hp", "run_energy", "spec_energy", "achievements",
               "tips_seen", "seen", "owned"):
         d.pop(k, None)
-    foe = getattr(p, "combat", None)
-    return json.dumps([d, foe is not None, getattr(p, "auto", None) is not None,
-                       getattr(p, "poison", 0)], sort_keys=True, default=str)
+    foe = p.combat
+    return json.dumps([d, foe is not None, p.auto is not None,
+                       p.poison], sort_keys=True, default=str)
 
 
 def _command_failed(p, line, before, hp, fighting, attempted, text):

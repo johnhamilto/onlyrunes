@@ -102,12 +102,12 @@ def _swallow(p, food):
 
 
 def _potion_on(p, kind):
-    return (getattr(p, "potion_kills", None) or {}).get(kind, 0) > 0
+    return p.potion_kills.get(kind, 0) > 0
 
 
 def _potions_wear_off(p):
     """Called once per kill."""
-    left = getattr(p, "potion_kills", None)
+    left = p.potion_kills
     if left:
         p.potion_kills = {k: n - 1 for k, n in left.items() if n > 1}
 
@@ -130,8 +130,8 @@ def _drink_effect(p, name, kind, target, tier):
             text += f". Prayer points: {int(p.prayer_points)}/{int(p.prayer_max())}"
         say(f"You drink the {name}. {text}.", "lime", "bold")
     elif kind == "fire" or kind == "cure":
-        p.poison = 0 if kind == "cure" else getattr(p, "poison", 0)
-        p.potion_kills = dict(getattr(p, "potion_kills", None) or {},
+        p.poison = 0 if kind == "cure" else p.poison
+        p.potion_kills = dict(p.potion_kills,
                               **{target: POTION_KILLS})
         say(f"You drink the {name}. {'Dragonfire' if kind == 'fire' else 'Poison'} "
             f"protection for {POTION_KILLS} kills.", "orange" if kind == "fire" else "bgreen")
@@ -150,10 +150,10 @@ def _handy_potion(p, m):
     pots = [i for i in p.inventory if ITEMS.get(i, {}).get("potion")
             and "heal" not in ITEMS[i]]
     first = lambda *names: next((n for n in names if n in pots), None)
-    drain = max((getattr(p, "stat_drain", None) or {}).values(), default=0)
+    drain = max(p.stat_drain.values(), default=0)
     main = {"ranged": "ranging potion", "magic": "magic potion"}.get(p.style, "super combat")
     boosted = any(v > 0 for v in p.stat_boost.values())
-    return (getattr(p, "poison", 0) > 0 and first("superantipoison", "antipoison")
+    return (p.poison > 0 and first("superantipoison", "antipoison")
             or drain >= 5 and first("super restore", "restore potion")
             or p.prayer_points < p.prayer_max() * 0.4
             and first("prayer potion", "super restore")

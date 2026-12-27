@@ -238,7 +238,7 @@ FLETCH_STRING = {
 
 
 def cmd_fletch(p, arg):
-    if not getattr(p, "members", False):
+    if not p.members:
         say("Fletching is members-only. Type 'membership' to unlock it.", "bmagenta")
         return
     name = arg.strip().lower()

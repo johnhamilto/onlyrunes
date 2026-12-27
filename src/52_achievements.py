@@ -60,7 +60,7 @@ ACHIEVEMENTS = {
 def _earned_achievements(p):
     got = set()
     total = sum(p.base_lvl(s) for s in SKILLS)
-    if getattr(p, "kills", 0) >= 1:
+    if p.kills >= 1:
         got.add("first_blood")
     if total >= 100:
         got.add("apprentice")
@@ -75,9 +75,9 @@ def _earned_achievements(p):
         got.add("quester")
     if done >= len(ALL_QUESTS):
         got.add("hero")
-    if getattr(p, "potions_made", 0) >= 1:
+    if p.potions_made >= 1:
         got.add("herbalist")
-    bosses = getattr(p, "bosses", [])
+    bosses = p.bosses
     if "king black dragon" in bosses:
         got.add("dragonslayer")
     if "obor" in bosses:
@@ -86,16 +86,16 @@ def _earned_achievements(p):
         got.add("crandor_saved")
     if "tztok-jad" in bosses:
         got.add("fire_cape")
-    if getattr(p, "barrows_loots", 0) >= 1:
+    if p.barrows_loots >= 1:
         got.add("grave_robber")
     if "giant mole" in bosses:
         got.add("whack_a_mole")
-    if getattr(p, "crops", 0) >= 25:
+    if p.crops >= 25:
         got.add("green_thumb")
     if all(g in bosses for g in ("general graardor", "kree'arra",
                                  "k'ril tsutsaroth", "commander zilyana")):
         got.add("god_slayer")
-    if getattr(p, "task_streak", 0) >= 10:
+    if p.task_streak >= 10:
         got.add("taskmaster")
     if "kalphite queen" in bosses:
         got.add("hive_slayer")
@@ -144,9 +144,7 @@ def _earned_achievements(p):
 
 def _check_achievements(p):
     """Unlock + announce any newly earned achievements."""
-    have = getattr(p, "achievements", None)
-    if have is None:
-        p.achievements = have = []
+    have = p.achievements
     earned = _earned_achievements(p)
     for key in [k for k in ACHIEVEMENTS if k in earned]:
         if key not in have:
@@ -159,7 +157,7 @@ def _check_achievements(p):
 
 
 def cmd_achievements(p, _a):
-    have = set(getattr(p, "achievements", []))
+    have = set(p.achievements)
     banner(f"Achievements  ({len(have)}/{len(ACHIEVEMENTS)})", color="gold")
     for key, (title, desc) in ACHIEVEMENTS.items():
         if key in have:
@@ -171,13 +169,13 @@ def cmd_achievements(p, _a):
 
 
 def cmd_task(p, _a):
-    if not getattr(p, "members", False):
+    if not p.members:
         say("Slayer is members-only. Type 'membership' to unlock it.", "bmagenta")
         return
     banner("Slayer", color="teal", line_color="teal")
     print("  " + paint(f"Slayer level {p.lvl('slayer')}", "teal")
           + paint(f"    Points: {p.slayer_points}", "white"))
-    t = getattr(p, "slayer_task", None)
+    t = p.slayer_task
     if t and t["remaining"] > 0:
         print("  " + paint(f"Task: slay {t['remaining']}/{t['amount']} "
                            f"{t['monster']}s", "white"))
@@ -188,7 +186,7 @@ def cmd_task(p, _a):
     else:
         print("  " + paint("No active task — see Vannaka, the Slayer Master in "
                            "Edgeville.", "grey"))
-    print("  " + paint(f"Task streak: {getattr(p, 'task_streak', 0)} "
+    print("  " + paint(f"Task streak: {p.task_streak} "
                        "(bonus points at every 5th and 10th)", "teal"))
     print("  " + paint("Spend points with 'slayerbuy' (helmet, gear, xp, "
                        "skips \u2014 skipping resets your streak).", "grey"))

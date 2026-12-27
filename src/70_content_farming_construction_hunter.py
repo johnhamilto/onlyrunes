@@ -56,12 +56,12 @@ ROOMS["draynor_village"]["desc"] += " A seed stall stands in the market."
 def _patch_state(p, crop):
     """(ready?, actions left) for a planted crop."""
     grow = SEEDS[crop["seed"]][2]
-    elapsed = getattr(p, "actions", 0) - crop["at"]
+    elapsed = p.actions - crop["at"]
     return elapsed >= grow, max(0, grow - elapsed)
 
 
 def _farm_gate(p):
-    if not getattr(p, "members", False):
+    if not p.members:
         say("Farming is a members skill. Type 'membership' to unlock it.",
             "bmagenta")
         return False
@@ -94,7 +94,7 @@ def cmd_plant(p, arg):
         say(f"No {ptype} patch here for {seed}.", "byellow")
         return
     pid = f"{p.location}:{ptype}"
-    crop = getattr(p, "farm", {}).get(pid)
+    crop = p.farm.get(pid)
     if crop:
         ready, left = _patch_state(p, crop)
         say(f"The {ptype} patch already grows {crop['seed'].replace(' seed', '')}"
@@ -108,7 +108,7 @@ def cmd_plant(p, arg):
         say(f"You have no {seed}.", "byellow")
         return
     p.take(seed)
-    p.farm[pid] = {"seed": seed, "at": getattr(p, "actions", 0)}
+    p.farm[pid] = {"seed": seed, "at": p.actions}
     say(f"You sow the {seed} into the {ptype} patch. It will be ready in "
         f"about {grow} actions — go adventure and come back!", "green")
     p.gain_xp("farming", _plant_xp(seed))
@@ -123,7 +123,7 @@ def cmd_harvest(p, arg):
         say("There's no farming patch here.", "grey")
         return
     want = arg.strip().lower()
-    grown = [(t, getattr(p, "farm", {}).get(f"{p.location}:{t}"))
+    grown = [(t, p.farm.get(f"{p.location}:{t}"))
              for t in patches]
     grown = [(t, c) for t, c in grown if c and (not want or want in t)]
     if not grown:
@@ -147,7 +147,7 @@ def cmd_farm(p, _a):
     if not _farm_gate(p):
         return
     banner("Your Patches", color="green", line_color="green")
-    farm = getattr(p, "farm", {})
+    farm = p.farm
     if not farm:
         say("  Nothing planted anywhere. Patches: Lumbridge farm, Falador "
             "Park, Catherby, Ardougne, Canifis; trees also in Varrock, "
@@ -164,7 +164,7 @@ def cmd_farm(p, _a):
         print("  " + paint(f"{ROOMS[room]['name']:22}", "white")
               + paint(f"{ptype:10}", "grey")
               + paint(f"{name:12}", "green") + state)
-    say(f"  Lifetime crops harvested: {getattr(p, 'crops', 0)}", "grey")
+    say(f"  Lifetime crops harvested: {p.crops}", "grey")
 
 
 HANDLERS["plant"] = cmd_plant
@@ -266,7 +266,7 @@ def cmd_saw(p, arg):
 
 
 def cmd_build(p, arg):
-    if not getattr(p, "members", False):
+    if not p.members:
         say("Construction is a members skill. Type 'membership' to unlock "
             "it.", "bmagenta")
         return
@@ -320,7 +320,7 @@ def cmd_build(p, arg):
 
 
 def cmd_home(p, _a):
-    if "portal chamber" not in getattr(p, "house", []):
+    if "portal chamber" not in p.house:
         say("You have no portal chamber. (Build one in your house — "
             "construction 65.)", "grey")
         return
@@ -384,7 +384,7 @@ def _trap_slots(p):
 
 
 def _hunter_gate(p):
-    if not getattr(p, "members", False):
+    if not p.members:
         say("Hunter is a members skill. Type 'membership' to unlock it.",
             "bmagenta")
         return False
@@ -410,14 +410,14 @@ def cmd_settrap(p, arg):
     if not p.has(trap):
         say(f"You need a {trap} (sold here).", "byellow")
         return
-    traps = getattr(p, "traps", {})
+    traps = p.traps
     if len(traps) >= _trap_slots(p):
         say(f"You can only manage {_trap_slots(p)} trap(s) at your level — "
             "'check' the ones you have.", "byellow")
         return
     p.take(trap)
     slot = str(max([int(k) for k in traps] + [0]) + 1)
-    traps[slot] = {"creature": creature, "at": getattr(p, "actions", 0)}
+    traps[slot] = {"creature": creature, "at": p.actions}
     p.traps = traps
     say(f"You set the {trap} for a {creature}. Give it ~{spring} actions, "
         "then 'check'.", "orange")
@@ -428,7 +428,7 @@ def cmd_settrap(p, arg):
 def cmd_checktraps(p, _a):
     if not _hunter_gate(p):
         return
-    traps = getattr(p, "traps", {})
+    traps = p.traps
     if not traps:
         say("You have no traps set. ('settrap' at the Feldip Hunting "
             "Grounds)", "grey")
@@ -441,7 +441,7 @@ def cmd_checktraps(p, _a):
         info = traps[slot]
         creature = info["creature"]
         trap, lvl, spring, xp, loot = HUNT[creature]
-        elapsed = getattr(p, "actions", 0) - info["at"]
+        elapsed = p.actions - info["at"]
         if elapsed < spring:
             say(f"  The {trap} for the {creature} hasn't sprung yet "
                 f"(~{spring - elapsed} actions).", "byellow")

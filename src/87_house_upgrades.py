@@ -72,19 +72,17 @@ EFFECT_NOTES["fused ring"] = "two rings in one. 'unfuse' at home parts them"
 
 
 def _has_upgrade(p, name):
-    return name in (getattr(p, "house", None) or ())
+    return name in p.house
 
 
 def _home(p):
-    if not getattr(p, "home", None):
-        p.home = {"nests_at": 0, "monsters": [], "mounted": [], "fused": []}
     return p.home
 
 
 def _room_view(p):
     """The room as THIS player finds it: their own house has what they built."""
     r = ROOMS[p.location]
-    if p.location != "your_house" or not getattr(p, "house", None):
+    if p.location != "your_house" or not p.house:
         return r
     r = dict(r)
     if _has_upgrade(p, "garden"):
@@ -161,7 +159,7 @@ def cmd_build(p, arg):                              # noqa: F811 (wraps prior)
         if not want and not _QUIET and p.location == "your_house":
             say("  'upgrades' lists twenty bigger projects.", "grey")
         return r
-    if not getattr(p, "members", False) or p.location != "your_house":
+    if not p.members or p.location != "your_house":
         return _build_furniture(p, "crude chair")     # says why not
     if _has_upgrade(p, name):
         say(f"You already have the {name}.", "grey")
@@ -178,7 +176,7 @@ def cmd_build(p, arg):                              # noqa: F811 (wraps prior)
         p.take(i, q)
     p.house.append(name)
     if name == "bird table":
-        _home(p)["nests_at"] = getattr(p, "actions", 0)
+        _home(p)["nests_at"] = p.actions
     if not _QUIET:
         banner(f"Built: {name}", color="gold", line_color="brown")
     say(f"Now you have: {perk}.", "bgreen")
@@ -201,7 +199,7 @@ def _need_home(p, upgrade):
 def _nests_ready(p):
     if not _has_upgrade(p, "bird table"):
         return 0
-    return min(NEST_CAP, (getattr(p, "actions", 0) - _home(p)["nests_at"]) // NEST_ACTIONS)
+    return min(NEST_CAP, (p.actions - _home(p)["nests_at"]) // NEST_ACTIONS)
 
 
 def cmd_nests(p, _a):
@@ -209,10 +207,10 @@ def cmd_nests(p, _a):
         return
     n = _nests_ready(p)
     if not n:
-        left = NEST_ACTIONS - (getattr(p, "actions", 0) - _home(p)["nests_at"])
+        left = NEST_ACTIONS - (p.actions - _home(p)["nests_at"])
         say(f"No nests yet. The next is about {left} actions away.", "grey")
         return
-    _home(p)["nests_at"] = getattr(p, "actions", 0)
+    _home(p)["nests_at"] = p.actions
     for _ in range(n):
         _birds_nest(p)
 
@@ -400,7 +398,7 @@ def _trophy(p, m):
 
 def _keepable(p):
     wild = {m for r in ROOMS.values() for m in r.get("monsters", [])}
-    log = getattr(p, "kill_log", None) or {}
+    log = p.kill_log
     return [m for m in sorted(wild) if not MONSTERS[m].get("boss")
             and log.get(m, 0) >= DUNGEON_KILLS and m not in _home(p)["monsters"]]
 

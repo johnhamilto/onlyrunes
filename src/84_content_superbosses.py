@@ -116,7 +116,7 @@ def _thermy_take_turn(p, m):
 
 
 def _sire_miasma(p, m, dmg):
-    if dmg > 0 and not getattr(p, "poison", 0) and random.random() < 0.4:
+    if dmg > 0 and not p.poison and random.random() < 0.4:
         p.poison = 3
         print("  " + paint("Miasma seeps into the wound — POISONED!",
                            "green"))

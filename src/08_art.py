@@ -331,7 +331,7 @@ def _count_swarm(_=None):
 
 # Boss-attack effects (called with the player, monster, and damage dealt).
 def _obor_stagger(p, m, dmg):
-    sd = getattr(p, "stat_drain", None)
+    sd = p.stat_drain
     if sd is None:
         sd = p.stat_drain = {}
     sd["defence"] = sd.get("defence", 0) + 3
@@ -346,7 +346,7 @@ def _count_lifesteal(p, m, dmg):
 
 
 def _count_disorient(p, m, dmg):
-    sd = getattr(p, "stat_drain", None)
+    sd = p.stat_drain
     if sd is None:
         sd = p.stat_drain = {}
     sd["attack"] = sd.get("attack", 0) + 2

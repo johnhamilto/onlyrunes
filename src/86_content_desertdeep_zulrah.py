@@ -23,7 +23,7 @@ def cmd_plunder(p, arg):
     if p.lvl("thieving") < 21:
         say("You need thieving level 21 for even the first room.")
         return None
-    tier = min(getattr(p, "plunder_tier", 0) + 1, len(PLUNDER_TIERS))
+    tier = min(p.plunder_tier + 1, len(PLUNDER_TIERS))
     while tier > 1 and p.lvl("thieving") < PLUNDER_TIERS[tier - 1][0]:
         tier -= 1
     p.plunder_tier = tier
@@ -133,7 +133,7 @@ def _jaldraocht_altar(p):
         p.spellbook = "ancient"
         p.gain_xp("magic", 20000)
     elif stage == "complete":
-        p.spellbook = "ancient" if getattr(p, "spellbook", "standard") \
+        p.spellbook = "ancient" if p.spellbook \
             == "standard" else "standard"
         say(f"The altar turns its pages through your mind — spellbook "
             f"swapped to {p.spellbook.upper()}.", "bmagenta", "bold")
@@ -324,7 +324,7 @@ _ZULRAH_ORDER = ["green", "red", "blue"]
 
 
 def _zulrah_poison(p, m, dmg):
-    if dmg > 0 and not getattr(p, "poison", 0) and random.random() < 0.4:
+    if dmg > 0 and not p.poison and random.random() < 0.4:
         p.poison = 3
         print("  " + paint("Zulrah's venom takes hold — POISONED!",
                            "green"))

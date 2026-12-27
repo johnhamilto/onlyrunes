@@ -17,7 +17,7 @@ def _style_atk_bonus(p):
         return p.equip_bonus("arange")
     if p.style == "magic":
         return p.equip_bonus("amagic")
-    atype = getattr(p, "attack_type", "slash")
+    atype = p.attack_type
     return p.equip_bonus(AKEY.get(atype, "aslash"))
 
 
@@ -74,7 +74,7 @@ def _player_attack(p, m):
             if not _consume_runes(p, SHADOW_RUNES):
                 say("Tumeken's shadow needs 2 soul runes and 5 chaos runes a cast.")
                 return None
-            times = 4 if getattr(p, "raid", None) else 3
+            times = 4 if p.raid else 3
             att_roll = (int(p.lvl("magic") * p.prayer_mult("magic")) + 9) \
                 * (p.equip_bonus("amagic") * times + 64)
             more = min(1.0, p.equip_bonus("mdmg") * times / 100)
@@ -89,8 +89,7 @@ def _player_attack(p, m):
         if not spell or spell["type"] != "combat":
             say("Set a combat spell with 'autocast <spell>'.")
             return None
-        if spell.get("book", "standard") != getattr(p, "spellbook",
-                                                    "standard"):
+        if spell.get("book", "standard") != p.spellbook:
             say(f"{p.autocast.title()} belongs to the "
                 f"{spell.get('book', 'standard')} spellbook — swap books "
                 "at its altar.")
@@ -109,7 +108,7 @@ def _player_attack(p, m):
         max_hit = int(spell["max"] * (p.equip_bonus("mdmg") / 100 + p.prayer_mult("mdmg")))
         return ("magic", "magic", att_roll, max_hit)
     # melee: accuracy uses the chosen attack type; damage uses strength bonus
-    atype = getattr(p, "attack_type", "slash")
+    atype = p.attack_type
     if atype not in ("stab", "slash", "crush"):
         atype = "slash"
     atk_bonus = p.equip_bonus(AKEY[atype])
@@ -144,7 +143,7 @@ def _attack_mods(p, m, kind, att_roll, max_hit):
     """Gear and task bonuses that depend on who you are fighting."""
     if _barrows_set(p) == "dharok" and p.max_hp:      # the lower your hp, the harder you hit
         max_hit = int(max_hit * (1 + (1 - p.hp / p.max_hp)))
-    task = getattr(p, "slayer_task", None)    # slayer helm/black mask ferocity
+    task = p.slayer_task    # slayer helm/black mask ferocity
     if task and task.get("remaining", 0) > 0 and m["name"] == task.get("monster") \
             and p.equipment.get("head") in ("slayer helmet", "black mask"):
         att_roll = int(att_roll * 1.15)
@@ -296,7 +295,7 @@ def cmd_spec(p, _a):
     """Show your weapon's special attack + energy (use 'spec' in combat)."""
     w = p.equipment.get("weapon")
     sp = SPECIAL_ATTACKS.get(w)
-    e = int(getattr(p, "spec_energy", 100))
+    e = int(p.spec_energy)
     print("  " + paint("Special energy: ", "white")
           + bar_meter(e, 100, 20, fill_color="teal") + paint(f" {e}%", "teal"))
     if sp:
@@ -318,7 +317,7 @@ def _do_special(p, m):
     if not sp:
         say("Your weapon has no special attack. ('spec' lists them.)", "grey")
         return "noattack"
-    if getattr(p, "spec_energy", 100) < _spec_cost(p, sp):
+    if p.spec_energy < _spec_cost(p, sp):
         say(f"Not enough special energy ({int(p.spec_energy)}%, need "
             f"{_spec_cost(p, sp)}%). It recharges out of combat.", "byellow")
         return "noattack"
@@ -334,7 +333,7 @@ def _do_special(p, m):
         if r == "won":
             result = "won"
             break
-    if sp.get("energy") and getattr(p, "run_energy", 100) < 100:
+    if sp.get("energy") and p.run_energy < 100:
         gain = min(100 - p.run_energy, sp["energy"])
         p.run_energy += gain
         print("  " + paint(f"You feel invigorated! (+{int(gain)} run energy)",
@@ -356,7 +355,7 @@ def _tick_poison(p):
     """Apply one tick of poison at the start of the player's turn."""
     if _potion_on(p, "poison"):
         p.poison = 0
-    if getattr(p, "poison", 0) <= 0:
+    if p.poison <= 0:
         return
     if p.equipment.get("head") == "serpentine helm":
         p.poison = 0
@@ -465,7 +464,7 @@ def _boss_take_turn(p, m, attacks):
             print("  " + paint(f"It hits you for {dmg}.", "bred") + hpbar)
             if p.hp > 0:
                 _player_recoil(p, m, dmg)
-                if getattr(p, "venge", False) and m["cur"] > 0:
+                if p.venge and m["cur"] > 0:
                     p.venge = False          # Vengeance works on bosses too
                     vd = max(1, int(dmg * 0.75))
                     m["cur"] -= vd
@@ -581,7 +580,7 @@ def _resolve_monster_hit(p, m):
                   + hpbar)
         if p.hp > 0:
             _player_recoil(p, m, dmg)
-            if dmg > 0 and getattr(p, "venge", False) and m["cur"] > 0:
+            if dmg > 0 and p.venge and m["cur"] > 0:
                 p.venge = False              # Vengeance: one rebound per cast
                 vd = max(1, int(dmg * 0.75))
                 m["cur"] -= vd
@@ -608,15 +607,15 @@ def _victory(p, m):
     else:
         show_art(ART_VICTORY, "gold", center=True)
     say(f"You have defeated {_the(m)}!", "bgreen", "bold")
-    p.kills = getattr(p, "kills", 0) + 1
-    log = getattr(p, "kill_log", None)
+    p.kills = p.kills + 1
+    log = p.kill_log
     if log is None:
         log = p.kill_log = {}
     log[m["name"]] = log.get(m["name"], 0) + 1
     if log[m["name"]] in (10, 50, 100, 500, 1000):
         say(f"  Bestiary: {log[m['name']]} {m['name']} kills!", "bcyan")
     if m.get("boss"):
-        bs = getattr(p, "bosses", [])
+        bs = p.bosses
         if m["name"] not in bs:
             bs.append(m["name"])
         p.bosses = bs
@@ -628,7 +627,7 @@ def _victory(p, m):
     _award_combat_xp(p, m["hp"])
     _potions_wear_off(p)
     _bonfire_burns(p)
-    if getattr(p, "blessed", 0) > 0:         # the restoration pool wears off
+    if p.blessed > 0:         # the restoration pool wears off
         p.blessed -= 1
     _roll_drops(p, m)
     if p.hp < p.max_hp:          # a kill restores some HP (scales with level)
@@ -674,7 +673,7 @@ def _fight_auto(p, mname, ate=None):
     _auto_boost(p, m)
     _auto_pray(p, m)
     sp = SPECIAL_ATTACKS.get(p.equipment.get("weapon"))
-    if sp and getattr(p, "spec_energy", 100) >= _spec_cost(p, sp):
+    if sp and p.spec_energy >= _spec_cost(p, sp):
         r = _do_special(p, m)               # open with your special, like a pro
         if r == "won":
             if boss:
@@ -689,11 +688,11 @@ def _fight_auto(p, mname, ate=None):
             return "noattack"
         r = None
         _auto_pray(p, m)
-        if boss and getattr(p, "poison", 0) > 0:
+        if boss and p.poison > 0:
             _tick_poison(p)
             if p.hp <= 0:
                 return "died"
-        if boss and getattr(p, "frozen", False):
+        if boss and p.frozen:
             p.frozen = False              # one wasted attack, then you thaw
         elif ate and p.hp <= p.max_hp * 0.4 and not _foods(p):
             # out of food and badly hurt: run, with the odds of a manual 'flee'
@@ -701,7 +700,7 @@ def _fight_auto(p, mname, ate=None):
                 if boss:
                     _clear_status(p)
                 return "nofood"
-        elif getattr(p, "autoeat", True) and p.hp <= p.max_hp * 0.4 \
+        elif p.autoeat and p.hp <= p.max_hp * 0.4 \
                 and (food := _autoeat_bite(p)):         # so does a meal
             if ate is not None:
                 ate[food] = ate.get(food, 0) + 1
@@ -734,15 +733,15 @@ def _combat_prompt(p):
           + paint(f"  Pray {int(p.prayer_points)}/{int(p.prayer_max())}",
                   "bmagenta"))
     status = []
-    if getattr(p, "poison", 0) > 0:
+    if p.poison > 0:
         status.append(paint(f"poisoned ({p.poison})", "bgreen"))
-    if getattr(p, "frozen", False):
+    if p.frozen:
         status.append(paint("frozen", "bcyan"))
-    if getattr(p, "stat_drain", None):
+    if p.stat_drain:
         status.append(paint(f"-{max(p.stat_drain.values())} stats", "bblue"))
-    for k, n in (getattr(p, "potion_kills", None) or {}).items():
+    for k, n in p.potion_kills.items():
         status.append(paint({"poison": "no poison"}.get(k, "antifire") + f" ({n})", "orange"))
-    if getattr(p, "stat_boost", None):
+    if p.stat_boost:
         status.append(paint(f"+{max(p.stat_boost.values())} boost", "lime"))
     if status:
         print("  " + paint("Status: ", "grey") + ", ".join(status))
@@ -758,7 +757,7 @@ def _combat_prompt(p):
     sp = SPECIAL_ATTACKS.get(p.equipment.get("weapon"))
     spec_hint = ""
     if sp:
-        e = int(getattr(p, "spec_energy", 100))
+        e = int(p.spec_energy)
         spec_hint = f" · spec {sp['name']} ({e}%/{_spec_cost(p, sp)}%)"
     print("  " + paint("Your move: ", "bcyan")
           + paint(f"attack{spec_hint} · eat{food_hint} · drink{drink_hint}"
@@ -786,7 +785,7 @@ def _start_combat(p, mname):
         print("  " + paint(f"Weakness: {weak}", "byellow") + hint)
     print("  " + paint("Style: ", "grey")
           + paint(p.style, STYLE_COLOR.get(p.style, "white"), "bold")
-          + paint(f" / {getattr(p, 'attack_type', 'slash')}", "grey")
+          + paint(f" / {p.attack_type}", "grey")
           + paint("   ('auto' fights with 'fight <foe> auto')", "grey"))
     if _style_atk_bonus(p) < 0:        # off-style gear sabotages accuracy
         print("  " + paint(f"⚠ Your gear has poor {p.style} attack — expect "
@@ -847,7 +846,7 @@ def combat_action(p, raw):
         return cmd_pray(p, "")          # checking prayers is free
 
     # status effects tick at the start of a turn-consuming action
-    if verb in ("attack", "spec", "eat", "pray", "flee") and getattr(p, "poison", 0) > 0:
+    if verb in ("attack", "spec", "eat", "pray", "flee") and p.poison > 0:
         _tick_poison(p)
         if p.hp <= 0:
             p.combat = None
@@ -856,7 +855,7 @@ def combat_action(p, raw):
 
     # actions that take your turn (monster then retaliates)
     if verb == "attack":
-        if getattr(p, "frozen", False):
+        if p.frozen:
             p.frozen = False            # one wasted attack, then you thaw
             say("You are frozen solid — your strike fails! You shatter the ice.",
                 "bcyan")
@@ -867,10 +866,10 @@ def combat_action(p, raw):
             if r == "won":
                 return _end_combat_victory(p)
     elif verb == "spec":
-        if getattr(p, "duel", None) and p.duel["rule"] == "no specials":
+        if p.duel and p.duel["rule"] == "no specials":
             return say("Duel rules: NO SPECIALS. Win with plain steel.",
                        "bred")
-        if getattr(p, "frozen", False):
+        if p.frozen:
             p.frozen = False            # one wasted attack, then you thaw
             say("You are frozen solid — your special fails! You shatter the "
                 "ice.", "bcyan")
@@ -881,7 +880,7 @@ def combat_action(p, raw):
             if r == "won":
                 return _end_combat_victory(p)
     elif verb == "eat":
-        if getattr(p, "duel", None) and p.duel["rule"] == "no food":
+        if p.duel and p.duel["rule"] == "no food":
             return say("Duel rules: NO FOOD. The crowd would riot.", "bred")
         foods = _foods(p)
         food = arg or (foods[0] if foods else "")
@@ -903,7 +902,7 @@ def combat_action(p, raw):
         if p.inventory == held:
             return                      # nothing drunk: no turn lost
     elif verb == "pray":
-        if getattr(p, "duel", None) and p.duel["rule"] == "no prayer":
+        if p.duel and p.duel["rule"] == "no prayer":
             return say("Duel rules: NO PRAYER. The gods are not invited.",
                        "bred")
         before = list(p.active_prayers)
@@ -911,12 +910,12 @@ def combat_action(p, raw):
         if list(p.active_prayers) == before and arg not in PRAYERS:
             return                      # invalid prayer name: no turn lost
     elif verb == "flee":
-        if getattr(p, "frozen", False):
+        if p.frozen:
             say("You can't flee — you're frozen solid!", "bcyan")
         elif random.random() < 0.55:
             p.combat = None
             _clear_status(p)
-            if getattr(p, "duel", None):
+            if p.duel:
                 say("You yield the duel!", "byellow")
                 return _duel_loss(p)
             return say("You break off and flee the battle!", "byellow")
@@ -931,15 +930,15 @@ def combat_action(p, raw):
     # monster's turn
     if _resolve_monster_hit(p, m) == "died":
         p.combat = None
-        if getattr(p, "duel", None):
+        if p.duel:
             return _duel_loss(p)
         return _handle_death(p)
-    if getattr(p, "autoeat", True) and p.hp <= p.max_hp * 0.4:
+    if p.autoeat and p.hp <= p.max_hp * 0.4:
         # the reflex takes a turn, like eating by hand
         if _autoeat_bite(p) and _resolve_monster_hit(p, m) == "died":
             p.combat = None
             _clear_status(p)
-            if getattr(p, "duel", None):
+            if p.duel:
                 return _duel_loss(p)
             return _handle_death(p)
     if _ring_of_life(p):                  # emergency escape at low hp
@@ -950,7 +949,7 @@ def combat_action(p, raw):
 def _award_combat_xp(p, mhp):
     cxp = mhp * 4
     if p.style == "melee":
-        focus = getattr(p, "train", "shared")
+        focus = p.train
         if focus in ("attack", "strength", "defence"):
             p.gain_xp(focus, cxp)          # aimed training
         else:

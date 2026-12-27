@@ -32,12 +32,12 @@ for _d in _FIRE_BREATHERS:
 
 
 def _owns(p, unlock):
-    return unlock in (getattr(p, "unlocks", None) or [])
+    return unlock in p.unlocks
 
 
 def _auto_on(p, unlock):
     """Bought, and not switched off."""
-    return _owns(p, unlock) and unlock not in (getattr(p, "auto_off", None) or [])
+    return _owns(p, unlock) and unlock not in p.auto_off
 
 
 def _boss_auto_block(p, boss):
@@ -69,7 +69,7 @@ def cmd_auto(p, arg):
                 f"({SLAYER_UNLOCKS[unlock][0]} slayer points, from Vannaka in "
                 "Edgeville).", "byellow")
             return False
-        off = [u for u in (getattr(p, "auto_off", None) or []) if u != unlock]
+        off = [u for u in p.auto_off if u != unlock]
         on = parts[1] == "on" if parts[1:] else not _auto_on(p, unlock)
         p.auto_off = off if on else off + [unlock]
         say(f"{unlock.capitalize()} is {'ON' if on else 'OFF'}.", "bcyan")
@@ -98,7 +98,7 @@ def cmd_slayerbuy(p, arg):                          # noqa: F811 (wraps prior)
         say("Which one? " + ", ".join(hits), "grey")
         return False
     if not hits or hits[0] not in SLAYER_UNLOCKS or p.location != "edgeville" \
-            or not getattr(p, "members", False):
+            or not p.members:
         return _buy_other_reward(p, hits[0] if hits else arg)
     name = hits[0]
     if _owns(p, name):
@@ -110,7 +110,7 @@ def cmd_slayerbuy(p, arg):                          # noqa: F811 (wraps prior)
             "Complete tasks to earn more.", "byellow")
         return False
     p.slayer_points -= cost
-    p.unlocks = list(getattr(p, "unlocks", None) or []) + [name]
+    p.unlocks = list(p.unlocks) + [name]
     say(f"UNLOCKED: {name.upper()} — {SLAYER_UNLOCKS[name][1]}.", "teal", "bold")
     say(f"  {p.slayer_points} points left. 'auto' lists your unlocks.", "grey")
 
@@ -164,7 +164,7 @@ def _auto_pray(p, m):
 
 def _auto_drink(p, pot):
     cmd_drink(p, pot)
-    drank = getattr(p, "auto_drank", None)
+    drank = p.auto_drank
     if drank is not None:
         drank[pot] = drank.get(pot, 0) + 1
 
@@ -206,12 +206,12 @@ def _auto_sip(p, m):
             and (p.has("prayer potion") or p.has("super restore")):
         _auto_drink(p, "prayer potion" if p.has("prayer potion") else "super restore")
         return True
-    if max((p.stat_drain or {}).values(), default=0) >= AUTO_RESTORE_AT:
+    if max(p.stat_drain.values(), default=0) >= AUTO_RESTORE_AT:
         pot = next((n for n in ("restore potion", "super restore") if p.has(n)), None)
         if pot:
             _auto_drink(p, pot)
             return True
-    if getattr(p, "poison", 0) >= 4:
+    if p.poison >= 4:
         pot = next((n for n in ("superantipoison", "antipoison") if p.has(n)), None)
         if pot:
             _auto_drink(p, pot)
@@ -223,7 +223,7 @@ def _auto_sip(p, m):
 def _can_wear(p, item):
     info = ITEMS.get(item, {})
     eq = info.get("equip")
-    return bool(eq) and not (info.get("members") and not getattr(p, "members", False)) \
+    return bool(eq) and not (info.get("members") and not p.members) \
         and all(p.lvl(s) >= n for s, n in eq.get("req", {}).items()) \
         and (not eq.get("quest") or p.quests.get(eq["quest"]) == "complete")
 
@@ -234,7 +234,7 @@ def _two_handed(item):
 
 def _melee_value(p, m, weapon):
     """(average damage per swing before misses are rolled, best stance)"""
-    worn, stance = p.equipment, getattr(p, "attack_type", "slash")
+    worn, stance = p.equipment, p.attack_type
     p.equipment = dict(worn, weapon=weapon)
     best = (-1, stance)
     for t in ("stab", "slash", "crush"):
@@ -260,7 +260,7 @@ def _suited_gear(p, m, base, stance):
     have = lambda *names: next((n for n in names if n in pool), None)
     slot_of = lambda i: ITEMS[i]["equip"]["slot"]
     name = m["name"]
-    task = getattr(p, "slayer_task", None) or {}
+    task = p.slayer_task or {}
     on_task = task.get("remaining", 0) > 0 and task.get("monster") == name
     helm = None
     if name in ("banshee", "aberrant spectre") or on_task:
@@ -307,11 +307,11 @@ def _suited_gear(p, m, base, stance):
 def _auto_kit(p, m):
     """Before a fight: undo the last swap, then swap for this monster. Your own
     outfit is remembered, so it comes back at the next fight."""
-    if not _auto_on(p, "auto gear") or getattr(p, "duel", None):
+    if not _auto_on(p, "auto gear") or p.duel:
         return
-    worn, stance = dict(p.equipment), getattr(p, "attack_type", "slash")
+    worn, stance = dict(p.equipment), p.attack_type
     base = dict(worn)
-    last = getattr(p, "kit_base", None) or {}
+    last = p.kit_base or {}
     for slot, (mine, swapped) in last.get("slots", {}).items():
         # a slot you changed yourself since then is left alone
         if worn.get(slot) == swapped and (mine is None or p.has(mine)):
@@ -339,7 +339,7 @@ def _auto_kit(p, m):
 
 # --- Barrows: 'dig auto' ------------------------------------------------------
 def _brothers_left(p):
-    return [b for b in BROTHERS if b not in set(getattr(p, "barrows", []))]
+    return [b for b in BROTHERS if b not in set(p.barrows)]
 
 
 _dig_by_hand = cmd_dig
@@ -379,7 +379,7 @@ def _door_open(p, room):
     ql, sl, gl = r.get("qlock"), r.get("stat_lock"), r.get("gear_lock")
     worn = set(filter(None, p.equipment.values()))
     return not (r.get("key") or r.get("kc_lock")
-                or (r.get("members") and not getattr(p, "members", False))
+                or (r.get("members") and not p.members)
                 or (ql and _q(p, ql[0]) not in ql[1])
                 or (sl and sum(p.lvl(s) for s in sl[0]) < sl[1])
                 or (gl and any(not any(a in worn for a in i.split("|"))
@@ -402,7 +402,7 @@ def _reachable(p):
 def _task_places(p, mon):
     """[(room, fee)] where the monster lives and you may go, calmest first."""
     fees = _reachable(p)
-    seen = getattr(p, "seen", None) or set()
+    seen = p.seen
     rooms = [r for r in ROOMS if r in fees and mon in _room_monsters(p, r)]
     return [(r, fees[r]) for r in sorted(rooms, key=lambda r: (
         REGIONS.get(r) == "Wilderness", bool(ROOMS[r].get("hostile")), fees[r],
@@ -410,7 +410,7 @@ def _task_places(p, mon):
 
 
 def _task_go(p, where):
-    t = getattr(p, "slayer_task", None)
+    t = p.slayer_task
     if not t or t["remaining"] <= 0:
         say("You have no slayer task. 'task new' gets one.", "byellow")
         return False
@@ -439,13 +439,13 @@ def _task_go(p, where):
     if fee:
         p.take("coins", fee)
         say(f"You pay the {fee} coin entry fee.", "grey")
-    if getattr(p, "cave_wave", 0) or getattr(p, "inferno_wave", 0):
+    if p.cave_wave or p.inferno_wave:
         p.cave_wave = p.inferno_wave = 0
         say("You leave — your run is abandoned.", "byellow")
-    if getattr(p, "plunder_tier", 0):
+    if p.plunder_tier:
         p.plunder_tier = 0
     p.location = room
-    getattr(p, "seen", set()).add(room)
+    p.seen.add(room)
     say(f"The slayer ring flares, and you land among the {mon}s.", "teal", "bold")
     others = [ROOMS[r]["name"] for r, _f in places if r != room]
     if others:
@@ -456,7 +456,7 @@ def _task_go(p, where):
 
 
 def _task_new(p, who):
-    t = getattr(p, "slayer_task", None)
+    t = p.slayer_task
     busy = t and t["remaining"] > 0
     master = next((m for m in _MASTERS if who and m.startswith(who)), None)
     if who and not master:

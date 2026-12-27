@@ -26,7 +26,7 @@ def _free_travel(p):
 
 
 def _can_run(p):
-    return getattr(p, "run_energy", 100) >= _step_energy(p)
+    return p.run_energy >= _step_energy(p)
 
 
 def _road_length(start, end):
@@ -42,10 +42,10 @@ def _road_length(start, end):
 
 def _leave_runs(p):
     """Walking away from a wave fight abandons it."""
-    if p.location == "fight_caves" and getattr(p, "cave_wave", 0):
+    if p.location == "fight_caves" and p.cave_wave:
         p.cave_wave = 0
         say("You leave the Fight Caves — your run is abandoned.", "byellow")
-    if ROOMS[p.location].get("inferno") and getattr(p, "inferno_wave", 0):
+    if ROOMS[p.location].get("inferno") and p.inferno_wave:
         p.inferno_wave = 0
         say("You leave the Inferno — your run is abandoned.", "byellow")
 
@@ -65,9 +65,9 @@ def _steady_run(p, job):
         return
     live = sys.stdout.isatty()
     try:
-        while getattr(p, "auto", None):
+        while p.auto:
             _auto_step(p)
-            if getattr(p, "auto", None):
+            if p.auto:
                 _regen_energy(p)
                 if live:
                     time.sleep(_beat(p))
@@ -97,7 +97,7 @@ def _journey_step(p):
     a = p.auto
     ran = _can_run(p)
     if ran:
-        p.run_energy = max(0, getattr(p, "run_energy", 100) - _step_energy(p))
+        p.run_energy = max(0, p.run_energy - _step_energy(p))
     a["left"] -= 1
     if a["hub"]:
         if a["left"] > 0:
@@ -119,7 +119,7 @@ def _journey_step(p):
         print(buf.getvalue(), end="")
         return
     a["crumbs"].append(d)
-    fight = getattr(p, "combat", None) is not None
+    fight = p.combat is not None
     if fight or p.count("coins") < coins:   # an ambush, or a door that took coins
         print(buf.getvalue(), end="")
     if fight:
@@ -140,7 +140,7 @@ def _journey_line(p, a, ran, where):
 
 
 def _rest_step(p):
-    p.run_energy = min(100, getattr(p, "run_energy", 100) + REST_PER_BEAT * (1 + _graceful(p)))
+    p.run_energy = min(100, p.run_energy + REST_PER_BEAT * (1 + _graceful(p)))
     if p.run_energy >= 100:
         p.auto = None
         say("You are rested: run energy is back to 100.", "bgreen")

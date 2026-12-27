@@ -36,7 +36,7 @@ HOUSE_UPGRADES["cape rack"] = (78, {"any": 1}, {"mahogany plank": 25, "gold bar"
 
 
 def _racked(p):
-    return (getattr(p, "home", None) or {}).get("capes") or []
+    return p.home.get("capes") or []
 
 
 def _cape(p, skill):
@@ -202,7 +202,7 @@ _lap_plain = cmd_agility
 
 def cmd_agility(p, arg):                            # noqa: F811 (wraps prior)
     r = _lap_plain(p, arg)
-    if r and p.location in ROOFTOPS and getattr(p, "lap", ("", 1))[1] == 0 \
+    if r and p.location in ROOFTOPS and p.lap[1] == 0 \
             and p.location == p.lap[0] and random.random() < MARK_CHANCE:
         p.add("mark of grace")
         say("A mark of grace glints on the last ledge.", "byellow")
@@ -291,7 +291,7 @@ _look_petless = cmd_look
 
 def cmd_look(p, arg):                               # noqa: F811 (wraps prior)
     r = _look_petless(p, arg)
-    pet = getattr(p, "pet", None)
+    pet = p.pet
     if pet:
         say(f"  {pet[0].upper() + pet[1:]} is with you.", "grey")
     return r

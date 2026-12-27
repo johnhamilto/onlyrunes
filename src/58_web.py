@@ -52,7 +52,7 @@ def _next_goal(p):
     qp = quest_points(p)
     cb = p.combat_level()
     done = {k for k in ALL_QUESTS if _q(p, k) == "complete"}
-    if getattr(p, "kills", 0) == 0:
+    if p.kills == 0:
         return ("Win your first fight — cows and chickens graze west of "
                 "Lumbridge. ('fight cow')")
     if _q(p, "cooks_assistant") == "not_started":
@@ -78,7 +78,7 @@ def _next_goal(p):
         return ("DRAGON SLAYER awaits — speak to the Guildmaster at the "
                 "Champions' Guild and earn the right to rune armour. "
                 "('quests' tracks each step)")
-    if not getattr(p, "members", False):
+    if not p.members:
         return ("The members' world is open in this tribute — type "
                 "'membership' and the map doubles.")
     if p.lvl("slayer") < 20:
@@ -89,51 +89,51 @@ def _next_goal(p):
                 "and the Giant Mole under Falador Park are worthy prey.")
     if p.lvl("attack") + p.lvl("strength") >= 130 and \
             not any(p.has(d) or d in p.equipment.values()
-                    or d in getattr(p, "bank", {}) for d in DEFENDER_ORDER):
+                    or d in p.bank for d in DEFENDER_ORDER):
         return ("The Warriors' Guild in Burthorpe will weigh your arm now "
                 "— its cyclopes yield DEFENDERS, tier by tier up to rune.")
-    if "obor" not in getattr(p, "bosses", []):
+    if "obor" not in p.bosses:
         return ("A giant key sometimes drops from hill giants — Obor waits "
                 "behind the locked door in Edgeville Dungeon.")
     if _q(p, "priest_in_peril") != "complete":
         return ("King Roald in Varrock Palace has work east of the Salve — "
                 "Morytania (and the Barrows) lie beyond.")
-    if getattr(p, "barrows_loots", 0) == 0:
+    if p.barrows_loots == 0:
         return ("Six brothers stir beneath the Barrows mounds in Morytania. "
                 "Bring a spade, food, and prayers.")
     if p.lvl("slayer") < 60:
         return ("The Slayer Tower rises over Canifis \u2014 three floors of "
                 "horrors, and masters in Taverley, Edgeville and Brimhaven "
                 "to send you up them.")
-    if "tztok-jad" not in getattr(p, "bosses", []):
+    if "tztok-jad" not in p.bosses:
         return ("The Fight Caves smoulder in the Karamja volcano — seven "
                 "waves, then TzTok-Jad, then the fire cape.")
-    if not all(g in getattr(p, "bosses", []) for g in
+    if not all(g in p.bosses for g in
                ("general graardor", "kree'arra", "k'ril tsutsaroth",
                 "commander zilyana")):
         return ("The God Wars rage beneath the deep Wilderness ('chasm') — "
                 "four generals, four godswords.")
-    if "kalphite queen" not in getattr(p, "bosses", []):
+    if "kalphite queen" not in p.bosses:
         return ("Beneath the Kharidian sands the Kalphite Queen waits in "
                 "two bodies \u2014 bring crush weapons, waterskins, and "
                 "nerve ('south' from Al Kharid).")
-    if not all(k in getattr(p, "bosses", []) for k in
+    if not all(k in p.bosses for k in
                ("dagannoth rex", "dagannoth prime", "dagannoth supreme")):
         return ("Three Kings circle beneath Waterbirth Island \u2014 magic "
                 "fells Rex, arrows fell Prime, steel fells Supreme, and "
                 "their rings have no equal. (Fremennik Trials first \u2014 "
                 "Rellekka, north of Seers')")
-    if "the nightmare" not in getattr(p, "bosses", []):
+    if "the nightmare" not in p.bosses:
         return ("Slepe has stopped waking \u2014 beneath its cathedral THE "
                 "NIGHTMARE drinks the town's dreams. Crush weapons bite "
                 "deepest. (east of Canifis, then south)")
-    if not all(w in getattr(p, "bosses", []) for w in
+    if not all(w in p.bosses for w in
                ("callisto", "venenatis", "vet'ion", "corporeal beast")):
         return ("The WARLORDS of the western Wilderness hold rings, wards "
                 "and the dragon pickaxe \u2014 and the Corporeal Beast falls "
                 "only to SPEARS. ('wastes' off the deep Wilderness)")
     if p.lvl("slayer") >= 87 and not all(
-            b in getattr(p, "bosses", []) for b in
+            b in p.bosses for b in
             ("kraken", "cerberus", "abyssal sire", "grotesque guardians",
              "thermonuclear smoke devil")):
         return ("Your slayer mastery opens five lairs \u2014 the Kraken's "
@@ -144,7 +144,7 @@ def _next_goal(p):
         return ("DRAGON SLAYER II calls \u2014 Dallas Jones digs at Fossil "
                 "Island (sail from Port Phasmatys). Hunt the metal dragons "
                 "of Lithkren, then face Galvek on the shore of Ungael.")
-    if "vorkath" not in getattr(p, "bosses", []):
+    if "vorkath" not in p.bosses:
         return ("VORKATH, the undead dragon, waits in the crater on Ungael "
                 "\u2014 a dragonfire ward and a dragon-hunter weapon turn the "
                 "fight. Mind the zombified spawn.")
@@ -152,7 +152,7 @@ def _next_goal(p):
         return ("SONG OF THE ELVES \u2014 brave the Underground Pass west of "
                 "Ardougne ('pass'): Eluned waits in Isafdar, and the "
                 "Fragment of Seren bars the crystal city.")
-    if "crystalline hunllef" not in getattr(p, "bosses", []):
+    if "crystalline hunllef" not in p.bosses:
         return ("Prifddinas is open \u2014 descend into THE GAUNTLET and face "
                 "the Crystalline Hunllef for the blade of saeldor. "
                 "(Zalcano's mine pays miners too.)")
@@ -160,11 +160,11 @@ def _next_goal(p):
         return ("RECIPE FOR DISASTER \u2014 the Culinaromancer has frozen the "
                 "Duke's banquet. Gypsy Aris waits at Lumbridge Castle "
                 "(40 QP required); the BARROWS GLOVES wait at dessert.")
-    if "tzkal-zuk" not in getattr(p, "bosses", []):
+    if "tzkal-zuk" not in p.bosses:
         return ("The INFERNO smoulders beneath Mor Ul Rek ('city' in the "
                 "volcano) \u2014 wear your fire cape in, survive eight waves, "
                 "and TzKal-Zuk guards the infernal cape at the bottom.")
-    if "nex" not in getattr(p, "bosses", []):
+    if "nex" not in p.bosses:
         return ("NEX stirs in the frozen prison beneath the God Wars "
                 "('prison') \u2014 slay 40 Ancient followers to open her "
                 "door, then four phases for the Torva armour.")
@@ -230,15 +230,15 @@ def web_command(player, line):
     browser. 'failed' tells the command box to keep what was typed."""
     buf = io.StringIO()
     before, hp = _progress(player), player.hp
-    fighting = getattr(player, "combat", None) is not None
+    fighting = player.combat is not None
     with contextlib.redirect_stdout(buf):
         alive = dispatch(player, line)
     failed = bool(alive) and _command_failed(
         player, line, before, hp, fighting, _ATTEMPT[0], buf.getvalue())
     return json.dumps({"text": buf.getvalue(), "alive": alive,
-                       "auto": getattr(player, "auto", None) is not None,
+                       "auto": player.auto is not None,
                        "beat": int(_beat(player) * 1000),
-                       "steady": bool((getattr(player, "auto", None) or {}).get("steady")), "failed": failed})
+                       "steady": bool((player.auto or {}).get("steady")), "failed": failed})
 
 
 def web_autostep(player):
@@ -249,15 +249,15 @@ def web_autostep(player):
         _regen_energy(player)
         _check_achievements(player)
     return json.dumps({"text": buf.getvalue(), "alive": True,
-                       "auto": getattr(player, "auto", None) is not None,
+                       "auto": player.auto is not None,
                        "beat": int(_beat(player) * 1000),
-                       "steady": bool((getattr(player, "auto", None) or {}).get("steady"))})
+                       "steady": bool((player.auto or {}).get("steady"))})
 
 
 def web_status(player):
     """Compact live status for the browser status bar (HUD)."""
-    drain = getattr(player, "stat_drain", {}) or {}
-    m = getattr(player, "combat", None)
+    drain = player.stat_drain
+    m = player.combat
     enemy = None
     if m:
         enemy = {"name": m["name"], "hp": max(0, m["cur"]), "max": m["hp"],
@@ -271,16 +271,16 @@ def web_status(player):
         "total": sum(player.lvl(s) for s in SKILLS),
         "location": ROOMS[player.location]["name"],
         "style": player.style,
-        "stance": getattr(player, "attack_type", "slash"),
-        "energy": int(getattr(player, "run_energy", 100)),
-        "spec": int(getattr(player, "spec_energy", 100)),
-        "members": bool(getattr(player, "members", False)),
-        "prayer": int(getattr(player, "prayer_points", 0)),
+        "stance": player.attack_type,
+        "energy": int(player.run_energy),
+        "spec": int(player.spec_energy),
+        "members": bool(player.members),
+        "prayer": int(player.prayer_points),
         "prayer_max": player.prayer_max(),
         "in_combat": m is not None,
         "enemy": enemy,
-        "poison": int(getattr(player, "poison", 0)),
-        "frozen": bool(getattr(player, "frozen", False)),
+        "poison": int(player.poison),
+        "frozen": bool(player.frozen),
         "drain": max(drain.values()) if drain else 0,
         "exits": _room_exits(player),
     })
@@ -304,19 +304,19 @@ def web_commands():
 
 def web_panel(player):
     """Live sidebar data: goal, slayer standing, farm patches, traps."""
-    task = getattr(player, "slayer_task", None)
+    task = player.slayer_task
     patches = []
-    for pid, crop in sorted(getattr(player, "farm", {}).items()):
+    for pid, crop in sorted(player.farm.items()):
         room, ptype = pid.split(":")
         ready, left = _patch_state(player, crop)
         patches.append({"place": ROOMS[room]["name"], "type": ptype,
                         "crop": _crop_name(crop["seed"]),
                         "ready": ready, "left": left})
     traps = []
-    for slot in sorted(getattr(player, "traps", {}), key=int):
+    for slot in sorted(player.traps, key=int):
         info = player.traps[slot]
         trap, lvl, spring, xp, loot = HUNT[info["creature"]]
-        elapsed = getattr(player, "actions", 0) - info["at"]
+        elapsed = player.actions - info["at"]
         traps.append({"creature": info["creature"],
                       "ready": elapsed >= spring,
                       "left": max(0, spring - elapsed)})
@@ -325,8 +325,8 @@ def web_panel(player):
         "task": ({"monster": task["monster"], "amount": task["amount"],
                   "remaining": task["remaining"]}
                  if task and task.get("remaining", 0) > 0 else None),
-        "streak": getattr(player, "task_streak", 0),
-        "points": getattr(player, "slayer_points", 0),
+        "streak": player.task_streak,
+        "points": player.slayer_points,
         "patches": patches,
         "traps": traps,
     })
@@ -335,14 +335,14 @@ def web_panel(player):
 def web_room_actions(player):
     """Interactable entities in the current room, for clickable UI chips."""
     # in interactive combat, show the combat moves instead of room entities
-    if getattr(player, "combat", None) is not None:
+    if player.combat is not None:
         m = player.combat
         foods = _foods(player)
         pots = [i for i in [_handy_potion(player, m)] if i]
         acts = [{"label": "Attack", "cmd": "attack"}]
         sp = SPECIAL_ATTACKS.get(player.equipment.get("weapon"))
         if sp:
-            e = int(getattr(player, "spec_energy", 100))
+            e = int(player.spec_energy)
             acts.append({"label": f"⚡ {sp['name']} ({e}%)", "cmd": "spec"})
         if foods:
             acts.append({"label": "Eat " + foods[0].replace("saradomin ", ""), "cmd": f"eat {foods[0]}"})
@@ -399,25 +399,25 @@ def web_room_actions(player):
         out.append({"name": "obstacle course", "kind": "gather",
                     "actions": [{"label": "Run a lap", "cmd": "agility"}]})
     if r.get("fight_caves"):
-        if getattr(player, "cave_wave", 0):
+        if player.cave_wave:
             out.append({"name": f"wave {player.cave_wave}", "kind": "monster",
                         "actions": [{"label": "Next wave", "cmd": "next"}]})
         else:
             out.append({"name": "the Fight Caves", "kind": "monster",
                         "actions": [{"label": "Challenge", "cmd": "challenge"}]})
     if r.get("inferno"):
-        if getattr(player, "inferno_wave", 0):
+        if player.inferno_wave:
             out.append({"name": f"wave {player.inferno_wave}",
                         "kind": "monster",
                         "actions": [{"label": "Next wave", "cmd": "next"}]})
         else:
             out.append({"name": "the Inferno", "kind": "monster",
                         "actions": [{"label": "Challenge", "cmd": "challenge"}]})
-    if player.location == "edgeville" and getattr(player, "members", False):
+    if player.location == "edgeville" and player.members:
         out.append({"name": "slayer rewards", "kind": "npc",
                     "actions": [{"label": "Browse", "cmd": "slayerbuy"}]})
     if r.get("barrows"):
-        slain = set(getattr(player, "barrows", []))
+        slain = set(player.barrows)
         left = [b for b in BROTHERS if b not in slain]
         if left:
             nm = left[0].split(" ")[0]
@@ -444,7 +444,7 @@ def web_room_actions(player):
     for name, acts in specials.get(player.location, []):
         out.append({"name": name, "kind": "gather",
                     "actions": [{"label": lbl, "cmd": cmd} for lbl, cmd in acts]})
-    if getattr(player, "members", False):
+    if player.members:
         out += _carpentry_actions(player) + _ava_actions(player)
     # services
     svc = [("bank", "Bank", "bank"), ("shop", "Shop", "shop"),

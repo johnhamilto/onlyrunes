@@ -93,7 +93,7 @@ def _drop_rarity(chance):
 
 def _examine_monster(p, name):
     m = MONSTERS[name]
-    log = getattr(p, "kill_log", {}) or {}
+    log = p.kill_log
     killed = log.get(name, 0)
     title = name.title()
     if m.get("level"):
@@ -180,8 +180,8 @@ def cmd_examine(p, arg):
 
 
 def cmd_bestiary(p, _a):
-    log = {k: v for k, v in (getattr(p, "kill_log", {}) or {}).items() if v > 0}
-    total = getattr(p, "kills", 0)
+    log = {k: v for k, v in p.kill_log.items() if v > 0}
+    total = p.kills
     banner(f"Bestiary  —  {total:,} kills", color="bred", line_color="red")
     if not log:
         say("  You haven't slain anything yet. Go forth and fight!", "grey")
@@ -257,7 +257,7 @@ def cmd_gear(p, arg):
             return None
         if eq.get("rune_fed") and not all(p.has(r, n) for r, n in SHADOW_RUNES.items()):
             return None
-        if info.get("members") and not getattr(p, "members", False):
+        if info.get("members") and not p.members:
             return None
         if any(p.lvl(sk) < req for sk, req in eq.get("req", {}).items()):
             return None
@@ -334,7 +334,7 @@ def cmd_devmax(p, arg):
     if p.style == "ranged" and p.equipment.get("ammo"):
         p.add(p.equipment["ammo"], 100000)          # a full quiver
     if p.style == "magic":
-        book = getattr(p, "spellbook", "standard")
+        book = p.spellbook
         combat = [s for s, d in SPELLS.items() if d.get("type") == "combat"
                   and d.get("book", "standard") == book]
         if combat:
@@ -380,7 +380,7 @@ def cmd_god(p, arg):
     """[beta only] Toggle god mode: hp pinned to full, death refused."""
     if not BETA:
         return say("You don't know how to do that. Type 'help'.")
-    p.god = not getattr(p, "god", False)
+    p.god = not p.god
     if p.god:
         p.hp = p.max_hp
         say("[dev] GOD MODE ON — your hp is pinned to full and death "
@@ -446,7 +446,7 @@ _HIDDEN_VERBS = {"maxme", "devmax", "dev", "spawn", "god", "godmode"}
 
 def _backup_nudge(p):
     """One-time reminder to export a save once a player has some progress."""
-    seen = getattr(p, "tips_seen", None)
+    seen = p.tips_seen
     if seen is None:
         seen = p.tips_seen = []
     if "backup" in seen:
@@ -498,7 +498,7 @@ def _tool_kind(p, verb, arg):
 
 def _beat(p):
     """Seconds until the next kill or action of the run in progress."""
-    a = getattr(p, "auto", None) or {}
+    a = p.auto or {}
     if a.get("steady"):
         return _steady_beat(p)
     if a.get("repeat") == "fish":
@@ -593,9 +593,9 @@ def _start_repeat(p, verb, arg, n):
         return
     live = sys.stdout.isatty()
     try:
-        while getattr(p, "auto", None):
+        while p.auto:
             _auto_step(p)
-            if getattr(p, "auto", None):
+            if p.auto:
                 _regen_energy(p)
                 if live:
                     time.sleep(_beat(p))
@@ -652,7 +652,7 @@ def _repeat_step(p):
     print("  " + paint("  ".join(got) or "no luck", "bcyan" if gained else "grey")
           + (paint(f"  ({tally})", "grey") if tally else ""))
     if planned == 0 or p.location != a["room"] \
-            or getattr(p, "combat", None) is not None:
+            or p.combat is not None:
         _repeat_finish(p)
 
 
@@ -660,12 +660,10 @@ def dispatch(player, raw):
     """Execute a single command line. Returns False if the player quit."""
     raw = raw.strip()
     _ATTEMPT[0] = False
-    if getattr(player, "god", False):   # [dev] god mode pins hp to full
+    if player.god:   # [dev] god mode pins hp to full
         player.hp = player.max_hp
-    if not hasattr(player, "seen"):     # you always know where you stand
-        player.seen = set()
     player.seen.add(player.location)
-    if getattr(player, "auto", None) is not None:
+    if player.auto is not None:
         if not raw or " ".join(raw.lower().split()) == player.auto.get("cmd"):
             if player.auto.get("steady"):
                 return True             # walking and resting cannot be hurried
@@ -677,13 +675,13 @@ def dispatch(player, raw):
             (_steady_stop if player.auto.get("steady") else _repeat_finish)(player)
             if raw.lower() == "stop":
                 return True
-    if getattr(player, "auto", None) is not None:
+    if player.auto is not None:
         player.auto = None
         say("(You break off the auto-fight.)", "byellow")
         if raw.lower() == "stop":       # just stand down
             return True
     # interactive combat captures every command (Enter = attack); quit still works
-    if getattr(player, "combat", None) is not None:
+    if player.combat is not None:
         if raw.lower() in ("quit", "exit", "q"):
             say("Farewell, adventurer. May your bank be ever full.", "gold")
             return False
@@ -693,7 +691,7 @@ def dispatch(player, raw):
         _backup_nudge(player)
         return True
     if not raw:                         # empty Enter repeats your last command
-        raw = getattr(player, "last_cmd", "")
+        raw = player.last_cmd
         if not raw:
             return True
         say(f"(again: {raw})", "grey")
@@ -743,7 +741,7 @@ def dispatch(player, raw):
                 n=1, cutoff=0.65)
             hint = f" Did you mean '{close[0]}'?" if close else ""
             say(f"You don't know how to do that.{hint} Type 'help'.")
-    if getattr(player, "auto", None) is not None:
+    if player.auto is not None:
         player.auto["cmd"] = " ".join(raw.lower().split())
     # every action slowly restores run energy
     if verb != "rest":

@@ -281,7 +281,7 @@ def talk_oddenstein(p):
 
 
 def talk_slayer_master(p):
-    if not getattr(p, "members", False):
+    if not p.members:
         say("Vannaka: \"Slayer is a members art, friend. Get membership and "
             "I'll set you a task.\"", "bmagenta")
         return
@@ -395,7 +395,7 @@ def _quest_on_kill(p, target):
         say("The creature slumps, contained at last. The doctor will want "
             "a word.", "bgreen")
     if target == "cyclops":
-        found = getattr(p, "log_first", None) or {}
+        found = p.log_first
         nxt = next((i for i, d in enumerate(DEFENDER_ORDER) if d not in found),
                    _best_defender(p) + 1)       # in order; none is ever skipped
         if nxt < len(DEFENDER_ORDER) and random.random() < (
@@ -408,7 +408,7 @@ def _quest_on_kill(p, target):
     _cave_on_kill(p, target)            # Fight Caves wave progression
     _inferno_on_kill(p, target)         # Inferno wave progression
     _barrows_on_kill(p, target)         # Barrows brothers put to rest
-    duel = getattr(p, "duel", None)
+    duel = p.duel
     if duel and target == "arena duelist":
         winnings = duel["stake"] * 2
         p.add("coins", winnings)
@@ -418,18 +418,18 @@ def _quest_on_kill(p, target):
             "gold", "bold")
     god = GWD_FOLLOWERS.get(target)     # god followers grant kill count
     if god and ROOMS[p.location].get("gwd"):
-        kc = getattr(p, "gwd_kc", {})
+        kc = p.gwd_kc
         kc[god] = kc.get(god, 0) + 1
         p.gwd_kc = kc
         print("  " + paint(f"{god.title()} kill count: {kc[god]}", "bmagenta"))
     # slayer task progress
-    task = getattr(p, "slayer_task", None)
+    task = p.slayer_task
     if task and target == task["monster"] and task["remaining"] > 0:
         p.gain_xp("slayer", MONSTERS[target]["hp"])
         task["remaining"] -= 1
         if task["remaining"] <= 0:
             pts = SLAYER_POINTS.get(MONSTERS[target].get("rank", "medium"), 5)
-            p.task_streak = getattr(p, "task_streak", 0) + 1
+            p.task_streak = p.task_streak + 1
             mult = 5 if p.task_streak % 10 == 0 else \
                 3 if p.task_streak % 5 == 0 else 1
             pts *= mult

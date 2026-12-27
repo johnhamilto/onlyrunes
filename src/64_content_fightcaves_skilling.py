@@ -198,13 +198,13 @@ NPC_NAMES["tzhaar"] = "TzHaar-Mej-Jal"
 
 
 def talk_tzhaar(p):
-    wave = getattr(p, "cave_wave", 0)
+    wave = p.cave_wave
     if wave:
         say(f"TzHaar-Mej-Jal: \"You fight good so far, JalYt — wave {wave} of "
             f"{len(CAVE_WAVES)}. Type 'next' when ready. Leave, and you start "
             "over.\"", "orange")
         return
-    if p.has("fire cape") or "tztok-jad" in getattr(p, "bosses", []):
+    if p.has("fire cape") or "tztok-jad" in p.bosses:
         say("TzHaar-Mej-Jal: \"The JalYt who slew TzTok-Jad! You fight again "
             "any time — 'challenge'.\"", "orange")
         return
@@ -232,7 +232,7 @@ def cmd_challenge(p, _a):
     if p.location != "fight_caves":
         say("There's nothing to challenge here.", "grey")
         return
-    if getattr(p, "cave_wave", 0):
+    if p.cave_wave:
         say(f"You're mid-run — wave {p.cave_wave}/{len(CAVE_WAVES)}. "
             "Type 'next' to continue.", "byellow")
         return
@@ -244,9 +244,9 @@ def cmd_challenge(p, _a):
 
 
 def cmd_next(p, _a):
-    if ROOMS[p.location].get("inferno") and getattr(p, "inferno_wave", 0):
+    if ROOMS[p.location].get("inferno") and p.inferno_wave:
         return _inferno_start_wave(p)
-    if p.location != "fight_caves" or not getattr(p, "cave_wave", 0):
+    if p.location != "fight_caves" or not p.cave_wave:
         say("Nothing to continue. (In the Fight Caves, 'challenge' starts "
             "a run.)", "grey")
         return
@@ -567,7 +567,7 @@ add_item("silk", 60)
 
 
 def cmd_steal(p, arg):
-    if not getattr(p, "members", False):
+    if not p.members:
         say("Thieving is a members skill. Type 'membership' to unlock it.",
             "bmagenta")
         return

@@ -154,14 +154,14 @@ VORKATH_ART = r"""
 
 
 def _vork_ice(p, m, dmg):
-    if dmg > 0 and not getattr(p, "frozen", False) and random.random() < 0.5:
+    if dmg > 0 and not p.frozen and random.random() < 0.5:
         p.frozen = True
         print("  " + paint("Vorkath's frostbreath freezes you solid — your "
                            "next action fails!", "bcyan"))
 
 
 def _vork_venom(p, m, dmg):
-    if dmg > 0 and getattr(p, "poison", 0) < 4 and random.random() < 0.5:
+    if dmg > 0 and p.poison < 4 and random.random() < 0.5:
         p.poison = 4
         print("  " + paint("Acid spatters over you — VENOM courses in!",
                            "green"))
@@ -193,7 +193,7 @@ def _vorkath_take_turn(p, m):
         say("Vorkath spits a ZOMBIFIED SPAWN — it shrieks, and your prayers "
             "gutter out! (kill it fast — keep attacking)", "bmagenta",
             "bold")
-        if p.active_prayers or getattr(p, "prayer_points", 0) > 0:
+        if p.active_prayers or p.prayer_points > 0:
             p.prayer_points = 0
             p.active_prayers = []
         dmg = min(random.randint(4, 11), max(0, p.hp - 1))

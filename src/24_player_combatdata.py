@@ -225,57 +225,114 @@ def _ranged_value(weapon, ammo):
     return (eq["arange"] + 64) * (rstr + 64)
 
 
+def _starting_skills():
+    """Everything at level 1, except hitpoints at 10."""
+    return {s: _XP_TABLE[10] if s == "hitpoints" else 0 for s in SKILLS}
+
+
+def _new_carpentry():
+    return {"job": None, "points": 0, "done": 0, "outfit": False}
+
+
+def _new_home():
+    return {"nests_at": 0, "monsters": [], "mounted": [], "fused": []}
+
+
+@dataclass
 class Player:
-    def __init__(self, name="Guest"):
-        self.name = name
-        self.location = "lumbridge_castle"
-        self.skills = {s: 0 for s in SKILLS}
-        self.skills["hitpoints"] = _XP_TABLE[10]  # HP starts at level 10
-        self.hp = 10
-        self.inventory = {}
-        self.bank = {}
-        self.raid = self.toa = None   # Tombs of Amascut
-        self.owned = set()        # every item you have ever had
-        self.equipment = {slot: None for slot in EQUIP_SLOTS}
-        self.style = "melee"      # melee / ranged / magic
-        self.spellbook = "standard"   # standard / ancient (Desert Treasure)
-        self.train = "shared"     # melee xp focus: attack/strength/defence/shared
-        self.attack_type = "slash"  # melee sub-type: stab / slash / crush
-        self.autocast = "wind strike"
-        self.quests = {}          # quest_key -> stage string
-        self.automap = "compass"  # off / compass / full — mini-map on each move
-        self.members = False      # unlocks members areas / skills
-        self.prayer_points = 1    # current prayer points (max = prayer level)
-        self.active_prayers = []  # names of currently-active prayers
-        self.combat = None        # interactive-combat state (None = not fighting)
-        self.run_energy = 100     # 0-100; spent travelling, regained by acting
-        self.spec_energy = 100    # 0-100; spent on special attacks
-        self.cave_wave = 0        # Fight Caves progress (0 = no active run)
-        self.inferno_wave = 0     # Inferno progress (0 = no active run)
-        self.barrows = []         # brothers slain this Barrows run
-        self.barrows_loots = 0    # chests looted lifetime
-        self.actions = 0          # lifetime action clock (crops grow on it)
-        self.farm = {}            # patch id -> {"seed": name, "at": actions}
-        self.crops = 0            # crops harvested lifetime
-        self.house = []           # furniture built in your player-owned house
-        self.traps = {}           # hunter traps: slot -> {"creature", "at"}
-        self.gwd_kc = {}          # God Wars kill count per god
-        self.task_streak = 0      # consecutive slayer tasks completed
-        self.slayer_task = None   # {"monster","amount","remaining"} or None
-        self.slayer_points = 0
-        self.poison = 0           # remaining poison ticks (transient combat fx)
-        self.frozen = False       # next attack fails (ice breath)
-        self.stat_drain = {}      # skill -> levels drained (shock breath)
-        self.stat_boost = {}      # skill -> levels boosted (potions; transient)
-        self.achievements = []    # unlocked achievement keys
-        self.kills = 0            # total monsters defeated
-        self.kill_log = {}        # monster name -> kill count (bestiary)
-        self.bosses = []          # boss names defeated
-        self.potions_made = 0     # potions brewed (for the Herbalist achievement)
-        self.tips_seen = []       # one-time tips already shown (e.g. backup nudge)
-        self.seen = {self.location}   # rooms discovered ('goto' walks these)
-        self.autoeat = True       # reflex-eat when badly hurt in combat
-        self.last_cmd = ""        # empty Enter repeats this (not saved)
+    """One adventurer. Everything here is plain data; saving lists the fields to keep."""
+    name: str = "Guest"
+    location: str = "lumbridge_castle"
+    skills: dict[str, int] = field(default_factory=_starting_skills)   # skill -> xp
+    hp: int = 10
+    inventory: dict[str, int] = field(default_factory=dict)
+    bank: dict[str, int] = field(default_factory=dict)
+    owned: set[str] = field(default_factory=set)        # every item you have ever had
+    equipment: dict[str, str | None] = field(
+        default_factory=lambda: dict.fromkeys(EQUIP_SLOTS))
+    members: bool = False           # unlocks members areas and skills
+    quests: dict[str, str] = field(default_factory=dict)    # quest -> stage
+
+    # how you fight
+    style: str = "melee"            # melee / ranged / magic
+    train: str = "shared"           # melee xp: attack / strength / defence / shared
+    attack_type: str = "slash"      # stab / slash / crush
+    autocast: str = "wind strike"
+    spellbook: str = "standard"     # standard / ancient / lunar
+    prayer_book: str = "normal"     # normal / curses
+    prayer_points: int = 1
+    active_prayers: list[str] = field(default_factory=list)
+    drain_mult: float = 1           # how fast prayer drains in this fight
+    leeched: float = 0              # what the leech curses add
+    run_energy: float = 100
+    spec_energy: int = 100
+    combat: dict[str, Any] | None = None    # the fight you are in
+    auto: dict[str, Any] | None = None      # the repeated action you are in
+    poison: int = 0                 # poison ticks left
+    frozen: bool = False            # the next attack fails
+    venge: bool = False             # the next hit is thrown back
+    heat: int = 0
+    stat_drain: dict[str, int] = field(default_factory=dict)    # skill -> levels lost
+    stat_boost: dict[str, int] = field(default_factory=dict)    # skill -> levels gained
+    potion_kills: dict[str, int] = field(default_factory=dict)  # potion -> kills it lasts
+    blessed: int = 0                # kills for which prayer drains slower
+    bonfire: dict[str, int] | None = None
+    auto_drank: dict[str, int] | None = None
+    autoeat: bool = True
+    unlocks: list[str] = field(default_factory=list)    # slayer unlocks bought
+    auto_off: list[str] = field(default_factory=list)   # and those switched off
+    kit_base: dict[str, Any] | None = None  # what to wear again after a fight
+    god: bool = False               # beta only
+
+    # minigames and raids
+    cave_wave: int = 0              # Fight Caves (0 = not in them)
+    inferno_wave: int = 0
+    barrows: list[str] = field(default_factory=list)    # brothers slain this run
+    barrows_loots: int = 0
+    gwd_kc: dict[str, int] = field(default_factory=dict)
+    duel: dict[str, Any] | None = None
+    plunder_tier: int = 0
+    raid: dict[str, Any] | None = None      # the Tombs of Amascut raid in progress
+    toa: dict[str, Any] | None = None       # raids finished, invocations chosen
+
+    # skilling and the house
+    actions: int = 0                # lifetime clock: crops grow on it
+    fire: dict[str, Any] | None = None
+    lap: tuple[str, int] = ("", 1)  # agility course and the next obstacle
+    farm: dict[str, dict[str, Any]] = field(default_factory=dict)
+    gardeners: dict[str, dict[str, Any]] = field(default_factory=dict)
+    garden_haul: dict[str, int] = field(default_factory=dict)
+    crops: int = 0
+    house: list[str] = field(default_factory=list)
+    carpentry: dict[str, Any] = field(default_factory=_new_carpentry)
+    home: dict[str, Any] = field(default_factory=_new_home)
+    traps: dict[str, dict[str, Any]] = field(default_factory=dict)
+    kingdom: dict[str, Any] | None = None
+    potions_made: int = 0
+
+    # slayer, records and the collection log
+    task_streak: int = 0
+    slayer_task: dict[str, Any] | None = None
+    slayer_points: int = 0
+    achievements: list[str] = field(default_factory=list)
+    kills: int = 0
+    kill_log: dict[str, int] = field(default_factory=dict)
+    bosses: list[str] = field(default_factory=list)
+    loot_log: dict[str, int] = field(default_factory=dict)
+    log_first: dict[str, list[Any]] = field(default_factory=dict)
+    log_last: dict[str, Any] = field(default_factory=dict)
+    log_news: list[Any] = field(default_factory=list)
+    pet: str | None = None
+
+    # the page
+    automap: str = "compass"        # off / compass / full
+    tips_seen: list[str] = field(default_factory=list)
+    seen: set[str] = field(default_factory=set)     # places found ('goto' walks these)
+    macros: list[list[Any]] = field(default_factory=list)
+    last_cmd: str = ""              # empty Enter repeats this (not saved)
+
+    def __post_init__(self):
+        self.seen.add(self.location)
         # starter kit — now includes basic armour so new adventurers aren't
         # one-shot fodder (combat felt punishing with just a sword + 10 HP).
         for it, q in [("bronze sword", 1), ("bronze full helm", 1),
@@ -294,8 +351,8 @@ class Player:
     # --- skills ---------------------------------------------------------
     def lvl(self, skill):
         base = level_from_xp(self.skills[skill])
-        base -= getattr(self, "stat_drain", {}).get(skill, 0)
-        base += getattr(self, "stat_boost", {}).get(skill, 0)
+        base -= self.stat_drain.get(skill, 0)
+        base += self.stat_boost.get(skill, 0)
         return max(1, base)
 
     def base_lvl(self, skill):
@@ -304,7 +361,7 @@ class Player:
 
     @property
     def max_hp(self):
-        fire = getattr(self, "bonfire", None)
+        fire = self.bonfire
         return self.lvl("hitpoints") + (fire["hp"] if fire else 0)
 
     def combat_level(self):
@@ -325,7 +382,7 @@ class Player:
         for name in self.active_prayers:
             b = PRAYERS.get(name, (0, 0, {}, None))[2].get(kind, 0.0)
             if b and name.startswith("leech"):
-                b += getattr(self, "leeched", 0)
+                b += self.leeched
             boost = max(boost, b)
         return 1.0 + boost
 
@@ -338,8 +395,8 @@ class Player:
     def prayer_drain(self):
         base = sum(PRAYERS.get(n, (0, 0, {}, None))[1] for n in self.active_prayers)
         # prayer bonus from gear (e.g. holy symbol) slows the drain
-        return base * getattr(self, "drain_mult", 1) \
-            * (0.75 if getattr(self, "blessed", 0) > 0 else 1) \
+        return base * self.drain_mult \
+            * (0.75 if self.blessed > 0 else 1) \
             * (0.9 if _cape(self, "prayer") else 1) \
             / (1 + self.equip_bonus("prayer") / 30)
 
@@ -418,7 +475,7 @@ class Player:
             if not silent:
                 say(f"You can't equip {item}.")
             return False
-        if info.get("members") and not getattr(self, "members", False):
+        if info.get("members") and not self.members:
             say(f"{item} is members-only. Type 'membership' to unlock it.")
             return False
         for skill, req in eq.get("req", {}).items():

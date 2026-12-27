@@ -314,7 +314,7 @@ HANDLERS["exchange"] = cmd_redeem
 
 # --- jungle creatures + dragons -----------------------------------------------
 def _tribes_poison(p, m, dmg):
-    if dmg > 0 and not getattr(p, "poison", 0) and random.random() < 0.4:
+    if dmg > 0 and not p.poison and random.random() < 0.4:
         p.poison = 2
         print("  " + paint("The spear's coating burns — you are POISONED!",
                            "green"))
@@ -494,7 +494,7 @@ def _inferno_start_wave(p):
 
 
 def _inferno_challenge(p):
-    if getattr(p, "inferno_wave", 0):
+    if p.inferno_wave:
         say(f"You're mid-run — wave {p.inferno_wave}/{len(INFERNO_WAVES)}. "
             "Type 'next' to continue.", "byellow")
         return
@@ -508,7 +508,7 @@ def _inferno_challenge(p):
 
 def _inferno_on_kill(p, target):
     """Advance the Inferno after each wave kill; forge the champion."""
-    wave = getattr(p, "inferno_wave", 0)
+    wave = p.inferno_wave
     if not wave or not ROOMS[p.location].get("inferno") \
             or target != INFERNO_WAVES[wave - 1]:
         return

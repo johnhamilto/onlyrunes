@@ -69,7 +69,7 @@ def talk_ava(p):
     if stage == "complete":
         return cmd_ava(p, "")
     if stage == "not_started":
-        if not getattr(p, "members", False):
+        if not p.members:
             say("Ava: \"Members only, I'm afraid. ('membership' unlocks it.)\"", "bmagenta")
             return
         short = [f"{s} {n}" for s, n in _AM_SKILLS.items() if p.base_lvl(s) < n] \
@@ -366,7 +366,7 @@ _PRAYER_WORDS = {
 
 
 def _prayer_book(p):
-    return getattr(p, "prayer_book", "normal")
+    return p.prayer_book
 
 
 def _in_book(p, name):
@@ -443,9 +443,9 @@ def _resolve_player_hit(p, m, acc_mult=1.0, dmg_mult=1.0):  # noqa: F811 (wraps 
             p.hp += heal
             print("  " + paint(f"Soul Split heals you for {heal}.", "bmagenta"))
         if "leech energy" in p.active_prayers:
-            p.run_energy = min(100, getattr(p, "run_energy", 100) + 1)
+            p.run_energy = min(100, p.run_energy + 1)
         if "leech special" in p.active_prayers:
-            p.spec_energy = min(100, getattr(p, "spec_energy", 100) + 2)
+            p.spec_energy = min(100, p.spec_energy + 2)
     return r
 
 
@@ -541,7 +541,7 @@ def talk_ali_wise(p):
     if stage == "not_started":
         short = (["prayer 50"] if p.base_lvl("prayer") < 50 else []) \
             + (["Desert Treasure"] if _q(p, "desert_treasure") != "complete" else [])
-        if not getattr(p, "members", False):
+        if not p.members:
             say("Ali the Wise: \"Members only. ('membership' unlocks it.)\"", "bmagenta")
         elif short:
             say("Ali the Wise: \"There is an old faith under this sand. You are not "
