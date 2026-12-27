@@ -12018,7 +12018,7 @@ for _mob, _i, _ch in (("deadly red spider", "red spiders' eggs", 0.5),
                       ("abyssal demon", "grimy snapdragon", 0.08)):
     MONSTERS[_mob]["drops"].append((_i, 1, 2, _ch))
 
-BREW_HEAL = 48
+BREW_HEAL = 32
 POTION_KILLS = 5            # how long antifire and poison immunity last
 _SUPERS = ("attack", "strength", "defence")
 # "needs" replaces the usual herb + second + vial of water.

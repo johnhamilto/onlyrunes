@@ -35,11 +35,11 @@ def quiet(f, *args):
     return r, a.strip_ansi(b.getvalue())
 
 
-# --- brews: 48, over the top but not without limit, no drain ---
+# --- brews: 32, over the top but not without limit, no drain ---
 p = player(saradomin_brew=9)
 p.hp = 20
 run(p, "eat")
-check("a brew heals 48 as food", 68 <= p.hp <= 69 and p.count("saradomin brew") == 8, p.hp)
+check("a brew heals 32 as food", 52 <= p.hp <= 53 and p.count("saradomin brew") == 8, p.hp)
 run(p, "drink saradomin brew"); run(p, "drink saradomin brew")
 check("over the maximum, then stops", p.hp == 99 + 16, p.hp)
 n = p.count("saradomin brew")
