@@ -18,6 +18,7 @@ from onlyrunes.core.tables import (
 from onlyrunes.core.term import banner, say, show_art
 from onlyrunes.systems.combat.victory import on_kill
 from onlyrunes.systems.quests.journal import GUILD_QP, quest_points, quest_stage
+from onlyrunes.systems.quests.searching import searches
 
 # Earn 12 quest points, talk to the Guildmaster at the Champions' Guild, then
 # Oziach west of Edgeville. Gather the three map pieces, buy and repair the
@@ -212,6 +213,33 @@ def talk_klarense(p: Player) -> None:
         "bgreen",
     )
     p.quests["dragon_slayer"] = "sail"
+
+
+@searches("melzars_maze")
+def _find_melzars_piece(p: Player) -> bool:
+    if quest_stage(p, "dragon_slayer") != "maps" or p.has("melzar's map piece"):
+        return False
+    p.add("melzar's map piece")
+    say(
+        "Behind a crumbling wall you find Melzar's old strongbox — "
+        "inside lies MELZAR'S MAP PIECE, one third of the route to "
+        "Crandor!",
+        "bgreen",
+    )
+    return True
+
+
+@searches("draynor_manor")
+def _find_lozars_piece(p: Player) -> bool:
+    if quest_stage(p, "dragon_slayer") != "maps" or p.has("lozar's map piece"):
+        return False
+    p.add("lozar's map piece")
+    say(
+        "In the manor's cellar a magic chest clicks open at your "
+        "touch — LOZAR'S MAP PIECE is yours!",
+        "bgreen",
+    )
+    return True
 
 
 @on_kill.listen()

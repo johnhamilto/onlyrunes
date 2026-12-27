@@ -19,6 +19,7 @@ from onlyrunes.core.tables import (
 )
 from onlyrunes.core.term import banner, say
 from onlyrunes.systems.quests.journal import GUILD_QP, quest_points, quest_stage
+from onlyrunes.systems.quests.searching import searches
 
 
 def talk_squire(p: Player) -> None:
@@ -149,6 +150,22 @@ def talk_osman(p: Player) -> None:
         p.quests["prince_ali"] = "complete"
     else:
         say('Osman: "Al Kharid remembers its friends. The gate is always open to you."')
+
+
+@searches("draynor_jail")
+def _free_the_prince(p: Player) -> bool:
+    if quest_stage(p, "prince_ali") != "rescue":
+        return False
+    p.take("blonde wig")
+    p.take("bronze key")
+    p.quests["prince_ali"] = "freed"
+    say(
+        "You slip the bronze key into the lock while Lady Keli's back is "
+        "turned. Prince Ali dons the wig and strolls out disguised — free! "
+        "Return to Osman at the Al Kharid palace.",
+        "bgreen",
+    )
+    return True
 
 
 QUEST_TALK["knights_sword"] = talk_squire
@@ -335,6 +352,30 @@ def talk_amik(p: Player) -> None:
         p.quests["black_knights"] = "complete"
     else:
         say('Sir Amik Varze: "Falador sleeps easier thanks to you."')
+
+
+@searches("black_knights_fortress")
+def _spoil_the_potion(p: Player) -> bool:
+    if quest_stage(p, "black_knights") != "infiltrate":
+        return False
+    if p.has("cabbage"):
+        p.take("cabbage")
+        p.quests["black_knights"] = "sabotaged"
+        say(
+            "You creep to a listening-hole. Below, a witch stirs a vast "
+            "cauldron — the invincibility potion! You drop your CABBAGE "
+            "down the chimney. The brew hisses, turns pink, and curdles. "
+            "Sabotage complete — report to Sir Amik Varze!",
+            "bgreen",
+        )
+    else:
+        say(
+            "You find the chimney over the witch's cauldron. Something "
+            "vile dropped in would ruin the potion forever... a CABBAGE, "
+            "say. (The general store sells them.)",
+            "byellow",
+        )
+    return True
 
 
 QUEST_TALK["black_knights"] = talk_amik

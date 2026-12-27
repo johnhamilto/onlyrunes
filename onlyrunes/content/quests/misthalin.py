@@ -8,6 +8,7 @@ from onlyrunes.core.tables import ALL_QUESTS, NPC_NAMES, QUEST_SPAWNS, QUEST_TAL
 from onlyrunes.core.term import banner, say, show_art
 from onlyrunes.systems.combat.victory import on_kill
 from onlyrunes.systems.quests.journal import quest_stage
+from onlyrunes.systems.quests.searching import searches
 from onlyrunes.systems.skills.slayer import talk_slayer_master
 
 # npc key -> the name players see (and can 'talk <name>' to)
@@ -307,6 +308,39 @@ def talk_oddenstein(p: Player) -> None:
             p.quests["ernest_chicken"] = "complete"
     else:
         say('Oddenstein: "Ernest is most grateful to you!"')
+
+
+@searches("draynor_village")
+def _find_juliet(p: Player) -> bool:
+    if quest_stage(p, "romeo_juliet") != "started" or p.has("message"):
+        return False
+    p.add("message")
+    say(
+        "You find Juliet here. She gives you a heartfelt message for Romeo. "
+        "Take it back to Varrock Square!"
+    )
+    return True
+
+
+@searches("varrock_sewers")
+def _find_skull(p: Player) -> bool:
+    if quest_stage(p, "restless_ghost") != "started" or p.has("ghost's skull"):
+        return False
+    p.add("ghost's skull")
+    say("Among the filth you spot a grinning skull — the ghost's! You pocket it.")
+    return True
+
+
+@searches("draynor_manor")
+def _find_machine_part(p: Player) -> bool:
+    if quest_stage(p, "ernest_chicken") != "started":
+        return False
+    for part in ["oil can", "pressure gauge", "rubber tube"]:
+        if not p.has(part):
+            p.add(part)
+            say(f"You rummage through the manor and find a {part}.")
+            return True
+    return False
 
 
 QUEST_TALK.update(
