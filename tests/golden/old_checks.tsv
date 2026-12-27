@@ -1,0 +1,1587 @@
+old file	line	old check	new file	test	words in its message
+audit.py	16	room '{}' exit '{}' -> unknown room '{}'	test_integrity.py	test_exits_lead_to_real_rooms	
+audit.py	19	room '{}' monster '{}' not in MONSTERS	test_integrity.py	test_what_a_room_holds_exists	
+audit.py	22	room '{}' tree '{}' not in TREES	test_integrity.py	test_what_a_room_holds_exists	
+audit.py	25	room '{}' rock '{}' not in ROCKS	test_integrity.py	test_what_a_room_holds_exists	
+audit.py	27	room '{}' shop '{}' not in SHOPS	test_integrity.py	test_shops_keys_and_altars_of_rooms_exist	
+audit.py	30	room '{}' pickpocket '{}' not in PICKPOCKET	test_integrity.py	test_what_a_room_holds_exists	
+audit.py	32	room '{}' key '{}' not in ITEMS	test_integrity.py	test_shops_keys_and_altars_of_rooms_exist	
+audit.py	34	room '{}' altar '{}' has no RUNECRAFT entry	test_integrity.py	test_shops_keys_and_altars_of_rooms_exist	
+audit.py	48	{} room(s) unreachable from {}: {}	test_integrity.py	test_every_room_can_be_reached_and_left	
+audit.py	53	{} room(s) missing a REGIONS entry: {}	test_integrity.py	test_every_room_has_a_region	
+audit.py	68	room(s) you can enter but not return from: {}	test_integrity.py	test_every_room_can_be_reached_and_left	
+audit.py	74	monster '{}' missing field '{}'	test_integrity.py	test_a_monster_is_complete	
+audit.py	78	monster '{}' drops unknown item '{}'	test_integrity.py	test_a_monster_is_complete	
+audit.py	81	monster '{}' weakness '{}' not a valid attack type	test_integrity.py	test_a_monster_is_complete	
+audit.py	84	monster '{}' atktype '{}' unusual	test_integrity.py	test_a_monster_is_complete	
+audit.py	86	monster '{}' has no combat level (cb)	test_integrity.py	test_a_monster_is_complete	
+audit.py	96	item '{}' still uses OLD equip keys {} (broken in per-type combat)	test_integrity.py	test_equipment_is_well_formed	
+audit.py	99	item '{}' equip slot '{}' invalid	test_integrity.py	test_equipment_is_well_formed	
+audit.py	102	item '{}' req skill '{}' invalid	test_integrity.py	test_equipment_is_well_formed	
+audit.py	108	shop '{}' sells unknown item '{}'	test_integrity.py	test_a_table_names_real_items	
+audit.py	112	TREES '{}' product '{}' not in ITEMS	test_integrity.py	test_a_table_names_real_items	
+audit.py	114	ROCKS '{}' product '{}' not in ITEMS	test_integrity.py	test_a_table_names_real_items	
+audit.py	117	FISH '{}' product '{}' not in ITEMS	test_integrity.py	test_a_table_names_real_items	
+audit.py	120	RAW_TO_COOKED references unknown item '{}'	test_integrity.py	test_a_table_names_real_items	
+audit.py	122	SMELT bar '{}' not in ITEMS	test_integrity.py	test_a_table_names_real_items	
+audit.py	124	SMELT '{}' ore '{}' not in ITEMS	test_integrity.py	test_a_table_names_real_items	
+audit.py	126	RUNECRAFT rune '{}' not in ITEMS	test_integrity.py	test_a_table_names_real_items	
+audit.py	130	HERBS references unknown item '{}'	test_integrity.py	test_a_table_names_real_items	
+audit.py	132	POTION '{}' not in ITEMS	test_integrity.py	test_a_table_names_real_items	
+audit.py	134	POTION '{}' ingredient '{}' not in ITEMS	test_integrity.py	test_a_table_names_real_items	
+audit.py	137	POTION '{}' boosts unknown skill '{}'	test_integrity.py	test_potions_boost_real_skills	
+audit.py	140	FLETCH_CUT log '{}' not in ITEMS	test_integrity.py	test_a_table_names_real_items	
+audit.py	142	FLETCH_CUT product '{}' not in ITEMS	test_integrity.py	test_a_table_names_real_items	
+audit.py	145	FLETCH_STRING references unknown item '{}'	test_integrity.py	test_a_table_names_real_items	
+audit.py	152	SMITH menu offers '{}' but no such item exists	test_integrity.py	test_a_table_names_real_items	
+audit.py	157	SPELL '{}' rune '{}' not in ITEMS	test_integrity.py	test_a_table_names_real_items	
+audit.py	159	combat SPELL '{}' missing 'max'	test_integrity.py	test_combat_spells_have_a_maximum_hit	
+audit.py	164	SLAYER_TARGET '{}' not in MONSTERS	test_integrity.py	test_slayer_targets_exist	
+audit.py	169	HANDLER '{}' not callable	test_integrity.py	test_every_command_can_be_called	
+audit.py	174	skill '{}' missing SKILL_COLOR entry	test_integrity.py	test_every_skill_has_a_color_and_a_page	
+audit.py	194	examine '{}' raised {}: {}	test_integrity.py	test_a_monster_can_be_examined_and_fought	
+audit.py	202	combat with '{}' raised {}: {}	test_integrity.py	test_a_monster_can_be_examined_and_fought	
+audit.py	214	{} (geared) failed to kill a cow in 60 turns	test_integrity.py	test_each_style_kills_a_cow	
+audit.py	222	stats '{}' raised {}: {}	test_integrity.py	test_every_skill_has_a_color_and_a_page	
+audit.py	233	serialize round-trip mismatch on '{}'	test_integrity.py	test_a_player_survives_a_save	
+audit.py	239	{} raised {}	test_integrity.py	test_what_the_page_calls	
+audit.py	242	{} raised {}	test_integrity.py	test_what_the_page_calls	
+audit.py	246	web_command raised {}	test_integrity.py	test_what_the_page_calls	
+audit.py	251	web_status enemy missing during combat	test_integrity.py	test_what_the_page_calls	
+audit.py	254	web combat status raised {}	test_integrity.py	test_what_the_page_calls	
+test_ancients.py	81	room {} exists	content/test_fremennik_trials.py	test_the_province_is_on_the_map	room exists
+test_ancients.py	82	nardah road south	content/test_pyramid_plunder.py	test_the_desert_road_leads_to_the_pyramid	nardah road south
+test_ancients.py	84	sophanem is desert (heat applies)	content/test_pyramid_plunder.py	test_the_desert_road_leads_to_the_pyramid	sophanem is desert heat applies
+test_ancients.py	92	thieving 1 refused	content/test_pyramid_plunder.py	test_a_beginner_is_refused	thieving 1 refused
+test_ancients.py	103	eight rooms, deeper each time	content/test_pyramid_plunder.py	test_eight_rooms_and_the_sceptre	eight rooms deeper each time
+test_ancients.py	105	plunder pays	content/test_pyramid_plunder.py	test_eight_rooms_and_the_sceptre	plunder pays
+test_ancients.py	106	thieving xp flows	content/test_pyramid_plunder.py	test_eight_rooms_and_the_sceptre	thieving xp flows
+test_ancients.py	108	plunder batches	content/test_pyramid_plunder.py	test_eight_rooms_and_the_sceptre	plunder batches
+test_ancients.py	116	the sceptre waits in room 8	content/test_pyramid_plunder.py	test_eight_rooms_and_the_sceptre	the sceptre waits in room 8
+test_ancients.py	121	leaving resets to room 1	content/test_pyramid_plunder.py	test_eight_rooms_and_the_sceptre	leaving resets to room 1
+test_ancients.py	128	altar inert pre-quest	content/test_desert_treasure.py	test_the_quest_from_the_archaeologist_to_the_altar	altar inert pre quest
+test_ancients.py	132	archaeologist starts the hunt	content/test_desert_treasure.py	test_the_quest_from_the_archaeologist_to_the_altar	archaeologist starts the hunt
+test_ancients.py	135	{} guards {}	content/test_desert_treasure.py	test_the_quest_from_the_archaeologist_to_the_altar	guards
+test_ancients.py	140	guardians respawn on load	content/test_desert_treasure.py	test_the_quest_from_the_archaeologist_to_the_altar	guardians respawn on load
+test_ancients.py	148	{} slain, {} taken	content/test_desert_treasure.py	test_the_quest_from_the_archaeologist_to_the_altar	slain taken
+test_ancients.py	153	four diamonds move the quest	content/test_desert_treasure.py	test_the_quest_from_the_archaeologist_to_the_altar	four diamonds move the quest
+test_ancients.py	158	the altar unlocks the ancients	content/test_desert_treasure.py	test_the_quest_from_the_archaeologist_to_the_altar	the altar unlocks the ancients
+test_ancients.py	161	+3 QP	content/test_desert_treasure.py	test_the_quest_from_the_archaeologist_to_the_altar	3 qp
+test_ancients.py	162	diamonds consumed	content/test_desert_treasure.py	test_the_quest_from_the_archaeologist_to_the_altar	diamonds consumed
+test_ancients.py	168	ice blitz castable on ancients	content/test_desert_treasure.py	test_the_quest_from_the_archaeologist_to_the_altar	ice blitz castable on ancients
+test_ancients.py	170	altar swaps back to standard	content/test_desert_treasure.py	test_the_quest_from_the_archaeologist_to_the_altar	altar swaps back to standard
+test_ancients.py	172	standard book refuses ancient spells	content/test_desert_treasure.py	test_the_quest_from_the_archaeologist_to_the_altar	standard book refuses ancient spells
+test_ancients.py	175	and swaps forward again	content/test_desert_treasure.py	test_the_quest_from_the_archaeologist_to_the_altar	and swaps forward again
+test_ancients.py	179	no quest, no ancients	content/test_desert_treasure.py	test_the_quest_from_the_archaeologist_to_the_altar	no quest no ancients
+test_ancients.py	193	ice blitz freezes	content/test_desert_treasure.py	test_what_each_ancient_blitz_does	ice blitz freezes
+test_ancients.py	200	blood blitz heals	content/test_desert_treasure.py	test_what_each_ancient_blitz_does	blood blitz heals
+test_ancients.py	206	shadow blitz saps attack	content/test_desert_treasure.py	test_what_each_ancient_blitz_does	shadow blitz saps attack
+test_ancients.py	212	smoke blitz chokes for extra	content/test_desert_treasure.py	test_what_each_ancient_blitz_does	smoke blitz chokes for extra
+test_ancients.py	220	vet'ion falls to ice blitz	content/test_desert_treasure.py	test_an_ancient_blitz_can_kill_a_boss	vet ion falls to ice blitz turns
+test_ancients.py	229	spellbook + stage + diamond survive	content/test_desert_treasure.py	test_the_spellbook_is_saved	spellbook stage diamond survive
+test_ancients.py	235	journal lists desert treasure	content/test_desert_treasure.py	test_the_journal_says_where_it_starts	journal lists desert treasure
+test_apeatoll.py	61	Narnode starts the quest	content/test_monkey_madness.py	test_the_quest	narnode starts the quest
+test_apeatoll.py	67	the ship reaches Ape Atoll	content/test_monkey_madness.py	test_the_quest	the ship reaches ape atoll
+test_apeatoll.py	72	Garkor asks for monkey bones	content/test_monkey_madness.py	test_the_quest	garkor asks for monkey bones
+test_apeatoll.py	75	no bones yet: Garkor waits	content/test_monkey_madness.py	test_the_quest	no bones yet garkor waits
+test_apeatoll.py	78	a beach monkey falls	content/test_monkey_madness.py	test_the_quest	a beach monkey falls
+test_apeatoll.py	80	bones become the greegree	content/test_monkey_madness.py	test_the_quest	bones become the greegree
+test_apeatoll.py	86	Marim refuses the undisguised	content/test_monkey_madness.py	test_the_quest	marim refuses the undisguised
+test_apeatoll.py	90	greegree worn (amulet slot)	content/test_monkey_madness.py	test_the_quest	greegree worn amulet slot
+test_apeatoll.py	93	the disguise opens Marim	content/test_monkey_madness.py	test_the_quest	the disguise opens marim
+test_apeatoll.py	101	course refuses under 48	content/test_monkey_madness.py	test_the_rooftop_course_needs_agility	course refuses under 48
+test_apeatoll.py	104	laps grant agility xp	content/test_monkey_madness.py	test_the_quest	laps grant agility xp
+test_apeatoll.py	108	demon hidden from non-questers	content/test_monkey_madness.py	test_outsiders_see_no_demon_and_no_stairs	demon hidden from non questers
+test_apeatoll.py	110	demon bound for the quester	content/test_monkey_madness.py	test_the_quest	demon bound for the quester
+test_apeatoll.py	113	the temple stairs open at the demon stage	content/test_monkey_madness.py	test_the_quest	the temple stairs open at the demon stage
+test_apeatoll.py	117	Jungle Demon slain, quest complete	content/test_monkey_madness.py	test_the_quest	jungle demon slain quest complete
+test_apeatoll.py	119	xp + dragon scimitar granted	content/test_monkey_madness.py	test_the_quest	xp dragon scimitar granted
+test_apeatoll.py	121	demon gone after the fall	content/test_monkey_madness.py	test_the_quest	demon gone after the fall
+test_apeatoll.py	124	Monkey Business achievement	content/test_monkey_madness.py	test_the_quest	monkey business achievement
+test_apeatoll.py	129	stairs sealed pre-quest	content/test_monkey_madness.py	test_outsiders_see_no_demon_and_no_stairs	stairs sealed pre quest
+test_apeatoll.py	134	monkey archers fightable in Marim	content/test_monkey_madness.py	test_the_quest	monkey archers fightable in marim
+test_art.py	23	every portrait matches a real monster	core/test_monster_art.py	test_every_portrait_belongs_to_a_monster	every portrait matches a real monster
+test_art.py	29	every boss has art (intro or portrait)	core/test_monster_art.py	test_every_boss_has_an_intro_or_a_portrait	every boss has art intro or portrait
+test_art.py	35	no monster falls back to bare crossed swords	core/test_monster_art.py	test_no_monster_falls_back_to_crossed_swords	no monster falls back to bare crossed swords
+test_art.py	45	art fits a terminal: {}	core/test_monster_art.py	test_all_art_fits_a_terminal	art fits a terminal width lines
+test_art.py	49	all art fits a terminal (<=64 wide, <=22 tall, no tabs)	core/test_monster_art.py	test_all_art_fits_a_terminal	
+test_art.py	53	generic boss intro uses the portrait	core/test_monster_art.py	test_a_boss_without_its_own_intro_shows_its_portrait	generic boss intro uses the portrait
+test_art.py	56	generic boss death uses the portrait	core/test_monster_art.py	test_a_boss_without_its_own_intro_shows_its_portrait	generic boss death uses the portrait
+test_art.py	59	unknown boss still gets the roar	core/test_monster_art.py	test_a_boss_without_its_own_intro_shows_its_portrait	unknown boss still gets the roar
+test_art.py	76	hellhound fight shows the fang family art	core/test_monster_art.py	test_a_fight_opens_with_the_art	hellhound fight shows the fang family art
+test_art.py	93	kraken intro flashes its own art	core/test_monster_art.py	test_a_fight_opens_with_the_art	kraken intro flashes its own art
+test_art.py	115	all 11 spectacle bosses have multi-frame intro AND death	core/test_monster_art.py	test_boss_intros_and_deaths_have_several_frames	all 11 spectacle bosses have multi frame intro and death
+test_art.py	123	every boss attack animates (no empty builders left)	core/test_monster_art.py	test_every_boss_attack_has_frames	every boss attack animates no empty builders left
+test_autofight.py	36	engage prints banner + first kill	systems/test_autofight.py	test_one_kill_a_step_and_totals_at_the_end	engage prints banner first kill
+test_autofight.py	38	auto flag raised	systems/test_autofight.py	test_one_kill_a_step_and_totals_at_the_end	auto flag raised
+test_autofight.py	39	state tracks	systems/test_autofight.py	test_one_kill_a_step_and_totals_at_the_end	state tracks
+test_autofight.py	48	steps land one kill each	systems/test_autofight.py	test_one_kill_a_step_and_totals_at_the_end	steps land one kill each kills
+test_autofight.py	49	auto flag drops when done	systems/test_autofight.py	test_one_kill_a_step_and_totals_at_the_end	auto flag drops when done
+test_autofight.py	50	totals printed at end	systems/test_autofight.py	test_one_kill_a_step_and_totals_at_the_end	totals printed at end
+test_autofight.py	52	state cleared	systems/test_autofight.py	test_one_kill_a_step_and_totals_at_the_end	state cleared
+test_autofight.py	64	autopilot still uses specs	systems/test_autofight.py	test_a_special_attack_opens_a_fight	autopilot still uses specs
+test_autofight.py	69	run engaged again	systems/test_autofight.py	test_another_command_breaks_it_off	run engaged again
+test_autofight.py	71	user command breaks off	systems/test_autofight.py	test_another_command_breaks_it_off	user command breaks off
+test_autofight.py	73	auto cleared by command	systems/test_autofight.py	test_another_command_breaks_it_off	auto cleared by command
+test_autofight.py	86	run ends (done/retreat/death)	systems/test_autofight.py	test_a_beginner_does_not_fight_forever	run ends done retreat death
+test_autofight.py	97	CLI run completes in one dispatch	systems/test_autofight.py	test_the_terminal_plays_the_whole_run_at_once	cli run completes in one dispatch
+test_autofight.py	98	CLI leaves no dangling state	systems/test_autofight.py	test_the_terminal_plays_the_whole_run_at_once	cli leaves no dangling state
+test_autofight.py	104	bosses still refuse autopilot	systems/test_autofight.py	test_a_new_boss_is_fought_by_hand	bosses still refuse autopilot
+test_autofight.py	110	boss fight was interactive	systems/test_autofight.py	test_a_new_boss_is_fought_by_hand	boss fight was interactive
+test_autofight.py	128	autopilot pauses to eat	systems/test_autofight.py	test_it_eats_from_the_pack	autopilot pauses to eat fish hp
+test_ava.py	24	refuses a beginner	content/test_animal_magnetism.py	test_the_quest	refuses a beginner
+test_ava.py	30	starts	content/test_animal_magnetism.py	test_the_quest	starts
+test_ava.py	31	no skipping ahead	content/test_animal_magnetism.py	test_the_quest	no skipping ahead
+test_ava.py	35	Malcolm charges once	content/test_animal_magnetism.py	test_the_quest	malcolm charges once
+test_ava.py	38	magnet handed over	content/test_animal_magnetism.py	test_the_quest	magnet handed over
+test_ava.py	41	no holy symbol: axe kept, and Turael still gives tasks	content/test_animal_magnetism.py	test_the_quest	no holy symbol axe kept and turael still gives tasks
+test_ava.py	44	a worn holy symbol works	content/test_animal_magnetism.py	test_the_quest	a worn holy symbol works
+test_ava.py	48	one set of twigs	content/test_animal_magnetism.py	test_the_quest	one set of twigs
+test_ava.py	50	wrong answers cost nothing	content/test_animal_magnetism.py	test_the_quest	wrong answers cost nothing
+test_ava.py	55	the clues allow exactly one answer	content/test_animal_magnetism.py	test_the_quest	the clues allow exactly one answer
+test_ava.py	58	done, with the level 30 device below ranged 50	content/test_animal_magnetism.py	test_the_quest	done with the level 30 device below ranged 50
+test_ava.py	63	accumulator needs ranged 50	content/test_animal_magnetism.py	test_better_devices	accumulator needs ranged 50
+test_ava.py	67	a worn device is upgraded in place	content/test_animal_magnetism.py	test_better_devices	a worn device is upgraded in place
+test_ava.py	69	assembler needs Dragon Slayer II	content/test_animal_magnetism.py	test_better_devices	assembler needs dragon slayer ii
+test_ava.py	72	assembler uses the head	content/test_animal_magnetism.py	test_better_devices	assembler uses the head
+test_ava.py	75	neither the devices nor the head can be bought	content/test_animal_magnetism.py	test_better_devices	neither the devices nor the head can be bought
+test_ava.py	95	{} saves {}	content/test_animal_magnetism.py	test_how_much_ammunition_a_cape_saves	saves
+test_ava.py	98	the assembler is the best ranged cape	content/test_animal_magnetism.py	test_the_assembler_is_the_best_ranged_cape	the assembler is the best ranged cape
+test_barrows.py	45	roald starts quest	content/test_priest_in_peril.py	test_the_quest	roald starts quest
+test_barrows.py	48	paterdomus reachable	content/test_priest_in_peril.py	test_the_quest	paterdomus reachable
+test_barrows.py	50	canifis locked pre-quest	content/test_priest_in_peril.py	test_the_quest	canifis locked pre quest
+test_barrows.py	51	lock names the quest	content/test_priest_in_peril.py	test_the_quest	lock names the quest
+test_barrows.py	53	drezel spawns guardian	content/test_priest_in_peril.py	test_the_quest	drezel spawns guardian
+test_barrows.py	63	guardian slain -> cleansed	content/test_priest_in_peril.py	test_the_quest	guardian slain cleansed
+test_barrows.py	64	guardian removed from room	content/test_priest_in_peril.py	test_the_quest	guardian removed from room
+test_barrows.py	67	quest complete	content/test_priest_in_peril.py	test_the_quest	quest complete
+test_barrows.py	68	1406 prayer xp	content/test_priest_in_peril.py	test_the_quest	1406 prayer xp
+test_barrows.py	71	canifis open post-quest	content/test_priest_in_peril.py	test_the_quest	canifis open post quest
+test_barrows.py	76	mort myre reachable	content/test_barrows.py	test_ghasts_rot_food	mort myre reachable
+test_barrows.py	85	ghast rots food	content/test_barrows.py	test_ghasts_rot_food	ghast rots food
+test_barrows.py	90	barrows reachable	content/test_barrows.py	test_the_brothers_and_their_chest	barrows reachable
+test_barrows.py	92	dig needs spade	content/test_barrows.py	test_the_brothers_and_their_chest	dig needs spade
+test_barrows.py	95	chest sealed while brothers stir	content/test_barrows.py	test_the_brothers_and_their_chest	chest sealed while brothers stir
+test_barrows.py	118	all six brothers slain	content/test_barrows.py	test_the_brothers_and_their_chest	all six brothers slain slain hp turns
+test_barrows.py	120	brothers in boss log	content/test_barrows.py	test_the_brothers_and_their_chest	brothers in boss log
+test_barrows.py	125	chest loots coins	content/test_barrows.py	test_the_brothers_and_their_chest	chest loots coins
+test_barrows.py	126	chest loots runes	content/test_barrows.py	test_the_brothers_and_their_chest	chest loots runes
+test_barrows.py	127	run resets after loot	content/test_barrows.py	test_the_brothers_and_their_chest	run resets after loot
+test_barrows.py	128	loot counted	content/test_barrows.py	test_the_brothers_and_their_chest	loot counted
+test_barrows.py	129	grave robber achievement	content/test_barrows.py	test_the_brothers_and_their_chest	grave robber achievement
+test_barrows.py	139	barrows gear drops from chest	content/test_barrows.py	test_the_brothers_and_their_chest	barrows gear drops from chest
+test_barrows.py	145	dharok set detected	content/test_barrows.py	test_dharok_hits_harder_when_wounded	dharok set detected
+test_barrows.py	158	dharok low-hp hits exceed normal max	content/test_barrows.py	test_dharok_hits_harder_when_wounded	dharok low hp hits exceed normal max max hit seen
+test_barrows.py	165	verac set detected	content/test_barrows.py	test_verac_ignores_defence	verac set detected
+test_barrows.py	173	verac pierces defence	content/test_barrows.py	test_verac_ignores_defence	verac pierces defence
+test_barrows.py	187	guthan heals on hit	content/test_barrows.py	test_guthan_heals	guthan heals on hit
+test_barrows.py	200	torag stuns	content/test_barrows.py	test_torag_stuns	torag stuns
+test_barrows.py	202	stunned monster misses turn	content/test_barrows.py	test_torag_stuns	stunned monster misses turn
+test_barrows.py	218	verac strikes through prayer	content/test_barrows.py	test_verac_strikes_through_prayer	verac strikes through prayer
+test_barrows.py	231	wounded dharok hits huge	content/test_barrows.py	test_a_wounded_dharok_hits_huge	wounded dharok hits huge
+test_barrows.py	236	barrows run serialized	content/test_barrows.py	test_the_run_is_saved	barrows run serialized
+test_barrows.py	237	loot count serialized	content/test_barrows.py	test_the_run_is_saved	loot count serialized
+test_barrows.py	243	web dig chip	content/test_barrows.py	test_the_page_offers_to_dig	web dig chip
+test_bkf.py	39	amik demands 12 qp	content/test_black_knights_fortress.py	test_the_quest	amik demands 12 qp
+test_bkf.py	43	bots have 12 qp	content/test_black_knights_fortress.py	test_the_quest	bots have 12 qp
+test_bkf.py	45	quest starts with 12 qp	content/test_black_knights_fortress.py	test_the_quest	quest starts with 12 qp
+test_bkf.py	50	multi-npc room offers a pick	content/test_black_knights_fortress.py	test_the_quest	multi npc room offers a pick
+test_bkf.py	55	fortress bars the undisguised	content/test_black_knights_fortress.py	test_the_quest	fortress bars the undisguised
+test_bkf.py	61	disguise admits you	content/test_black_knights_fortress.py	test_the_quest	disguise admits you
+test_bkf.py	67	no cabbage, no sabotage	content/test_black_knights_fortress.py	test_the_quest	no cabbage no sabotage
+test_bkf.py	71	cabbage curdles the brew	content/test_black_knights_fortress.py	test_the_quest	cabbage curdles the brew
+test_bkf.py	79	quest complete	content/test_black_knights_fortress.py	test_the_quest	quest complete
+test_bkf.py	80	2,500 coins paid	content/test_black_knights_fortress.py	test_the_quest	2 500 coins paid
+test_bkf.py	81	+3 quest points	content/test_black_knights_fortress.py	test_the_quest	3 quest points
+test_bkf.py	84	black knight registered	content/test_black_knights_fortress.py	test_the_quest	black knight registered
+test_bkf.py	87	quest survives the save	content/test_black_knights_fortress.py	test_the_quest	quest survives the save
+test_build.py	25	src/ has fragments	test_build.py	test_the_package_has_modules	
+test_build.py	36	concatenated fragments parse	test_build.py	test_every_packed_file_parses	
+test_build.py	40	adventure.py matches src/	test_build.py	test_the_packed_code_matches_the_source	
+test_build.py	44	generated banner present	test_build.py	test_the_archive_shows_that_it_is_generated	
+test_build.py	46	shebang is still line 1	test_build.py	test_scripts_can_be_run_directly	
+test_build.py	51	fragment prefixes unique	test_build.py	test_no_content_is_loaded_twice	
+test_build.py	53	fragments numerically ordered	test_build.py	test_content_loads_in_the_order_listed	
+test_caves.py	42	challenge refused outside caves	content/test_fight_caves.py	test_the_run_starts_with_a_challenge	challenge refused outside caves
+test_caves.py	45	caves reachable from volcano	content/test_fight_caves.py	test_the_run_starts_with_a_challenge	caves reachable from volcano
+test_caves.py	47	tzhaar explains the deal	content/test_fight_caves.py	test_the_run_starts_with_a_challenge	tzhaar explains the deal
+test_caves.py	49	next refused with no run	content/test_fight_caves.py	test_the_run_starts_with_a_challenge	next refused with no run
+test_caves.py	54	wave 1 starts	content/test_fight_caves.py	test_the_run_starts_with_a_challenge	wave 1 starts
+test_caves.py	55	wave 1 is tz-kih	content/test_fight_caves.py	test_the_run_starts_with_a_challenge	wave 1 is tz kih
+test_caves.py	99	survived the caves	content/test_fight_caves.py	test_all_seven_waves	survived the caves hp wave turns
+test_caves.py	100	all 7 waves seen	content/test_fight_caves.py	test_all_seven_waves	all 7 waves seen
+test_caves.py	101	fought all five TzHaar kin + Jad	content/test_fight_caves.py	test_all_seven_waves	fought all five tzhaar kin jad
+test_caves.py	114	tz-kih drained prayer	content/test_fight_caves.py	test_tz_kih_drains_prayer	tz kih drained prayer
+test_caves.py	128	yt-mejkot heals (direct)	content/test_fight_caves.py	test_yt_mejkot_heals_itself	yt mejkot heals direct
+test_caves.py	129	yt-mejkot fought	content/test_fight_caves.py	test_all_seven_waves	yt mejkot fought
+test_caves.py	130	earned tokkul	content/test_fight_caves.py	test_all_seven_waves	earned tokkul
+test_caves.py	131	run complete (wave reset)	content/test_fight_caves.py	test_all_seven_waves	run complete wave reset
+test_caves.py	132	fire cape awarded	content/test_fight_caves.py	test_all_seven_waves	fire cape awarded
+test_caves.py	133	jad in boss log	content/test_fight_caves.py	test_all_seven_waves	jad in boss log
+test_caves.py	134	achievement earned	content/test_fight_caves.py	test_all_seven_waves	achievement earned
+test_caves.py	136	fire cape wearable	content/test_fight_caves.py	test_all_seven_waves	fire cape wearable
+test_caves.py	151	tz-kek recoil stings	content/test_fight_caves.py	test_hitting_tz_kek_hurts	tz kek recoil stings
+test_caves.py	152	recoil never lethal	content/test_fight_caves.py	test_hitting_tz_kek_hurts	recoil never lethal
+test_caves.py	159	wave 2 after clearing 1	content/test_fight_caves.py	test_leaving_ends_the_run	wave 2 after clearing 1
+test_caves.py	161	leaving abandons run	content/test_fight_caves.py	test_leaving_ends_the_run	leaving abandons run
+test_caves.py	169	travel abandons run	content/test_fight_caves.py	test_travelling_ends_the_run	travel abandons run
+test_caves.py	175	death ends the run	content/test_fight_caves.py	test_death_ends_the_run	death ends the run
+test_caves.py	181	web Challenge chip	content/test_fight_caves.py	test_the_page_and_the_save_know_the_wave	web challenge chip
+test_caves.py	185	web Next-wave chip mid-run	content/test_fight_caves.py	test_the_page_and_the_save_know_the_wave	web next wave chip mid run
+test_caves.py	187	round-trip keeps wave	content/test_fight_caves.py	test_the_page_and_the_save_know_the_wave	round trip keeps wave
+test_construction.py	25	construction registered	systems/test_player_house.py	test_the_skill_exists	construction registered
+test_construction.py	27	construction cape	systems/test_player_house.py	test_the_skill_exists	construction cape
+test_construction.py	38	sawmill reachable	systems/test_player_house.py	test_the_sawmill	sawmill reachable
+test_construction.py	41	batch sawing planks	systems/test_player_house.py	test_the_sawmill	batch sawing planks
+test_construction.py	43	oak planks sawn	systems/test_player_house.py	test_the_sawmill	oak planks sawn
+test_construction.py	45	sawmill charges	systems/test_player_house.py	test_the_sawmill	sawmill charges
+test_construction.py	50	house reachable	systems/test_player_house.py	test_building_every_piece	house reachable
+test_construction.py	52	build menu lists perks	systems/test_player_house.py	test_building_every_piece	build menu lists perks
+test_construction.py	56	build needs hammer	systems/test_player_house.py	test_building_every_piece	build needs hammer
+test_construction.py	60	chair built + xp	systems/test_player_house.py	test_building_every_piece	chair built xp
+test_construction.py	65	rebuilding gives xp, not a second chair	systems/test_player_house.py	test_building_every_piece	rebuilding gives xp not a second chair
+test_construction.py	72	all furniture built	systems/test_player_house.py	test_building_every_piece	all furniture built
+test_construction.py	78	home bed full rest incl prayer	systems/test_player_house.py	test_what_the_furniture_does	home bed full rest incl prayer
+test_construction.py	82	cook at home	systems/test_player_house.py	test_what_the_furniture_does	cook at home
+test_construction.py	85	smith at home workbench	systems/test_player_house.py	test_what_the_furniture_does	smith at home workbench
+test_construction.py	88	pray at home altar	systems/test_player_house.py	test_what_the_furniture_does	pray at home altar
+test_construction.py	90	already home msg	systems/test_player_house.py	test_what_the_furniture_does	already home msg
+test_construction.py	93	home teleport works	systems/test_player_house.py	test_what_the_furniture_does	home teleport works
+test_construction.py	99	construction members-gated	systems/test_player_house.py	test_who_may_build_and_teleport_home	construction members gated
+test_construction.py	105	level gate	systems/test_player_house.py	test_who_may_build_and_teleport_home	level gate
+test_construction.py	108	home gated on portal	systems/test_player_house.py	test_who_may_build_and_teleport_home	home gated on portal
+test_construction.py	111	look lists furniture	systems/test_player_house.py	test_the_house_is_shown_and_saved	look lists furniture
+test_construction.py	114	house serialized	systems/test_player_house.py	test_the_house_is_shown_and_saved	house serialized
+test_construction.py	116	old saves default no house	systems/test_player_house.py	test_the_house_is_shown_and_saved	old saves default no house
+test_curses.py	41	different boosts run together	systems/test_prayer_books.py	test_boosts_do_not_add_up_and_rivals_switch_off	different boosts run together
+test_curses.py	43	piety replaces both	systems/test_prayer_books.py	test_boosts_do_not_add_up_and_rivals_switch_off	piety replaces both
+test_curses.py	46	one protection at a time	systems/test_prayer_books.py	test_boosts_do_not_add_up_and_rivals_switch_off	one protection at a time
+test_curses.py	48	an old stack counts once	systems/test_prayer_books.py	test_boosts_do_not_add_up_and_rivals_switch_off	an old stack counts once
+test_curses.py	49	level 69 has no piety	systems/test_prayer_books.py	test_boosts_do_not_add_up_and_rivals_switch_off	level 69 has no piety
+test_curses.py	58	rigour: accuracy and damage	systems/test_prayer_books.py	test_rigour	rigour accuracy and damage
+test_curses.py	62	no curses yet	systems/test_prayer_books.py	test_curses_stay_shut_until_the_quest	no curses yet
+test_curses.py	63	the list shows one book	systems/test_prayer_books.py	test_curses_stay_shut_until_the_quest	the list shows one book
+test_curses.py	67	needs Desert Treasure	content/test_temple_at_senntisten.py	test_the_quest_and_the_two_books	needs desert treasure
+test_curses.py	72	needs prayer 50	content/test_temple_at_senntisten.py	test_the_quest_and_the_two_books	needs prayer 50
+test_curses.py	75	the temple is shut	content/test_temple_at_senntisten.py	test_the_quest_and_the_two_books	the temple is shut
+test_curses.py	78	then open	content/test_temple_at_senntisten.py	test_the_quest_and_the_two_books	then open
+test_curses.py	79	no relics, no ritual	content/test_temple_at_senntisten.py	test_the_quest_and_the_two_books	no relics no ritual
+test_curses.py	81	no demon behind the ice	content/test_temple_at_senntisten.py	test_the_quest_and_the_two_books	no demon behind the ice
+test_curses.py	82	oak is too cool	content/test_temple_at_senntisten.py	test_the_quest_and_the_two_books	oak is too cool
+test_curses.py	83	one magic log is not enough	content/test_temple_at_senntisten.py	test_the_quest_and_the_two_books	one magic log is not enough
+test_curses.py	85	ice melts for five	content/test_temple_at_senntisten.py	test_the_quest_and_the_two_books	ice melts for five
+test_curses.py	87	the demon wakes	content/test_temple_at_senntisten.py	test_the_quest_and_the_two_books	the demon wakes
+test_curses.py	90	one horn	content/test_temple_at_senntisten.py	test_the_quest_and_the_two_books	one horn
+test_curses.py	93	five brothers: no icon	content/test_temple_at_senntisten.py	test_the_quest_and_the_two_books	five brothers no icon
+test_curses.py	96	six: icon	content/test_temple_at_senntisten.py	test_the_quest_and_the_two_books	six icon
+test_curses.py	100	the clues allow exactly one order	content/test_temple_at_senntisten.py	test_the_quest_and_the_two_books	the clues allow exactly one order
+test_curses.py	101	a wrong order costs nothing	content/test_temple_at_senntisten.py	test_the_quest_and_the_two_books	a wrong order costs nothing
+test_curses.py	104	done	content/test_temple_at_senntisten.py	test_the_quest_and_the_two_books	done
+test_curses.py	110	swapping clears	content/test_temple_at_senntisten.py	test_the_quest_and_the_two_books	swapping clears
+test_curses.py	112	saved	content/test_temple_at_senntisten.py	test_the_quest_and_the_two_books	saved
+test_curses.py	113	regular prayers are away	content/test_temple_at_senntisten.py	test_the_quest_and_the_two_books	regular prayers are away
+test_curses.py	114	level still counts	content/test_temple_at_senntisten.py	test_the_quest_and_the_two_books	level still counts
+test_curses.py	116	not anywhere	content/test_temple_at_senntisten.py	test_the_quest_and_the_two_books	not anywhere
+test_curses.py	123	leeches together, soul split over deflect	systems/test_prayer_books.py	test_which_curses_go_together	leeches together soul split over deflect
+test_curses.py	126	turmoil ends the leeches	systems/test_prayer_books.py	test_which_curses_go_together	turmoil ends the leeches
+test_curses.py	135	soul split heals	systems/test_prayer_books.py	test_soul_split_heals	soul split heals
+test_curses.py	136	defence is taken in the fight only	systems/test_prayer_books.py	test_soul_split_heals	defence is taken in the fight only
+test_curses.py	139	a leech grows to 10%	systems/test_prayer_books.py	test_a_leech_grows	a leech grows to 10
+test_curses.py	149	deflect halves and returns some	systems/test_prayer_books.py	test_deflecting	deflect halves and returns some
+test_curses.py	153	auto prayer uses the deflect curse	systems/test_prayer_books.py	test_auto_prayer_uses_the_deflect_curse	auto prayer uses the deflect curse
+test_curses.py	156	and leaves soul split alone	systems/test_prayer_books.py	test_auto_prayer_uses_the_deflect_curse	and leaves soul split alone
+test_curses.py	163	redemption fires once	systems/test_prayer_books.py	test_redemption_fires_once	redemption fires once
+test_curses.py	166	magic logs need 75	systems/test_firemaking.py	test_magic_logs_need_level_75	magic logs need 75
+test_curses.py	170	{} is not a money machine	systems/test_crafting.py	test_dragonhide_is_no_money_machine	is not a money machine
+test_curses.py	174	{}	systems/test_runecraft.py	test_cosmic_and_astral_runes	
+test_desert.py	46	sun burns without waterskins	content/test_desert_road.py	test_the_sun_burns_without_water	sun burns without waterskins
+test_desert.py	53	waterskins keep you whole	content/test_desert_road.py	test_the_sun_burns_without_water	waterskins keep you whole
+test_desert.py	55	skins consumed	content/test_desert_road.py	test_the_sun_burns_without_water	skins consumed
+test_desert.py	61	no heat outside the desert	content/test_desert_road.py	test_no_heat_outside_the_desert	no heat outside the desert
+test_desert.py	64	pass off al kharid	content/test_desert_road.py	test_the_road_south_to_nardah	pass off al kharid
+test_desert.py	71	dunes reachable + hostile	content/test_desert_road.py	test_the_road_south_to_nardah	dunes reachable hostile
+test_desert.py	74	pollnivneach	content/test_desert_road.py	test_the_road_south_to_nardah	pollnivneach
+test_desert.py	82	thug pickpocketing works	content/test_desert_road.py	test_the_road_south_to_nardah	thug pickpocketing works
+test_desert.py	84	nardah	content/test_desert_road.py	test_the_road_south_to_nardah	nardah
+test_desert.py	89	nardah fountain full blessing	content/test_desert_road.py	test_the_road_south_to_nardah	nardah fountain full blessing
+test_desert.py	104	duel needs a stake	content/test_duel_arena.py	test_a_stake_is_needed	duel needs a stake
+test_desert.py	106	minimum stake enforced	content/test_duel_arena.py	test_a_stake_is_needed	minimum stake enforced
+test_desert.py	111	stake taken + duel starts	content/test_duel_arena.py	test_a_stake_is_needed	stake taken duel starts
+test_desert.py	113	opponent scaled to player	content/test_duel_arena.py	test_a_stake_is_needed	opponent scaled to player
+test_desert.py	117	rule enforced (no food)	content/test_duel_arena.py	test_a_rule_is_enforced	
+test_desert.py	120	rule enforced (no prayer)	content/test_duel_arena.py	test_a_rule_is_enforced	
+test_desert.py	123	rule enforced (no specials)	content/test_duel_arena.py	test_a_rule_is_enforced	
+test_desert.py	125	rule enforced (anything goes)	content/test_duel_arena.py	test_a_rule_is_enforced	
+test_desert.py	130	duel resolves	content/test_duel_arena.py	test_winning_pays_double	duel resolves
+test_desert.py	132	victory pays double	content/test_duel_arena.py	test_winning_pays_double	victory pays double
+test_desert.py	135	victory pays double	content/test_duel_arena.py	test_winning_pays_double	victory pays double
+test_desert.py	148	loss forfeits stake, not life	content/test_duel_arena.py	test_losing_costs_the_stake_not_your_life	loss forfeits stake not life hp coins
+test_desert.py	150	loser wakes at the arena	content/test_duel_arena.py	test_losing_costs_the_stake_not_your_life	loser wakes at the arena
+test_desert.py	163	yielding forfeits the stake	content/test_duel_arena.py	test_yielding_costs_the_stake	yielding forfeits the stake
+test_desert.py	168	kq flagged two-phase	content/test_kalphite_queen.py	test_the_carapace_weakens_slashes	kq flagged two phase
+test_desert.py	204	carapace punishes non-crush	content/test_kalphite_queen.py	test_the_carapace_weakens_slashes	carapace punishes non crush
+test_desert.py	223	queen slain	content/test_kalphite_queen.py	test_both_phases	queen slain hp n
+test_desert.py	224	both phases fought	content/test_kalphite_queen.py	test_both_phases	both phases fought
+test_desert.py	225	kq in boss log	content/test_kalphite_queen.py	test_both_phases	kq in boss log
+test_desert.py	226	hive slayer achievement	content/test_kalphite_queen.py	test_both_phases	hive slayer achievement
+test_desert.py	230	goal can point at the queen	content/test_kalphite_queen.py	test_a_goal_can_be_shown_near_the_end	goal can point at the queen
+test_desert.py	232	desert saves clean	content/test_kalphite_queen.py	test_both_phases	desert saves clean
+test_dragon_slayer.py	33	rune platebody blocked pre-quest	content/test_dragon_slayer.py	test_the_quest_up_to_the_ship	rune platebody blocked pre quest
+test_dragon_slayer.py	39	guild room reachable	content/test_dragon_slayer.py	test_the_quest_up_to_the_ship	guild room reachable
+test_dragon_slayer.py	41	guildmaster refuses at 0 qp	content/test_dragon_slayer.py	test_the_quest_up_to_the_ship	guildmaster refuses at 0 qp
+test_dragon_slayer.py	42	quest not started	content/test_dragon_slayer.py	test_the_quest_up_to_the_ship	quest not started
+test_dragon_slayer.py	47	quest_points == 12	content/test_dragon_slayer.py	test_the_quest_up_to_the_ship	quest_points 12
+test_dragon_slayer.py	49	quest starts at 12 qp	content/test_dragon_slayer.py	test_the_quest_up_to_the_ship	quest starts at 12 qp
+test_dragon_slayer.py	50	start banner	content/test_dragon_slayer.py	test_the_quest_up_to_the_ship	start banner
+test_dragon_slayer.py	55	crandor locked (go)	content/test_dragon_slayer.py	test_the_quest_up_to_the_ship	crandor locked go
+test_dragon_slayer.py	56	lock message mentions quest	content/test_dragon_slayer.py	test_the_quest_up_to_the_ship	lock message mentions quest
+test_dragon_slayer.py	58	crandor locked (travel)	content/test_dragon_slayer.py	test_the_quest_up_to_the_ship	crandor locked travel
+test_dragon_slayer.py	63	stage -> maps	content/test_dragon_slayer.py	test_the_quest_up_to_the_ship	stage maps
+test_dragon_slayer.py	64	got anti-dragon shield	content/test_dragon_slayer.py	test_the_quest_up_to_the_ship	got anti dragon shield
+test_dragon_slayer.py	69	melzar piece	content/test_dragon_slayer.py	test_the_quest_up_to_the_ship	melzar piece
+test_dragon_slayer.py	72	lozar piece	content/test_dragon_slayer.py	test_the_quest_up_to_the_ship	lozar piece
+test_dragon_slayer.py	74	wormbrain piece	content/test_dragon_slayer.py	test_the_quest_up_to_the_ship	wormbrain piece
+test_dragon_slayer.py	79	klarense lists needs	content/test_dragon_slayer.py	test_the_quest_up_to_the_ship	klarense lists needs
+test_dragon_slayer.py	80	still stage maps	content/test_dragon_slayer.py	test_the_quest_up_to_the_ship	still stage maps
+test_dragon_slayer.py	83	stage -> sail	content/test_dragon_slayer.py	test_the_quest_up_to_the_ship	stage sail
+test_dragon_slayer.py	84	map pieces consumed	content/test_dragon_slayer.py	test_the_quest_up_to_the_ship	map pieces consumed
+test_dragon_slayer.py	85	coins consumed	content/test_dragon_slayer.py	test_the_quest_up_to_the_ship	coins consumed
+test_dragon_slayer.py	86	bars consumed	content/test_dragon_slayer.py	test_the_quest_up_to_the_ship	bars consumed
+test_dragon_slayer.py	90	crandor open at stage sail	content/test_dragon_slayer.py	test_elvarg_and_the_reward	crandor open at stage sail
+test_dragon_slayer.py	92	reach elvarg's lair	content/test_dragon_slayer.py	test_elvarg_and_the_reward	reach elvarg s lair
+test_dragon_slayer.py	117	elvarg killed & quest complete	content/test_dragon_slayer.py	test_elvarg_and_the_reward	elvarg killed quest complete
+test_dragon_slayer.py	119	dragonfire shield message seen	content/test_dragon_slayer.py	test_elvarg_and_the_reward	dragonfire shield message seen
+test_dragon_slayer.py	121	18650 str xp	content/test_dragon_slayer.py	test_elvarg_and_the_reward	18650 str xp
+test_dragon_slayer.py	122	18650 def xp	content/test_dragon_slayer.py	test_elvarg_and_the_reward	18650 def xp
+test_dragon_slayer.py	127	rune platebody wearable post-quest	content/test_dragon_slayer.py	test_elvarg_and_the_reward	rune platebody wearable post quest
+test_dragon_slayer.py	128	achievement earned	content/test_dragon_slayer.py	test_elvarg_and_the_reward	achievement earned
+test_dragon_slayer.py	131	shielded fire reduced	content/test_dragon_slayer.py	test_the_shield_against_dragonfire	shielded fire reduced
+test_dragon_slayer.py	133	unshielded fire boosted	content/test_dragon_slayer.py	test_the_shield_against_dragonfire	unshielded fire boosted
+test_dragon_slayer.py	139	save round-trip keeps stage	content/test_dragon_slayer.py	test_the_stage_is_saved_and_in_the_journal	save round trip keeps stage
+test_dragon_slayer.py	143	journal shows qp	content/test_dragon_slayer.py	test_the_stage_is_saved_and_in_the_journal	journal shows qp
+test_dragon_slayer.py	144	journal lists Dragon Slayer	content/test_dragon_slayer.py	test_the_stage_is_saved_and_in_the_journal	journal lists dragon slayer
+test_farm2.py	34	plants	systems/test_patches.py	test_one_command_does_the_whole_patch	plants
+test_farm2.py	38	65 actions take about 33	systems/test_patches.py	test_one_command_does_the_whole_patch	65 actions take about 33
+test_farm2.py	39	picked and sown again in one action	systems/test_patches.py	test_one_command_does_the_whole_patch	picked and sown again in one action
+test_farm2.py	40	watering is not a failure	systems/test_patches.py	test_one_command_does_the_whole_patch	watering is not a failure
+test_farm2.py	42	another crop's name still waters what grows	systems/test_patches.py	test_one_command_does_the_whole_patch	another crop s name still waters what grows
+test_farm2.py	45	last seed gone: picks, then says so	systems/test_patches.py	test_one_command_does_the_whole_patch	last seed gone picks then says so
+test_farm2.py	47	empty and no seed fails	systems/test_patches.py	test_one_command_does_the_whole_patch	empty and no seed fails
+test_farm2.py	49	{} fails	systems/test_patches.py	test_one_command_does_the_whole_patch	fails
+test_farm2.py	50	no patch fails	systems/test_patches.py	test_one_command_does_the_whole_patch	no patch fails
+test_farm2.py	51	bare farm lists	systems/test_patches.py	test_one_command_does_the_whole_patch	bare farm lists
+test_farm2.py	59	all: three crops, then stops	systems/test_patches.py	test_a_run_ends_with_the_seeds	all three crops then stops
+test_farm2.py	67	no xp for watering a tree	systems/test_patches.py	test_trees_grow_slowly_and_pay_at_the_end	no xp for watering a tree
+test_farm2.py	70	grown tree	systems/test_patches.py	test_trees_grow_slowly_and_pay_at_the_end	grown tree
+test_farm2.py	72	oak means acorn	systems/test_patches.py	test_trees_grow_slowly_and_pay_at_the_end	oak means acorn
+test_farm2.py	73	two patches, one name	systems/test_patches.py	test_trees_grow_slowly_and_pay_at_the_end	two patches one name
+test_farm2.py	78	level is checked	systems/test_patches.py	test_a_gardener_is_hired_once	level is checked
+test_farm2.py	80	fee is checked	systems/test_patches.py	test_a_gardener_is_hired_once	fee is checked
+test_farm2.py	82	asking is free	systems/test_patches.py	test_a_gardener_is_hired_once	asking is free
+test_farm2.py	84	hired once	systems/test_patches.py	test_a_gardener_is_hired_once	hired once
+test_farm2.py	89	only what you could plant	systems/test_patches.py	test_gardeners_work_from_the_bank	only what you could plant
+test_farm2.py	90	ate the seeds, banked the herbs	systems/test_patches.py	test_gardeners_work_from_the_bank	ate the seeds banked the herbs
+test_farm2.py	92	no farming xp	systems/test_patches.py	test_gardeners_work_from_the_bank	no farming xp
+test_farm2.py	93	your own patch stays free	systems/test_patches.py	test_gardeners_work_from_the_bank	your own patch stays free
+test_farm2.py	95	saved	systems/test_patches.py	test_gardeners_work_from_the_bank	saved
+test_farm2.py	96	report once	systems/test_patches.py	test_gardeners_work_from_the_bank	report once
+test_farm2.py	101	deposit seeds	systems/test_patches.py	test_seeds_are_banked_together	deposit seeds
+test_farm2.py	102	home needs the garden	systems/test_patches.py	test_a_gardener_at_home_needs_a_garden	home needs the garden
+test_farm2.py	108	trades as many as asked	content/test_wyson.py	test_wyson_trades_mole_parts_for_nests	trades as many as asked
+test_farm2.py	110	and the rest, for seeds	content/test_wyson.py	test_wyson_trades_mole_parts_for_nests	and the rest for seeds
+test_farm2.py	111	one empty nest per part	content/test_wyson.py	test_wyson_trades_mole_parts_for_nests	one empty nest per part
+test_farm2.py	112	nothing left fails	content/test_wyson.py	test_wyson_trades_mole_parts_for_nests	nothing left fails
+test_farm2.py	113	a seed can be bought only after the first	content/test_wyson.py	test_wyson_trades_mole_parts_for_nests	a seed can be bought only after the first
+test_farm2.py	122	button {}	systems/test_patches.py	test_every_farming_button_works_where_it_is_shown	button
+test_farming.py	26	farming registered	systems/test_farming.py	test_the_skill_exists	farming registered
+test_farming.py	27	farming is members	systems/test_farming.py	test_the_skill_exists	farming is members
+test_farming.py	28	farming cape exists	systems/test_farming.py	test_the_skill_exists	farming cape exists
+test_farming.py	38	farming members-gated	systems/test_farming.py	test_who_may_plant_what	farming members gated
+test_farming.py	41	plant needs the seed	systems/test_farming.py	test_who_may_plant_what	plant needs the seed
+test_farming.py	46	level gate	systems/test_farming.py	test_who_may_plant_what	level gate
+test_farming.py	51	planted	systems/test_farming.py	test_from_seed_to_harvest	planted
+test_farming.py	52	seed consumed	systems/test_farming.py	test_from_seed_to_harvest	seed consumed
+test_farming.py	53	plant xp granted	systems/test_farming.py	test_from_seed_to_harvest	plant xp granted
+test_farming.py	55	occupied patch refused	systems/test_farming.py	test_from_seed_to_harvest	occupied patch refused
+test_farming.py	57	not ready yet	systems/test_farming.py	test_from_seed_to_harvest	not ready yet
+test_farming.py	62	look shows READY	systems/test_farming.py	test_from_seed_to_harvest	look shows ready
+test_farming.py	66	harvest yields potatoes	systems/test_farming.py	test_from_seed_to_harvest	harvest yields potatoes
+test_farming.py	67	harvest xp	systems/test_farming.py	test_from_seed_to_harvest	harvest xp
+test_farming.py	68	patch cleared	systems/test_farming.py	test_from_seed_to_harvest	patch cleared
+test_farming.py	69	crops counted	systems/test_farming.py	test_from_seed_to_harvest	crops counted
+test_farming.py	79	farm lists all patches	systems/test_farming.py	test_the_overview_lists_every_patch	farm lists all patches
+test_farming.py	80	farm shows countdown	systems/test_farming.py	test_the_overview_lists_every_patch	farm shows countdown
+test_farming.py	88	herb patch gives grimy guam	systems/test_farming.py	test_the_overview_lists_every_patch	herb patch gives grimy guam
+test_farming.py	100	seed stall yields seeds	systems/test_farming.py	test_seeds_can_be_stolen_bought_and_dropped	seed stall yields seeds
+test_farming.py	103	farming shop stocked	systems/test_farming.py	test_seeds_can_be_stolen_bought_and_dropped	farming shop stocked
+test_farming.py	106	goblins drop seeds	systems/test_farming.py	test_seeds_can_be_stolen_bought_and_dropped	goblins drop seeds
+test_farming.py	114	web patch chips	systems/test_farming.py	test_the_page_and_the_save_know_the_patch	web patch chips
+test_farming.py	116	farm serialized	systems/test_farming.py	test_the_page_and_the_save_know_the_patch	farm serialized
+test_farming.py	120	old saves default clean	systems/test_farming.py	test_the_page_and_the_save_know_the_patch	old saves default clean
+test_farming.py	127	farming cape purchasable	systems/test_farming.py	test_the_cape	farming cape purchasable
+test_fletch.py	37	cut logs -> unstrung	systems/test_fletching.py	test_cutting_then_stringing	cut logs unstrung
+test_fletch.py	40	string unstrung -> bow	systems/test_fletching.py	test_cutting_then_stringing	string unstrung bow
+test_fletch.py	42	'string' alias works	systems/test_fletching.py	test_string_is_another_word_for_it	string alias works
+test_fletch.py	44	string with nothing gives guidance	systems/test_fletching.py	test_cutting_then_stringing	string with nothing gives guidance
+test_fletch.py	54	level gate refuses yew at 40	systems/test_fletching.py	test_what_stops_a_fletcher	level gate refuses yew at 40
+test_fletch.py	61	no knife refuses	systems/test_fletching.py	test_what_stops_a_fletcher	no knife refuses
+test_fletch.py	67	non-member blocked	systems/test_fletching.py	test_what_stops_a_fletcher	non member blocked
+test_fletch.py	77	cut grants correct xp	systems/test_fletching.py	test_xp	cut grants correct xp got
+test_fletch.py	81	fletch is batchable	systems/test_fletching.py	test_many_at_once	fletch is batchable
+test_fletch.py	82	string is batchable	systems/test_fletching.py	test_many_at_once	string is batchable
+test_fletch.py	90	batch cut makes 10 unstrung	systems/test_fletching.py	test_many_at_once	batch cut makes 10 unstrung made
+test_fletch.py	92	batch cut consumed 10 logs	systems/test_fletching.py	test_many_at_once	batch cut consumed 10 logs
+test_fletch.py	93	batch prints one summary	systems/test_fletching.py	test_many_at_once	batch prints one summary
+test_fletch.py	98	batch string makes 10 bows	systems/test_fletching.py	test_many_at_once	batch string makes 10 bows made
+test_fletch.py	108	batch cut stops at supply (3 made)	systems/test_fletching.py	test_a_batch_stops_with_the_materials	batch cut stops at supply 3 made made
+test_fletch.py	110	running out says why	systems/test_fletching.py	test_a_batch_stops_with_the_materials	running out says why
+test_fletch.py	119	'all' caps at inventory's worth	systems/test_fletching.py	test_all_uses_what_you_carry	all caps at inventory s worth made
+test_fletch.py	129	fletching is startable at level 1	systems/test_fletching.py	test_a_beginner_can_start	fletching is startable at level 1
+test_fletch.py	134	fletch listed in help	systems/test_fletching.py	test_help_mentions_it	fletch listed in help
+test_fork.py	42	{}	systems/test_smithing.py	test_smithing_all	
+test_fork.py	46	count	systems/test_smithing.py	test_smithing_a_number	count
+test_fork.py	48	single	systems/test_smithing.py	test_smithing_a_number	single
+test_fork.py	51	level still required	systems/test_smithing.py	test_smithing_needs_the_level	level still required
+test_fork.py	55	{}	systems/test_smithing.py	test_smelting_all	
+test_fork.py	62	{}	systems/test_grand_exchange.py	test_selling_all_of_one_thing	
+test_fork.py	69	{} changes nothing	systems/test_journeys.py	test_a_journey_takes_three_beats_running	enter changes nothing
+test_fork.py	71	counts still work	systems/test_grand_exchange.py	test_a_vague_all_sells_nothing	counts still work
+test_fork.py	78	{}	systems/test_inventory.py	test_a_word_after_it_filters	
+test_fork.py	79	no match	systems/test_inventory.py	test_a_word_after_it_filters	
+test_fork.py	84	spans rejoin {}	web/test_command_box.py	_read	spans rejoin
+test_fork.py	101	colors {}	web/test_command_box.py	test_colors	colors
+test_fork.py	102	completion	web/test_command_box.py	test_completion_and_preview	completion
+test_fork.py	103	preview	web/test_command_box.py	test_completion_and_preview	preview
+test_fork.py	109	suggestion {} in {}	web/test_command_box.py	test_every_suggestion_is_valid_where_it_is_offered	suggestion in
+test_fork.py	123	failed({}) is {}	web/test_failed_commands.py	test_it_failed	failed is true
+test_fork.py	126	an unlucky chop is not a failure	web/test_failed_commands.py	test_bad_luck_is_not_a_failure	an unlucky chop is not a failure
+test_fork.py	135	buttons are cleaned	web/test_own_buttons.py	test_buttons_are_cleaned_and_saved	buttons are cleaned
+test_fork.py	136	buttons are saved	web/test_own_buttons.py	test_buttons_are_cleaned_and_saved	buttons are saved
+test_fork.py	142	keep-going setting is saved	web/test_own_buttons.py	test_the_keep_going_setting_is_saved	keep going setting is saved
+test_fork.py	144	older saves load	web/test_own_buttons.py	test_older_saves_load	older saves load
+test_fork.py	149	chain spans rejoin {}	web/test_command_box.py	_read	
+test_fork.py	155	second command is read at the destination	web/test_command_box.py	test_several_commands_in_one_line	second command is read at the destination
+test_fork.py	157	no bad colors	web/test_command_box.py	test_several_commands_in_one_line	no bad colors
+test_fork.py	158	unknown command still shows	web/test_command_box.py	test_several_commands_in_one_line	unknown command still shows
+test_fork.py	160	typing moves nobody	web/test_command_box.py	test_several_commands_in_one_line	typing moves nobody
+test_fork.py	168	eat picks the best food	systems/test_eating.py	test_the_best_food_goes_first	eat picks the best food
+test_fork.py	171	a named food still wins	systems/test_eating.py	test_the_best_food_goes_first	a named food still wins
+test_fork.py	174	eat button offers the best food	systems/test_eating.py	test_the_best_food_goes_first	eat button offers the best food
+test_fork.py	177	eat in a fight picks the best food	systems/test_eating.py	test_the_best_food_goes_first	eat in a fight picks the best food
+test_fork.py	205	auto-fight eats during fights	systems/test_auto_boss.py	test_it_eats_and_survives	auto fight eats during fights
+test_fork.py	206	and survives	systems/test_auto_boss.py	test_it_eats_and_survives	and survives
+test_fork.py	208	stops when the food runs out	systems/test_auto_boss.py	test_it_stops_when_the_food_runs_out	stops when the food runs out
+test_fork.py	210	autoeat off is respected in fights	systems/test_auto_boss.py	test_autoeat_off_is_respected	autoeat off is respected in fights
+test_fork.py	215	nine kills: still a manual fight	systems/test_auto_boss.py	test_the_tenth_kill_unlocks_a_boss	nine kills still a manual fight
+test_fork.py	220	tenth kill unlocks it	systems/test_auto_boss.py	test_the_tenth_kill_unlocks_a_boss	tenth kill unlocks it
+test_fork.py	221	the button appears	systems/test_auto_boss.py	test_the_tenth_kill_unlocks_a_boss	the button appears
+test_fork.py	223	and not before	systems/test_auto_boss.py	test_the_tenth_kill_unlocks_a_boss	and not before
+test_fork.py	225	boss runs go on for as long as asked	systems/test_auto_boss.py	test_a_boss_run_is_as_long_as_you_ask	boss runs go on for as long as asked
+test_fork.py	228	no poison left over	systems/test_auto_boss.py	test_poison_and_drains_end_with_the_run	no poison left over
+test_fork.py	244	an unclear name buys nothing	systems/test_slayer_unlocks.py	test_buying	an unclear name buys nothing
+test_fork.py	246	buying an unlock	systems/test_slayer_unlocks.py	test_buying	buying an unlock
+test_fork.py	248	never charged twice	systems/test_slayer_unlocks.py	test_buying	never charged twice
+test_fork.py	250	too few points	systems/test_slayer_unlocks.py	test_buying	too few points
+test_fork.py	252	old rewards still sell	systems/test_slayer_unlocks.py	test_buying	old rewards still sell
+test_fork.py	253	task go needs the ring	systems/test_slayer_unlocks.py	test_buying	task go needs the ring
+test_fork.py	257	unlocks and switches are saved	systems/test_slayer_unlocks.py	test_buying	unlocks and switches are saved
+test_fork.py	258	the list is not a failure	systems/test_slayer_unlocks.py	test_buying	the list is not a failure
+test_fork.py	262	task new works anywhere	systems/test_slayer_unlocks.py	test_the_slayer_ring	task new works anywhere
+test_fork.py	264	task new keeps an unfinished task	systems/test_slayer_unlocks.py	test_the_slayer_ring	task new keeps an unfinished task
+test_fork.py	267	task go	systems/test_slayer_unlocks.py	test_the_slayer_ring	task go
+test_fork.py	268	task go when there is not a failure	systems/test_slayer_unlocks.py	test_the_slayer_ring	task go when there is not a failure
+test_fork.py	270	fight task stops with the task	systems/test_slayer_unlocks.py	test_the_slayer_ring	fight task stops with the task
+test_fork.py	273	quest doors stay shut	systems/test_slayer_unlocks.py	test_the_slayer_ring	quest doors stay shut
+test_fork.py	274	kill-count doors stay shut	systems/test_slayer_unlocks.py	test_the_slayer_ring	kill count doors stay shut
+test_fork.py	301	dragon kit	systems/test_slayer_unlocks.py	test_gear_for_each_foe	dragon kit
+test_fork.py	304	basilisk kit	systems/test_slayer_unlocks.py	test_gear_for_each_foe	basilisk kit
+test_fork.py	313	swap for {}	systems/test_slayer_unlocks.py	test_swapping_never_loses_or_copies_an_item	swap for
+test_fork.py	319	your own outfit comes back	systems/test_slayer_unlocks.py	test_swapping_never_loses_or_copies_an_item	your own outfit comes back
+test_fork.py	323	nothing is drunk without the unlock	systems/test_slayer_unlocks.py	test_nothing_is_drunk_without_the_unlock	nothing is drunk without the unlock
+test_fork.py	334	prayed and boosted	systems/test_slayer_unlocks.py	test_auto_prayer_and_potions	prayed and boosted
+test_fork.py	335	your prayers come back	systems/test_slayer_unlocks.py	test_auto_prayer_and_potions	your prayers come back
+test_fork.py	346	Barrows needs the unlock	systems/test_auto_boss.py	test_the_barrows_brothers	barrows needs the unlock
+test_fork.py	350	dig auto clears the mounds	systems/test_auto_boss.py	test_the_barrows_brothers	dig auto clears the mounds
+test_fork.py	351	then the chest opens	systems/test_auto_boss.py	test_the_barrows_brothers	then the chest opens
+test_fork.py	365	count with {} left, asking {}	systems/test_auto_boss.py	test_an_open_ended_run_ends_with_the_task	
+test_fork.py	368	off task it has no end	systems/test_auto_boss.py	test_off_task_it_has_no_end	off task it has no end
+test_fork.py	374	two-word exit is colored	web/test_command_box.py	test_an_exit_of_two_words	two word exit is colored
+test_fork.py	376	two-word exit opens	web/test_command_box.py	test_an_exit_of_two_words	two word exit opens
+test_fork.py	380	drains end with an auto-fight kill	systems/test_auto_boss.py	test_poison_and_drains_end_with_the_run	drains end with an auto fight kill
+test_fork.py	383	every item listed	web/test_lookup.py	test_everything_is_listed	every item listed
+test_fork.py	385	placed monsters listed	web/test_lookup.py	test_everything_is_listed	placed monsters listed
+test_fork.py	387	every trainable skill	web/test_lookup.py	test_everything_is_listed	every trainable skill
+test_fork.py	389	rows complete	web/test_lookup.py	test_everything_is_listed	rows complete
+test_fork.py	393	top-level {} matches site/ (run build_site.sh)	web/test_files.py	test_every_file_is_used_and_exists	
+test_fossil.py	53	DS2 refused before Dragon Slayer	content/test_dragon_slayer_2.py	test_dragon_slayer_comes_first	ds2 refused before dragon slayer
+test_fossil.py	59	DS2 starts once Dragon Slayer is done	content/test_dragon_slayer_2.py	test_the_quest	ds2 starts once dragon slayer is done
+test_fossil.py	71	three metal dragon kills yield three relics	content/test_dragon_slayer_2.py	test_the_quest	three metal dragon kills yield three relics got
+test_fossil.py	81	relics cap at three	content/test_dragon_slayer_2.py	test_the_quest	relics cap at three
+test_fossil.py	86	relics advance the quest to galvek	content/test_dragon_slayer_2.py	test_the_quest	relics advance the quest to galvek
+test_fossil.py	91	galvek breaches at ungael during the quest	content/test_dragon_slayer_2.py	test_the_quest	galvek breaches at ungael during the quest
+test_fossil.py	94	galvek hidden from non-questers	content/test_dragon_slayer_2.py	test_the_quest	galvek hidden from non questers
+test_fossil.py	100	crater sealed before DS2 complete	content/test_dragon_slayer_2.py	test_the_quest	crater sealed before ds2 complete
+test_fossil.py	112	Galvek falls and completes DS2	content/test_dragon_slayer_2.py	test_the_quest	galvek falls and completes ds2
+test_fossil.py	114	DS2 awards the dragon hunter lance	content/test_dragon_slayer_2.py	test_the_quest	ds2 awards the dragon hunter lance
+test_fossil.py	115	DS2 is worth 5 QP	content/test_dragon_slayer_2.py	test_the_quest	ds2 is worth 5 qp
+test_fossil.py	117	Dragonkin's Bane achievement	content/test_dragon_slayer_2.py	test_the_quest	dragonkin s bane achievement
+test_fossil.py	122	crater opens after DS2	content/test_dragon_slayer_2.py	test_the_quest	crater opens after ds2
+test_fossil.py	125	Vorkath is a boss fight	content/test_vorkath.py	test_the_fight	vorkath is a boss fight
+test_fossil.py	135	Vorkath slain	content/test_vorkath.py	test_the_fight	vorkath slain
+test_fossil.py	136	the zombified spawn mechanic fired	content/test_vorkath.py	test_the_fight	the zombified spawn mechanic fired
+test_fossil.py	138	Vorkath achievement	content/test_vorkath.py	test_the_fight	vorkath achievement
+test_fossil.py	165	dragon-bane boosts damage vs dragons	content/test_vorkath.py	test_the_lance_hits_dragons_harder	dragon bane boosts damage vs dragons vs
+test_fossil.py	176	dragonfire ward soaks flames like the anti-dragon shield	content/test_vorkath.py	test_the_ward_soaks_flames	dragonfire ward soaks flames like the anti dragon shield soaked raw
+test_fossil.py	184	lance needs attack 78	content/test_vorkath.py	test_the_lance_needs_the_level	lance needs attack 78
+test_fossil.py	188	fossil island is a travel hub	content/test_dragon_slayer_2.py	test_fossil_island_is_on_the_map	fossil island is a travel hub
+test_fossil.py	190	phasmatys sails to fossil island	content/test_dragon_slayer_2.py	test_fossil_island_is_on_the_map	phasmatys sails to fossil island
+test_fremennik.py	86	room {} exists	content/test_fremennik_trials.py	test_the_province_is_on_the_map	room exists
+test_fremennik.py	87	{} in Fremennik region	content/test_fremennik_trials.py	test_the_province_is_on_the_map	in fremennik region
+test_fremennik.py	88	seers' road north	content/test_fremennik_trials.py	test_the_province_is_on_the_map	seers road north
+test_fremennik.py	90	rellekka travel hub	content/test_fremennik_trials.py	test_the_province_is_on_the_map	rellekka travel hub
+test_fremennik.py	91	dagannoth on duradel's list	content/test_fremennik_trials.py	test_the_province_is_on_the_map	dagannoth on duradel s list
+test_fremennik.py	92	neitiznot shop sells the helm	content/test_fremennik_trials.py	test_the_province_is_on_the_map	neitiznot shop sells the helm
+test_fremennik.py	99	sail refused pre-quest	content/test_fremennik_trials.py	test_the_quest	sail refused pre quest
+test_fremennik.py	104	quest starts at hunt	content/test_fremennik_trials.py	test_the_quest	quest starts at hunt
+test_fremennik.py	105	draugen spawned on the coast	content/test_fremennik_trials.py	test_the_quest	draugen spawned on the coast
+test_fremennik.py	110	draugen respawns on load	content/test_fremennik_trials.py	test_the_quest	draugen respawns on load
+test_fremennik.py	115	draugen slain	content/test_fremennik_trials.py	test_the_quest	draugen slain
+test_fremennik.py	116	draugen despawned	content/test_fremennik_trials.py	test_the_quest	draugen despawned
+test_fremennik.py	120	song trial assigned	content/test_fremennik_trials.py	test_the_quest	song trial assigned
+test_fremennik.py	122	olaf refuses without materials	content/test_fremennik_trials.py	test_the_quest	olaf refuses without materials
+test_fremennik.py	127	lyre crafted, mats consumed	content/test_fremennik_trials.py	test_the_quest	lyre crafted mats consumed
+test_fremennik.py	131	performance moves to feast	content/test_fremennik_trials.py	test_the_quest	performance moves to feast
+test_fremennik.py	136	feast refused without fish (fish kept)	content/test_fremennik_trials.py	test_the_quest	feast refused without fish fish kept
+test_fremennik.py	143	trials complete	content/test_fremennik_trials.py	test_the_quest	trials complete
+test_fremennik.py	144	3 quest points	content/test_black_knights_fortress.py	test_the_quest	3 quest points
+test_fremennik.py	145	xp awarded	content/test_fremennik_trials.py	test_the_quest	xp awarded
+test_fremennik.py	146	exactly 3 swordfish eaten	content/test_fremennik_trials.py	test_the_quest	exactly 3 swordfish eaten
+test_fremennik.py	147	fremennik name announced	content/test_fremennik_trials.py	test_the_quest	fremennik name announced
+test_fremennik.py	150	waterbirth open after trials	content/test_fremennik_trials.py	test_the_quest	waterbirth open after trials
+test_fremennik.py	157	journal lists the trials	content/test_fremennik_trials.py	test_the_journal_says_where_it_starts	journal lists the trials
+test_fremennik.py	158	journal shows the start hint	content/test_fremennik_trials.py	test_the_journal_says_where_it_starts	journal shows the start hint
+test_fremennik.py	169	goal points at the Kings	content/test_fremennik_trials.py	test_the_goals_after_it	goal points at the kings
+test_fremennik.py	176	then the 99 chase	content/test_fremennik_trials.py	test_the_goals_after_it	then the 99 chase
+test_fremennik.py	180	crab stats (hp 50, maxhit 1)	content/test_fremennik_trials.py	test_rock_crabs_suit_beginners	crab stats hp 50 maxhit 1
+test_fremennik.py	185	fresh character can farm crabs	content/test_fremennik_trials.py	test_rock_crabs_suit_beginners	fresh character can farm crabs hp
+test_fremennik.py	197	magic doorway >> melee wall vs Rex	content/test_dagannoth_kings.py	test_each_king_has_one_weakness	magic doorway melee wall vs rex open walled
+test_fremennik.py	200	supreme open to melee	content/test_dagannoth_kings.py	test_each_king_has_one_weakness	supreme open to melee
+test_fremennik.py	203	prime open to ranged	content/test_dagannoth_kings.py	test_each_king_has_one_weakness	prime open to ranged
+test_fremennik.py	208	style magic auto-picks the best spell	systems/test_magic.py	test_the_best_spell_is_picked_for_you	style magic auto picks the best spell
+test_fremennik.py	210	fire wave caps at 20	systems/test_magic.py	test_the_best_spell_is_picked_for_you	fire wave caps at 20
+test_fremennik.py	211	blood runes purchasable	systems/test_magic.py	test_the_best_spell_is_picked_for_you	blood runes purchasable
+test_fremennik.py	214	level-1 mage keeps wind strike	systems/test_magic.py	test_the_best_spell_is_picked_for_you	level 1 mage keeps wind strike
+test_fremennik.py	235	snipes fire (~22%)	content/test_dagannoth_kings.py	test_the_others_snipe_and_prayer_blocks_it	snipes fire 22
+test_fremennik.py	236	matching prayer blocks every snipe	content/test_dagannoth_kings.py	test_the_others_snipe_and_prayer_blocks_it	matching prayer blocks every snipe
+test_fremennik.py	245	unprayed snipes deal damage	content/test_dagannoth_kings.py	test_the_others_snipe_and_prayer_blocks_it	unprayed snipes deal damage
+test_fremennik.py	256	Rex falls to magic	content/test_dagannoth_kings.py	test_the_right_style_wins	rex falls to magic
+test_fremennik.py	257	Rex dies in a reasonable fight (waves)	content/test_dagannoth_kings.py	test_the_right_style_wins	
+test_fremennik.py	264	Prime falls to arrows	content/test_dagannoth_kings.py	test_the_right_style_wins	prime falls to arrows
+test_fremennik.py	271	Supreme falls to steel	content/test_dagannoth_kings.py	test_the_right_style_wins	supreme falls to steel
+test_fremennik.py	277	Kingsbane achievement	content/test_dagannoth_kings.py	test_all_three_are_an_achievement	kingsbane achievement
+test_fremennik.py	287	rex ring/axe drops appear over 400 kills	content/test_dagannoth_kings.py	test_the_rings_they_drop	rex ring axe drops appear over 400 kills
+test_fremennik.py	289	berserker ring is a strength ring	content/test_dagannoth_kings.py	test_the_rings_they_drop	berserker ring is a strength ring
+test_fremennik.py	291	dagannoth bones bury for prayer	content/test_dagannoth_kings.py	test_the_rings_they_drop	dagannoth bones bury for prayer
+test_fremennik.py	296	ring equips in ring slot	content/test_dagannoth_kings.py	test_the_rings_they_drop	ring equips in ring slot
+test_fremennik.py	304	helm refused pre-quest	content/test_fremennik_trials.py	test_the_helm_of_neitiznot_is_earned	helm refused pre quest
+test_fremennik.py	308	helm worn post-quest	content/test_fremennik_trials.py	test_the_helm_of_neitiznot_is_earned	helm worn post quest
+test_fremennik.py	329	dragon axe grants +3 effective levels	systems/test_tools.py	test_a_dragon_axe_cuts_as_if_three_levels_higher	dragon axe grants 3 effective levels
+test_fremennik.py	339	quest + ring + boss survive save	content/test_fremennik_trials.py	test_the_save_keeps_it	quest ring boss survive save
+test_fuzzy.py	36	'equip scim' finds the rune scimitar	core/test_partial_names.py	test_wearing	equip scim finds the rune scimitar
+test_fuzzy.py	39	'equip amulet' finds the amulet	core/test_partial_names.py	test_wearing	equip amulet finds the amulet
+test_fuzzy.py	42	'unequip scim' works by item name	core/test_partial_names.py	test_wearing	unequip scim works by item name
+test_fuzzy.py	46	ambiguous equip asks which	core/test_partial_names.py	test_wearing	ambiguous equip asks which
+test_fuzzy.py	53	'deposit trout' finds cooked trout	core/test_partial_names.py	test_the_bank	deposit trout finds cooked trout
+test_fuzzy.py	56	'withdraw trout' finds it in the bank	core/test_partial_names.py	test_the_bank	withdraw trout finds it in the bank
+test_fuzzy.py	62	'drop beef' finds raw beef	core/test_partial_names.py	test_dropping	drop beef finds raw beef
+test_fuzzy.py	69	shop shortfall shows held coins	core/test_partial_names.py	test_shops	shop shortfall shows held coins
+test_fuzzy.py	72	'buy bronze scim' resolves in shop stock	core/test_partial_names.py	test_shops	buy bronze scim resolves in shop stock
+test_fuzzy.py	76	'sell beef' resolves from your pack	core/test_partial_names.py	test_shops	sell beef resolves from your pack
+test_fuzzy.py	84	GE typo suggests the item	core/test_partial_names.py	test_the_grand_exchange	ge typo suggests the item
+test_fuzzy.py	86	GE shortfall shows held coins	core/test_partial_names.py	test_the_grand_exchange	ge shortfall shows held coins
+test_fuzzy.py	89	GE buy works with plenty	core/test_partial_names.py	test_the_grand_exchange	ge buy works with plenty
+test_fuzzy.py	92	'ge sell cowh' resolves from your pack	core/test_partial_names.py	test_the_grand_exchange	ge sell cowh resolves from your pack
+test_fuzzy.py	97	autocast refuses spells above your level	systems/test_magic.py	test_autocast_needs_the_level	autocast refuses spells above your level
+test_fuzzy.py	99	refusal lists what you CAN cast	systems/test_magic.py	test_autocast_needs_the_level	refusal lists what you can cast
+test_fuzzy.py	102	autocast allows it once levelled	systems/test_magic.py	test_autocast_needs_the_level	autocast allows it once levelled
+test_fuzzy.py	107	'goto varrock' travels there on a fresh character	systems/test_goto.py	test_a_new_character_takes_the_road	goto varrock travels there on a fresh character
+test_fuzzy.py	111	members city stays gated via travel rules	systems/test_goto.py	test_a_new_character_takes_the_road	members city stays gated via travel rules
+test_fuzzy.py	118	bank refusal teaches goto	systems/test_command_hints.py	test_the_wrong_place_names_the_right_one	
+test_fuzzy.py	120	anvil refusal teaches goto	systems/test_command_hints.py	test_the_wrong_place_names_the_right_one	
+test_fuzzy.py	122	furnace refusal teaches goto	systems/test_command_hints.py	test_the_wrong_place_names_the_right_one	
+test_fuzzy.py	124	GE refusal teaches goto	systems/test_command_hints.py	test_the_wrong_place_names_the_right_one	
+test_fuzzy.py	126	shop refusal teaches goto	systems/test_command_hints.py	test_the_wrong_place_names_the_right_one	
+test_guide.py	56	{} makes {}	systems/test_item_guide.py	_try_recipe	makes
+test_guide.py	57	{} uses what it says	systems/test_item_guide.py	_try_recipe	uses what it says
+test_guide.py	60	recipes tried	systems/test_item_guide.py	test_every_recipe_works	recipes tried
+test_guide.py	64	every item has a source	systems/test_item_guide.py	test_every_item_has_a_source	every item has a source
+test_guide.py	66	quest lists name real things	systems/test_item_guide.py	test_every_item_has_a_source	quest lists name real things
+test_guide.py	72	the fang leads to the trident	systems/test_item_guide.py	test_what_an_item_is_used_for	the fang leads to the trident
+test_guide.py	74	unknown items are refused	systems/test_item_guide.py	test_what_an_item_is_used_for	unknown items are refused
+test_guide.py	76	short enough: {}	systems/test_item_guide.py	test_what_an_item_is_used_for	short enough
+test_gwd.py	46	gwd reachable	content/test_god_wars.py	test_a_door_opens_for_ten_kills	gwd reachable
+test_gwd.py	48	look shows kc	content/test_god_wars.py	test_a_door_opens_for_ten_kills	look shows kc
+test_gwd.py	53	door sealed at 0 kc	content/test_god_wars.py	test_a_door_opens_for_ten_kills	door sealed at 0 kc
+test_gwd.py	67	kc earned	content/test_god_wars.py	test_a_door_opens_for_ten_kills	kc earned
+test_gwd.py	69	door opens and consumes kc	content/test_god_wars.py	test_a_door_opens_for_ten_kills	door opens and consumes kc
+test_gwd.py	71	kc consumed	content/test_god_wars.py	test_a_door_opens_for_ten_kills	kc consumed
+test_gwd.py	83	graardor slain	content/test_god_wars.py	test_a_door_opens_for_ten_kills	graardor slain hp n
+test_gwd.py	84	graardor in bosses	content/test_god_wars.py	test_a_door_opens_for_ten_kills	graardor in bosses
+test_gwd.py	87	kree flying flag	content/test_god_wars.py	test_kreearra_flies	kree flying flag
+test_gwd.py	101	kril smashes through prayer	content/test_god_wars.py	test_kril_hits_through_prayer	kril smashes through prayer
+test_gwd.py	106	zilyana attacks twice	content/test_god_wars.py	test_zilyana_attacks_twice	zilyana attacks twice
+test_gwd.py	112	blade forged	content/test_godswords.py	_forge	blade forged
+test_gwd.py	115	bgs assembled	content/test_godswords.py	_forge	
+test_gwd.py	124	bgs spec shatters defence	content/test_godswords.py	test_bandos_shatters_defence	bgs spec shatters defence
+test_gwd.py	138	zgs freezes	content/test_godswords.py	test_zamorak_freezes	zgs freezes
+test_gwd.py	140	frozen foe misses its turn	content/test_godswords.py	test_zamorak_freezes	frozen foe misses its turn
+test_gwd.py	155	sgs heals	content/test_godswords.py	test_saradomin_heals	sgs heals
+test_gwd.py	158	gwd_kc serialized	content/test_god_wars.py	test_the_kill_count_is_saved	gwd_kc serialized
+test_gwd.py	161	old saves default no kc	content/test_god_wars.py	test_the_kill_count_is_saved	old saves default no kc
+test_gwd_deep.py	80	no kc outside the dungeon	content/test_god_wars_generals.py	test_kill_count	no kc outside the dungeon
+test_gwd_deep.py	86	kc accumulates past 10	content/test_god_wars_generals.py	test_kill_count	kc accumulates past 10
+test_gwd_deep.py	88	door consumes exactly 10	content/test_god_wars_generals.py	test_kill_count	door consumes exactly 10
+test_gwd_deep.py	94	re-entry costs another 10	content/test_god_wars_generals.py	test_kill_count	re entry costs another 10
+test_gwd_deep.py	101	auto-fight grants kc	content/test_god_wars_generals.py	test_kill_count	auto fight grants kc
+test_gwd_deep.py	106	kc survives death	content/test_god_wars_generals.py	test_kill_count	kc survives death
+test_gwd_deep.py	109	kc round-trips	content/test_god_wars_generals.py	test_kill_count	kc round trips
+test_gwd_deep.py	134	{} slain ({}, pray {})	content/test_god_wars_generals.py	test_from_the_door_to_the_kill	slain pray turns hp
+test_gwd_deep.py	136	{} logged as boss kill	content/test_god_wars_generals.py	test_from_the_door_to_the_kill	logged as boss kill
+test_gwd_deep.py	143	god_slayer achievement	content/test_god_wars_generals.py	test_all_four_are_an_achievement	god_slayer achievement
+test_gwd_deep.py	168	flying halves melee vs kree	content/test_god_wars_generals.py	test_kreearra_is_hard_to_reach_with_a_blade	flying halves melee vs kree melee max vs ranged max
+test_gwd_deep.py	174	grounded melee unaffected	content/test_god_wars_generals.py	test_kreearra_is_hard_to_reach_with_a_blade	grounded melee unaffected vs
+test_gwd_deep.py	190	through-prayer rate ~25%	content/test_god_wars_generals.py	test_how_often_kril_hits_through_prayer	through prayer rate 25
+test_gwd_deep.py	201	zilyana drains prayer twice	content/test_god_wars_generals.py	test_zilyana_drains_prayer	zilyana drains prayer twice
+test_gwd_deep.py	210	blade gated at 80 smithing	content/test_godswords.py	test_forging_needs_the_level_the_hilt_and_an_anvil	blade gated at 80 smithing
+test_gwd_deep.py	214	blade at exactly 80	content/test_godswords.py	test_forging_needs_the_level_the_hilt_and_an_anvil	blade at exactly 80
+test_gwd_deep.py	216	assembly needs the right hilt	content/test_godswords.py	test_forging_needs_the_level_the_hilt_and_an_anvil	assembly needs the right hilt
+test_gwd_deep.py	220	ags assembled, parts consumed	content/test_godswords.py	test_forging_needs_the_level_the_hilt_and_an_anvil	ags assembled parts consumed
+test_gwd_deep.py	225	no anvil, no forging	content/test_godswords.py	test_forging_needs_the_level_the_hilt_and_an_anvil	no anvil no forging
+test_gwd_deep.py	236	spec kill skips after-effect	content/test_godswords.py	test_a_corpse_is_not_frozen	spec kill skips after effect
+test_gwd_deep.py	254	AGS judgement out-hits normal swings	content/test_godswords.py	test_armadyl_hits_hardest	ags judgement out hits normal swings ags vs normal
+test_gwd_deep.py	272	shard rate ~25%	content/test_god_wars_generals.py	test_what_graardor_drops	shard rate 25
+test_gwd_deep.py	273	hilt rate ~5%	content/test_god_wars_generals.py	test_what_graardor_drops	hilt rate 5
+test_gwd_deep.py	274	big bones always	content/test_god_wars_generals.py	test_what_graardor_drops	big bones always
+test_gwd_deep.py	284	bandos needs def 65	content/test_god_wars_generals.py	test_the_armour_and_its_levels	bandos needs def 65
+test_gwd_deep.py	287	armadyl needs ranged 70	content/test_god_wars_generals.py	test_the_armour_and_its_levels	armadyl needs ranged 70
+test_gwd_deep.py	290	melee BIS weapon is a top-tier 2h	content/test_god_wars_generals.py	test_the_armour_and_its_levels	melee bis weapon is a top tier 2h
+test_gwd_deep.py	293	masori is ranged BIS body	content/test_god_wars_generals.py	test_the_armour_and_its_levels	masori is ranged bis body
+test_gwd_deep.py	313	{}: winnable but not free	content/test_god_wars_generals.py	test_most_tries_are_won	winnable but not free 10 wins
+test_house.py	42	all twenty can be built, for exactly what they cost	systems/test_house_upgrades.py	test_all_can_be_built_once	all twenty can be built for exactly what they cost
+test_house.py	45	never charged twice	systems/test_house_upgrades.py	test_all_can_be_built_once	never charged twice
+test_house.py	52	{} needs its {} level	systems/test_house_upgrades.py	test_an_upgrade_needs_its_levels	needs its level
+test_house.py	58	mastery does not count construction	systems/test_house_upgrades.py	test_mastery_needs_other_skills_too	mastery does not count construction
+test_house.py	62	only at home	systems/test_house_upgrades.py	test_only_at_home	only at home
+test_house.py	64	saved	systems/test_house_upgrades.py	test_all_can_be_built_once	saved
+test_house.py	67	older saves load	systems/test_house_upgrades.py	test_older_saves_load	older saves load
+test_house.py	69	no pool, no bath	systems/test_house_upgrades.py	test_older_saves_load	no pool no bath
+test_house.py	75	home: {}	systems/test_house_upgrades.py	test_services_at_home_and_nowhere_else	home
+test_house.py	76	rune altar makes the named rune	systems/test_house_upgrades.py	test_services_at_home_and_nowhere_else	rune altar makes the named rune
+test_house.py	77	rune altar respects level	systems/test_house_upgrades.py	test_services_at_home_and_nowhere_else	rune altar respects level
+test_house.py	78	someone else's empty house has none of it	systems/test_house_upgrades.py	test_services_at_home_and_nowhere_else	someone else s empty house has none of it
+test_house.py	80	and the world's rooms are unchanged	systems/test_house_upgrades.py	test_services_at_home_and_nowhere_else	and the world s rooms are unchanged
+test_house.py	84	beams: 25% less	systems/test_house_upgrades.py	test_travel	beams 25 less
+test_house.py	88	jewellery box is free, runes included	systems/test_house_upgrades.py	test_travel	jewellery box is free runes included
+test_house.py	91	but only from home	systems/test_house_upgrades.py	test_travel	but only from home
+test_house.py	97	no nest yet	systems/test_house_upgrades.py	test_the_bird_table	no nest yet
+test_house.py	99	nests are capped	systems/test_house_upgrades.py	test_the_bird_table	nests are capped
+test_house.py	101	and collected once	systems/test_house_upgrades.py	test_the_bird_table	and collected once
+test_house.py	105	feast: 10 over	systems/test_house_upgrades.py	test_the_pantry	feast 10 over
+test_house.py	106	shrimp is no feast	systems/test_house_upgrades.py	test_the_pantry	shrimp is no feast
+test_house.py	109	eating never lowers extra health	systems/test_house_upgrades.py	test_the_pantry	eating never lowers extra health
+test_house.py	112	the servant stops when the money runs out	systems/test_house_upgrades.py	test_the_servant	the servant stops when the money runs out
+test_house.py	118	pool: 25% slower	systems/test_house_upgrades.py	test_the_restoration_pool	pool 25 slower
+test_house.py	122	for ten kills	systems/test_house_upgrades.py	test_the_restoration_pool	for ten kills
+test_house.py	126	hall: +5%	systems/test_house_upgrades.py	test_the_hall_of_mastery	hall 5
+test_house.py	131	arrows stop at the first shortage	systems/test_house_upgrades.py	test_the_fletching_bench	arrows stop at the first shortage
+test_house.py	132	needs the bench	systems/test_house_upgrades.py	test_the_fletching_bench	needs the bench
+test_house.py	133	ammo is never made at a profit	systems/test_house_upgrades.py	test_the_fletching_bench	ammo is never made at a profit
+test_house.py	143	dummies use nothing up	systems/test_house_upgrades.py	test_the_training_dummies	dummies use nothing up
+test_house.py	145	dummies explain an empty hand	systems/test_house_upgrades.py	test_the_training_dummies	dummies explain an empty hand
+test_house.py	151	24 kills: no trophy	systems/test_house_upgrades.py	test_trophies	24 kills no trophy
+test_house.py	154	one trophy, one price	systems/test_house_upgrades.py	test_trophies	one trophy one price
+test_house.py	156	bosses and strangers stay out	systems/test_house_upgrades.py	test_the_dungeon	bosses and strangers stay out
+test_house.py	159	three at most	systems/test_house_upgrades.py	test_the_dungeon	three at most
+test_house.py	160	they can be fought	systems/test_house_upgrades.py	test_the_dungeon	they can be fought
+test_house.py	162	and freed	systems/test_house_upgrades.py	test_the_dungeon	and freed
+test_house.py	173	portal to {}	systems/test_house_upgrades.py	test_a_portal_to_every_boss	portal to
+test_house.py	175	every boss with a home has a portal	systems/test_house_upgrades.py	test_a_portal_to_every_boss	every boss with a home has a portal
+test_house.py	176	doors still charge	systems/test_house_upgrades.py	test_a_portal_to_every_boss	doors still charge
+test_house.py	179	no kill count: you stay home	systems/test_house_upgrades.py	test_a_portal_to_every_boss	no kill count you stay home
+test_house.py	181	nine kills: no portal	systems/test_house_upgrades.py	test_a_portal_to_every_boss	nine kills no portal
+test_house.py	186	not a ring with itself	systems/test_house_upgrades.py	test_a_fused_ring_does_the_work_of_two	not a ring with itself
+test_house.py	188	rings used	systems/test_house_upgrades.py	test_a_fused_ring_does_the_work_of_two	rings used
+test_house.py	189	one fused ring at a time	systems/test_house_upgrades.py	test_a_fused_ring_does_the_work_of_two	one fused ring at a time
+test_house.py	192	both work	systems/test_house_upgrades.py	test_a_fused_ring_does_the_work_of_two	both work
+test_house.py	194	gear keeps it on	systems/test_house_upgrades.py	test_a_fused_ring_does_the_work_of_two	gear keeps it on
+test_house.py	198	a spent ring of life leaves the other	systems/test_house_upgrades.py	test_a_fused_ring_does_the_work_of_two	a spent ring of life leaves the other
+test_house.py	202	unfuse returns each ring once	systems/test_house_upgrades.py	test_unfusing_returns_both_rings	unfuse returns each ring once
+test_house.py	216	button {}	content/test_tombs_of_amascut.py	_clear_path	button
+test_house.py	220	suggestions for {}	systems/test_carpentry_contracts.py	test_suggestions	suggestions for
+test_hunter.py	25	hunter registered	systems/test_hunter.py	test_the_skill_exists	hunter registered
+test_hunter.py	26	hunter cape	systems/test_hunter.py	test_the_skill_exists	hunter cape
+test_hunter.py	32	feldip reachable	systems/test_hunter.py	test_setting_the_first_trap	feldip reachable
+test_hunter.py	34	settrap lists creatures	systems/test_hunter.py	test_setting_the_first_trap	settrap lists creatures
+test_hunter.py	36	level gate	systems/test_hunter.py	test_setting_the_first_trap	level gate
+test_hunter.py	40	trap set	systems/test_hunter.py	test_setting_the_first_trap	trap set
+test_hunter.py	43	slot cap at lvl 1	systems/test_hunter.py	test_setting_the_first_trap	slot cap at lvl 1
+test_hunter.py	45	not sprung yet	systems/test_hunter.py	test_setting_the_first_trap	not sprung yet
+test_hunter.py	61	caught a swift eventually	systems/test_hunter.py	test_a_catch	caught a swift eventually
+test_hunter.py	62	loot granted	systems/test_hunter.py	test_a_catch	loot granted
+test_hunter.py	63	hunter xp	systems/test_hunter.py	test_a_catch	hunter xp
+test_hunter.py	67	bird meat cookable	systems/test_hunter.py	test_a_catch	bird meat cookable
+test_hunter.py	72	remote check points home	systems/test_hunter.py	test_traps_stay_where_they_are_and_are_saved	remote check points home
+test_hunter.py	74	5 slots at 80	systems/test_hunter.py	test_traps_stay_where_they_are_and_are_saved	5 slots at 80
+test_hunter.py	76	traps serialized	systems/test_hunter.py	test_traps_stay_where_they_are_and_are_saved	traps serialized
+test_hunter.py	78	old saves default no traps	systems/test_hunter.py	test_traps_stay_where_they_are_and_are_saved	old saves default no traps
+test_hunter.py	82	hunter members-gated	systems/test_hunter.py	test_it_is_for_members	hunter members gated
+test_journey.py	44	not there yet	systems/test_journeys.py	test_a_journey_takes_three_beats_running	not there yet
+test_journey.py	48	Enter changes nothing	systems/test_journeys.py	test_a_journey_takes_three_beats_running	enter changes nothing
+test_journey.py	50	arrives running	systems/test_journeys.py	test_a_journey_takes_three_beats_running	arrives running
+test_journey.py	55	without energy it is slow	systems/test_journeys.py	test_without_energy_it_is_slow	without energy it is slow
+test_journey.py	60	99 agility never walks ({})	systems/test_journeys.py	test_high_agility_never_walks	99 agility never walks
+test_journey.py	64	1 agility runs out on a long road	systems/test_journeys.py	test_low_agility_runs_out_of_breath	1 agility runs out on a long road
+test_journey.py	72	stopped on the way	systems/test_journeys.py	test_stopping_leaves_you_on_the_way	stopped on the way
+test_journey.py	77	a closed door ends it	systems/test_journeys.py	test_a_closed_door_ends_the_walk	a closed door ends it
+test_journey.py	83	rest heals at once	systems/test_resting.py	test_breath_comes_back_over_time	rest heals at once
+test_journey.py	85	then breath	systems/test_resting.py	test_breath_comes_back_over_time	then breath
+test_journey.py	91	travel uses a teleport you can pay for	systems/test_journeys.py	test_teleports_are_instant	travel uses a teleport you can pay for
+test_journey.py	95	home by spell	systems/test_journeys.py	test_teleports_are_instant	home by spell
+test_journey.py	98	Trollheim must be climbed first	systems/test_journeys.py	test_teleports_are_instant	trollheim must be climbed first
+test_journey.py	107	a lap is its obstacles	systems/test_agility.py	test_a_lap_is_its_obstacles	a lap is its obstacles
+test_journey.py	109	level gate	systems/test_agility.py	test_a_lap_is_its_obstacles	level gate
+test_journey.py	114	rune bar	systems/test_smithing.py	test_a_rune_bar	rune bar
+test_journey.py	116	platebody needs 99	systems/test_smithing.py	test_a_rune_platebody	platebody needs 99
+test_journey.py	120	rune platebody	systems/test_smithing.py	test_a_rune_platebody	rune platebody
+test_journey.py	121	mining level	systems/test_gathering.py	test_runite_is_scarce	mining level
+test_journey.py	128	scarce	systems/test_gathering.py	test_runite_is_scarce	scarce
+test_journey.py	134	blood rune	systems/test_runecraft.py	test_blood_runes	blood rune
+test_journey.py	136	blood level	systems/test_runecraft.py	test_blood_runes	blood level
+test_journey.py	139	the altar can be walked to	systems/test_journeys.py	test_the_blood_altar_can_be_walked_to	the altar can be walked to
+test_journey.py	140	the guide knows it	systems/test_journeys.py	test_the_blood_altar_can_be_walked_to	the guide knows it
+test_journey.py	148	essence at {}	systems/test_gathering.py	test_essence_grows_with_your_level_but_its_xp_does_not	essence at
+test_journey.py	152	ore stays at one	systems/test_gathering.py	test_essence_grows_with_your_level_but_its_xp_does_not	ore stays at one
+test_journey.py	164	by hand: the foe hits again	systems/test_eating.py	test_a_reflex_meal_takes_a_turn_by_hand	by hand the foe hits again
+test_journey.py	172	auto: a meal, a hit, then the swing	systems/test_eating.py	test_a_reflex_meal_takes_a_turn_in_an_auto_fight	auto a meal a hit then the swing
+test_kandarin.py	59	room {} exists	content/test_fremennik_trials.py	test_the_province_is_on_the_map	room exists
+test_kandarin.py	60	{} in Kandarin	content/test_kandarin.py	test_the_region_is_on_the_map	in kandarin
+test_kandarin.py	61	seers -> camelot	content/test_kandarin.py	test_the_region_is_on_the_map	seers camelot
+test_kandarin.py	63	ardougne -> falls/gnome/yanille	content/test_kandarin.py	test_the_region_is_on_the_map	ardougne falls gnome yanille
+test_kandarin.py	67	ardougne polish keeps the keywords	content/test_kandarin.py	test_the_region_is_on_the_map	ardougne polish keeps the keywords
+test_kandarin.py	70	hubs registered	content/test_kandarin.py	test_the_region_is_on_the_map	hubs registered
+test_kandarin.py	78	fishing guild refuses fishing 1	content/test_kandarin.py	test_the_guilds_ask_for_a_level	fishing guild refuses fishing 1
+test_kandarin.py	82	fishing 68 admitted	content/test_kandarin.py	test_the_guilds_ask_for_a_level	fishing 68 admitted
+test_kandarin.py	85	magic guild refuses magic 1	content/test_kandarin.py	test_the_guilds_ask_for_a_level	magic guild refuses magic 1
+test_kandarin.py	89	magic 66 admitted	content/test_kandarin.py	test_the_guilds_ask_for_a_level	magic 66 admitted
+test_kandarin.py	90	guild shop stocks blood runes	content/test_kandarin.py	test_the_guilds_ask_for_a_level	guild shop stocks blood runes
+test_kandarin.py	103	level 99 harpoons sharks	content/test_kandarin.py	test_sharks_need_the_level	level 99 harpoons sharks
+test_kandarin.py	111	fishing 70 gets swordfish, never sharks	content/test_kandarin.py	test_sharks_need_the_level	fishing 70 gets swordfish never sharks
+test_kandarin.py	123	sharks cook on a range	content/test_kandarin.py	test_sharks_cook_on_a_range	sharks cook on a range
+test_kandarin.py	124	shark heals 20	content/test_kandarin.py	test_sharks_cook_on_a_range	shark heals 20
+test_kandarin.py	130	cave sealed pre-amulet	content/test_waterfall_quest.py	test_the_quest	cave sealed pre amulet
+test_kandarin.py	133	almera starts the quest	content/test_waterfall_quest.py	test_the_quest	almera starts the quest
+test_kandarin.py	136	tombstone yields the amulet	content/test_waterfall_quest.py	test_the_quest	tombstone yields the amulet
+test_kandarin.py	142	cave opens with the amulet	content/test_waterfall_quest.py	test_the_quest	cave opens with the amulet
+test_kandarin.py	144	chalice completes the quest	content/test_waterfall_quest.py	test_the_quest	chalice completes the quest
+test_kandarin.py	146	+1 QP	content/test_waterfall_quest.py	test_the_quest	1 qp
+test_kandarin.py	147	13,750 attack AND strength xp	content/test_waterfall_quest.py	test_the_quest	13 750 attack and strength xp atk
+test_kandarin.py	157	arthur sends you to the lady	content/test_merlins_crystal.py	test_the_quest	arthur sends you to the lady
+test_kandarin.py	160	crystal shrugs off bare hands	content/test_merlins_crystal.py	test_the_quest	crystal shrugs off bare hands
+test_kandarin.py	167	lady tests with bread (refused empty-handed)	content/test_merlins_crystal.py	test_the_quest	lady tests with bread refused empty handed
+test_kandarin.py	171	bread buys the blade	content/test_merlins_crystal.py	test_the_quest	bread buys the blade
+test_kandarin.py	177	excalibur shatters the crystal	content/test_merlins_crystal.py	test_the_quest	excalibur shatters the crystal
+test_kandarin.py	179	+6 QP	content/test_merlins_crystal.py	test_the_quest	6 qp
+test_kandarin.py	181	excalibur wearable post-quest	content/test_merlins_crystal.py	test_the_quest	excalibur wearable post quest
+test_kandarin.py	189	Sanctuary hardens the guard	content/test_merlins_crystal.py	test_excalibur_hardens_your_guard_for_the_fight	sanctuary hardens the guard
+test_kandarin.py	192	excalibur ward clears after combat	content/test_merlins_crystal.py	test_excalibur_hardens_your_guard_for_the_fight	excalibur ward clears after combat
+test_kandarin.py	196	fire giant registered	content/test_kandarin.py	test_fire_giants	fire giant registered
+test_kandarin.py	198	rune scimitar on the table	content/test_kandarin.py	test_fire_giants	rune scimitar on the table
+test_kandarin.py	205	fire giant killable	content/test_kandarin.py	test_fire_giants	fire giant killable
+test_kandarin.py	213	gnome course trains level-1 agility	content/test_kandarin.py	test_the_gnome_course_takes_beginners	gnome course trains level 1 agility
+test_kandarin.py	222	stages + excalibur survive	content/test_kandarin.py	test_the_journal_and_the_save_know_both_quests	stages excalibur survive
+test_kandarin.py	230	journal lists both quests	content/test_kandarin.py	test_the_journal_and_the_save_know_both_quests	journal lists both quests
+test_kandarin.py	232	start hints shown	content/test_kandarin.py	test_the_journal_and_the_save_know_both_quests	start hints shown
+test_karamja.py	60	room {} exists	content/test_fremennik_trials.py	test_the_province_is_on_the_map	room exists
+test_karamja.py	61	{} in Karamja	content/test_karamja.py	test_the_region_is_on_the_map	in karamja
+test_karamja.py	62	brimhaven roads	content/test_karamja.py	test_the_region_is_on_the_map	brimhaven roads
+test_karamja.py	65	volcano hides the city	content/test_karamja.py	test_the_region_is_on_the_map	volcano hides the city
+test_karamja.py	67	shilo travel hub	content/test_karamja.py	test_the_region_is_on_the_map	shilo travel hub
+test_karamja.py	68	tai bwo sells antipoison	content/test_karamja.py	test_the_region_is_on_the_map	tai bwo sells antipoison
+test_karamja.py	76	no coins, no dungeon	content/test_karamja.py	test_the_dungeon_costs_875_coins	no coins no dungeon
+test_karamja.py	83	875 coins charged on entry	content/test_karamja.py	test_the_dungeon_costs_875_coins	875 coins charged on entry
+test_karamja.py	95	gem rock pays only in gems	content/test_karamja.py	test_the_gem_mine	gem rock pays only in gems
+test_karamja.py	104	red hide tans	content/test_karamja.py	test_red_dragonhide	red hide tans
+test_karamja.py	109	red d'hide body crafted at 77	content/test_karamja.py	test_red_dragonhide	red d hide body crafted at 77
+test_karamja.py	110	red beats green at range	content/test_karamja.py	test_red_dragonhide	red beats green at range
+test_karamja.py	135	anti-dragon shield tames the flames	content/test_karamja.py	test_the_shield_against_dragon_breath	anti dragon shield tames the flames naked shielded
+test_karamja.py	145	jungle spears poison	content/test_karamja.py	test_tribesmen_poison_you	jungle spears poison
+test_karamja.py	152	armoury lists in tokkul	content/test_karamja.py	test_tokkul_buys_obsidian	armoury lists in tokkul
+test_karamja.py	155	poor jalyt refused	content/test_karamja.py	test_tokkul_buys_obsidian	poor jalyt refused
+test_karamja.py	158	9,000 tokkul buys the cape	content/test_karamja.py	test_tokkul_buys_obsidian	9 000 tokkul buys the cape
+test_karamja.py	162	tokkul only spends in the city	content/test_karamja.py	test_tokkul_buys_obsidian	tokkul only spends in the city
+test_karamja.py	169	no fire cape, no furnace	content/test_inferno.py	test_the_gate_wants_a_fire_cape	no fire cape no furnace
+test_karamja.py	174	fire cape opens the crack	content/test_inferno.py	test_the_gate_wants_a_fire_cape	fire cape opens the crack
+test_karamja.py	178	challenge lights wave 1	content/test_inferno.py	test_all_eight_waves	challenge lights wave 1
+test_karamja.py	200	TzKal-Zuk extinguished	content/test_inferno.py	test_all_eight_waves	tzkal zuk extinguished hp wave guard
+test_karamja.py	203	infernal cape earned	content/test_inferno.py	test_all_eight_waves	infernal cape earned
+test_karamja.py	204	The Infernal achievement	content/test_inferno.py	test_all_eight_waves	the infernal achievement
+test_karamja.py	207	infernal cape is BIS	content/test_inferno.py	test_all_eight_waves	infernal cape is bis
+test_karamja.py	217	walking out abandons the run	content/test_inferno.py	test_leaving_or_dying_ends_the_run	walking out abandons the run
+test_karamja.py	222	death ends the run	content/test_inferno.py	test_leaving_or_dying_ends_the_run	death ends the run
+test_karamja.py	230	inferno wave + obsidian survive save	content/test_inferno.py	test_the_wave_is_saved	inferno wave obsidian survive save
+test_log.py	48	every page has a source you can reach	systems/test_collection_log.py	test_every_page_has_a_source_you_can_reach	every page has a source you can reach
+test_log.py	56	first find is announced	systems/test_collection_log.py	test_the_first_find_is_announced	first find is announced
+test_log.py	58	the second is counted quietly	systems/test_collection_log.py	test_the_first_find_is_announced	the second is counted quietly
+test_log.py	61	the page: found, missing, dry	systems/test_collection_log.py	test_the_page_tells_what_is_missing	the page found missing dry
+test_log.py	63	coins stay out	systems/test_collection_log.py	test_the_page_tells_what_is_missing	coins stay out
+test_log.py	65	a shared item fills every page	systems/test_collection_log.py	test_a_shared_item_fills_every_page	a shared item fills every page
+test_log.py	67	and is one item in the total	systems/test_collection_log.py	test_a_shared_item_fills_every_page	and is one item in the total
+test_log.py	68	a one-item page is complete	systems/test_collection_log.py	test_a_shared_item_fills_every_page	a one item page is complete
+test_log.py	72	owning is not finding	systems/test_collection_log.py	test_owning_is_not_finding	owning is not finding
+test_log.py	76	survives a save	systems/test_collection_log.py	test_the_log_is_saved	survives a save
+test_log.py	82	buying never counts	systems/test_collection_log.py	test_owning_is_not_finding	buying never counts
+test_log.py	88	an old save starts empty	systems/test_collection_log.py	test_a_save_from_before_the_log	an old save starts empty
+test_log.py	92	credit for owning is removed, real drops stay	systems/test_collection_log.py	test_a_save_from_before_the_log	credit for owning is removed real drops stay
+test_log.py	104	dragon is rarer than the rest	systems/test_collection_log.py	test_defenders_are_found_in_order	dragon is rarer than the rest
+test_log.py	107	dragon defender after rune	systems/test_collection_log.py	test_defenders_are_found_in_order	dragon defender after rune
+test_log.py	110	dragon defender is not for sale	systems/test_collection_log.py	test_defenders_are_found_in_order	dragon defender is not for sale
+test_log.py	112	bronze comes first	systems/test_collection_log.py	test_defenders_are_found_in_order	bronze comes first
+test_log.py	121	auto-fight repeats the news once	systems/test_collection_log.py	test_an_auto_fight_shows_a_find_once	auto fight repeats the news once
+test_log.py	127	not complete one short	systems/test_collection_log.py	test_completing_it_is_an_achievement	not complete one short
+test_log.py	129	complete	systems/test_collection_log.py	test_completing_it_is_an_achievement	complete
+test_log.py	139	{}	systems/test_collection_log.py	test_the_command	
+test_log.py	140	unknown page fails	systems/test_collection_log.py	test_every_page_opens	unknown page fails
+test_log.py	143	page opens: {}	systems/test_collection_log.py	test_every_page_opens	page opens
+test_lunar.py	62	the ship reaches Miscellania	content/test_miscellania.py	test_from_the_quest_to_the_kingdoms_harvest	the ship reaches miscellania
+test_lunar.py	64	Vargas starts the quest	content/test_miscellania.py	test_from_the_quest_to_the_kingdoms_harvest	vargas starts the quest
+test_lunar.py	67	no kingdom before the crown	content/test_miscellania.py	test_from_the_quest_to_the_kingdoms_harvest	no kingdom before the crown
+test_lunar.py	71	favor won, crowned regent	content/test_miscellania.py	test_from_the_quest_to_the_kingdoms_harvest	favor won crowned regent
+test_lunar.py	74	tribute consumed	content/test_miscellania.py	test_from_the_quest_to_the_kingdoms_harvest	tribute consumed
+test_lunar.py	76	Regent achievement	content/test_miscellania.py	test_from_the_quest_to_the_kingdoms_harvest	regent achievement
+test_lunar.py	81	coffers funded	content/test_miscellania.py	test_from_the_quest_to_the_kingdoms_harvest	coffers funded
+test_lunar.py	83	focus set	content/test_miscellania.py	test_from_the_quest_to_the_kingdoms_harvest	focus set
+test_lunar.py	85	nothing to collect yet	content/test_miscellania.py	test_from_the_quest_to_the_kingdoms_harvest	nothing to collect yet
+test_lunar.py	91	subjects gathered while you adventured	content/test_miscellania.py	test_from_the_quest_to_the_kingdoms_harvest	subjects gathered while you adventured
+test_lunar.py	93	wages drawn from the coffers	content/test_miscellania.py	test_from_the_quest_to_the_kingdoms_harvest	wages drawn from the coffers
+test_lunar.py	96	stockpile resets after collection	content/test_miscellania.py	test_from_the_quest_to_the_kingdoms_harvest	stockpile resets after collection
+test_lunar.py	100	kingdom survives save/load	content/test_miscellania.py	test_from_the_quest_to_the_kingdoms_harvest	kingdom survives save load
+test_lunar.py	107	the moon-ship reaches Lunar Isle	content/test_lunar_isle.py	test_the_quest_and_the_altar	the moon ship reaches lunar isle
+test_lunar.py	109	the dream refuses the unprepared	content/test_lunar_isle.py	test_the_quest_and_the_altar	the dream refuses the unprepared
+test_lunar.py	112	altar indifferent pre-quest	content/test_lunar_isle.py	test_the_quest_and_the_altar	altar indifferent pre quest
+test_lunar.py	115	Oneiromancer starts the trial	content/test_lunar_isle.py	test_the_quest_and_the_altar	oneiromancer starts the trial
+test_lunar.py	117	'me' waits in the dream	content/test_lunar_isle.py	test_the_quest_and_the_altar	me waits in the dream
+test_lunar.py	120	the dream now admits you	content/test_lunar_isle.py	test_the_quest_and_the_altar	the dream now admits you
+test_lunar.py	123	you out-fight yourself	content/test_lunar_isle.py	test_the_quest_and_the_altar	you out fight yourself
+test_lunar.py	125	magic xp + seal + astral runes granted	content/test_lunar_isle.py	test_the_quest_and_the_altar	magic xp seal astral runes granted
+test_lunar.py	129	Dreamer achievement	content/test_lunar_isle.py	test_the_quest_and_the_altar	dreamer achievement
+test_lunar.py	134	lunar spells refused on the standard book	content/test_lunar_isle.py	test_the_quest_and_the_altar	lunar spells refused on the standard book
+test_lunar.py	137	the altar opens the lunar book	content/test_lunar_isle.py	test_the_quest_and_the_altar	the altar opens the lunar book
+test_lunar.py	147	vengeance arms	content/test_lunar_isle.py	test_vengeance_rebounds_once	vengeance arms
+test_lunar.py	164	vengeance rebounds in combat	content/test_lunar_isle.py	test_vengeance_rebounds_once	vengeance rebounds in combat
+test_lunar.py	165	vengeance is spent after one rebound	content/test_lunar_isle.py	test_vengeance_rebounds_once	vengeance is spent after one rebound
+test_lunar.py	170	cure me clears poison	content/test_lunar_isle.py	test_the_other_lunar_spells	cure me clears poison
+test_lunar.py	173	humidify condenses waterskins	content/test_lunar_isle.py	test_the_other_lunar_spells	humidify condenses waterskins
+test_lunar.py	178	moonclan teleport returns home	content/test_lunar_isle.py	test_the_other_lunar_spells	moonclan teleport returns home
+test_lunar.py	182	altar swaps back to standard	content/test_desert_treasure.py	test_the_quest_from_the_archaeologist_to_the_altar	altar swaps back to standard
+test_lunar.py	187	moonclan shop sells astral runes	content/test_lunar_isle.py	test_the_shop_sells_astral_runes	moonclan shop sells astral runes
+test_morytania.py	76	room {} exists	content/test_fremennik_trials.py	test_the_province_is_on_the_map	room exists
+test_morytania.py	77	{} in Morytania	content/test_phasmatys.py	test_morytania_is_on_the_map	in morytania
+test_morytania.py	78	canifis roads	content/test_phasmatys.py	test_morytania_is_on_the_map	canifis roads
+test_morytania.py	81	phasmatys hub	content/test_phasmatys.py	test_morytania_is_on_the_map	phasmatys hub
+test_morytania.py	87	no ectofuntus outside phasmatys	content/test_phasmatys.py	test_worship	no ectofuntus outside phasmatys
+test_morytania.py	94	worship beats burial 2.5x	content/test_phasmatys.py	test_worship	worship beats burial 2 5x gained bury
+test_morytania.py	97	one bone consumed	content/test_phasmatys.py	test_worship	one bone consumed
+test_morytania.py	99	worship batches	content/test_phasmatys.py	test_worship	worship batches
+test_morytania.py	100	worship is batchable	content/test_phasmatys.py	test_worship	worship is batchable
+test_morytania.py	107	doctor starts the quest	content/test_creature_of_fenkenstrain.py	test_the_quest	doctor starts the quest
+test_morytania.py	109	refused without materials	content/test_creature_of_fenkenstrain.py	test_the_quest	refused without materials
+test_morytania.py	114	creature stitched and loose	content/test_creature_of_fenkenstrain.py	test_the_quest	creature stitched and loose
+test_morytania.py	120	creature respawns on load	content/test_creature_of_fenkenstrain.py	test_the_quest	creature respawns on load
+test_morytania.py	125	creature contained	content/test_creature_of_fenkenstrain.py	test_the_quest	creature contained
+test_morytania.py	128	quest complete +1 QP	content/test_creature_of_fenkenstrain.py	test_the_quest	quest complete 1 qp
+test_morytania.py	131	experiments are xp pinatas	content/test_creature_of_fenkenstrain.py	test_experiments_are_good_training	experiments are xp pinatas
+test_morytania.py	139	slayer 57 refused	content/test_cave_horrors.py	test_the_level_gate	slayer 57 refused
+test_morytania.py	147	black mask drops	content/test_cave_horrors.py	test_the_black_mask_drops	black mask drops
+test_morytania.py	167	black mask ferocity on task	content/test_cave_horrors.py	test_the_black_mask_adds_damage_on_a_task	black mask ferocity on task mask bare
+test_morytania.py	169	cave horror on duradel's list	content/test_cave_horrors.py	test_the_black_mask_adds_damage_on_a_task	cave horror on duradel s list
+test_morytania.py	181	mdmg raises the spell cap (+2 from the nightmare staff)	content/test_nightmare.py	test_the_staff_raises_spell_damage	mdmg raises the spell cap 2 from the nightmare staff base staff
+test_morytania.py	192	sleepwalkers feed her at 200	content/test_nightmare.py	test_she_feeds_twice	sleepwalkers feed her at 200
+test_morytania.py	196	and again at 100	content/test_nightmare.py	test_she_feeds_twice	and again at 100
+test_morytania.py	199	no third feast	content/test_nightmare.py	test_she_feeds_twice	no third feast
+test_morytania.py	206	spores bring sleep	content/test_nightmare.py	test_spores_bring_sleep	spores bring sleep
+test_morytania.py	214	the nightmare falls to crush	content/test_nightmare.py	test_she_falls_to_crushing_weapons	the nightmare falls to crush turns
+test_morytania.py	215	boss logged + achievement	content/test_nightmare.py	test_she_falls_to_crushing_weapons	boss logged achievement
+test_morytania.py	233	nightmare rung after the kings	systems/test_goals.py	test_after_the_dagannoth_kings	nightmare rung after the kings
+test_morytania.py	236	then the warlords	systems/test_goals.py	test_after_the_dagannoth_kings	then the warlords
+test_morytania.py	240	then the inferno	content/test_superbosses.py	test_the_goals_that_lead_to_them	then the inferno
+test_morytania.py	248	stage + mask survive	content/test_creature_of_fenkenstrain.py	test_it_is_saved_and_in_the_journal	stage mask survive
+test_morytania.py	252	journal lists fenkenstrain	content/test_creature_of_fenkenstrain.py	test_it_is_saved_and_in_the_journal	journal lists fenkenstrain
+test_newgame.py	35	fresh goal = first fight	systems/test_first_hour.py	test_a_new_character_follows_the_goals	fresh goal first fight
+test_newgame.py	52	three cows slain	systems/test_first_hour.py	test_a_new_character_follows_the_goals	three cows slain kills hp
+test_newgame.py	53	beef and hides looted	systems/test_first_hour.py	test_a_new_character_follows_the_goals	beef and hides looted
+test_newgame.py	55	goal moves to Cook's Assistant	systems/test_first_hour.py	test_a_new_character_follows_the_goals	goal moves to cook s assistant
+test_newgame.py	60	quest started	systems/test_first_hour.py	_help_the_cook	quest started
+test_newgame.py	61	given bucket and pot	systems/test_first_hour.py	_help_the_cook	given bucket and pot
+test_newgame.py	68	egg collected	systems/test_first_hour.py	_help_the_cook	egg collected
+test_newgame.py	70	milk in bucket	systems/test_first_hour.py	_help_the_cook	milk in bucket
+test_newgame.py	72	grain picked	systems/test_first_hour.py	_help_the_cook	grain picked
+test_newgame.py	75	flour milled	systems/test_first_hour.py	_help_the_cook	flour milled
+test_newgame.py	79	Cook's Assistant complete	systems/test_first_hour.py	_help_the_cook	cook s assistant complete
+test_newgame.py	81	cooking xp reward	systems/test_first_hour.py	_help_the_cook	cooking xp reward
+test_newgame.py	88	beef cooked (or burnt honestly)	systems/test_first_hour.py	test_a_new_character_follows_the_goals	beef cooked or burnt honestly
+test_newgame.py	92	bank holds the goods	systems/test_first_hour.py	test_a_new_character_follows_the_goals	bank holds the goods
+test_newgame.py	102	combat level reached 12	systems/test_first_hour.py	_train_on_goblins	combat level reached 12
+test_newgame.py	105	goal moves past goblins	systems/test_first_hour.py	_train_on_goblins	goal moves past goblins
+test_newgame.py	109	journal shows start hints	systems/test_first_hour.py	test_the_journal_says_where_quests_start	journal shows start hints
+test_newgame.py	110	journal shows dragon slayer gate	systems/test_first_hour.py	test_the_journal_says_where_quests_start	journal shows dragon slayer gate
+test_newgame.py	117	full-hp eat refused, food kept	systems/test_first_hour.py	test_eating_at_full_health_wastes_nothing	full hp eat refused food kept
+test_newgame.py	125	combat full-hp eat keeps your turn	systems/test_first_hour.py	test_eating_at_full_health_wastes_nothing	combat full hp eat keeps your turn
+test_newgame.py	138	mid goal mentions quest points	systems/test_goals.py	test_from_12_quest_points_to_the_last_boss	mid goal mentions quest points
+test_newgame.py	142	post-12qp goal = dragon slayer	systems/test_goals.py	test_from_12_quest_points_to_the_last_boss	post 12qp goal dragon slayer
+test_newgame.py	145	then membership pitch	systems/test_goals.py	test_from_12_quest_points_to_the_last_boss	then membership pitch
+test_newgame.py	151	warriors' guild rung fires first	systems/test_goals.py	test_from_12_quest_points_to_the_last_boss	warriors guild rung fires first
+test_newgame.py	156	endgame ladder reaches barrows	systems/test_goals.py	test_from_12_quest_points_to_the_last_boss	endgame ladder reaches barrows
+test_newgame.py	161	tower rung before the 99 chase	systems/test_goals.py	test_from_12_quest_points_to_the_last_boss	tower rung before the 99 chase
+test_newgame.py	164	then the desert queen	systems/test_goals.py	test_from_12_quest_points_to_the_last_boss	then the desert queen
+test_newgame.py	167	then the three Kings	systems/test_goals.py	test_from_12_quest_points_to_the_last_boss	then the three kings
+test_newgame.py	170	then the Nightmare	systems/test_goals.py	test_from_12_quest_points_to_the_last_boss	then the nightmare
+test_newgame.py	173	then the warlords	systems/test_goals.py	test_after_the_dagannoth_kings	then the warlords
+test_newgame.py	176	then Dragon Slayer II	systems/test_goals.py	test_from_12_quest_points_to_the_last_boss	then dragon slayer ii
+test_newgame.py	179	then Vorkath	systems/test_goals.py	test_from_12_quest_points_to_the_last_boss	then vorkath
+test_newgame.py	182	then Song of the Elves	systems/test_goals.py	test_from_12_quest_points_to_the_last_boss	then song of the elves
+test_newgame.py	185	then the Gauntlet	systems/test_goals.py	test_song_of_the_elves_then_the_gauntlet	then the gauntlet
+test_newgame.py	188	then Recipe for Disaster	systems/test_goals.py	test_from_12_quest_points_to_the_last_boss	then recipe for disaster
+test_newgame.py	191	then the Inferno	content/test_superbosses.py	test_the_goals_that_lead_to_them	then the inferno
+test_newgame.py	194	then Nex	systems/test_goals.py	test_from_12_quest_points_to_the_last_boss	then nex
+test_newgame.py	197	then the Theatre of Blood	systems/test_goals.py	test_from_12_quest_points_to_the_last_boss	then the theatre of blood
+test_newgame.py	200	then the 99 chase	content/test_fremennik_trials.py	test_the_goals_after_it	then the 99 chase
+test_newgame.py	204	goal command works	systems/test_goals.py	test_where_the_goal_is_shown	goal command works
+test_newgame.py	206	welcome-back shows the goal	systems/test_goals.py	test_where_the_goal_is_shown	welcome back shows the goal
+test_newgame.py	208	me shows the goal	systems/test_goals.py	test_where_the_goal_is_shown	me shows the goal
+test_nex_tob.py	61	the ancient prison opens off the GWD	content/test_nex.py	test_forty_kills_open_the_frozen_door	the ancient prison opens off the gwd
+test_nex_tob.py	66	Nex's door sealed under 40 kills	content/test_nex.py	test_forty_kills_open_the_frozen_door	nex s door sealed under 40 kills
+test_nex_tob.py	76	Ancient kills feed the door count	content/test_nex.py	test_forty_kills_open_the_frozen_door	ancient kills feed the door count kc
+test_nex_tob.py	80	40 kills open the frozen door	content/test_nex.py	test_forty_kills_open_the_frozen_door	40 kills open the frozen door
+test_nex_tob.py	95	Nex is slain	content/test_nex.py	test_the_fight	nex is slain
+test_nex_tob.py	96	Nex cycled multiple phases	content/test_nex.py	test_the_fight	nex cycled multiple phases
+test_nex_tob.py	98	Nex drops the Torva armoury or ran her table	content/test_nex.py	test_the_fight	
+test_nex_tob.py	100	Death's End achievement	content/test_nex.py	test_the_fight	death s end achievement
+test_nex_tob.py	106	Ver Sinhaza reachable east of Phasmatys	content/test_theatre_of_blood.py	test_the_three_acts	ver sinhaza reachable east of phasmatys
+test_nex_tob.py	111	theatre sealed before the quest	content/test_theatre_of_blood.py	test_the_three_acts	theatre sealed before the quest
+test_nex_tob.py	115	the Lady starts the raid	content/test_theatre_of_blood.py	test_the_three_acts	the lady starts the raid
+test_nex_tob.py	119	only the Maiden is on stage now	content/test_theatre_of_blood.py	test_the_three_acts	only the maiden is on stage now
+test_nex_tob.py	124	the theatre admits the raider	content/test_theatre_of_blood.py	test_the_three_acts	the theatre admits the raider
+test_nex_tob.py	128	Maiden falls -> Act II (Xarpus), auto-advanced	content/test_theatre_of_blood.py	test_the_three_acts	maiden falls act ii xarpus auto advanced
+test_nex_tob.py	132	Xarpus falls -> Finale (Verzik), auto-advanced	content/test_theatre_of_blood.py	test_the_three_acts	xarpus falls finale verzik auto advanced
+test_nex_tob.py	137	Verzik falls, the Theatre is complete	content/test_theatre_of_blood.py	test_the_three_acts	verzik falls the theatre is complete
+test_nex_tob.py	139	scythe of vitur + big xp granted	content/test_theatre_of_blood.py	test_the_three_acts	scythe of vitur big xp granted
+test_nex_tob.py	141	swept back to the lobby after the show	content/test_theatre_of_blood.py	test_the_three_acts	swept back to the lobby after the show
+test_nex_tob.py	144	The Final Boss achievement	content/test_theatre_of_blood.py	test_the_three_acts	the final boss achievement
+test_nex_tob.py	148	theatre replayable after completion (Lady welcomes back)	content/test_theatre_of_blood.py	test_the_three_acts	theatre replayable after completion lady welcomes back
+test_nex_tob.py	152	scythe of vitur is slash BIS (2h)	content/test_theatre_of_blood.py	test_its_gear_is_the_best	scythe of vitur is slash bis 2h
+test_nex_tob.py	156	torva platebody is body BIS	content/test_theatre_of_blood.py	test_its_gear_is_the_best	torva platebody is body bis
+test_nex_tob.py	164	scythe equips at 80/80	content/test_theatre_of_blood.py	test_the_scythe_can_be_wielded	scythe equips at 80 80
+test_nex_tob.py	169	{} has an exit (no soft-lock)	content/test_theatre_of_blood.py	test_no_stage_traps_you	has an exit no soft lock
+test_potions.py	42	a brew heals 32 as food	systems/test_potions.py	test_brews_heal_beyond_the_maximum	a brew heals 32 as food
+test_potions.py	44	over the maximum, then stops	systems/test_potions.py	test_brews_heal_beyond_the_maximum	over the maximum then stops
+test_potions.py	46	full: kept	systems/test_potions.py	test_brews_heal_beyond_the_maximum	full kept
+test_potions.py	48	defence up, nothing down	systems/test_potions.py	test_brews_heal_beyond_the_maximum	defence up nothing down
+test_potions.py	50	best food	systems/test_potions.py	test_brews_heal_beyond_the_maximum	best food
+test_potions.py	52	a feast is not made of brews	systems/test_potions.py	test_brews_heal_beyond_the_maximum	a feast is not made of brews
+test_potions.py	56	nothing drained: kept	systems/test_potions.py	test_restores	nothing drained kept
+test_potions.py	60	restore is partial	systems/test_potions.py	test_restores	restore is partial
+test_potions.py	64	super restore clears all	systems/test_potions.py	test_restores	super restore clears all
+test_potions.py	67	and beats a prayer potion	systems/test_potions.py	test_restores	and beats a prayer potion
+test_potions.py	72	bare	systems/test_potions.py	test_antifire_and_antipoison	bare
+test_potions.py	74	antifire	systems/test_potions.py	test_antifire_and_antipoison	antifire
+test_potions.py	76	with a shield	systems/test_potions.py	test_antifire_and_antipoison	with a shield
+test_potions.py	79	super alone	systems/test_potions.py	test_antifire_and_antipoison	super alone
+test_potions.py	84	poison kept off	systems/test_potions.py	test_antifire_and_antipoison	poison kept off
+test_potions.py	86	saved	systems/test_potions.py	test_antifire_and_antipoison	saved
+test_potions.py	88	lasts	systems/test_potions.py	test_antifire_and_antipoison	lasts
+test_potions.py	90	wears off	systems/test_potions.py	test_antifire_and_antipoison	wears off
+test_potions.py	95	one torstol, four overloads	systems/test_potions.py	test_an_overload_is_three_potions_in_one	one torstol four overloads
+test_potions.py	100	same as the three it is made of	systems/test_potions.py	test_an_overload_is_three_potions_in_one	same as the three it is made of
+test_potions.py	102	95 is not enough	systems/test_potions.py	test_an_overload_is_three_potions_in_one	95 is not enough
+test_potions.py	104	no potion or ingredient is for sale	systems/test_potions.py	test_no_potion_is_for_sale	no potion or ingredient is for sale
+test_potions.py	114	no turn lost	systems/test_potions.py	test_a_refused_drink_costs_no_turn	no turn lost
+test_potions.py	119	auto: overload and antifire once	systems/test_potions.py	test_what_auto_fights_drink	auto overload and antifire once
+test_potions.py	122	auto: not twice	systems/test_potions.py	test_what_auto_fights_drink	auto not twice
+test_potions.py	124	auto: small drains wait	systems/test_potions.py	test_what_auto_fights_drink	auto small drains wait
+test_potions.py	126	auto: restores	systems/test_potions.py	test_what_auto_fights_drink	auto restores
+test_potions.py	130	auto: fits the style	systems/test_potions.py	test_what_auto_fights_drink	auto fits the style
+test_qol.py	45	batch mines up to 5	systems/test_batches.py	test_mining_five_and_mining_all	batch mines up to 5
+test_qol.py	46	batch prints one summary	systems/test_batches.py	test_mining_five_and_mining_all	batch prints one summary
+test_qol.py	51	'all' runs without error	systems/test_batches.py	test_mining_five_and_mining_all	all runs without error
+test_qol.py	61	no pickaxe stops the batch with the reason	systems/test_batches.py	test_a_missing_tool_stops_it	no pickaxe stops the batch with the reason
+test_qol.py	66	typo suggests the verb	systems/test_command_hints.py	test_a_typo_suggests_the_verb	typo suggests the verb
+test_qol.py	73	+1 hp per action out of combat	systems/test_resting.py	test_one_hitpoint_an_action_outside_a_fight	1 hp per action out of combat
+test_qol.py	77	no regen mid-fight	systems/test_resting.py	test_one_hitpoint_an_action_outside_a_fight	no regen mid fight
+test_qol.py	85	rest heals to full	systems/test_resting.py	test_resting_heals_fully	rest heals to full
+test_qol.py	95	chop refusal lists usable trees	systems/test_command_hints.py	test_a_tree_too_hard_lists_the_ones_you_can_chop	chop refusal lists usable trees
+test_qol.py	99	batchable verbs registered	systems/test_batches.py	test_the_classic_skills_can_be_repeated	batchable verbs registered
+test_quests2.py	33	castle reachable	content/test_knights_sword.py	test_the_quest	castle reachable
+test_quests2.py	35	squire starts quest	content/test_knights_sword.py	test_the_quest	squire starts quest
+test_quests2.py	40	thurgo asks for pie	content/test_knights_sword.py	test_the_quest	thurgo asks for pie
+test_quests2.py	41	still started	content/test_knights_sword.py	test_the_quest	still started
+test_quests2.py	44	pie -> stage forge	content/test_knights_sword.py	test_the_quest	pie stage forge
+test_quests2.py	45	pie consumed	content/test_knights_sword.py	test_the_quest	pie consumed
+test_quests2.py	49	icy cavern reachable	content/test_knights_sword.py	test_the_quest	icy cavern reachable
+test_quests2.py	54	blurite mined	content/test_knights_sword.py	test_the_quest	blurite mined
+test_quests2.py	59	thurgo lists missing bars	content/test_knights_sword.py	test_the_quest	thurgo lists missing bars
+test_quests2.py	62	sword forged, stage sword	content/test_knights_sword.py	test_the_quest	sword forged stage sword
+test_quests2.py	63	has knight's sword	content/test_knights_sword.py	test_the_quest	has knight s sword
+test_quests2.py	64	materials consumed	content/test_knights_sword.py	test_the_quest	materials consumed
+test_quests2.py	68	sword equips	content/test_knights_sword.py	test_the_quest	sword equips
+test_quests2.py	72	knight's sword complete	content/test_knights_sword.py	test_the_quest	knight s sword complete
+test_quests2.py	73	12725 smithing xp	content/test_knights_sword.py	test_the_quest	12725 smithing xp
+test_quests2.py	74	sword handed over	content/test_knights_sword.py	test_the_quest	sword handed over
+test_quests2.py	80	osman starts quest	content/test_prince_ali_rescue.py	test_the_quest	osman starts quest
+test_quests2.py	82	osman lists needs	content/test_prince_ali_rescue.py	test_the_quest	osman lists needs
+test_quests2.py	85	stage rescue	content/test_prince_ali_rescue.py	test_the_quest	stage rescue
+test_quests2.py	86	got wig + key	content/test_prince_ali_rescue.py	test_the_quest	got wig key
+test_quests2.py	87	materials consumed	content/test_prince_ali_rescue.py	test_the_quest	materials consumed
+test_quests2.py	93	jail reachable	content/test_prince_ali_rescue.py	test_the_quest	jail reachable
+test_quests2.py	95	prince freed	content/test_prince_ali_rescue.py	test_the_quest	prince freed
+test_quests2.py	96	wig + key consumed	content/test_prince_ali_rescue.py	test_the_quest	wig key consumed
+test_quests2.py	101	prince ali complete	content/test_prince_ali_rescue.py	test_the_quest	prince ali complete
+test_quests2.py	102	700 coins	content/test_prince_ali_rescue.py	test_the_quest	700 coins
+test_quests2.py	108	toll gate free after quest	content/test_prince_ali_rescue.py	test_the_quest	toll gate free after quest
+test_quests2.py	110	free-passage message	content/test_prince_ali_rescue.py	test_the_quest	free passage message
+test_quests2.py	117	toll still charged pre-quest	content/test_prince_ali_rescue.py	test_the_toll_before_it	toll still charged pre quest
+test_quests2.py	123	hint for dragon slayer stage	systems/test_quest_journal.py	test_hints_for_the_stage_you_are_at	hint for dragon slayer stage
+test_quests2.py	124	hint for knight's sword stage	systems/test_quest_journal.py	test_hints_for_the_stage_you_are_at	hint for knight s sword stage
+test_quests2.py	125	new quests in journal	systems/test_quest_journal.py	test_hints_for_the_stage_you_are_at	new quests in journal
+test_quests2.py	126	dragon slayer listed last	systems/test_quest_journal.py	test_hints_for_the_stage_you_are_at	dragon slayer listed last
+test_quests2.py	131	pre-DS quest points >= 27 (12-QP gate stays reachable)	systems/test_quest_journal.py	test_enough_points_before_dragon_slayer	pre ds quest points 27 12 qp gate stays reachable
+test_quests2.py	137	round-trip keeps stage	systems/test_quest_journal.py	test_a_stage_is_saved	round trip keeps stage
+test_regions.py	46	banana batch picking	content/test_picking.py	test_every_field_has_its_crop	banana batch picking
+test_regions.py	49	flax pickable at seers	content/test_picking.py	test_every_field_has_its_crop	flax pickable at seers
+test_regions.py	52	cabbage patch works	content/test_picking.py	test_every_field_has_its_crop	cabbage patch works
+test_regions.py	55	wheat still picks grain	content/test_picking.py	test_every_field_has_its_crop	wheat still picks grain
+test_regions.py	67	musa point lobsters by name	systems/test_fishing.py	test_lobsters_at_musa_point	musa point lobsters by name
+test_regions.py	69	unknown fish lists spots	systems/test_fishing.py	test_lobsters_at_musa_point	unknown fish lists spots
+test_regions.py	78	draynor net fishing	systems/test_fishing.py	test_the_net_at_draynor	draynor net fishing
+test_regions.py	90	edgeville yews	systems/test_gathering.py	test_the_best_trees	edgeville yews
+test_regions.py	98	chaos temple reachable	content/test_chaos_temple.py	test_bones_at_the_chaos_altar	chaos temple reachable
+test_regions.py	102	chaos altar +50%	content/test_chaos_temple.py	test_bones_at_the_chaos_altar	chaos altar 50 gained
+test_regions.py	105	green dragons in deep wild	content/test_chaos_temple.py	test_bones_at_the_chaos_altar	green dragons in deep wild
+test_regions.py	112	dig needs spade at park	content/test_giant_mole.py	test_the_mole	dig needs spade at park
+test_regions.py	115	dig enters mole lair	content/test_giant_mole.py	test_the_mole	dig enters mole lair
+test_regions.py	126	giant mole slain	content/test_giant_mole.py	test_the_mole	giant mole slain hp n
+test_regions.py	127	mole burrow-heal seen	content/test_giant_mole.py	test_the_mole	mole burrow heal seen
+test_regions.py	128	mole drops	content/test_giant_mole.py	test_the_mole	mole drops
+test_regions.py	129	whack-a-mole achievement	content/test_giant_mole.py	test_the_mole	whack a mole achievement
+test_regions.py	134	look lists picks	content/test_picking.py	test_the_page_and_the_room_show_it	look lists picks
+test_regions.py	136	web Pick chip	content/test_picking.py	test_the_page_and_the_room_show_it	web pick chip
+test_repeat.py	45	one action per command	systems/test_runs.py	test_a_count_means_that_many_logs	one action per command
+test_repeat.py	51	never more than one a beat	systems/test_runs.py	test_a_count_means_that_many_logs	never more than one a beat
+test_repeat.py	52	exactly ten logs	systems/test_runs.py	test_a_count_means_that_many_logs	exactly ten logs
+test_repeat.py	61	all goes on	systems/test_runs.py	test_all_has_no_end_until_you_stop	all goes on
+test_repeat.py	62	no countdown without an end	systems/test_runs.py	test_all_has_no_end_until_you_stop	no countdown without an end
+test_repeat.py	65	Enter hurries it	systems/test_runs.py	test_all_has_no_end_until_you_stop	enter hurries it
+test_repeat.py	67	so does the same command	systems/test_runs.py	test_all_has_no_end_until_you_stop	so does the same command
+test_repeat.py	69	stop ends it with the totals	systems/test_runs.py	test_all_has_no_end_until_you_stop	stop ends it with the totals
+test_repeat.py	72	another command replaces it	systems/test_runs.py	test_all_has_no_end_until_you_stop	another command replaces it
+test_repeat.py	74	a refusal starts nothing	systems/test_runs.py	test_all_has_no_end_until_you_stop	a refusal starts nothing
+test_repeat.py	79	single shows what is left	systems/test_runs.py	test_materials_set_the_end	single shows what is left
+test_repeat.py	81	material beats a larger count	systems/test_runs.py	test_materials_set_the_end	material beats a larger count
+test_repeat.py	84	ends when out	systems/test_runs.py	test_materials_set_the_end	ends when out
+test_repeat.py	86	the scarcest material counts	systems/test_runs.py	test_materials_set_the_end	the scarcest material counts
+test_repeat.py	99	eats, then stops before dying	systems/test_runs.py	test_a_thief_eats_then_stops_alive	eats then stops before dying
+test_repeat.py	105	sawing is instant and complete	systems/test_runs.py	test_the_sawmill_does_the_whole_order_at_once	sawing is instant and complete
+test_repeat.py	112	28 essence, 28 times the XP	systems/test_runs.py	test_runecrafting_takes_28_at_a_time	28 essence 28 times the xp
+test_repeat.py	116	the last few still work	systems/test_runs.py	test_runecrafting_takes_28_at_a_time	the last few still work
+test_repeat.py	122	axe speed at {}	systems/test_runs.py	test_the_best_axe_you_can_use_sets_the_speed	axe speed at
+test_repeat.py	125	a wielded axe counts	systems/test_runs.py	test_other_tools_and_speeds	a wielded axe counts
+test_repeat.py	127	cutting gems keeps the normal speed	systems/test_runs.py	test_other_tools_and_speeds	cutting gems keeps the normal speed
+test_repeat.py	128	examine tells the speed	systems/test_runs.py	test_other_tools_and_speeds	examine tells the speed
+test_repeat.py	134	rune axe from Lumbridge	systems/test_shops.py	test_the_axe_shop_near_lumbridge	rune axe from lumbridge
+test_repeat.py	136	and back out	systems/test_shops.py	test_the_axe_shop_near_lumbridge	and back out
+test_repeat.py	139	rune pickaxe costs 32,000	systems/test_shops.py	test_a_rune_pickaxe_costs_32000	rune pickaxe costs 32 000
+test_repeat.py	141	no cheaper on the exchange: {}	systems/test_shops.py	test_tools_are_no_cheaper_on_the_exchange	no cheaper on the exchange
+test_repeat.py	149	no endless loop	systems/test_runs.py	test_a_terminal_run_ends_by_itself	no endless loop
+test_rfd.py	62	gate refuses under 40 QP	content/test_recipe_for_disaster.py	test_the_quest_needs_40_points	gate refuses under 40 qp
+test_rfd.py	66	the banquet is sealed	content/test_recipe_for_disaster.py	test_the_quest_needs_40_points	the banquet is sealed
+test_rfd.py	74	hero holds 40+ QP	content/test_recipe_for_disaster.py	test_the_quest	hero holds 40 qp
+test_rfd.py	77	Gypsy Aris starts the quest	content/test_recipe_for_disaster.py	test_the_quest	gypsy aris starts the quest
+test_rfd.py	82	only the first course is served	content/test_recipe_for_disaster.py	test_the_quest	only the first course is served
+test_rfd.py	86	the frozen banquet admits the quester	content/test_recipe_for_disaster.py	test_the_quest	the frozen banquet admits the quester
+test_rfd.py	89	Agrith-Na-Na falls, Flambeed is served	content/test_recipe_for_disaster.py	test_the_quest	agrith na na falls flambeed is served
+test_rfd.py	91	the next course replaces the last	content/test_recipe_for_disaster.py	test_the_quest	the next course replaces the last
+test_rfd.py	113	a bucket of water keeps your blade cool	content/test_recipe_for_disaster.py	test_water_keeps_your_blade_cool_against_flambeed	a bucket of water keeps your blade cool wet vs dry
+test_rfd.py	119	Flambeed gutters out, gauntlets found	content/test_recipe_for_disaster.py	test_the_quest	flambeed gutters out gauntlets found
+test_rfd.py	147	cooking gauntlets burn less food	content/test_recipe_for_disaster.py	test_cooking_gauntlets_burn_less	cooking gauntlets burn less food gloves vs bare
+test_rfd.py	153	Karamel shatters, the chef steps through	content/test_recipe_for_disaster.py	test_the_quest	karamel shatters the chef steps through
+test_rfd.py	157	the Culinaromancer falls, quest complete	content/test_recipe_for_disaster.py	test_the_quest	the culinaromancer falls quest complete
+test_rfd.py	159	barrows gloves + xp granted	content/test_recipe_for_disaster.py	test_the_quest	barrows gloves xp granted
+test_rfd.py	161	the hall stands empty at last	content/test_recipe_for_disaster.py	test_the_quest	the hall stands empty at last
+test_rfd.py	164	Gloved achievement	content/test_recipe_for_disaster.py	test_the_quest	gloved achievement
+test_rfd.py	168	barrows gloves equip	content/test_recipe_for_disaster.py	test_the_quest	barrows gloves equip
+test_rfd.py	172	barrows gloves are the strongest gloves	content/test_recipe_for_disaster.py	test_barrows_gloves_are_the_strongest	barrows gloves are the strongest gloves
+test_rfd.py	191	goal points at Recipe for Disaster	systems/test_goals.py	test_recipe_for_disaster_then_the_inferno	goal points at recipe for disaster
+test_rfd.py	194	then the Inferno	content/test_superbosses.py	test_the_goals_that_lead_to_them	then the inferno
+test_skilling.py	40	mining strikes gems	systems/test_gathering.py	test_mining_finds_gems	mining strikes gems
+test_skilling.py	45	cut needs chisel	systems/test_crafting.py	test_cutting_gems	cut needs chisel
+test_skilling.py	48	gem cut	systems/test_crafting.py	test_cutting_gems	gem cut
+test_skilling.py	49	crafting xp for cut	systems/test_crafting.py	test_cutting_gems	crafting xp for cut
+test_skilling.py	52	batch gem cutting	systems/test_crafting.py	test_cutting_gems	batch gem cutting
+test_skilling.py	56	jewellery needs furnace	systems/test_crafting.py	test_jewellery	jewellery needs furnace
+test_skilling.py	59	jewellery needs gold bar	systems/test_crafting.py	test_jewellery	jewellery needs gold bar
+test_skilling.py	62	sapphire amulet crafted	systems/test_crafting.py	test_jewellery	sapphire amulet crafted
+test_skilling.py	64	gold ring crafted (no gem)	systems/test_crafting.py	test_jewellery	gold ring crafted no gem
+test_skilling.py	66	batch jewellery stops when out	systems/test_crafting.py	test_jewellery	batch jewellery stops when out rings
+test_skilling.py	70	amulet wearable	systems/test_crafting.py	test_jewellery	amulet wearable
+test_skilling.py	71	amulet carries stats	systems/test_crafting.py	test_jewellery	amulet carries stats
+test_skilling.py	77	fire altar reachable	systems/test_runecraft.py	test_the_fire_altar	fire altar reachable
+test_skilling.py	80	all the essence went	systems/test_runecraft.py	test_the_fire_altar	all the essence went
+test_skilling.py	81	fire runes crafted	systems/test_runecraft.py	test_the_fire_altar	fire runes crafted
+test_skilling.py	82	mastery multiplier fired	systems/test_runecraft.py	test_the_fire_altar	mastery multiplier fired
+test_skilling.py	88	{} craftable	systems/test_runecraft.py	test_every_altar_makes_its_rune	craftable
+test_skilling.py	97	{} wired	systems/test_runecraft.py	test_altars_are_connected_both_ways	wired
+test_skilling.py	109	yew chopped at the church	systems/test_gathering.py	test_the_best_trees	yew chopped at the church
+test_skilling.py	118	magic tree chopped at catherby	systems/test_gathering.py	test_the_best_trees	magic tree chopped at catherby
+test_skilling.py	122	magic shortbow fletched (u)	systems/test_fletching.py	test_a_magic_shortbow	magic shortbow fletched u
+test_skilling.py	125	magic shortbow strung	systems/test_fletching.py	test_a_magic_shortbow	magic shortbow strung
+test_skilling.py	126	fletched bow has the spec	systems/test_fletching.py	test_a_magic_shortbow	fletched bow has the spec
+test_skilling.py	131	cape refused below 99	systems/test_skillcapes.py	test_buying_a_cape	cape refused below 99
+test_skilling.py	134	cape needs coins	systems/test_skillcapes.py	test_buying_a_cape	cape needs coins
+test_skilling.py	137	cooking cape bought	systems/test_skillcapes.py	test_buying_a_cape	cooking cape bought
+test_skilling.py	139	cape wearable at 99	systems/test_skillcapes.py	test_buying_a_cape	cape wearable at 99
+test_skilling.py	140	cape has +9 defences	systems/test_skillcapes.py	test_buying_a_cape	cape has 9 defences
+test_skilling.py	144	cape blocked below 99	systems/test_skillcapes.py	test_a_cape_cannot_be_worn_below_99	cape blocked below 99
+test_skilling.py	146	wise old man lists mastery	systems/test_skillcapes.py	test_buying_a_cape	wise old man lists mastery
+test_skilling.py	149	skillcape needs draynor	systems/test_skillcapes.py	test_buying_a_cape	skillcape needs draynor
+test_skilling3.py	38	{} craftable	systems/test_runecraft.py	test_every_altar_makes_its_rune	craftable
+test_skilling3.py	42	chaos runes at chaos temple	systems/test_runecraft.py	test_chaos_runes_at_the_chaos_temple	chaos runes at chaos temple
+test_skilling3.py	47	death altar locked pre-quest	systems/test_runecraft.py	test_the_death_altar_opens_with_priest_in_peril	death altar locked pre quest
+test_skilling3.py	51	death altar open post-quest	systems/test_runecraft.py	test_the_death_altar_opens_with_priest_in_peril	death altar open post quest
+test_skilling3.py	54	death runes craftable	systems/test_runecraft.py	test_the_death_altar_opens_with_priest_in_peril	death runes craftable
+test_skilling3.py	59	wildy course reachable	systems/test_agility.py	test_the_wilderness_course	wildy course reachable
+test_skilling3.py	63	wildy lap grants big xp	systems/test_agility.py	test_the_wilderness_course	wildy lap grants big xp
+test_skilling3.py	67	wildy course gated at 52	systems/test_agility.py	test_the_wilderness_course	wildy course gated at 52
+test_skilling3.py	70	barbarian course still runs	systems/test_agility.py	test_the_barbarian_course	barbarian course still runs
+test_skilling3.py	77	rewards list shows	systems/test_slayer_masters.py	test_what_points_buy	rewards list shows
+test_skilling3.py	79	helmet bought	systems/test_slayer_masters.py	test_what_points_buy	helmet bought
+test_skilling3.py	82	tome grants xp	systems/test_slayer_masters.py	test_what_points_buy	tome grants xp
+test_skilling3.py	86	skip clears task	systems/test_slayer_masters.py	test_what_points_buy	skip clears task
+test_skilling3.py	88	insufficient points refused	systems/test_slayer_masters.py	test_what_points_buy	insufficient points refused
+test_skilling3.py	112	helmet boosts on-task max hit	systems/test_slayer_masters.py	test_the_slayer_helmet_hits_harder_on_a_task	helmet boosts on task max hit vs
+test_skills_all.py	54	{} trains ({})	systems/test_every_skill.py	test_the_usual_action_gives_xp	trains
+test_skills_all.py	84	hunter trains (trap crimson swift)	systems/test_every_skill.py	test_hunter	hunter trains trap crimson swift
+test_skills_all.py	172	attack trains (melee)	systems/test_every_skill.py	test_melee	
+test_skills_all.py	173	hitpoints trains (combat)	systems/test_every_skill.py	test_melee	hitpoints trains combat
+test_skills_all.py	180	strength trains (train strength)	systems/test_every_skill.py	test_melee	
+test_skills_all.py	187	defence trains (train defence)	systems/test_every_skill.py	test_melee	
+test_skills_all.py	199	ranged trains	systems/test_every_skill.py	test_ranged	ranged trains
+test_skills_all.py	215	magic trains (autocast)	systems/test_every_skill.py	test_magic	magic trains autocast
+test_skills_all.py	239	slayer trains (on-task kill)	systems/test_every_skill.py	test_slayer	slayer trains on task kill
+test_skills_all.py	244	all 23 skills exercised	systems/test_every_skill.py	test_no_skill_is_left_out	all 23 skills exercised
+test_slayer_tower.py	33	tower off canifis	content/test_slayer_tower.py	test_the_tower_stands_by_canifis	tower off canifis
+test_slayer_tower.py	36	{} hostile + region	content/test_slayer_tower.py	test_the_tower_stands_by_canifis	hostile region
+test_slayer_tower.py	52	abyssal gated at 85	content/test_slayer_tower.py	test_the_gates	abyssal gated at 85
+test_slayer_tower.py	54	gargoyle gated at 75	content/test_slayer_tower.py	test_the_gates	gargoyle gated at 75
+test_slayer_tower.py	66	no ambush by ungated horrors	content/test_slayer_tower.py	test_no_ambush_by_what_you_cannot_fight	no ambush by ungated horrors
+test_slayer_tower.py	80	banshee screams bare-headed	content/test_slayer_tower.py	test_protective_gear	banshee screams bare headed
+test_slayer_tower.py	89	earmuffs block the scream	content/test_slayer_tower.py	test_protective_gear	earmuffs block the scream
+test_slayer_tower.py	101	basilisk gaze drains	content/test_slayer_tower.py	test_protective_gear	basilisk gaze drains
+test_slayer_tower.py	109	mirror shield reflects the gaze	content/test_slayer_tower.py	test_protective_gear	mirror shield reflects the gaze
+test_slayer_tower.py	120	spectre stench sears	content/test_slayer_tower.py	test_protective_gear	spectre stench sears
+test_slayer_tower.py	128	slayer helm seals out the stench	content/test_slayer_tower.py	test_protective_gear	slayer helm seals out the stench
+test_slayer_tower.py	139	gargoyle reforms without hammer	content/test_slayer_tower.py	test_a_gargoyle_needs_the_rock_hammer	gargoyle reforms without hammer
+test_slayer_tower.py	150	rock hammer finishes it	content/test_slayer_tower.py	test_a_gargoyle_needs_the_rock_hammer	rock hammer finishes it
+test_slayer_tower.py	153	greater demons lost the whip	content/test_slayer_tower.py	test_the_whip_comes_from_abyssal_demons	greater demons lost the whip
+test_slayer_tower.py	156	abyssal demons drop the whip	content/test_slayer_tower.py	test_the_whip_comes_from_abyssal_demons	abyssal demons drop the whip
+test_slayer_tower.py	165	turael assigns to anyone	systems/test_slayer_masters.py	test_turael_takes_anyone	turael assigns to anyone
+test_slayer_tower.py	172	duradel refuses the soft	systems/test_slayer_masters.py	test_duradel_takes_the_best	duradel refuses the soft
+test_slayer_tower.py	177	duradel assigns to the worthy	systems/test_slayer_masters.py	test_duradel_takes_the_best	duradel assigns to the worthy
+test_slayer_tower.py	188	duradel also demands slayer 50	systems/test_slayer_masters.py	test_duradel_takes_the_best	duradel also demands slayer 50
+test_slayer_tower.py	204	assignments respect slayer level	systems/test_slayer_masters.py	test_nothing_above_your_level_is_assigned	assignments respect slayer level
+test_slayer_tower.py	216	streak counts	systems/test_slayer_masters.py	test_a_streak_pays_more	streak counts
+test_slayer_tower.py	217	5th task pays x3	systems/test_slayer_masters.py	test_a_streak_pays_more	5th task pays x3
+test_slayer_tower.py	218	10th task pays x5	systems/test_slayer_masters.py	test_a_streak_pays_more	10th task pays x5
+test_slayer_tower.py	219	taskmaster achievement	systems/test_slayer_masters.py	test_a_streak_pays_more	taskmaster achievement
+test_slayer_tower.py	225	skip resets the streak	systems/test_slayer_masters.py	test_a_streak_pays_more	skip resets the streak
+test_slayer_tower.py	230	mirror shield purchasable	systems/test_slayer_masters.py	test_points_buy_a_shield	mirror shield purchasable
+test_slayer_tower.py	259	gargoyle task completed in the tower	content/test_slayer_tower.py	test_a_task_done_in_the_tower	gargoyle task completed in the tower guard
+test_slayer_tower.py	264	streak serialized	systems/test_slayer_masters.py	test_the_streak_is_saved	streak serialized
+test_slayer_tower.py	267	old saves default streak 0	systems/test_slayer_masters.py	test_the_streak_is_saved	old saves default streak 0
+test_smooth.py	33	Enter repeats the last command	systems/test_repeating_a_command.py	test_enter_repeats_the_last_command_that_worked	enter repeats the last command
+test_smooth.py	34	repeat actually ran it	systems/test_repeating_a_command.py	test_enter_repeats_the_last_command_that_worked	repeat actually ran it
+test_smooth.py	37	Enter with no history does nothing	systems/test_repeating_a_command.py	test_enter_repeats_the_last_command_that_worked	enter with no history does nothing
+test_smooth.py	40	typos are not remembered for repeat	systems/test_repeating_a_command.py	test_enter_repeats_the_last_command_that_worked	typos are not remembered for repeat
+test_smooth.py	53	fight ended	systems/test_repeating_a_command.py	test_enter_after_a_kill_fights_again	fight ended
+test_smooth.py	55	Enter after a kill re-fights	systems/test_repeating_a_command.py	test_enter_after_a_kill_fights_again	enter after a kill re fights
+test_smooth.py	65	walked to the cow field	systems/test_goto.py	test_walking_through_places_you_have_seen	walked to the cow field
+test_smooth.py	74	goto walks to a discovered room	systems/test_goto.py	test_walking_through_places_you_have_seen	goto walks to a discovered room
+test_smooth.py	80	goto bank finds the nearest bank	systems/test_goto.py	test_walking_through_places_you_have_seen	goto bank finds the nearest bank
+test_smooth.py	84	goto refuses undiscovered places	systems/test_goto.py	test_walking_through_places_you_have_seen	goto refuses undiscovered places
+test_smooth.py	87	goto handles nonsense kindly	systems/test_goto.py	test_walking_through_places_you_have_seen	goto handles nonsense kindly
+test_smooth.py	89	'go bank' auto-walks too	systems/test_goto.py	test_walking_through_places_you_have_seen	go bank auto walks too
+test_smooth.py	92	'go <compass>' still refuses cleanly	systems/test_goto.py	test_walking_through_places_you_have_seen	go compass still refuses cleanly
+test_smooth.py	103	in combat for autoeat test	systems/test_eating.py	test_autoeat_when_badly_hurt	in combat for autoeat test
+test_smooth.py	111	autoeat kicks in when badly hurt	systems/test_eating.py	test_autoeat_when_badly_hurt	autoeat kicks in when badly hurt
+test_smooth.py	113	autoeat healed	systems/test_eating.py	test_autoeat_when_badly_hurt	autoeat healed
+test_smooth.py	115	autoeat toggles off in combat	systems/test_eating.py	test_autoeat_can_be_turned_off	autoeat toggles off in combat
+test_smooth.py	119	no reflex eating when off	systems/test_eating.py	test_autoeat_can_be_turned_off	no reflex eating when off
+test_smooth.py	123	autoeat toggles back on	systems/test_eating.py	test_autoeat_can_be_turned_off	autoeat toggles back on
+test_smooth.py	132	bare 'chop' picks the best tree (oak)	systems/test_gathering.py	test_bare_chop_takes_the_best_tree	bare chop picks the best tree oak
+test_smooth.py	142	bare 'mine' picks the best rock ({})	systems/test_gathering.py	test_bare_mine_takes_the_best_rock	bare mine picks the best rock
+test_smooth.py	149	travel without energy goes on foot	systems/test_goto.py	test_travel_without_energy_goes_on_foot	travel without energy goes on foot
+test_smooth.py	165	gear magic switches style	systems/test_outfits.py	test_gear_for_a_style	gear magic switches style
+test_smooth.py	166	gear magic wears the robes	systems/test_outfits.py	test_gear_for_a_style	gear magic wears the robes
+test_smooth.py	170	gear ranged switches back	systems/test_outfits.py	test_gear_for_a_style	gear ranged switches back
+test_smooth.py	171	gear ranged equips d'hide/bow	systems/test_outfits.py	test_gear_for_a_style	gear ranged equips d hide bow
+test_smooth.py	174	bare 'gear' re-checks current style	systems/test_outfits.py	test_gear_for_a_style	bare gear re checks current style
+test_smooth.py	176	gear rejects nonsense styles	systems/test_outfits.py	test_gear_for_a_style	gear rejects nonsense styles
+test_smooth.py	186	discovered rooms survive the save	systems/test_goto.py	test_seen_places_are_saved	discovered rooms survive the save
+test_smooth.py	188	autoeat setting survives the save	systems/test_goto.py	test_seen_places_are_saved	autoeat setting survives the save
+test_smooth.py	196	old saves seed free travel hubs	systems/test_goto.py	test_older_saves_have_seen_the_free_cities	old saves seed free travel hubs
+test_smooth.py	202	old f2p saves don't learn members cities	systems/test_goto.py	test_older_saves_have_seen_the_free_cities	old f2p saves don t learn members cities
+test_spec.py	47	spec entry {} well-formed	systems/test_special_attacks.py	test_every_entry_is_complete	spec entry well formed every spec entry is well formed
+test_spec.py	50	every spec entry is well-formed	systems/test_special_attacks.py	test_every_entry_is_complete	spec entry well formed every spec entry is well formed
+test_spec.py	51	classic specs present	systems/test_special_attacks.py	test_every_entry_is_complete	classic specs present
+test_spec.py	58	spec regens out of combat	systems/test_special_attacks.py	test_energy_comes_back_outside_a_fight	spec regens out of combat
+test_spec.py	63	no spec regen mid-fight	systems/test_special_attacks.py	test_energy_comes_back_outside_a_fight	no spec regen mid fight
+test_spec.py	67	rest restores spec to full	systems/test_special_attacks.py	test_energy_comes_back_outside_a_fight	rest restores spec to full
+test_spec.py	79	dragon dagger spec fires	systems/test_special_attacks.py	test_a_special_costs_energy_and_a_refusal_nothing	dragon dagger spec fires
+test_spec.py	85	low energy refusal costs nothing	systems/test_special_attacks.py	test_a_special_costs_energy_and_a_refusal_nothing	low energy refusal costs nothing
+test_spec.py	94	spec readout works	systems/test_special_attacks.py	test_the_meter_can_be_read_anywhere	spec readout works
+test_spec.py	97	godsword specs carry after-effects	systems/test_special_attacks.py	test_every_entry_is_complete	godsword specs carry after effects
+test_superbosses.py	72	room {} exists	content/test_fremennik_trials.py	test_the_province_is_on_the_map	room exists
+test_superbosses.py	85	{} refused at slayer {}	content/test_superbosses.py	test_a_lair_exists_and_needs_the_level	refused at slayer
+test_superbosses.py	90	kraken walls melee, opens to magic	content/test_superbosses.py	test_the_kraken_is_open_to_magic	kraken walls melee opens to magic
+test_superbosses.py	102	trident casts without runes (max 22)	content/test_superbosses.py	test_the_trident_needs_no_runes	trident casts without runes max 22
+test_superbosses.py	109	occult raises the trident to 24	content/test_superbosses.py	test_the_trident_needs_no_runes	occult raises the trident to 24
+test_superbosses.py	115	kraken falls to the trident	content/test_superbosses.py	test_the_kraken_is_open_to_magic	kraken falls to the trident turns
+test_superbosses.py	129	souls come every fourth turn	content/test_superbosses.py	test_cerberus_summons_souls	souls come every fourth turn
+test_superbosses.py	133	cerberus beaten	content/test_superbosses.py	test_cerberus_summons_souls	cerberus beaten turns
+test_superbosses.py	141	all three crystals drop	content/test_superbosses.py	test_the_crystals_of_cerberus_make_boots	all three crystals drop
+test_superbosses.py	147	crystal forges the boots	content/test_superbosses.py	test_the_crystals_of_cerberus_make_boots	crystal forges the boots
+test_superbosses.py	148	primordial boots pack +5 strength	content/test_superbosses.py	test_the_crystals_of_cerberus_make_boots	primordial boots pack 5 strength
+test_superbosses.py	163	the smoke never misses	content/test_superbosses.py	test_the_smoke_never_misses	the smoke never misses
+test_superbosses.py	167	thermy beaten	content/test_superbosses.py	test_the_smoke_never_misses	thermy beaten turns
+test_superbosses.py	174	the sire beaten	content/test_superbosses.py	test_the_abyssal_sire	the sire beaten turns
+test_superbosses.py	176	whip, dagger and bludgeon on the table	content/test_superbosses.py	test_the_abyssal_sire	whip dagger and bludgeon on the table
+test_superbosses.py	182	bludgeon takes both hands	content/test_superbosses.py	test_the_bludgeon_takes_both_hands	bludgeon takes both hands
+test_superbosses.py	205	the guardians beaten	content/test_superbosses.py	test_dawn_rises_after_dusk	the guardians beaten
+test_superbosses.py	206	dusk shattered, dawn rose	content/test_superbosses.py	test_dawn_rises_after_dusk	dusk shattered dawn rose
+test_superbosses.py	207	apex predator achievement	content/test_superbosses.py	test_all_five_are_an_achievement	apex predator achievement
+test_superbosses.py	212	apex predator (direct)	content/test_superbosses.py	test_all_five_are_an_achievement	apex predator direct
+test_superbosses.py	216	hellhound + smoke devil on duradel's list	content/test_superbosses.py	test_duradel_assigns_their_kin	hellhound smoke devil on duradel s list
+test_superbosses.py	233	slayer 99 sees the five lairs	content/test_superbosses.py	test_the_goals_that_lead_to_them	slayer 99 sees the five lairs
+test_superbosses.py	237	then the inferno	content/test_superbosses.py	test_the_goals_that_lead_to_them	then the inferno
+test_superbosses.py	246	spoils survive the save	content/test_superbosses.py	test_the_spoils_are_saved	spoils survive the save
+test_synergy.py	35	cooking blocked without fire	systems/test_campfires.py	test_a_fire_cooks_until_it_burns_out	cooking blocked without fire
+test_synergy.py	39	fire lit	systems/test_campfires.py	test_a_fire_cooks_until_it_burns_out	fire lit
+test_synergy.py	41	cooked on campfire	systems/test_campfires.py	test_a_fire_cooks_until_it_burns_out	cooked on campfire
+test_synergy.py	44	fire burns out	systems/test_campfires.py	test_a_fire_cooks_until_it_burns_out	fire burns out
+test_synergy.py	46	no cooking after burnout	systems/test_campfires.py	test_a_fire_cooks_until_it_burns_out	no cooking after burnout
+test_synergy.py	50	enchant lists rings	systems/test_magic_rings.py	test_enchanting	enchant lists rings
+test_synergy.py	53	enchant needs runes	systems/test_magic_rings.py	test_enchanting	enchant needs runes
+test_synergy.py	57	ring of recoil made	systems/test_magic_rings.py	test_enchanting	ring of recoil made
+test_synergy.py	58	base ring consumed	systems/test_magic_rings.py	test_enchanting	base ring consumed
+test_synergy.py	59	magic xp granted	systems/test_magic_rings.py	test_enchanting	magic xp granted
+test_synergy.py	64	all four enchants	systems/test_magic_rings.py	test_enchanting	all four enchants
+test_synergy.py	77	recoil bites back	systems/test_magic_rings.py	test_recoil_hurts_the_attacker_but_does_not_kill	recoil bites back
+test_synergy.py	80	recoil can't kill	systems/test_magic_rings.py	test_recoil_hurts_the_attacker_but_does_not_kill	recoil can t kill
+test_synergy.py	90	ring of life saves you	systems/test_magic_rings.py	test_life_takes_you_home	ring of life saves you
+test_synergy.py	92	ring consumed	systems/test_magic_rings.py	test_life_takes_you_home	ring consumed
+test_synergy.py	100	forging never fails	systems/test_magic_rings.py	test_forging_never_wastes_ore	forging never fails
+test_synergy.py	113	wealth boosts coins 25%	systems/test_magic_rings.py	test_wealth_adds_coins	wealth boosts coins 25 vs
+test_synergy.py	123	tea stall stealable	systems/test_stalls.py	test_what_the_stalls_give	tea stall stealable
+test_synergy.py	132	gem stall yields uncut gems	systems/test_stalls.py	test_what_the_stalls_give	gem stall yields uncut gems
+test_synergy.py	134	batch stealing works	systems/test_stalls.py	test_what_the_stalls_give	batch stealing works
+test_synergy.py	139	stall level gate	systems/test_stalls.py	test_the_level_gate	stall level gate
+test_synergy.py	147	guards never kill you	systems/test_stalls.py	test_guards_never_kill_you	guards never kill you
+test_synergy.py	151	look lists stalls	systems/test_stalls.py	test_the_room_lists_them	look lists stalls
+test_synergy.py	154	web Steal chips	systems/test_stalls.py	test_the_room_lists_them	web steal chips
+test_synergy.py	160	tea heals	systems/test_stalls.py	test_tea_is_food	tea heals
+test_ten.py	47	soul rune	content/test_barrages.py	test_soul_runes	soul rune
+test_ten.py	55	ice barrage	content/test_barrages.py	test_ice_barrage	ice barrage
+test_ten.py	56	no runes, no cast	content/test_barrages.py	test_ice_barrage	no runes no cast
+test_ten.py	62	fish {}	systems/test_fishing.py	test_naming_the_fish_or_the_tool	a tool gives its best fish
+test_ten.py	64	a tool gives its best fish	systems/test_fishing.py	test_naming_the_fish_or_the_tool	a tool gives its best fish
+test_ten.py	65	no net, no monkfish	systems/test_fishing.py	test_naming_the_fish_or_the_tool	no net no monkfish
+test_ten.py	66	level	systems/test_fishing.py	test_naming_the_fish_or_the_tool	level
+test_ten.py	73	{}	systems/test_fishing.py	test_the_best_fish_have_their_own_places	
+test_ten.py	77	anglerfish goes over	systems/test_fishing.py	test_anglerfish_heal_beyond_your_maximum	anglerfish goes over
+test_ten.py	84	harpoon {} {}	systems/test_fishing.py	test_harpoon_speed	harpoon
+test_ten.py	86	one shard short	systems/test_fishing.py	test_singing_a_crystal_harpoon	one shard short
+test_ten.py	89	sung	systems/test_fishing.py	test_singing_a_crystal_harpoon	sung
+test_ten.py	93	four are too few	systems/test_bonfires.py	test_a_bonfire_warms_you_for_its_kills	four are too few
+test_ten.py	95	warm	systems/test_bonfires.py	test_a_bonfire_warms_you_for_its_kills	warm
+test_ten.py	98	it does not stack	systems/test_bonfires.py	test_a_bonfire_warms_you_for_its_kills	it does not stack
+test_ten.py	100	saved	systems/test_bonfires.py	test_a_bonfire_warms_you_for_its_kills	saved
+test_ten.py	103	it ends after its kills	systems/test_bonfires.py	test_a_bonfire_warms_you_for_its_kills	it ends after its kills
+test_ten.py	104	level	systems/test_bonfires.py	test_a_bonfire_warms_you_for_its_kills	level
+test_ten.py	109	no rack yet	systems/test_skillcapes.py	test_capes_on_the_rack_work_everywhere	no rack yet
+test_ten.py	110	a carried cape does nothing	systems/test_skillcapes.py	test_capes_on_the_rack_work_everywhere	a carried cape does nothing
+test_ten.py	113	all hang at once	systems/test_skillcapes.py	test_capes_on_the_rack_work_everywhere	all hang at once
+test_ten.py	117	half the coal	systems/test_skillcapes.py	test_capes_on_the_rack_work_everywhere	half the coal
+test_ten.py	121	10% more runes, anywhere	systems/test_skillcapes.py	test_capes_on_the_rack_work_everywhere	10 more runes anywhere
+test_ten.py	124	and back	systems/test_skillcapes.py	test_capes_on_the_rack_work_everywhere	and back
+test_ten.py	127	worn works too	systems/test_skillcapes.py	test_capes_on_the_rack_work_everywhere	worn works too
+test_ten.py	131	never burns	systems/test_skillcapes.py	test_cooking_cape	never burns
+test_ten.py	135	an extra log	systems/test_skillcapes.py	test_woodcutting_cape	an extra log
+test_ten.py	139	the gem is kept, once	systems/test_skillcapes.py	test_crafting_cape	the gem is kept once
+test_ten.py	142	life saved, cape kept	systems/test_skillcapes.py	test_defence_cape	life saved cape kept
+test_ten.py	143	every skill has a perk	systems/test_skillcapes.py	test_every_skill_has_a_perk	every skill has a perk
+test_ten.py	149	a mark for a lap	content/test_graceful.py	test_marks_buy_the_outfit	a mark for a lap
+test_ten.py	151	not for an obstacle	content/test_graceful.py	test_marks_buy_the_outfit	not for an obstacle
+test_ten.py	155	one mark short of the set	content/test_graceful.py	test_marks_buy_the_outfit	one mark short of the set
+test_ten.py	158	the full set	content/test_graceful.py	test_marks_buy_the_outfit	the full set
+test_ten.py	164	one pet, in the log	content/test_pets.py	test_a_pet_is_found_once_and_follows	one pet in the log
+test_ten.py	167	it follows	content/test_pets.py	test_a_pet_is_found_once_and_follows	it follows
+test_ten.py	168	a pet you lack	content/test_pets.py	test_a_pet_is_found_once_and_follows	a pet you lack
+test_ten.py	169	every pet has a boss	content/test_pets.py	test_every_pet_has_a_boss	every pet has a boss
+test_ten.py	178	every item has a first source	systems/test_item_guide.py	test_nothing_comes_from_the_grand_exchange_alone	every item has a first source
+test_ten.py	181	an amulet, not the ring	systems/test_magic_rings.py	test_naming_the_amulet_leaves_the_ring_alone	an amulet not the ring
+test_ten.py	184	the new shops sell	systems/test_shops.py	test_the_rune_shop_sells_staves	the new shops sell
+test_tirannwn.py	61	the pass opens west of Ardougne	content/test_song_of_the_elves.py	test_the_road_through_the_pass	the pass opens west of ardougne
+test_tirannwn.py	69	the pass leads to Isafdar	content/test_song_of_the_elves.py	test_the_road_through_the_pass	the pass leads to isafdar
+test_tirannwn.py	75	Prifddinas sealed pre-quest	content/test_song_of_the_elves.py	test_the_city_is_sealed_before_the_quest	prifddinas sealed pre quest
+test_tirannwn.py	80	travel refuses the sealed city too	content/test_song_of_the_elves.py	test_the_city_is_sealed_before_the_quest	travel refuses the sealed city too
+test_tirannwn.py	84	fragment hidden before the quest	content/test_song_of_the_elves.py	test_the_quest_opens_the_city	fragment hidden before the quest
+test_tirannwn.py	89	Eluned starts the quest	content/test_song_of_the_elves.py	test_the_quest_opens_the_city	eluned starts the quest
+test_tirannwn.py	91	the Fragment now stands vigil	content/test_song_of_the_elves.py	test_the_quest_opens_the_city	the fragment now stands vigil
+test_tirannwn.py	96	Fragment of Seren slain	content/test_song_of_the_elves.py	test_the_quest_opens_the_city	fragment of seren slain
+test_tirannwn.py	98	quest xp + shards granted	content/test_song_of_the_elves.py	test_the_quest_opens_the_city	quest xp shards granted
+test_tirannwn.py	100	fragment despawns after the fall	content/test_song_of_the_elves.py	test_the_quest_opens_the_city	fragment despawns after the fall
+test_tirannwn.py	103	Crystal Singer achievement	content/test_song_of_the_elves.py	test_the_quest_opens_the_city	crystal singer achievement
+test_tirannwn.py	107	Prifddinas opens after the quest	content/test_song_of_the_elves.py	test_the_quest_opens_the_city	prifddinas opens after the quest
+test_tirannwn.py	109	the city banks and trades	content/test_song_of_the_elves.py	test_the_quest_opens_the_city	the city banks and trades
+test_tirannwn.py	114	gauntlet reachable	content/test_prifddinas.py	test_the_gauntlet	gauntlet reachable
+test_tirannwn.py	126	Hunllef slain	content/test_prifddinas.py	test_the_gauntlet	hunllef slain
+test_tirannwn.py	127	style-swap mechanic fired	content/test_prifddinas.py	test_the_gauntlet	style swap mechanic fired
+test_tirannwn.py	128	tornado mechanic fired	content/test_prifddinas.py	test_the_gauntlet	tornado mechanic fired
+test_tirannwn.py	130	Gauntleted achievement	content/test_prifddinas.py	test_the_gauntlet	gauntleted achievement
+test_tirannwn.py	136	zalcano's mine reachable	content/test_prifddinas.py	test_zalcano_is_mined_not_cut	zalcano s mine reachable
+test_tirannwn.py	158	pickaxe cracks Zalcano harder	content/test_prifddinas.py	test_zalcano_is_mined_not_cut	pickaxe cracks zalcano harder pick vs bare
+test_tirannwn.py	164	Zalcano slain	content/test_prifddinas.py	test_zalcano_is_mined_not_cut	zalcano slain
+test_tirannwn.py	165	kill pays mining xp	content/test_prifddinas.py	test_zalcano_is_mined_not_cut	kill pays mining xp
+test_tirannwn.py	167	Stonebreaker achievement	content/test_prifddinas.py	test_zalcano_is_mined_not_cut	stonebreaker achievement
+test_tirannwn.py	180	blade of saeldor crafted	content/test_prifddinas.py	test_singing_crystal_gear	blade of saeldor crafted
+test_tirannwn.py	183	crystal armour crafted	content/test_prifddinas.py	test_singing_crystal_gear	crystal armour crafted
+test_tirannwn.py	186	blade equips at 80 attack	content/test_prifddinas.py	test_singing_crystal_gear	blade equips at 80 attack
+test_tirannwn.py	190	prifddinas is a travel hub	content/test_song_of_the_elves.py	test_the_city_can_be_travelled_to	prifddinas is a travel hub
+test_tirannwn.py	207	goal points at Song of the Elves	systems/test_goals.py	test_song_of_the_elves_then_the_gauntlet	goal points at song of the elves
+test_tirannwn.py	210	then the Gauntlet	systems/test_goals.py	test_song_of_the_elves_then_the_gauntlet	then the gauntlet
+test_toa.py	47	needs agility 62	content/test_tombs_of_amascut.py	test_the_quest	needs agility 62
+test_toa.py	51	the akh waits	content/test_tombs_of_amascut.py	test_the_quest	the akh waits
+test_toa.py	52	sealed	content/test_tombs_of_amascut.py	test_the_quest	sealed
+test_toa.py	53	no dials yet	content/test_tombs_of_amascut.py	test_the_quest	no dials yet
+test_toa.py	57	one code fits	content/test_tombs_of_amascut.py	test_the_quest	one code fits
+test_toa.py	60	inside	content/test_tombs_of_amascut.py	test_the_quest	inside
+test_toa.py	64	insanity brings overclocked	content/test_tombs_of_amascut.py	test_invocations_and_supplies	insanity brings overclocked
+test_toa.py	66	and leaves with it	content/test_tombs_of_amascut.py	test_invocations_and_supplies	and leaves with it
+test_toa.py	69	one per group	content/test_tombs_of_amascut.py	test_invocations_and_supplies	one per group
+test_toa.py	71	29 supplies are too many	content/test_tombs_of_amascut.py	test_invocations_and_supplies	29 supplies are too many
+test_toa.py	74	28 are fine	content/test_tombs_of_amascut.py	test_invocations_and_supplies	28 are fine
+test_toa.py	75	no changing it inside	content/test_tombs_of_amascut.py	test_invocations_and_supplies	no changing it inside
+test_toa.py	76	the Wardens are shut	content/test_tombs_of_amascut.py	test_invocations_and_supplies	the wardens are shut
+test_toa.py	90	light	content/test_tombs_puzzles.py	test_light	light
+test_toa.py	93	tiles	content/test_tombs_puzzles.py	test_tiles	tiles
+test_toa.py	97	baboons	content/test_tombs_puzzles.py	test_baboons	baboons
+test_toa.py	106	water {} {}	content/test_tombs_puzzles.py	test_water	water
+test_toa.py	156	every answer has a button	content/test_tombs_of_amascut.py	_fight	every answer has a button
+test_toa.py	166	{}: the right answer avoids it	content/test_tombs_of_amascut.py	_fight	the right answer avoids it
+test_toa.py	182	{} waits for the puzzle	content/test_tombs_of_amascut.py	_clear_path	waits for the puzzle
+test_toa.py	184	button: {}	content/test_tombs_of_amascut.py	_clear_path	button
+test_toa.py	186	{} solved	content/test_tombs_of_amascut.py	_clear_path	solved
+test_toa.py	188	{} beaten	content/test_tombs_of_amascut.py	_clear_path	beaten
+test_toa.py	189	{} showed its signs	content/test_tombs_of_amascut.py	_clear_path	showed its signs
+test_toa.py	190	supplies	content/test_tombs_of_amascut.py	test_a_whole_raid_reading_the_signs	supplies
+test_toa.py	192	a raid survives a save	content/test_tombs_of_amascut.py	test_a_whole_raid_reading_the_signs	a raid survives a save
+test_toa.py	195	the Wardens fall	content/test_tombs_of_amascut.py	test_a_whole_raid_reading_the_signs	the wardens fall
+test_toa.py	196	the vault holds you until you claim	content/test_tombs_of_amascut.py	test_a_whole_raid_reading_the_signs	the vault holds you until you claim
+test_toa.py	201	one treasure, logged	content/test_tombs_of_amascut.py	test_a_whole_raid_reading_the_signs	one treasure logged
+test_toa.py	203	once	content/test_tombs_of_amascut.py	test_a_whole_raid_reading_the_signs	once
+test_toa.py	205	outside: raid over, dust gone	content/test_tombs_of_amascut.py	test_a_whole_raid_reading_the_signs	outside raid over dust gone
+test_toa.py	206	the page is in the log	content/test_tombs_of_amascut.py	test_a_whole_raid_reading_the_signs	the page is in the log
+test_toa.py	213	ignoring signs is not a dead end	content/test_tombs_of_amascut.py	test_ignoring_the_signs_is_not_a_dead_end	ignoring signs is not a dead end
+test_toa.py	224	death, limit {}	content/test_tombs_of_amascut.py	test_a_death_costs_points	death limit false
+test_toa.py	227	things kept	content/test_tombs_of_amascut.py	_die_to_akkha	things kept
+test_toa.py	232	a teleport ends the raid	content/test_tombs_of_amascut.py	test_a_teleport_ends_the_raid	a teleport ends the raid
+test_toa.py	238	no food on a diet	content/test_tombs_of_amascut.py	test_a_diet_and_draining_specials	no food on a diet
+test_toa.py	239	specials cost it all	content/test_tombs_of_amascut.py	test_a_diet_and_draining_specials	specials cost it all
+test_toa.py	243	no auto before ten	content/test_tombs_of_amascut.py	test_auto_fights_and_skipping_puzzles_come_later	no auto before ten
+test_toa.py	245	nor above your best	content/test_tombs_of_amascut.py	test_auto_fights_and_skipping_puzzles_come_later	nor above your best
+test_toa.py	247	then yes	content/test_tombs_of_amascut.py	test_auto_fights_and_skipping_puzzles_come_later	then yes
+test_toa.py	250	and puzzles can be skipped	content/test_tombs_of_amascut.py	test_auto_fights_and_skipping_puzzles_come_later	and puzzles can be skipped
+test_toa.py	259	the shadow triples magic damage	content/test_tombs_of_amascut.py	test_the_shadow	the shadow triples magic damage
+test_toa.py	260	no runes, no cast	content/test_tombs_of_amascut.py	test_the_shadow	no runes no cast
+test_toa.py	270	the fang hits 15% to 85%	content/test_tombs_of_amascut.py	test_the_fang	the fang hits 15 to 85
+test_toa.py	276	{} width	content/test_tombs_of_amascut.py	test_art_fits_a_phone	width
+test_trade.py	33	never had it	systems/test_grand_exchange.py	test_buying_needs_a_first_one_of_your_own	never had it
+test_trade.py	37	then it can be bought	systems/test_grand_exchange.py	test_buying_needs_a_first_one_of_your_own	then it can be bought
+test_trade.py	39	saved	systems/test_grand_exchange.py	test_buying_needs_a_first_one_of_your_own	saved
+test_trade.py	43	herbs follow the same rule	systems/test_grand_exchange.py	test_buying_needs_a_first_one_of_your_own	herbs follow the same rule
+test_trade.py	45	unique rewards never sell	systems/test_grand_exchange.py	test_buying_needs_a_first_one_of_your_own	unique rewards never sell
+test_trade.py	51	an old save knows its things	systems/test_grand_exchange.py	test_an_old_save_knows_what_it_owned	an old save knows its things
+test_trade.py	55	resale {}	systems/test_grand_exchange.py	test_reselling_never_pays	resale
+test_trade.py	62	{} does nothing	systems/test_alchemy.py	test_it_needs_a_name_and_pays_its_share	does nothing
+test_trade.py	64	60%	systems/test_alchemy.py	test_it_needs_a_name_and_pays_its_share	60
+test_trade.py	66	low is 40%	systems/test_alchemy.py	test_it_needs_a_name_and_pays_its_share	low is 40
+test_trade.py	71	a whole stack, and only that	systems/test_alchemy.py	test_it_needs_a_name_and_pays_its_share	a whole stack and only that
+test_trade.py	74	the last nature rune cannot pay for itself	systems/test_alchemy.py	test_the_last_nature_rune_cannot_pay_for_itself	the last nature rune cannot pay for itself
+test_trade.py	77	level 30 has low only	systems/test_alchemy.py	test_level_30_has_low_alchemy_only	level 30 has low only
+test_training.py	41	something to build at level 1	systems/test_player_house.py	test_every_level_can_reach_the_next	something to build at level 1
+test_training.py	45	build all uses what you have	systems/test_player_house.py	test_build_all	build all uses what you have
+test_training.py	47	then says what is missing	systems/test_player_house.py	test_build_all	then says what is missing
+test_training.py	53	teak and mahogany	systems/test_hardwoods.py	test_chopping_and_sawing	teak and mahogany
+test_training.py	57	hardwood planks	systems/test_hardwoods.py	test_chopping_and_sawing	hardwood planks
+test_training.py	58	too low for teak	systems/test_hardwoods.py	test_chopping_and_sawing	too low for teak
+test_training.py	60	sawing never pays more than a small profit	systems/test_hardwoods.py	test_sawing_is_no_money_machine	sawing never pays more than a small profit
+test_training.py	65	no job yet	systems/test_carpentry_contracts.py	test_a_job_from_start_to_reward	no job yet
+test_training.py	66	status is not a failure	systems/test_carpentry_contracts.py	test_a_job_from_start_to_reward	status is not a failure
+test_training.py	70	the job is in another town	systems/test_carpentry_contracts.py	test_a_job_from_start_to_reward	the job is in another town
+test_training.py	71	asking twice keeps the job	systems/test_carpentry_contracts.py	test_a_job_from_start_to_reward	asking twice keeps the job
+test_training.py	72	cannot fix from here	systems/test_carpentry_contracts.py	test_a_job_from_start_to_reward	cannot fix from here
+test_training.py	77	the saved job pays once	systems/test_carpentry_contracts.py	test_a_job_from_start_to_reward	the saved job pays once
+test_training.py	81	lower tier on request	systems/test_carpentry_contracts.py	test_a_job_from_start_to_reward	lower tier on request
+test_training.py	86	the outfit adds 5%	systems/test_carpentry_contracts.py	test_a_job_from_start_to_reward	the outfit adds 5
+test_training.py	87	a crate	systems/test_carpentry_contracts.py	test_a_job_from_start_to_reward	a crate
+test_training.py	88	too poor for another	systems/test_carpentry_contracts.py	test_a_job_from_start_to_reward	too poor for another
+test_training.py	90	tier needs its level	systems/test_carpentry_contracts.py	test_a_tier_needs_its_level	tier needs its level
+test_training.py	93	older saves load	systems/test_carpentry_contracts.py	test_a_tier_needs_its_level	older saves load
+test_training.py	96	suggestions for {}	systems/test_carpentry_contracts.py	test_suggestions	suggestions for
+test_training.py	100	arrows in bows only	core/test_ammunition.py	test_what_fits	arrows in bows only
+test_training.py	101	bolts in crossbows only	core/test_ammunition.py	test_what_fits	bolts in crossbows only
+test_training.py	102	dragon bolts need a better crossbow	core/test_ammunition.py	test_what_fits	dragon bolts need a better crossbow
+test_training.py	104	weak bows take weak arrows	core/test_ammunition.py	test_what_fits	weak bows take weak arrows
+test_training.py	106	dragon beats runite beats adamant	core/test_ammunition.py	test_better_bolts_hit_harder	dragon beats runite beats adamant
+test_training.py	108	every launcher has ammo	core/test_ammunition.py	test_every_launcher_has_ammunition	every launcher has ammo
+test_training.py	122	a bow refuses bolts	core/test_ammunition.py	test_a_bow_loads_what_it_can_fire	a bow refuses bolts
+test_training.py	124	and loads the best arrows instead	core/test_ammunition.py	test_a_bow_loads_what_it_can_fire	and loads the best arrows instead
+test_training.py	127	the zaryte crossbow uses bolts	core/test_ammunition.py	test_the_zaryte_crossbow	the zaryte crossbow uses bolts
+test_training.py	128	strength counts only when it fits	core/test_ammunition.py	test_the_zaryte_crossbow	strength counts only when it fits
+test_training.py	130	bolts give the blowpipe nothing	core/test_ammunition.py	test_the_zaryte_crossbow	bolts give the blowpipe nothing
+test_training.py	132	the last arrow is fired	core/test_ammunition.py	test_the_last_arrow	the last arrow is fired
+test_training.py	136	gear picks a matching pair	core/test_ammunition.py	test_gear_picks_a_matching_pair	gear picks a matching pair
+test_training.py	140	no bolts: the bow wins	core/test_ammunition.py	test_gear_picks_a_matching_pair	no bolts the bow wins
+test_trolls.py	75	room {} exists	content/test_fremennik_trials.py	test_the_province_is_on_the_map	room exists
+test_trolls.py	76	{} has a region	content/test_troll_stronghold.py	test_troll_country_is_on_the_map	has a region
+test_trolls.py	77	taverley road north	content/test_troll_stronghold.py	test_troll_country_is_on_the_map	taverley road north
+test_trolls.py	79	burthorpe travel hub	content/test_troll_stronghold.py	test_troll_country_is_on_the_map	burthorpe travel hub
+test_trolls.py	80	trollheim chasm drops into gwd	content/test_troll_stronghold.py	test_troll_country_is_on_the_map	trollheim chasm drops into gwd
+test_trolls.py	82	gwd climbs back to trollheim	content/test_troll_stronghold.py	test_troll_country_is_on_the_map	gwd climbs back to trollheim
+test_trolls.py	90	low levels refused	content/test_warriors_guild.py	test_the_guild_weighs_your_arm	low levels refused
+test_trolls.py	95	proven warrior admitted	content/test_warriors_guild.py	test_the_guild_weighs_your_arm	proven warrior admitted
+test_trolls.py	107	all eight tiers awarded	content/test_warriors_guild.py	test_defenders_drop_in_order	all eight tiers awarded
+test_trolls.py	109	rune defender is the seventh	content/test_warriors_guild.py	test_defenders_drop_in_order	rune defender is the seventh
+test_trolls.py	114	rune never drops twice	content/test_warriors_guild.py	test_defenders_drop_in_order	rune never drops twice
+test_trolls.py	115	defender has attack in the shield slot	content/test_warriors_guild.py	test_defenders_drop_in_order	defender has attack in the shield slot
+test_trolls.py	119	defender equips beside a 1h weapon	content/test_warriors_guild.py	test_defenders_drop_in_order	defender equips beside a 1h weapon
+test_trolls.py	124	bank counts for chain position	content/test_warriors_guild.py	test_a_defender_in_the_bank_counts	bank counts for chain position
+test_trolls.py	139	defender rung fires at 130	content/test_warriors_guild.py	test_the_goal_until_you_have_one	defender rung fires at 130
+test_trolls.py	142	any defender satisfies the rung	content/test_warriors_guild.py	test_the_goal_until_you_have_one	any defender satisfies the rung
+test_trolls.py	151	stronghold barred pre-quest	content/test_troll_stronghold.py	test_the_quest	stronghold barred pre quest
+test_trolls.py	156	quest starts	content/test_troll_stronghold.py	test_the_quest	quest starts
+test_trolls.py	161	stronghold opens once started	content/test_troll_stronghold.py	test_the_quest	stronghold opens once started
+test_trolls.py	163	godric waits behind dad	content/test_troll_stronghold.py	test_the_quest	godric waits behind dad
+test_trolls.py	166	DAD beaten	content/test_troll_stronghold.py	test_the_quest	dad beaten won turns
+test_trolls.py	169	godric freed	content/test_troll_stronghold.py	test_the_quest	godric freed
+test_trolls.py	177	quest complete +1 QP	content/test_troll_stronghold.py	test_the_quest	quest complete 1 qp
+test_trolls.py	179	agility xp awarded	content/test_troll_stronghold.py	test_the_quest	agility xp awarded
+test_trolls.py	187	trollheim reached	content/test_troll_stronghold.py	test_the_peak_leads_down_into_the_god_wars	trollheim reached
+test_trolls.py	189	chasm drops into the god wars	content/test_troll_stronghold.py	test_the_peak_leads_down_into_the_god_wars	chasm drops into the god wars
+test_trolls.py	191	and climbs back out	content/test_troll_stronghold.py	test_the_peak_leads_down_into_the_god_wars	and climbs back out
+test_trolls.py	195	{} registered	content/test_troll_stronghold.py	test_trolls_can_be_fought	registered
+test_trolls.py	200	mountain troll dies to a maxed melee	content/test_troll_stronghold.py	test_trolls_can_be_fought	mountain troll dies to a maxed melee
+test_trolls.py	201	dad is a boss with art	content/test_troll_stronghold.py	test_trolls_can_be_fought	dad is a boss with art
+test_trolls.py	210	quest + defender survive save	content/test_troll_stronghold.py	test_the_save_keeps_it	quest defender survive save
+test_twohand.py	29	2h flag: {}	core/test_two_handed_weapons.py	test_it_needs_two_hands	2h flag
+test_twohand.py	33	{}: {}	core/test_two_handed_weapons.py	test_it_needs_one_hand	
+test_twohand.py	45	2h evicts shield	core/test_two_handed_weapons.py	test_weapon_and_shield_make_room_for_each_other	2h evicts shield
+test_twohand.py	47	shield back in pack	core/test_two_handed_weapons.py	test_weapon_and_shield_make_room_for_each_other	shield back in pack
+test_twohand.py	48	message explains	core/test_two_handed_weapons.py	test_weapon_and_shield_make_room_for_each_other	message explains
+test_twohand.py	51	shield evicts 2h weapon	core/test_two_handed_weapons.py	test_weapon_and_shield_make_room_for_each_other	shield evicts 2h weapon
+test_twohand.py	53	weapon back in pack	core/test_two_handed_weapons.py	test_weapon_and_shield_make_room_for_each_other	weapon back in pack
+test_twohand.py	57	1h + shield coexist	core/test_two_handed_weapons.py	test_weapon_and_shield_make_room_for_each_other	1h shield coexist
+test_twohand.py	61	melee BIS: 2h weapon, no shield	core/test_two_handed_weapons.py	test_the_best_gear_respects_it	melee bis 2h weapon no shield
+test_twohand.py	67	ranged BIS respects 2h	core/test_two_handed_weapons.py	test_the_best_gear_respects_it	ranged bis respects 2h
+test_twohand.py	74	maxme: no shield with 2h	core/test_two_handed_weapons.py	test_maxme_respects_it	maxme no shield with 2h
+test_twohand.py	76	maxme: no shield with 2h	core/test_two_handed_weapons.py	test_maxme_respects_it	maxme no shield with 2h
+test_twohand.py	90	2h bow shoots fine	core/test_two_handed_weapons.py	test_a_bow_shoots	2h bow shoots fine
+test_twohand.py	94	examine says two-handed	core/test_two_handed_weapons.py	test_examine_says_so	examine says two handed
+test_wildy.py	80	room {} exists	content/test_fremennik_trials.py	test_the_province_is_on_the_map	room exists
+test_wildy.py	81	{} in Wilderness	content/test_wilderness_warlords.py	test_the_places_are_on_the_map	in wilderness
+test_wildy.py	82	deep wilderness opens west	content/test_wilderness_warlords.py	test_the_places_are_on_the_map	deep wilderness opens west
+test_wildy.py	85	polish kept the wastes keyword	content/test_wilderness_warlords.py	test_the_places_are_on_the_map	polish kept the wastes keyword
+test_wildy.py	93	callisto beaten	content/test_wilderness_warlords.py	test_it_can_be_beaten	
+test_wildy.py	98	venenatis beaten	content/test_wilderness_warlords.py	test_it_can_be_beaten	
+test_wildy.py	118	vet'ion beaten	content/test_wilderness_warlords.py	test_vetion_rises_twice	vet ion beaten
+test_wildy.py	119	vet'ion rose twice	content/test_wilderness_warlords.py	test_vetion_rises_twice	vet ion rose twice
+test_wildy.py	128	scorpia beaten	content/test_wilderness_warlords.py	test_it_can_be_beaten	
+test_wildy.py	144	chaos elemental beaten	content/test_wilderness_warlords.py	test_the_chaos_elemental_takes_your_armour	chaos elemental beaten
+test_wildy.py	152	the tendril disrobes	content/test_wilderness_warlords.py	test_the_chaos_elemental_takes_your_armour	the tendril disrobes
+test_wildy.py	171	melee does nothing to kolodion	content/test_wilderness_warlords.py	test_kolodion_is_hurt_only_by_magic	melee does nothing to kolodion
+test_wildy.py	176	magic wins the arena	content/test_wilderness_warlords.py	test_kolodion_is_hurt_only_by_magic	magic wins the arena
+test_wildy.py	177	god cape + staff claimed	content/test_wilderness_warlords.py	test_kolodion_is_hurt_only_by_magic	god cape staff claimed
+test_wildy.py	179	god cape is the mage's cape	content/test_wilderness_warlords.py	test_kolodion_is_hurt_only_by_magic	god cape is the mage s cape
+test_wildy.py	199	hide halves non-spear damage	content/test_wilderness_warlords.py	test_the_corporeal_beast_shrugs_off_all_but_spears	hide halves non spear damage hide soft
+test_wildy.py	207	corporeal beast slain by spear	content/test_wilderness_warlords.py	test_it_can_be_beaten	
+test_wildy.py	211	warlord achievement	content/test_wilderness_warlords.py	test_all_four_are_an_achievement	warlord achievement
+test_wildy.py	225	all signature drops appear	content/test_wilderness_warlords.py	test_what_they_drop	all signature drops appear
+test_wildy.py	241	dragon pickaxe grants +3 mining	systems/test_tools.py	test_a_dragon_pickaxe_mines_as_if_three_levels_higher	dragon pickaxe grants 3 mining
+test_wildy.py	249	3 shards craft the odium ward	content/test_wilderness_warlords.py	test_wards_and_blessed_shields	3 shards craft the odium ward
+test_wildy.py	256	blessing needs an altar	content/test_wilderness_warlords.py	test_wards_and_blessed_shields	blessing needs an altar
+test_wildy.py	259	altar blesses the shield	content/test_wilderness_warlords.py	test_wards_and_blessed_shields	altar blesses the shield
+test_wildy.py	268	ring + boss survive	content/test_wilderness_warlords.py	test_the_spoils_are_saved	ring boss survive
+test_world.py	31	train sets focus	systems/test_combat_training.py	test_the_focus	train sets focus
+test_world.py	34	focused xp goes to strength	systems/test_combat_training.py	test_the_focus	focused xp goes to strength
+test_world.py	41	shared splits three ways	systems/test_combat_training.py	test_the_focus	shared splits three ways
+test_world.py	44	bad focus explained	systems/test_combat_training.py	test_the_focus	bad focus explained
+test_world.py	46	bare train shows current	systems/test_combat_training.py	test_the_focus	bare train shows current
+test_world.py	48	focus serialized	systems/test_combat_training.py	test_the_focus	focus serialized
+test_world.py	50	old saves default shared	systems/test_combat_training.py	test_the_focus	old saves default shared
+test_world.py	65	nests fall eventually	systems/test_birds_nests.py	test_a_nest_falls_and_holds_a_prize	nests fall eventually
+test_world.py	66	nest gave a prize	systems/test_birds_nests.py	test_a_nest_falls_and_holds_a_prize	nest gave a prize
+test_world.py	78	nest visible mid-batch	systems/test_birds_nests.py	test_a_batch_still_tells_you	nest visible mid batch
+test_world.py	92	low levels get ambushed in dungeons	systems/test_ambushes.py	test_the_weak_are_ambushed_in_dungeons	low levels get ambushed in dungeons
+test_world.py	93	ambush is a real fight	systems/test_ambushes.py	test_the_weak_are_ambushed_in_dungeons	ambush is a real fight
+test_world.py	113	maxed players are beneath notice	systems/test_ambushes.py	test_the_strong_are_left_alone	maxed players are beneath notice
+test_world.py	125	towns and fields stay safe	systems/test_ambushes.py	test_fields_are_safe	towns and fields stay safe
+test_world.py	128	gwd entrance hostile but empty of lurkers	systems/test_ambushes.py	test_fields_are_safe	gwd entrance hostile but empty of lurkers
+test_world.py	143	ambient lines appear in the wastes	systems/test_ambushes.py	test_the_wilderness_has_its_own_lines	ambient lines appear in the wastes
+test_world.py	149	inventory shows worth	systems/test_inventory.py	test_it_shows_what_things_are_worth	inventory shows worth
+test_worldstate.py	40	quest started	systems/test_quest_spawns.py	test_two_players_see_two_worlds	quest started
+test_worldstate.py	41	world map NOT mutated by quest start	systems/test_quest_spawns.py	test_two_players_see_two_worlds	world map not mutated by quest start
+test_worldstate.py	44	slayer sees the count	systems/test_quest_spawns.py	test_two_players_see_two_worlds	slayer sees the count
+test_worldstate.py	46	tourist does NOT see the count	systems/test_quest_spawns.py	test_two_players_see_two_worlds	tourist does not see the count
+test_worldstate.py	52	look lists the count for the quester	systems/test_quest_spawns.py	test_two_players_see_two_worlds	look lists the count for the quester
+test_worldstate.py	56	look hides the count from the tourist	systems/test_quest_spawns.py	test_two_players_see_two_worlds	look hides the count from the tourist
+test_worldstate.py	59	tourist can't fight the count	systems/test_quest_spawns.py	test_two_players_see_two_worlds	tourist can t fight the count
+test_worldstate.py	62	quester can fight the count	systems/test_quest_spawns.py	test_two_players_see_two_worlds	quester can fight the count
+test_worldstate.py	69	count slain, quest complete	systems/test_quest_spawns.py	test_two_players_see_two_worlds	count slain quest complete
+test_worldstate.py	71	count gone after the kill (predicate flip)	systems/test_quest_spawns.py	test_two_players_see_two_worlds	count gone after the kill predicate flip
+test_worldstate.py	73	world map still pristine after kill	systems/test_quest_spawns.py	test_two_players_see_two_worlds	world map still pristine after kill
+test_worldstate.py	81	save stamps a format version	systems/test_quest_spawns.py	test_a_quest_monster_is_there_after_loading	save stamps a format version
+test_worldstate.py	82	mid-quest monster visible after load, no respawn code	systems/test_quest_spawns.py	test_a_quest_monster_is_there_after_loading	mid quest monster visible after load no respawn code
+test_worldstate.py	84	paterdomus map untouched by the load	systems/test_quest_spawns.py	test_a_quest_monster_is_there_after_loading	paterdomus map untouched by the load
+test_worldstate.py	92	DT guardian up while gem unclaimed	systems/test_quest_spawns.py	test_a_guardian_lives_until_its_diamond_is_taken	dt guardian up while gem unclaimed
+test_worldstate.py	95	DT guardian gone once gem is held	systems/test_quest_spawns.py	test_a_guardian_lives_until_its_diamond_is_taken	dt guardian gone once gem is held
+test_worldstate.py	98	dropping the gem wakes the guardian again	systems/test_quest_spawns.py	test_a_guardian_lives_until_its_diamond_is_taken	dropping the gem wakes the guardian again
+test_worldstate.py	104	no quest-story monster baked into the static map	systems/test_quest_spawns.py	test_the_map_holds_none_of_them	no quest story monster baked into the static map
+test_worldstate.py	110	every QUEST_SPAWNS entry is a real room+monster	systems/test_quest_spawns.py	test_the_map_holds_none_of_them	every quest_spawns entry is a real room monster
+test_worldstate.py	113	QUEST_SPAWNS covers the quest-story monsters	systems/test_quest_spawns.py	test_the_map_holds_none_of_them	quest_spawns covers the quest story monsters
+test_zulrah.py	53	room {} exists	content/test_fremennik_trials.py	test_the_province_is_on_the_map	room exists
+test_zulrah.py	54	shilo river boat	content/test_zulrah.py	test_the_shrine_is_on_the_map	shilo river boat
+test_zulrah.py	56	zul-andra travel hub	content/test_zulrah.py	test_the_shrine_is_on_the_map	zul andra travel hub
+test_zulrah.py	74	three forms in nine turns	content/test_zulrah.py	test_three_forms_in_nine_turns	three forms in nine turns
+test_zulrah.py	77	green opens to magic	content/test_zulrah.py	test_three_forms_in_nine_turns	green opens to magic
+test_zulrah.py	79	red opens to steel	content/test_zulrah.py	test_three_forms_in_nine_turns	red opens to steel
+test_zulrah.py	81	blue opens to arrows	content/test_zulrah.py	test_three_forms_in_nine_turns	blue opens to arrows
+test_zulrah.py	91	zulrah envenoms	content/test_zulrah.py	test_venom_and_the_helm_against_it	zulrah envenoms
+test_zulrah.py	95	serpentine helm drinks the venom	content/test_zulrah.py	test_venom_and_the_helm_against_it	serpentine helm drinks the venom
+test_zulrah.py	105	blowpipe shoots without ammo	content/test_zulrah.py	test_the_blowpipe_needs_no_ammunition	blowpipe shoots without ammo
+test_zulrah.py	112	fang fletches the blowpipe	content/test_zulrah.py	test_making_the_toxic_weapons	fang fletches the blowpipe
+test_zulrah.py	115	visage crafts the helm	content/test_zulrah.py	test_making_the_toxic_weapons	visage crafts the helm
+test_zulrah.py	118	swamp trident needs the sea trident too	content/test_zulrah.py	test_making_the_toxic_weapons	swamp trident needs the sea trident too
+test_zulrah.py	122	fang + trident forge the swamp trident	content/test_zulrah.py	test_making_the_toxic_weapons	fang trident forge the swamp trident
+test_zulrah.py	125	swamp trident is the stronger staff	content/test_zulrah.py	test_making_the_toxic_weapons	swamp trident is the stronger staff
+test_zulrah.py	146	zulrah slain by the swamp trident	content/test_zulrah.py	test_the_serpent_falls	zulrah slain by the swamp trident turns
+test_zulrah.py	148	snake charmer achievement	content/test_zulrah.py	test_the_serpent_falls	snake charmer achievement
+test_zulrah.py	157	all three uniques drop	content/test_zulrah.py	test_what_it_drops	all three uniques drop
+test_zulrah.py	165	blowpipe + boss survive	content/test_zulrah.py	test_the_spoils_are_saved	blowpipe boss survive
