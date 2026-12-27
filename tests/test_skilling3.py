@@ -4,6 +4,7 @@ import contextlib
 import io
 import random
 
+from onlyrunes.core.belongings import SlayerTask
 from onlyrunes.core.player import Player
 from onlyrunes.core.term import XP_RATE
 from onlyrunes.core.xp import SKILLS, XP_TABLE
@@ -91,7 +92,7 @@ def test_skilling3():
     xp0 = p.skills["slayer"]
     run(cmd_slayerbuy, p, "tome")
     assert p.skills["slayer"] - xp0 == 2500 * XP_RATE, "tome grants xp"
-    p.slayer_task = {"monster": "cow", "amount": 10, "remaining": 10}
+    p.slayer_task = SlayerTask(monster="cow", amount=10, remaining=10)
     run(cmd_slayerbuy, p, "skip")
     assert p.slayer_task is None, "skip clears task"
     out = run(cmd_slayerbuy, p, "helmet")
@@ -99,6 +100,6 @@ def test_skilling3():
     # helmet on-task bonus (max-hit comparison over identical seeds)
     run(p.equip_item, "slayer helmet", True)
     m = new_monster(Player(), "cow")
-    on = max_hit_sample({"monster": "cow", "amount": 10, "remaining": 10})
+    on = max_hit_sample(SlayerTask(monster="cow", amount=10, remaining=10))
     off = max_hit_sample(None)
     assert on > off, ("helmet boosts on-task max hit", f"{on} vs {off}")

@@ -202,8 +202,8 @@ def cmd_me(p: Player, _a: str) -> None:
     bank_val = sum(ITEMS.get(i, {}).get("value", 0) * q for i, q in p.bank.items())
     task = p.slayer_task
     task_str = (
-        f"  ·  task: {task['remaining']}/{task['amount']} {task['monster']}s"
-        if task and task.get("remaining")
+        f"  ·  task: {task.remaining}/{task.amount} {task.monster}s"
+        if task and task.remaining
         else ""
     )
     log = log_items()

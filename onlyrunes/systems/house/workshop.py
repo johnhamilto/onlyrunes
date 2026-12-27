@@ -39,7 +39,7 @@ def _workshop_build(inner: Callable[..., bool | None], p: Player, arg: str) -> b
         p.take(i, q)
     p.house.append(name)
     if name == "bird table":
-        p.home["nests_at"] = p.actions
+        p.home.nests_at = p.actions
     if not session.quiet:
         banner(f"Built: {name}", color="gold", line_color="brown")
     say(f"Now you have: {perk}.", "bgreen")

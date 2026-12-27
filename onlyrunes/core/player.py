@@ -7,6 +7,7 @@ from typing import Any
 
 from onlyrunes.core.animation import animate, tint
 from onlyrunes.core.banners import ART_LEVELUP
+from onlyrunes.core.belongings import Carpentry, Home, Kingdom, SlayerTask
 from onlyrunes.core.gear import (
     AMMO,
     EQUIP_SLOTS,
@@ -24,14 +25,6 @@ from onlyrunes.core.xp import SKILLS, XP_TABLE, level_from_xp, xp_progress
 def _starting_skills() -> dict[str, int]:
     """Everything at level 1, except hitpoints at 10."""
     return {s: XP_TABLE[10] if s == "hitpoints" else 0 for s in SKILLS}
-
-
-def _new_carpentry() -> dict[str, Any]:
-    return {"job": None, "points": 0, "done": 0, "outfit": False}
-
-
-def _new_home() -> dict[str, Any]:
-    return {"nests_at": 0, "monsters": [], "mounted": [], "fused": []}
 
 
 @dataclass
@@ -100,15 +93,15 @@ class Player:
     garden_haul: dict[str, int] = field(default_factory=dict)
     crops: int = 0
     house: list[str] = field(default_factory=list)
-    carpentry: dict[str, Any] = field(default_factory=_new_carpentry)
-    home: dict[str, Any] = field(default_factory=_new_home)
+    carpentry: Carpentry = field(default_factory=Carpentry)
+    home: Home = field(default_factory=Home)
     traps: dict[str, dict[str, Any]] = field(default_factory=dict)
-    kingdom: dict[str, Any] | None = None
+    kingdom: Kingdom | None = None
     potions_made: int = 0
 
     # slayer, records and the collection log
     task_streak: int = 0
-    slayer_task: dict[str, Any] | None = None
+    slayer_task: SlayerTask | None = None
     slayer_points: int = 0
     achievements: list[str] = field(default_factory=list)
     kills: int = 0
@@ -281,7 +274,7 @@ class Player:
             if item and (slot != "ammo" or ammo_fits(self.equipment.get("weapon"), item)):
                 total += equip_stats(item).get(field, 0)
                 if item == "fused ring":
-                    total += sum(equip_stats(i).get(field, 0) for i in self.home["fused"])
+                    total += sum(equip_stats(i).get(field, 0) for i in self.home.fused)
         return total
 
     def equip_item(self, item: str, silent: bool = False) -> bool:
@@ -366,31 +359,31 @@ def has_upgrade(p: Player, name: str) -> bool:
 def on_task(p: Player, monster: str) -> bool:
     """Is this what the player's slayer task asks for, with some still to kill?"""
     task = p.slayer_task
-    return task is not None and task["monster"] == monster and task["remaining"] > 0
+    return task is not None and task.monster == monster and task.remaining > 0
 
 
 def trophy(p: Player, m: Monster) -> bool:
     """Does this boss hang in the player's trophy hall?"""
-    return bool(m.get("boss")) and has_upgrade(p, "trophy hall") and m["name"] in p.home["mounted"]
+    return bool(m.get("boss")) and has_upgrade(p, "trophy hall") and m["name"] in p.home.mounted
 
 
 def wears_ring(p: Player, name: str) -> bool:
     """Is this ring being worn, alone or as half of a fused ring?"""
     worn = p.equipment.get("ring")
-    return worn == name or (worn == "fused ring" and name in p.home["fused"])
+    return worn == name or (worn == "fused ring" and name in p.home.fused)
 
 
 def spend_ring(p: Player, name: str) -> None:
     """A one-use ring breaks. The other half of a fused ring stays on."""
     worn, p.equipment["ring"] = p.equipment.get("ring"), None
     if worn == "fused ring":
-        rest = [r for r in p.home["fused"] if r != name]
-        p.home["fused"] = []
+        rest = [r for r in p.home.fused if r != name]
+        p.home.fused = []
         p.equipment["ring"] = rest[0] if rest else None
 
 
 def racked(p: Player) -> list[str]:
-    return p.home.get("capes") or []
+    return p.home.capes or []
 
 
 def cape_perk(p: Player, skill: str) -> bool:

@@ -227,10 +227,10 @@ def _pick_target(p: Player, words: list[str], monsters: list[str]) -> str | None
     """The monster here that the words mean, or None (and says why)."""
     if words == ["task"]:  # 'fight task all'
         task = p.slayer_task
-        if not task or task["remaining"] <= 0:
+        if not task or task.remaining <= 0:
             say("You have no slayer task.", "byellow")
             return None
-        words = [task["monster"]]
+        words = [task.monster]
     target = " ".join(words) or monsters[0]
     if target in monsters:
         return target
@@ -273,8 +273,8 @@ def cmd_fight(p: Player, arg: str) -> None:
         start_combat(p, target)  # interactive turn-based
         return
     task = p.slayer_task
-    if count is None and task and task["monster"] == target:
-        count = task["remaining"] or None  # on task: to the end of the task
+    if count is None and task and task.monster == target:
+        count = task.remaining or None  # on task: to the end of the task
     start_auto(p, target, count)
 
 

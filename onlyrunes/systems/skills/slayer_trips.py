@@ -66,10 +66,10 @@ def _task_places(p: Player, mon: str) -> list[tuple[str, int]]:
 
 def _task_go(p: Player, where: str) -> bool | None:
     t = p.slayer_task
-    if not t or t["remaining"] <= 0:
+    if not t or t.remaining <= 0:
         say("You have no slayer task. 'task new' gets one.", "byellow")
         return False
-    mon = t["monster"]
+    mon = t.monster
     places = _task_places(p, mon)
     if not places:
         homes = sorted({r["name"] for r in ROOMS.values() if mon in r.get("monsters", [])})
@@ -111,7 +111,7 @@ def _task_go(p: Player, where: str) -> bool | None:
 
 def _task_new(p: Player, who: str) -> bool | None:
     t = p.slayer_task
-    busy = t and t["remaining"] > 0
+    busy = t and t.remaining > 0
     master = next((m for m in _MASTERS if who and m.startswith(who)), None)
     if who and not master:
         say("Masters: Turael, Vannaka, Duradel.", "grey")

@@ -7,6 +7,7 @@ import os
 from dataclasses import MISSING, Field, fields
 from typing import Any
 
+from onlyrunes.core.belongings import Belonging, Carpentry, Home, Kingdom, SlayerTask
 from onlyrunes.core.gear import EQUIP_SLOTS
 from onlyrunes.core.player import Player
 from onlyrunes.core.tables import ROOMS, TRAVEL_HUBS, command
@@ -82,6 +83,12 @@ _KEYS = (
 )
 _RENAMED = {"equipped_prayers": "active_prayers"}
 _REQUIRED = {"name", "location", "skills", "hp", "inventory"}  # every save has had these
+_BELONGINGS: dict[str, type[Belonging]] = {
+    "home": Home,
+    "carpentry": Carpentry,
+    "slayer_task": SlayerTask,
+    "kingdom": Kingdom,
+}
 _FIELDS = {f.name: f for f in fields(Player)}
 _SAVED = {key: _FIELDS[_RENAMED.get(key, key)] for key in _KEYS}
 
@@ -97,6 +104,8 @@ def serialize(p: Player) -> dict[str, Any]:
 
 def _plain(value: Any) -> Any:
     """A copy made of dicts, lists and simple values only; a set becomes a sorted list."""
+    if isinstance(value, Belonging):
+        return value.to_save()
     if isinstance(value, set):
         return sorted(value)
     if isinstance(value, dict):
@@ -126,9 +135,12 @@ def clean_macros(raw: list[Any]) -> list[list[str | list[str] | bool]]:
 def _restored(key: str, field: Field[Any], data: dict[str, Any]) -> Any:
     """The saved value, or the field's own default when the save is older than the field."""
     value = data[key] if key in _REQUIRED else data.get(key)
-    if value is None:
+    if value is None or (key in _BELONGINGS and not value):
         return field.default if field.default_factory is MISSING else field.default_factory()
-    return set(value) if field.default_factory is set else _plain(value)
+    if field.default_factory is set:
+        return set(value)
+    value = _plain(value)
+    return _BELONGINGS[key].from_save(value) if key in _BELONGINGS else value
 
 
 def deserialize(data: dict[str, Any]) -> Player:

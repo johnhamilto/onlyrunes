@@ -302,12 +302,12 @@ def _carpentry_actions(p: Player) -> list[dict[str, Any]]:
             }
         ] + _home_actions(p)
     elif p.location in CARPENTERS:
-        job = p.carpentry["job"]
+        job = p.carpentry.job
         act = (
             ("New job", "contract new")
             if not job
             else ("Fix", "contract fix")
-            if job["town"] == p.location
+            if job.town == p.location
             else ("Go to job", "contract go")
         )
         out = [

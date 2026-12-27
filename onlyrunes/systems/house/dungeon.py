@@ -68,7 +68,7 @@ def cmd_dummy(p: Player, arg: str) -> None:
 def cmd_mount(p: Player, arg: str) -> None:
     if need_home(p, "trophy hall"):
         return
-    mounted = p.home["mounted"]
+    mounted = p.home.mounted
     ready = [
         b
         for b in MONSTERS
@@ -105,7 +105,7 @@ def keepable(p: Player) -> list[str]:
         for m in sorted(wild)
         if not MONSTERS[m].get("boss")
         and log.get(m, 0) >= DUNGEON_KILLS
-        and m not in p.home["monsters"]
+        and m not in p.home.monsters
     ]
 
 
@@ -113,7 +113,7 @@ def keepable(p: Player) -> list[str]:
 def cmd_dungeon(p: Player, arg: str) -> None:
     if need_home(p, "dungeon"):
         return
-    kept, want = p.home["monsters"], arg.strip().lower()
+    kept, want = p.home.monsters, arg.strip().lower()
     if want.startswith(("remove", "free")):
         gone = pick_boss(want.partition(" ")[2], kept)
         if not gone:

@@ -110,4 +110,4 @@ def need_home(p: Player, upgrade: str) -> bool:
 
 
 def plank_xp(p: Player, xp: float) -> float:
-    return xp * 1.05 if p.carpentry["outfit"] else xp
+    return xp * 1.05 if p.carpentry.outfit else xp

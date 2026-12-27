@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import random
 
+from onlyrunes.core.belongings import SlayerTask
 from onlyrunes.core.hooks import extensible
 from onlyrunes.core.player import Player, cape_perk
 from onlyrunes.core.tables import MONSTERS, ROOMS, SLAYER_TARGETS, command
@@ -21,16 +22,16 @@ def talk_slayer_master(p: Player) -> None:
         )
         return
     task = p.slayer_task
-    if task and task["remaining"] > 0:
+    if task and task.remaining > 0:
         say(
-            f"Vannaka: \"You're still on the hunt — {task['remaining']} of "
-            f'{task["amount"]} {task["monster"]}s to go. Get to it!"',
+            f"Vannaka: \"You're still on the hunt — {task.remaining} of "
+            f'{task.amount} {task.monster}s to go. Get to it!"',
             "teal",
         )
         return
     mon = random.choice(SLAYER_TARGETS)
     amt = random.randint(10, 25)
-    p.slayer_task = {"monster": mon, "amount": amt, "remaining": amt}
+    p.slayer_task = SlayerTask(monster=mon, amount=amt, remaining=amt)
     banner("Slayer Assignment", color="teal", line_color="teal")
     say(f'Vannaka: "Your task: slay {amt} {mon}s."', "teal")
     locs = sorted({ROOMS[k]["name"] for k, r in ROOMS.items() if mon in r.get("monsters", [])})
@@ -42,10 +43,10 @@ def talk_slayer_master(p: Player) -> None:
 @on_kill.listen(order=10)
 def _slayer_kill(p: Player, target: str) -> None:
     task = p.slayer_task
-    if task and target == task["monster"] and task["remaining"] > 0:
+    if task and target == task.monster and task.remaining > 0:
         p.gain_xp("slayer", MONSTERS[target]["hp"])
-        task["remaining"] -= 1
-        if task["remaining"] <= 0:
+        task.remaining -= 1
+        if task.remaining <= 0:
             pts = SLAYER_POINTS.get(MONSTERS[target].get("rank", "medium"), 5)
             p.task_streak = p.task_streak + 1
             mult = 5 if p.task_streak % 10 == 0 else 3 if p.task_streak % 5 == 0 else 1
@@ -55,7 +56,7 @@ def _slayer_kill(p: Player, target: str) -> None:
             p.slayer_points += pts
             banner("SLAYER TASK COMPLETE", color="teal", line_color="teal")
             say(
-                f"You finish your task of {task['amount']} {target}s! "
+                f"You finish your task of {task.amount} {target}s! "
                 f"+{pts} Slayer points (total {p.slayer_points}). See a Slayer "
                 "Master for another.",
                 "teal",
@@ -74,7 +75,7 @@ def _slayer_kill(p: Player, target: str) -> None:
                 )
             p.slayer_task = None
         else:
-            print("  " + paint(f"Slayer: {task['remaining']} {target}s to go.", "teal"))
+            print("  " + paint(f"Slayer: {task.remaining} {target}s to go.", "teal"))
 
 
 @command("slayer")
@@ -89,10 +90,10 @@ def cmd_task(p: Player, _a: str) -> None:
         + paint(f"    Points: {p.slayer_points}", "white")
     )
     t = p.slayer_task
-    if t and t["remaining"] > 0:
-        print("  " + paint(f"Task: slay {t['remaining']}/{t['amount']} {t['monster']}s", "white"))
+    if t and t.remaining > 0:
+        print("  " + paint(f"Task: slay {t.remaining}/{t.amount} {t.monster}s", "white"))
         locs = sorted(
-            {ROOMS[k]["name"] for k, r in ROOMS.items() if t["monster"] in r.get("monsters", [])}
+            {ROOMS[k]["name"] for k, r in ROOMS.items() if t.monster in r.get("monsters", [])}
         )
         if locs:
             print("  " + paint("Found at: " + ", ".join(locs[:4]), "grey"))
@@ -198,11 +199,11 @@ DURADEL_TARGETS = [
 
 def _assign_task(p: Player, master: str, targets: list[str], lo: int, hi: int) -> None:
     task = p.slayer_task
-    if task and task["remaining"] > 0:
+    if task and task.remaining > 0:
         say(
             f"{master}: \"You're still on the hunt \u2014 "
-            f"{task['remaining']} of {task['amount']} "
-            f'{task["monster"]}s to go."',
+            f"{task.remaining} of {task.amount} "
+            f'{task.monster}s to go."',
             "teal",
         )
         return
@@ -213,7 +214,7 @@ def _assign_task(p: Player, master: str, targets: list[str], lo: int, hi: int) -
         pool = [t for t in targets if t in MONSTERS][:1]
     mon = random.choice(pool)
     amt = random.randint(lo, hi)
-    p.slayer_task = {"monster": mon, "amount": amt, "remaining": amt}
+    p.slayer_task = SlayerTask(monster=mon, amount=amt, remaining=amt)
     banner("Slayer Assignment", color="teal", line_color="teal")
     say(f'{master}: "Your task: slay {amt} {mon}s."', "teal")
     locs = sorted({ROOMS[k]["name"] for k, r in ROOMS.items() if mon in r.get("monsters", [])})

@@ -7,6 +7,7 @@ import random
 
 from onlyrunes.content.morytania.canifis import cmd_worship
 from onlyrunes.content.morytania.nightmare import _nightmare_spores
+from onlyrunes.core.belongings import SlayerTask
 from onlyrunes.core.player import Player
 from onlyrunes.core.tables import (
     ALL_QUESTS,
@@ -173,7 +174,7 @@ def test_morytania():
     pm = fresh_max()
     pm.add("black mask")
     run(pm.equip_item, "black mask", True)
-    pm.slayer_task = {"monster": "cave horror", "amount": 10, "remaining": 10}
+    pm.slayer_task = SlayerTask(monster="cave horror", amount=10, remaining=10)
     mon = dict(MONSTERS["cave horror"])
     mon["name"] = "cave horror"
     mon["cur"] = mon["hp"]

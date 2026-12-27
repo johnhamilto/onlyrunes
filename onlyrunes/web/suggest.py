@@ -574,15 +574,15 @@ def command_pool(p: Player, verb: str) -> list[tuple[str, str, bool]] | None:
         return [
             (
                 b,
-                "Up already" if b in p.home["mounted"] else f"{MOUNT_COST:,} coins",
-                b not in p.home["mounted"],
+                "Up already" if b in p.home.mounted else f"{MOUNT_COST:,} coins",
+                b not in p.home.mounted,
             )
             for b in MONSTERS
             if MONSTERS[b].get("boss") and boss_kills(p, b) >= MOUNT_KILLS
         ]
     if verb == "dungeon":
         return [(m, "", True) for m in keepable(p)] + [
-            (f"remove {m}", "Let it go", True) for m in p.home["monsters"]
+            (f"remove {m}", "Let it go", True) for m in p.home.monsters
         ]
     if verb == "fuse":
         rings = [
@@ -607,7 +607,7 @@ def command_pool(p: Player, verb: str) -> list[tuple[str, str, bool]] | None:
             for short in [ava_short(p, d)]
         ]
     if verb == "contract":
-        job = p.carpentry["job"]
+        job = p.carpentry.job
         office = p.location in CARPENTERS
         return (
             [("new", "Get a job", office and not job)]
@@ -624,13 +624,13 @@ def command_pool(p: Player, verb: str) -> list[tuple[str, str, bool]] | None:
                 (
                     "fix",
                     job_text(job) if job else "No job yet",
-                    bool(job) and job["town"] == p.location,
+                    bool(job) and job.town == p.location,
                 ),
                 ("drop", "Give up the job", bool(job)),
                 ("shop", "Spend carpenter points", True),
             ]
             + [
-                (f"buy {i}", f"{c} points: {d}", office and p.carpentry["points"] >= c)
+                (f"buy {i}", f"{c} points: {d}", office and p.carpentry.points >= c)
                 for i, (c, d) in CARPENTER_SHOP.items()
             ]
         )

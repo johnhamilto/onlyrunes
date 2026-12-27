@@ -44,7 +44,7 @@ def birds_nest(p: Player) -> None:
 def nests_ready(p: Player) -> int:
     if not has_upgrade(p, "bird table"):
         return 0
-    return min(NEST_CAP, (p.actions - p.home["nests_at"]) // NEST_ACTIONS)
+    return min(NEST_CAP, (p.actions - p.home.nests_at) // NEST_ACTIONS)
 
 
 @command("nests")
@@ -53,9 +53,9 @@ def cmd_nests(p: Player, _a: str) -> None:
         return
     n = nests_ready(p)
     if not n:
-        left = NEST_ACTIONS - (p.actions - p.home["nests_at"])
+        left = NEST_ACTIONS - (p.actions - p.home.nests_at)
         say(f"No nests yet. The next is about {left} actions away.", "grey")
         return
-    p.home["nests_at"] = p.actions
+    p.home.nests_at = p.actions
     for _ in range(n):
         birds_nest(p)

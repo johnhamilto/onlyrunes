@@ -6,6 +6,7 @@ import json
 import os
 import random
 
+from onlyrunes.core.belongings import SlayerTask
 from onlyrunes.core.player import Player
 from onlyrunes.core.tables import BROTHERS, ITEMS, MONSTERS, ROOMS
 from onlyrunes.core.term import strip_ansi
@@ -339,7 +340,7 @@ def test_fork():
     assert p.slayer_task and not bad, ("task new works anywhere", t)
     t, bad = cmd(p, "task new")
     assert bad and "still on the hunt" in t, "task new keeps an unfinished task"
-    p.slayer_task = {"monster": "cow", "amount": 5, "remaining": 3}
+    p.slayer_task = SlayerTask(monster="cow", amount=5, remaining=3)
     t, bad = cmd(p, "task go")
     assert p.location == "cow_field" and not bad, ("task go", t)
     assert not cmd(p, "task go")[1], "task go when there is not a failure"
@@ -348,7 +349,7 @@ def test_fork():
         "fight task stops with the task",
         t[-500:],
     )
-    p.slayer_task = {"monster": "bloodveld", "amount": 5, "remaining": 5}
+    p.slayer_task = SlayerTask(monster="bloodveld", amount=5, remaining=5)
     fees = _reachable(p)
     assert all(door_open(p, r) for r in fees if r != "lumbridge_castle"), "quest doors stay shut"
     assert "graardor_arena" not in fees, "kill-count doors stay shut"
@@ -391,7 +392,7 @@ def test_fork():
     for _ in range(300):
         foe = random.choice(list(MONSTERS))
         p.style = random.choice(["melee", "ranged", "magic"])
-        p.slayer_task = random.choice([None, {"monster": foe, "amount": 5, "remaining": 5}])
+        p.slayer_task = random.choice([None, SlayerTask(monster=foe, amount=5, remaining=5)])
         kit(foe)
         if items(p) != had or (_two_handed(p.equipment["weapon"]) and p.equipment["shield"]):
             assert False, (f"swap for {foe}", str(p.equipment))
@@ -449,10 +450,10 @@ def test_fork():
         p.equipment.update({"weapon": "abyssal whip", "body": "rune platebody"})
         p.attack_type = "slash"
         p.inventory["shark"] = 50
-        p.slayer_task = {"monster": "hellhound", "amount": 30, "remaining": left}
+        p.slayer_task = SlayerTask(monster="hellhound", amount=30, remaining=left)
         web_command(p, f"fight hellhound {ask}")
         assert p.auto["count"] == want, (f"count with {left} left, asking {ask}", str(p.auto))
-    p.auto, p.slayer_task = None, {"monster": "cow", "amount": 30, "remaining": 30}
+    p.auto, p.slayer_task = None, SlayerTask(monster="cow", amount=30, remaining=30)
     web_command(p, "fight hellhound all")
     assert p.auto["count"] is None, "off task it has no end"
     # --- exits of two words ---

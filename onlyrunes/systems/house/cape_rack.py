@@ -80,7 +80,7 @@ def cmd_rack(p: Player, arg: str) -> bool | None:
         return None
     for s in held:
         p.take(f"{s} cape")
-    p.home["capes"] = [*racked(p), *held]
+    p.home.capes = [*racked(p), *held]
     say("On the rack: " + ", ".join(f"{s} ({CAPE_PERKS[s]})" for s in held) + ".", "gold")
     return True
 
@@ -94,7 +94,7 @@ def cmd_unrack(p: Player, arg: str) -> bool | None:
             "byellow",
         )
         return None
-    p.home["capes"] = [s for s in racked(p) if s != want]
+    p.home.capes = [s for s in racked(p) if s != want]
     p.add(f"{want} cape")
     say(f"You take the {want} cape down.")
     return True

@@ -14,5 +14,5 @@ def room_monsters(p: Player, room: str | None = None) -> list[str]:
     base: list[str] = ROOMS[room].get("monsters", [])
     extra = [m for rm, m, alive in QUEST_SPAWNS if rm == room and m not in base and alive(p)]
     if room == "your_house" and has_upgrade(p, "dungeon"):
-        extra = extra + p.home["monsters"]
+        extra = extra + p.home.monsters
     return base + extra if extra else base
