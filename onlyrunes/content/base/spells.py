@@ -1,4 +1,4 @@
-"""Spells  (standard spellbook)."""
+"""The standard spellbook."""
 
 from __future__ import annotations
 

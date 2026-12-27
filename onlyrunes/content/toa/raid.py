@@ -1,4 +1,4 @@
-"""The raid itself."""
+"""Starting, leaving and finishing the raid: invocations, progress, the chest and the rooms."""
 
 from __future__ import annotations
 

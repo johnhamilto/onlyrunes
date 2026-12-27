@@ -1,4 +1,4 @@
-"""State."""
+"""The raid in progress and the invocations a player can choose."""
 
 from __future__ import annotations
 

@@ -1,4 +1,4 @@
-"""Waterfall."""
+"""Waterfall Quest: Almera, Glarial's amulet and the chalice; and Merlin's Crystal in the journal."""
 
 from __future__ import annotations
 

@@ -1,4 +1,4 @@
-"""Ape atoll  (monkey madness: the 10th squad, the greegree, and the jungle demon)."""
+"""Monkey Madness: Ape Atoll, Garkor, the greegree and the Jungle Demon."""
 
 from __future__ import annotations
 

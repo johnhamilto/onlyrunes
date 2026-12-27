@@ -1,4 +1,4 @@
-"""Shops."""
+"""The stock and prices of the first shops."""
 
 from __future__ import annotations
 

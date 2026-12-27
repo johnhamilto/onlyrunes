@@ -1,4 +1,4 @@
-"""Troll stronghold."""
+"""Troll Stronghold: Burthorpe, Death Plateau, Dad at the gate, and Godric's rescue."""
 
 from __future__ import annotations
 

@@ -1,4 +1,4 @@
-"""The challenges: one logic puzzle on each path, new every raid."""
+"""One logic puzzle on each path, new every raid: mirrors, jars, tiles and baboons."""
 
 from __future__ import annotations
 

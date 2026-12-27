@@ -1,4 +1,4 @@
-"""Tirannwn  (the underground pass, song of the elves, prifddinas, the gauntlet, and zalcano)."""
+"""Song of the Elves: Eluned, the Fragment of Seren, elf warriors and crystal gear."""
 
 from __future__ import annotations
 

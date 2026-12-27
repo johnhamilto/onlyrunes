@@ -1,4 +1,4 @@
-"""Recipe for disaster  (the culinaromancer, the frozen banquet, and the barrows gloves)."""
+"""Recipe for Disaster: the frozen banquet, its courses, the Culinaromancer and his gloves."""
 
 from __future__ import annotations
 

@@ -1,4 +1,4 @@
-"""Morytania & the barrows  (priest in peril -> canifis -> the six brothers)."""
+"""Priest in Peril, the way into Morytania: Paterdomus, Canifis, Mort Myre and the mounds."""
 
 from __future__ import annotations
 

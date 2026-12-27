@@ -1,4 +1,4 @@
-"""Inferno."""
+"""The Inferno: eight waves that end with TzKal-Zuk; and Shilo, Tai Bwo Wannai and Mor Ul Rek."""
 
 from __future__ import annotations
 

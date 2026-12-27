@@ -1,4 +1,4 @@
-"""Lunar isle."""
+"""Lunar Diplomacy: the Oneiromancer, your double in the dream, and the lunar spellbook."""
 
 from __future__ import annotations
 

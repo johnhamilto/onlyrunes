@@ -1,4 +1,4 @@
-"""Slayer tower."""
+"""The Slayer Tower, and residents that need earmuffs, a mirror shield or a slayer helmet."""
 
 from __future__ import annotations
 

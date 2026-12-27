@@ -1,4 +1,4 @@
-"""Fletching."""
+"""Maple trees, flax and what fletching needs from the shops."""
 
 from __future__ import annotations
 

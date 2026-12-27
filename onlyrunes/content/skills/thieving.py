@@ -1,4 +1,4 @@
-"""Thieving."""
+"""The stalls of Varrock and Ardougne, and what is stolen from them."""
 
 from __future__ import annotations
 

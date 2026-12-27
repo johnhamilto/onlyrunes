@@ -1,4 +1,4 @@
-"""Warlords."""
+"""Callisto, Venenatis, Vet'ion, Scorpia, the Chaos Elemental, Kolodion and the Corporeal Beast."""
 
 from __future__ import annotations
 

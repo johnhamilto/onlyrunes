@@ -1,4 +1,4 @@
-"""Temple senntisten."""
+"""The Temple at Senntisten: Ali the Wise, Azzanadra, two relics and the ritual of seals."""
 
 from __future__ import annotations
 

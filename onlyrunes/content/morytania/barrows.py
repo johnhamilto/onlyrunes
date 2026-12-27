@@ -1,4 +1,4 @@
-"""Barrows."""
+"""The six Barrows brothers: digging, fighting, the chest and their armour."""
 
 from __future__ import annotations
 

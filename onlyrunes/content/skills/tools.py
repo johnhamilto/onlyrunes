@@ -1,4 +1,4 @@
-"""Tools."""
+"""Axe and pickaxe shops and speeds, rooftop courses, runite, and the higher rune altars."""
 
 from __future__ import annotations
 

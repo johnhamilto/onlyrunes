@@ -1,4 +1,4 @@
-"""Hunter."""
+"""Snares, traps, their catch, and the Feldip Hills."""
 
 from __future__ import annotations
 

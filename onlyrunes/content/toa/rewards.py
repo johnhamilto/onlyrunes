@@ -1,4 +1,4 @@
-"""Tombs of amascut: a raid with a difficulty the player sets."""
+"""The raid's unique items, its supplies, its pet and its page in the collection log."""
 
 from __future__ import annotations
 

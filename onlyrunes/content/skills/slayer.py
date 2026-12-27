@@ -1,4 +1,4 @@
-"""Slayer."""
+"""The slayer masters Turael and Duradel, and notes on slayer gear."""
 
 from __future__ import annotations
 

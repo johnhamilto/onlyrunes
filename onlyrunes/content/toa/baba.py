@@ -1,4 +1,4 @@
-"""Baba."""
+"""Ba-Ba: slam, rockfall, sarcophagus, and boulders down the slope."""
 
 from __future__ import annotations
 

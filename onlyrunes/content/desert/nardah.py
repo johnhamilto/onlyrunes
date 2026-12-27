@@ -1,4 +1,4 @@
-"""Nardah."""
+"""The blessing of Nardah's fountain, and the duelist of the Duel Arena."""
 
 from __future__ import annotations
 

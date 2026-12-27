@@ -1,4 +1,4 @@
-"""Bursts and barrages, and soul runes."""
+"""Burst and barrage spells, soul runes and the Soul Altar."""
 
 from __future__ import annotations
 

@@ -1,4 +1,4 @@
-"""Animal magnetism: ava's ammo-saving backpacks."""
+"""Animal Magnetism, and the ammo-saving devices Ava builds."""
 
 from __future__ import annotations
 

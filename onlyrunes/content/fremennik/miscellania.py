@@ -1,4 +1,4 @@
-"""The northern isles  (miscellania's kingdom & lunar isle's dream magic)."""
+"""Miscellania: its throne and the kingdom you run, plus the rooms and journal entry of Lunar Isle."""
 
 from __future__ import annotations
 

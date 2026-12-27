@@ -1,4 +1,4 @@
-"""Kandarin completion  (camelot, the waterfall, gnomes, and two guilds)."""
+"""Camelot, the Baxtorian Falls, the gnomes and two guilds; King Arthur and the Lady of the Lake."""
 
 from __future__ import annotations
 

@@ -1,4 +1,4 @@
-"""Graceful."""
+"""Marks of grace, the graceful outfit and Grace who sells it."""
 
 from __future__ import annotations
 

@@ -1,4 +1,4 @@
-"""Prayers above 43, and the ancient curses."""
+"""The prayers of the ordinary book, and the ancient curses."""
 
 from __future__ import annotations
 

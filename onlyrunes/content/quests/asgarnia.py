@@ -1,4 +1,4 @@
-"""Black knights' fortress."""
+"""The Knight's Sword, Prince Ali Rescue and Black Knights' Fortress; hints for the early quests."""
 
 from __future__ import annotations
 

@@ -1,4 +1,4 @@
-"""Construction  (the 22nd skill — a house of your own outside rimmington)."""
+"""Seeds, vegetables and the first farming patches."""
 
 from __future__ import annotations
 

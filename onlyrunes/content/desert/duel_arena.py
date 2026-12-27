@@ -1,4 +1,4 @@
-"""The slayer tower & slayer overhaul."""
+"""The Duel Arena's stakes and rules, and the gear that counters slayer monsters."""
 
 from __future__ import annotations
 

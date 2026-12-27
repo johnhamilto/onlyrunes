@@ -1,4 +1,4 @@
-"""Akkha."""
+"""Akkha: three stances, a memory test, four shadows and a last stand."""
 
 from __future__ import annotations
 

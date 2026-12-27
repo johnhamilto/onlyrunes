@@ -1,4 +1,4 @@
-"""Journeys."""
+"""The teleport spell to your house."""
 
 from __future__ import annotations
 

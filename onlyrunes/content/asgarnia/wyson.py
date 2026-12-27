@@ -1,4 +1,4 @@
-"""Wyson: mole parts for seed nests."""
+"""Wyson the gardener, who trades seed nests for mole claws and skins."""
 
 from __future__ import annotations
 

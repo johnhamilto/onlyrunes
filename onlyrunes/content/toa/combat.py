@@ -1,4 +1,4 @@
-"""Combat."""
+"""How raid fights differ: guards, wards, answers to signs, raid levels, food rules and deaths."""
 
 from __future__ import annotations
 

@@ -1,4 +1,4 @@
-"""Construction training: hardwoods, and contracts for the carpenters."""
+"""Construction training: teak and mahogany, and the carpenters who give contracts."""
 
 from __future__ import annotations
 

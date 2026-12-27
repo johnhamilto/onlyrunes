@@ -1,4 +1,4 @@
-"""Gathering tables."""
+"""What trees, rocks, fishing spots, furnaces, anvils and altars give, and at what level."""
 
 from __future__ import annotations
 

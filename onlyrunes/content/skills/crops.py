@@ -1,4 +1,4 @@
-"""Crops."""
+"""Higher seeds, more farming patches, and what bird's nests and monsters add to them."""
 
 from __future__ import annotations
 

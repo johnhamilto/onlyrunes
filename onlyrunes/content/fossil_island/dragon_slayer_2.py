@@ -1,4 +1,4 @@
-"""Fossil island, dragon slayer ii & vorkath  (the undead dragon of ungael)."""
+"""Dragon Slayer II: Dallas Jones, the metal dragons of Lithkren, Galvek and dragon-hunter gear."""
 
 from __future__ import annotations
 

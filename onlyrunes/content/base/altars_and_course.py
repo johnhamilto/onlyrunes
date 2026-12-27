@@ -1,4 +1,4 @@
-"""The nature, law and death altars, the Wilderness agility course and Vannaka's first rewards."""
+"""The nature, law and death altars, the Wilderness agility course and the slayer helmet."""
 
 from __future__ import annotations
 

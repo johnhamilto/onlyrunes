@@ -1,4 +1,4 @@
-"""Trade: the grand exchange sells you only what you have had before."""
+"""Which items the Grand Exchange sells: only those you have had before."""
 
 from __future__ import annotations
 

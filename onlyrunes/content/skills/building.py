@@ -1,4 +1,4 @@
-"""Building."""
+"""The Varrock sawmill and the plot for your own house."""
 
 from __future__ import annotations
 

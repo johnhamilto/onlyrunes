@@ -1,4 +1,4 @@
-"""Morytania completion  (phasmatys, fenkenstrain, mos le'harmless, slepe)."""
+"""The black mask, the Ectofuntus ('worship'), pirates and experiments beyond Canifis."""
 
 from __future__ import annotations
 

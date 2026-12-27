@@ -1,4 +1,4 @@
-"""The fight engine."""
+"""Signs before a special attack and the answers to them, and the turn all raid bosses share."""
 
 from __future__ import annotations
 

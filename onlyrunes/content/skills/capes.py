@@ -1,4 +1,4 @@
-"""Capes."""
+"""Notes on what each skill cape does, and the cape rack for your house."""
 
 from __future__ import annotations
 

@@ -1,4 +1,4 @@
-"""The fight caves  (wave minigame -> tztok-jad -> fire cape)."""
+"""The Fight Caves: seven waves that end with TzTok-Jad, and the fire cape."""
 
 from __future__ import annotations
 

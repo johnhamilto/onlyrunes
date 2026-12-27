@@ -1,4 +1,4 @@
-"""Quests."""
+"""The ten first quests, from Cook's Assistant to Ernest the Chicken."""
 
 from __future__ import annotations
 

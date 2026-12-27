@@ -1,4 +1,4 @@
-"""Hunllef."""
+"""The Crystalline Hunllef, who changes between magic and ranged in the Gauntlet."""
 
 from __future__ import annotations
 

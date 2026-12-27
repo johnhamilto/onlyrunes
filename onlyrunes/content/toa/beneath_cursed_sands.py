@@ -1,4 +1,4 @@
-"""Beneath cursed sands."""
+"""Beneath Cursed Sands: Maisa, the Menaphite akh and the three dials."""
 
 from __future__ import annotations
 

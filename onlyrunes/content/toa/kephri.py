@@ -1,4 +1,4 @@
-"""Kephri."""
+"""Kephri: fireballs, dung and eggs, in three rounds with a swarm between them."""
 
 from __future__ import annotations
 

@@ -1,4 +1,4 @@
-"""Wardens."""
+"""The Wardens: the obelisk, the first warden and its core, the second warden and the storm."""
 
 from __future__ import annotations
 

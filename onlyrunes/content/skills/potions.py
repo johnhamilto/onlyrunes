@@ -1,4 +1,4 @@
-"""Higher herbs and potions."""
+"""Herbs and potions of higher levels, and where their ingredients come from."""
 
 from __future__ import annotations
 

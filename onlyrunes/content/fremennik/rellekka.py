@@ -1,4 +1,4 @@
-"""Rellekka."""
+"""The Fremennik Trials: Brundt's hunt, song and feast, and Olaf's lyre."""
 
 from __future__ import annotations
 

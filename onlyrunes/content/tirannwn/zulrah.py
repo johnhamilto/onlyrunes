@@ -1,4 +1,4 @@
-"""Zulrah."""
+"""Zulrah, who changes form every three turns, and Zul-Andra."""
 
 from __future__ import annotations
 

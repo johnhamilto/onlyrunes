@@ -1,4 +1,4 @@
-"""The kharidian desert  (heat, thieves, the duel arena, and the queen)."""
+"""The desert from Shantay Pass to Nardah, its bandits, and the kalphite hive and Queen."""
 
 from __future__ import annotations
 

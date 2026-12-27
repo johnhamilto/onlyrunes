@@ -1,4 +1,4 @@
-"""Desert deep  (sophanem, pyramid plunder, desert treasure -> ancients)."""
+"""Pyramid Plunder: the 'plunder' command, its eight chambers and the pharaoh's sceptre."""
 
 from __future__ import annotations
 

@@ -1,4 +1,4 @@
-"""Theatre of blood."""
+"""The Theatre of Blood: the Maiden, Xarpus and Verzik Vitur, one act at a time."""
 
 from __future__ import annotations
 

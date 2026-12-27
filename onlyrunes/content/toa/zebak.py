@@ -1,4 +1,4 @@
-"""Zebak."""
+"""Zebak: spit, jaws, tidal waves and a roar."""
 
 from __future__ import annotations
 

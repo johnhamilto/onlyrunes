@@ -1,4 +1,4 @@
-"""Tzhaar."""
+"""Obsidian gear for tokkul ('redeem'), and the tribesmen with poisoned spears."""
 
 from __future__ import annotations
 
