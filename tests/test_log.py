@@ -75,23 +75,21 @@ check("owning is not finding", "tanzanite fang" not in p.log_first and p.loot_lo
 q = a.player_from_json(a.player_to_json(p))
 check("survives a save", (q.loot_log, q.log_first, q.log_last)
       == (p.loot_log, p.log_first, p.log_last))
-old = player()
-old.kill_log = {"zulrah": 9, "general graardor": 3, "cyclops": 40}
-old.bosses = ["zulrah", "tztok-jad"]
-old.inventory.update({"trident of the swamp": 1, "bandos godsword": 1, "steel defender": 1})
-old.bank["berserker ring"] = 1              # never fought the Kings: bought
+old = player("grand_exchange")
+old.kill_log, old.inventory["coins"] = {"zulrah": 9}, 10**8
+run(old, "ge buy magic fang")
+check("buying never counts", old.has("magic fang")
+      and not getattr(old, "log_first", None))
 d = json.loads(a.player_to_json(old))
 for k in ("loot_log", "log_first", "log_last"):
     del d[k]
+q = a.deserialize(dict(d))
+check("an old save starts empty", not q.log_first and "9 kills" in run(q, "log zulrah")[0])
+d.update(loot_log={"magic fang": 1, "abyssal whip": 1}, log_last={},
+         log_first={"magic fang": ["", 0], "abyssal whip": ["abyssal demon", 7]})
 q = a.deserialize(d)
-check("old save: parts of what you made", {"magic fang", "bandos hilt", "godsword shard"}
-      <= set(q.log_first), q.log_first)
-check("old save: only what you could have won", "berserker ring" not in q.log_first
-      and "trident of the seas" not in q.log_first, q.log_first)
-check("old save: lower defenders and the cape", {"bronze defender", "fire cape"}
-      <= set(q.log_first) and "black defender" not in q.log_first)
-check("old save reads well", "before the log" in run(q, "log zulrah")[0])
-check("credited once only", a.player_from_json(a.player_to_json(q)).loot_log == q.loot_log)
+check("credit for owning is removed, real drops stay", list(q.log_first) == ["abyssal whip"]
+      and "magic fang" not in q.loot_log)
 
 # --- a bought defender cannot lock the lower ones out ---
 p = player()

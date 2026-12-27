@@ -74,10 +74,10 @@ dying partway never traps the player.
 minigames and monsters. `log <page>`, `log missing` and `log recent` go deeper.
 The save records all loot from kills, so later pages can count it too. New rare
 drops join the log by themselves (rules at the top of
-`src/81_collection_log.py`). Older saves are credited with what the player still
-owns, or has made, from bosses they have beaten.
+`src/81_collection_log.py`). Buying an item never
+counts.
 
-**Open:** what a finished page or a rank gives. Cosmetic or convenience only.
+For show only for now. Perks for finished pages or ranks may come later.
 
 ## Deferred
 
@@ -92,7 +92,6 @@ owns, or has made, from bosses they have beaten.
   challenge after the Slayer unlocks.
 - **Runite supply.** Suggested: a slow success rate at one or two rocks, so rune
   gear keeps its value.
-- **What a finished log page or rank gives.**
 
 ## Rules for every update
 

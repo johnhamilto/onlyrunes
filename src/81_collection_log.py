@@ -120,40 +120,6 @@ def _log_loot(p, item, qty, source):
     p.log_news = (getattr(p, "log_news", None) or []) + news
 
 
-def _log_backfill(p):
-    """An older save: credit what the player still owns, or has made from a log
-    item, if they have beaten something that gives it."""
-    p.loot_log, p.log_first, p.log_last = {}, {}, {}
-    owned = {}
-    for i, q in [*p.inventory.items(), *p.bank.items(),
-                 *((i, 1) for i in p.equipment.values() if i),
-                 *((i, 1) for i in (_home(p)["fused"] or []))]:
-        owned[i] = owned.get(i, 0) + q
-    made_from = {}
-    for _cmd, made, _n, needs, *_r in _recipes():
-        made_from.setdefault(made, {}).update(needs)
-    todo = list(owned.items())
-    while todo:                         # a godsword was a blade was three shards
-        made, q = todo.pop()
-        for part, n in made_from.get(made, {}).items():
-            if part in _log_items() or part in made_from and "godsword" in part:
-                owned[part] = owned.get(part, 0) + n * q
-                todo.append((part, n * q))
-    for i, boss in (("fire cape", "tztok-jad"), ("infernal cape", "tzkal-zuk")):
-        if boss in p.bosses:
-            owned[i] = max(1, owned.get(i, 0))
-    best = max((n for n, d in enumerate(DEFENDER_ORDER) if owned.get(d)), default=-1)
-    for d in DEFENDER_ORDER[:best + 1]:         # they were earned in order
-        owned[d] = owned.get(d, 1)
-    for pg in _log_pages().values():
-        for i, sources in pg["items"].items():
-            if owned.get(i) and i not in p.log_first and any(
-                    _source_kills(p, s) or s in p.bosses or s == "pyramid plunder"
-                    for s, _c in sources):
-                p.log_first[i] = ["", 0]
-                p.loot_log[i] = owned[i]
-
-
 # --- reading it -------------------------------------------------------------------
 def _log_score(have, of):
     return paint(f"{have}/{of}", "bgreen" if have == of else
@@ -197,7 +163,7 @@ def _log_page(p, page):
                   + paint(f" x{p.loot_log.get(i, 1):,}", "white")
                   + paint(f"  first: {where}" + (f", kill {at:,}" if at and
                           where != "barrows" else f", chest {at:,}" if at else "")
-                          if where else "  found before the log", "grey"))
+                          , "grey"))
             continue
         miss = 1.0
         for s, c in sources:
@@ -237,7 +203,7 @@ def _log_recent(p):
         where, at = first[i]
         print("  " + paint(i, "bwhite") + paint(
             f"  {where}" + (f", {'chest' if where == 'barrows' else 'kill'} {at:,}"
-                            if at else "") if where else "  found before the log", "grey"))
+                            if at else ""), "grey"))
 
 
 def cmd_log(p, arg):

@@ -128,11 +128,11 @@ def deserialize(data):
     p.auto_off = list(data.get("auto_off") or [])
     p.kit_base = data.get("kit_base")
     p.macros = clean_macros(data.get("macros", []))
-    if "loot_log" in data:
-        p.loot_log, p.log_first, p.log_last = (
-            dict(data.get(k) or {}) for k in ("loot_log", "log_first", "log_last"))
-    else:
-        _log_backfill(p)
+    p.loot_log, p.log_first, p.log_last = (
+        dict(data.get(k) or {}) for k in ("loot_log", "log_first", "log_last"))
+    for i in [i for i, v in p.log_first.items() if not v[0]]:
+        del p.log_first[i]      # credit for owning it, from the log's first day
+        p.loot_log.pop(i, None)
     # (quest-story monsters need no restoring: QUEST_SPAWNS derives them
     #  from quest state whenever a room is looked at)
     return p
