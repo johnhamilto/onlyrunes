@@ -1,15 +1,21 @@
+"""Loads the game once, and starts every test from the same state."""
+
+from __future__ import annotations
+
 import random
+from importlib import import_module
 
 import pytest
 
-import onlyrunes.content  # noqa: F401  (loads the game)
-import onlyrunes.web.api  # noqa: F401
 from onlyrunes.core.term import session
+
+for package in ("onlyrunes.content", "onlyrunes.web.api"):
+    import_module(package)  # fills the tables; nothing to name here
 
 
 @pytest.fixture(autouse=True)
 def fresh_session():
-    """Every test starts from the same random numbers, as the browser would see it."""
+    """Every test starts in the terminal game, from the same random numbers."""
     random.seed(1)
     session.web, session.beta, session.quiet, session.color = False, False, False, False
 

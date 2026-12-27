@@ -11,10 +11,10 @@ from pathlib import Path
 
 sys.path[:0] = [str(Path(__file__).parents[2]), str(Path(__file__).parents[1])]
 
-from golden import play
-from onlyrunes.web import api
-
 if __name__ == "__main__":
+    from golden import play
+    from onlyrunes.web import api
+
     api.enable_web()
     (play.EXPECTED / "lookup.txt").write_text(play.digest(api.web_lookup()) + "\n")
     for scenario in play.SCENARIOS:
