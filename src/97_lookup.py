@@ -276,7 +276,9 @@ def _lookup_skills():
                          f"{n[0]} obstacles a lap" if n else ""))
     add("agility", [members, "XP is per obstacle. A fall gives half.",
                     "Agility makes each room you run cost less energy, from 8 to 3, "
-                    "and brings energy back up to three times as fast."], rows)
+                    "and brings energy back up to three times as fast.",
+                    f"One finished rooftop lap in {round(1 / MARK_CHANCE)} gives a mark of grace. "
+                    "Grace in Burthorpe trades them for graceful clothes."], rows)
     add("farming", [
         members, "'farm <seed>' plants, waters and picks. XP is per harvest; "
         "watering a crop adds more, and makes it grow twice as fast.",

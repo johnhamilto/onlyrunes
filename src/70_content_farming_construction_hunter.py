@@ -380,7 +380,7 @@ REGIONS["feldip_hills"] = "Kandarin"
 
 
 def _trap_slots(p):
-    return 1 + p.lvl("hunter") // 20      # 1 at lvl 1 -> 5 at 80+
+    return 1 + _cape(p, "hunter") + p.lvl("hunter") // 20      # 1 at lvl 1 -> 5 at 80+
 
 
 def _hunter_gate(p):

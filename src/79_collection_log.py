@@ -217,7 +217,7 @@ def cmd_log(p, arg):
     if want in ("recent", "latest"):
         return _log_recent(p)
     if want:
-        mine = {m: n for n, pg in pages.items() for m in pg["from"]}
+        mine = {m: n for n, pg in reversed(pages.items()) for m in pg["from"]}
         for pool in (pages, mine, items):
             hits = [want] if want in pool else [n for n in pool if want in n]
             opened = sorted({mine.get(h, h) if pool is mine else h for h in hits})

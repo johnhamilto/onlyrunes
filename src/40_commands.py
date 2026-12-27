@@ -236,7 +236,8 @@ def cmd_pickpocket(p, arg):
     if p.lvl("thieving") < lvl:
         say(f"You need thieving level {lvl} to pickpocket the {target}.")
         return
-    chance = clamp(0.5 + (p.lvl("thieving") - lvl) * 0.02, 0.4, 0.95)
+    chance = clamp(0.5 + (p.lvl("thieving") - lvl) * 0.02, 0.4, 0.95) \
+        * (1.1 if _cape(p, "thieving") else 1)
     if random.random() < chance:
         coins = random.randint(1, maxc)
         p.add("coins", coins)
@@ -1029,7 +1030,7 @@ def cmd_cook(p, arg):
     burn_chance = clamp(0.55 - (p.lvl("cooking") - req) * 0.03, 0.02, 0.55)
     if p.equipment.get("gloves") == "cooking gauntlets":
         burn_chance = max(0.02, burn_chance - 0.15)   # steady, heatproof hands
-    if random.random() > burn_chance:
+    if _cape(p, "cooking") or random.random() > burn_chance:
         p.add(cooked)
         say(f"You cook the {raw} into {cooked}.")
         p.gain_xp("cooking", COOK_XP[raw])
@@ -1081,6 +1082,12 @@ def cmd_bury(p, arg):
     return True
 
 
+def _smelt_needs(p, bar):
+    """The ores for a bar: half the coal with the smithing cape's perk."""
+    return {o: (q + 1) // 2 if o == "coal" and _cape(p, "smithing") else q
+            for o, q in SMELT[bar][0].items()}
+
+
 def cmd_smelt(p, arg):
     r = _room_view(p)
     if not r.get("furnace"):
@@ -1092,7 +1099,7 @@ def cmd_smelt(p, arg):
     if bar not in SMELT:
         say("Smeltable bars: " + ", ".join(SMELT))
         return
-    ores, req, xp = SMELT[bar]
+    ores, req, xp = _smelt_needs(p, bar), *SMELT[bar][1:]
     if p.lvl("smithing") < req:
         say(f"You need smithing level {req} to smelt {bar}.")
         return

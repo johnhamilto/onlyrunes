@@ -339,6 +339,7 @@ class Player:
         # prayer bonus from gear (e.g. holy symbol) slows the drain
         return base * getattr(self, "drain_mult", 1) \
             * (0.75 if getattr(self, "blessed", 0) > 0 else 1) \
+            * (0.9 if _cape(self, "prayer") else 1) \
             / (1 + self.equip_bonus("prayer") / 30)
 
     def gain_xp(self, skill, amount):

@@ -176,7 +176,7 @@ def cmd_bonfire(p, arg):
 
 
 def _bonfire_kills(p, logs):
-    return BONFIRE_KILLS[logs]
+    return int(BONFIRE_KILLS[logs] * (1.5 if _cape(p, "firemaking") else 1))
 
 
 def _bonfire_burns(p):

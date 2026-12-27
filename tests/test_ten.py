@@ -102,5 +102,85 @@ p.bonfire["left"] = 1
 quiet(a._victory, p, a._new_monster("cow"))
 check("it ends after its kills", p.max_hp == 99 and p.hp <= 99 and p.bonfire is None, p.hp)
 check("level", run(player(level=59, tinderbox=1, yew_logs=5), "bonfire yew")[1]["failed"])
+
+# --- capes: worn, on the rack, or neither ---
+p = player("your_house", rune_bar=0, runecrafting_cape=1, smithing_cape=1, runite_ore=1, coal=4,
+           cooking_cape=1)
+check("no rack yet", run(p, "rack all")[1]["failed"] and p.has("smithing cape"))
+check("a carried cape does nothing", not a._cape(p, "smithing"))
+p.house = ["cape rack", "forge"]
+run(p, "rack all")
+check("all hang at once", sorted(a._racked(p)) == ["cooking", "runecrafting", "smithing"]
+      and not p.has("cooking cape"), p.home)
+p = a.player_from_json(a.player_to_json(p))
+lucky(lambda: run(p, "smelt rune bar"), 0.5)
+check("half the coal", p.count("rune bar") == 1 and not p.has("coal"), p.inventory)
+p.location = "air_altar"
+p.add("rune essence", 28)
+lucky(lambda: run(p, "craftrune"), 0.5)
+check("10% more runes, anywhere", p.count("air rune") == 84 + 8, p.inventory)
+p.location = "your_house"
+run(p, "unrack smithing")
+check("and back", p.has("smithing cape") and not a._cape(p, "smithing"))
+p.equipment["cape"] = "agility cape"
+bare = player()
+check("worn works too", a._step_energy(p) == a._step_energy(bare) * .75)
+p = player("varrock_square", raw_shark=1, cooking_cape=0)
+p.equipment["cape"], p.fire = "cooking cape", {"room": "varrock_square", "left": 9}
+lucky(lambda: run(p, "cook raw shark"))
+check("never burns", p.has("shark"), p.inventory)
+p = player("lumbridge_forest", rune_axe=1)
+p.equipment["cape"] = "woodcutting cape"
+lucky(lambda: run(p, "chop oak"))
+check("an extra log", p.count("oak logs") == 2, p.inventory)
+p = player("varrock_square", diamond=0, uncut_diamond=1, chisel=1)
+p.equipment["cape"] = "crafting cape"
+lucky(lambda: run(p, "cut diamond"))
+check("the gem is kept, once", p.count("uncut diamond") == 1 and p.count("diamond") == 1, p.inventory)
+p = player("lumbridge_castle")
+p.equipment["cape"], p.hp = "defence cape", 5
+check("life saved, cape kept", quiet(a._ring_of_life, p) and p.equipment["cape"] == "defence cape")
+check("every skill has a perk", set(a.CAPE_PERKS) == set(a.SKILLS))
+
+# --- graceful ---
+p = player("draynor_village")
+p.lap = ("draynor_village", 6)
+lucky(lambda: run(p, "agility"))
+check("a mark for a lap", p.count("mark of grace") == 1, p.inventory)
+lucky(lambda: run(p, "agility"))
+check("not for an obstacle", p.count("mark of grace") == 1)
+p.location, p.inventory["mark of grace"] = "burthorpe", 259
+for s in a.GRACE:
+    run(p, "grace " + s)
+check("one mark short of the set", p.count("graceful hood") == 1 and not p.has("graceful cape"), p.inventory)
+p.add("graceful cape")
+run(p, "equip graceful")
+check("the full set", abs(a._graceful(p) - .30) < 1e-9 and not p.has("graceful hood"), p.equipment)
+
+# --- pets ---
+p = player("zulrah_shrine")
+lucky(lambda: quiet(a._quest_on_kill, p, "zulrah"))
+lucky(lambda: quiet(a._quest_on_kill, p, "zulrah"))
+check("one pet, in the log", p.count("pet snakeling") == 1 and "pet snakeling" in p.log_first)
+run(p, "pet snake")
+p = a.player_from_json(a.player_to_json(p))
+check("it follows", "Pet snakeling is with you" in run(p, "look")[0])
+check("a pet you lack", "not a pet" in run(p, "pet vorki")[0])
+check("every pet has a boss", all(a.MONSTERS[b].get("boss") for b in a.PETS), [b for b in a.PETS if not a.MONSTERS[b].get("boss")])
+
+# --- nothing comes from the Grand Exchange alone ---
+only = []
+for i in a.ITEMS:
+    g = a._item_guide(i) or {}
+    if not g.get("make") and all(str(x).startswith("Grand Exchange") for x in g.get("get") or [])\
+            and i != "coins":
+        only.append(i)
+check("every item has a first source", not only, only)
+p = player(ruby_amulet=1, ruby_ring=1, cosmic_rune=2, fire_rune=10)
+run(p, "enchant ruby amulet")
+check("an amulet, not the ring", p.has("amulet of strength") and p.has("ruby ring"), p.inventory)
+p = player("varrock_square", coins=1500)
+run(p, "buy staff of air")
+check("the new shops sell", p.has("staff of air") and not p.coins, p.inventory)
 print("FAILURES:", len(FAILS))
 sys.exit(bool(FAILS))

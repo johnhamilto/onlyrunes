@@ -57,6 +57,8 @@ def _player_attack(p, m):
         if not self_ammo:               # the blowpipe feeds itself
             keep = ITEMS.get(p.equipment.get("cape"), {}).get(
                 "equip", {}).get("ammo_save", 0)      # Ava's devices
+            if _cape(p, "ranged"):
+                keep = max(keep, ITEMS["ava's accumulator"]["equip"]["ammo_save"])
             if keep and random.random() < keep:
                 pass
             elif p.has(ammo):
@@ -105,7 +107,7 @@ def _player_attack(p, m):
     att_lvl = int(p.lvl("attack") * p.prayer_mult("attack"))
     str_lvl = int(p.lvl("strength") * p.prayer_mult("strength"))
     att_roll = (att_lvl + 9) * (atk_bonus + 64)
-    max_hit = int(0.5 + (str_lvl + 9) * (str_bonus + 64) / 640)
+    max_hit = int(0.5 + (str_lvl + 9) * (str_bonus + 64) / 640) + _cape(p, "strength")
     return ("melee", atype, att_roll, max_hit)
 
 
@@ -267,6 +269,10 @@ SPECIAL_ATTACKS = {
 }
 
 
+def _spec_cost(p, sp):
+    return round(sp["cost"] * (0.9 if _cape(p, "attack") else 1))
+
+
 def cmd_spec(p, _a):
     """Show your weapon's special attack + energy (use 'spec' in combat)."""
     w = p.equipment.get("weapon")
@@ -275,7 +281,7 @@ def cmd_spec(p, _a):
     print("  " + paint("Special energy: ", "white")
           + bar_meter(e, 100, 20, fill_color="teal") + paint(f" {e}%", "teal"))
     if sp:
-        say(f"  {w} — {sp['name']} ({sp['cost']}%): {sp['desc']}", "bcyan")
+        say(f"  {w} — {sp['name']} ({_spec_cost(p, sp)}%): {sp['desc']}", "bcyan")
         say("  Use 'spec' during combat to unleash it.", "grey")
     elif w:
         say(f"  Your {w} has no special attack.", "grey")
@@ -293,18 +299,18 @@ def _do_special(p, m):
     if not sp:
         say("Your weapon has no special attack. ('spec' lists them.)", "grey")
         return "noattack"
-    if getattr(p, "spec_energy", 100) < sp["cost"]:
+    if getattr(p, "spec_energy", 100) < _spec_cost(p, sp):
         say(f"Not enough special energy ({int(p.spec_energy)}%, need "
-            f"{sp['cost']}%). It recharges out of combat.", "byellow")
+            f"{_spec_cost(p, sp)}%). It recharges out of combat.", "byellow")
         return "noattack"
-    p.spec_energy -= sp["cost"]
+    p.spec_energy -= _spec_cost(p, sp)
     say(f"⚡ SPECIAL — {sp['name'].upper()}! "
-        + paint(f"(-{sp['cost']}% energy)", "grey"), "teal", "bold")
+        + paint(f"(-{_spec_cost(p, sp)}% energy)", "grey"), "teal", "bold")
     result = None
     for _ in range(sp["hits"]):
         r = _resolve_player_hit(p, m, sp.get("acc", 1.0), sp.get("dmg", 1.0))
         if r == "noattack":               # e.g. out of ammo: refund, no turn
-            p.spec_energy += sp["cost"]
+            p.spec_energy += _spec_cost(p, sp)
             return "noattack"
         if r == "won":
             result = "won"
@@ -502,15 +508,18 @@ def _player_recoil(p, m, dmg):
 
 def _ring_of_life(p):
     """At a tenth of your health, a ring of life whisks you to safety."""
-    if not _ring(p, "ring of life"):
+    cape = _cape(p, "defence")
+    if not cape and not _ring(p, "ring of life"):
         return False
     if p.hp <= 0 or p.hp > max(1, p.max_hp // 10):
         return False
-    _spend_ring(p, "ring of life")
+    if not cape:
+        _spend_ring(p, "ring of life")
     p.combat = None
     _clear_status(p)
     banner("RING OF LIFE", color="bgreen", line_color="green")
-    say("The ring flares, crumbles to dust — and whisks you to Lumbridge, "
+    say(("Your defence cape" if cape else "The ring flares, crumbles to dust — and")
+        + " whisks you to Lumbridge, "
         "alive.", "bgreen", "bold")
     p.location = "lumbridge_castle"
     return True
@@ -604,7 +613,7 @@ def _victory(p, m):
         p.blessed -= 1
     _roll_drops(p, m)
     if p.hp < p.max_hp:          # a kill restores some HP (scales with level)
-        heal = max(1, p.max_hp // 12)
+        heal = max(1, p.max_hp // 12) * (2 if _cape(p, "hitpoints") else 1)
         p.hp = max(p.hp, min(p.max_hp, p.hp + heal))
         print("  " + paint(f"You recover {heal} HP from the victory.", "grey"))
 
@@ -646,7 +655,7 @@ def _fight_auto(p, mname, ate=None):
     _auto_boost(p, m)
     _auto_pray(p, m)
     sp = SPECIAL_ATTACKS.get(p.equipment.get("weapon"))
-    if sp and getattr(p, "spec_energy", 100) >= sp["cost"]:
+    if sp and getattr(p, "spec_energy", 100) >= _spec_cost(p, sp):
         r = _do_special(p, m)               # open with your special, like a pro
         if r == "won":
             if boss:
@@ -731,7 +740,7 @@ def _combat_prompt(p):
     spec_hint = ""
     if sp:
         e = int(getattr(p, "spec_energy", 100))
-        spec_hint = f" · spec {sp['name']} ({e}%/{sp['cost']}%)"
+        spec_hint = f" · spec {sp['name']} ({e}%/{_spec_cost(p, sp)}%)"
     print("  " + paint("Your move: ", "bcyan")
           + paint(f"attack{spec_hint} · eat{food_hint} · drink{drink_hint}"
                   f" · pray{pray_hint} · flee", "grey"))
@@ -971,6 +980,8 @@ def _consume_runes(p, runes):
     for r, q in needed.items():
         if not p.has(r, q):
             return False
+    if needed and _cape(p, "magic") and random.random() < 0.10:
+        return True
     for r, q in needed.items():
         p.take(r, q)
     return True

@@ -2613,6 +2613,7 @@ class Player:
         # prayer bonus from gear (e.g. holy symbol) slows the drain
         return base * getattr(self, "drain_mult", 1) \
             * (0.75 if getattr(self, "blessed", 0) > 0 else 1) \
+            * (0.9 if _cape(self, "prayer") else 1) \
             / (1 + self.equip_bonus("prayer") / 30)
 
     def gain_xp(self, skill, amount):
@@ -2802,6 +2803,8 @@ def _player_attack(p, m):
         if not self_ammo:               # the blowpipe feeds itself
             keep = ITEMS.get(p.equipment.get("cape"), {}).get(
                 "equip", {}).get("ammo_save", 0)      # Ava's devices
+            if _cape(p, "ranged"):
+                keep = max(keep, ITEMS["ava's accumulator"]["equip"]["ammo_save"])
             if keep and random.random() < keep:
                 pass
             elif p.has(ammo):
@@ -2850,7 +2853,7 @@ def _player_attack(p, m):
     att_lvl = int(p.lvl("attack") * p.prayer_mult("attack"))
     str_lvl = int(p.lvl("strength") * p.prayer_mult("strength"))
     att_roll = (att_lvl + 9) * (atk_bonus + 64)
-    max_hit = int(0.5 + (str_lvl + 9) * (str_bonus + 64) / 640)
+    max_hit = int(0.5 + (str_lvl + 9) * (str_bonus + 64) / 640) + _cape(p, "strength")
     return ("melee", atype, att_roll, max_hit)
 
 
@@ -3012,6 +3015,10 @@ SPECIAL_ATTACKS = {
 }
 
 
+def _spec_cost(p, sp):
+    return round(sp["cost"] * (0.9 if _cape(p, "attack") else 1))
+
+
 def cmd_spec(p, _a):
     """Show your weapon's special attack + energy (use 'spec' in combat)."""
     w = p.equipment.get("weapon")
@@ -3020,7 +3027,7 @@ def cmd_spec(p, _a):
     print("  " + paint("Special energy: ", "white")
           + bar_meter(e, 100, 20, fill_color="teal") + paint(f" {e}%", "teal"))
     if sp:
-        say(f"  {w} — {sp['name']} ({sp['cost']}%): {sp['desc']}", "bcyan")
+        say(f"  {w} — {sp['name']} ({_spec_cost(p, sp)}%): {sp['desc']}", "bcyan")
         say("  Use 'spec' during combat to unleash it.", "grey")
     elif w:
         say(f"  Your {w} has no special attack.", "grey")
@@ -3038,18 +3045,18 @@ def _do_special(p, m):
     if not sp:
         say("Your weapon has no special attack. ('spec' lists them.)", "grey")
         return "noattack"
-    if getattr(p, "spec_energy", 100) < sp["cost"]:
+    if getattr(p, "spec_energy", 100) < _spec_cost(p, sp):
         say(f"Not enough special energy ({int(p.spec_energy)}%, need "
-            f"{sp['cost']}%). It recharges out of combat.", "byellow")
+            f"{_spec_cost(p, sp)}%). It recharges out of combat.", "byellow")
         return "noattack"
-    p.spec_energy -= sp["cost"]
+    p.spec_energy -= _spec_cost(p, sp)
     say(f"⚡ SPECIAL — {sp['name'].upper()}! "
-        + paint(f"(-{sp['cost']}% energy)", "grey"), "teal", "bold")
+        + paint(f"(-{_spec_cost(p, sp)}% energy)", "grey"), "teal", "bold")
     result = None
     for _ in range(sp["hits"]):
         r = _resolve_player_hit(p, m, sp.get("acc", 1.0), sp.get("dmg", 1.0))
         if r == "noattack":               # e.g. out of ammo: refund, no turn
-            p.spec_energy += sp["cost"]
+            p.spec_energy += _spec_cost(p, sp)
             return "noattack"
         if r == "won":
             result = "won"
@@ -3247,15 +3254,18 @@ def _player_recoil(p, m, dmg):
 
 def _ring_of_life(p):
     """At a tenth of your health, a ring of life whisks you to safety."""
-    if not _ring(p, "ring of life"):
+    cape = _cape(p, "defence")
+    if not cape and not _ring(p, "ring of life"):
         return False
     if p.hp <= 0 or p.hp > max(1, p.max_hp // 10):
         return False
-    _spend_ring(p, "ring of life")
+    if not cape:
+        _spend_ring(p, "ring of life")
     p.combat = None
     _clear_status(p)
     banner("RING OF LIFE", color="bgreen", line_color="green")
-    say("The ring flares, crumbles to dust — and whisks you to Lumbridge, "
+    say(("Your defence cape" if cape else "The ring flares, crumbles to dust — and")
+        + " whisks you to Lumbridge, "
         "alive.", "bgreen", "bold")
     p.location = "lumbridge_castle"
     return True
@@ -3349,7 +3359,7 @@ def _victory(p, m):
         p.blessed -= 1
     _roll_drops(p, m)
     if p.hp < p.max_hp:          # a kill restores some HP (scales with level)
-        heal = max(1, p.max_hp // 12)
+        heal = max(1, p.max_hp // 12) * (2 if _cape(p, "hitpoints") else 1)
         p.hp = max(p.hp, min(p.max_hp, p.hp + heal))
         print("  " + paint(f"You recover {heal} HP from the victory.", "grey"))
 
@@ -3391,7 +3401,7 @@ def _fight_auto(p, mname, ate=None):
     _auto_boost(p, m)
     _auto_pray(p, m)
     sp = SPECIAL_ATTACKS.get(p.equipment.get("weapon"))
-    if sp and getattr(p, "spec_energy", 100) >= sp["cost"]:
+    if sp and getattr(p, "spec_energy", 100) >= _spec_cost(p, sp):
         r = _do_special(p, m)               # open with your special, like a pro
         if r == "won":
             if boss:
@@ -3476,7 +3486,7 @@ def _combat_prompt(p):
     spec_hint = ""
     if sp:
         e = int(getattr(p, "spec_energy", 100))
-        spec_hint = f" · spec {sp['name']} ({e}%/{sp['cost']}%)"
+        spec_hint = f" · spec {sp['name']} ({e}%/{_spec_cost(p, sp)}%)"
     print("  " + paint("Your move: ", "bcyan")
           + paint(f"attack{spec_hint} · eat{food_hint} · drink{drink_hint}"
                   f" · pray{pray_hint} · flee", "grey"))
@@ -3716,6 +3726,8 @@ def _consume_runes(p, runes):
     for r, q in needed.items():
         if not p.has(r, q):
             return False
+    if needed and _cape(p, "magic") and random.random() < 0.10:
+        return True
     for r, q in needed.items():
         p.take(r, q)
     return True
@@ -3968,7 +3980,8 @@ def cmd_pickpocket(p, arg):
     if p.lvl("thieving") < lvl:
         say(f"You need thieving level {lvl} to pickpocket the {target}.")
         return
-    chance = clamp(0.5 + (p.lvl("thieving") - lvl) * 0.02, 0.4, 0.95)
+    chance = clamp(0.5 + (p.lvl("thieving") - lvl) * 0.02, 0.4, 0.95) \
+        * (1.1 if _cape(p, "thieving") else 1)
     if random.random() < chance:
         coins = random.randint(1, maxc)
         p.add("coins", coins)
@@ -4761,7 +4774,7 @@ def cmd_cook(p, arg):
     burn_chance = clamp(0.55 - (p.lvl("cooking") - req) * 0.03, 0.02, 0.55)
     if p.equipment.get("gloves") == "cooking gauntlets":
         burn_chance = max(0.02, burn_chance - 0.15)   # steady, heatproof hands
-    if random.random() > burn_chance:
+    if _cape(p, "cooking") or random.random() > burn_chance:
         p.add(cooked)
         say(f"You cook the {raw} into {cooked}.")
         p.gain_xp("cooking", COOK_XP[raw])
@@ -4813,6 +4826,12 @@ def cmd_bury(p, arg):
     return True
 
 
+def _smelt_needs(p, bar):
+    """The ores for a bar: half the coal with the smithing cape's perk."""
+    return {o: (q + 1) // 2 if o == "coal" and _cape(p, "smithing") else q
+            for o, q in SMELT[bar][0].items()}
+
+
 def cmd_smelt(p, arg):
     r = _room_view(p)
     if not r.get("furnace"):
@@ -4824,7 +4843,7 @@ def cmd_smelt(p, arg):
     if bar not in SMELT:
         say("Smeltable bars: " + ", ".join(SMELT))
         return
-    ores, req, xp = SMELT[bar]
+    ores, req, xp = _smelt_needs(p, bar), *SMELT[bar][1:]
     if p.lvl("smithing") < req:
         say(f"You need smithing level {req} to smelt {bar}.")
         return
@@ -6355,6 +6374,8 @@ def _quest_on_kill(p, target):
             mult = 5 if p.task_streak % 10 == 0 else \
                 3 if p.task_streak % 5 == 0 else 1
             pts *= mult
+            if _cape(p, "slayer"):
+                pts += _some_more(pts)
             p.slayer_points += pts
             banner("SLAYER TASK COMPLETE", color="teal", line_color="teal")
             say(f"You finish your task of {task['amount']} {target}s! "
@@ -6716,6 +6737,7 @@ def serialize(p):
             "carpentry": dict(_carpentry(p)),
             "home": copy.deepcopy(_home(p)), "blessed": getattr(p, "blessed", 0),
             "potion_kills": dict(getattr(p, "potion_kills", None) or {}),
+            "pet": getattr(p, "pet", None),
             "bonfire": getattr(p, "bonfire", None),
             "traps": dict(getattr(p, "traps", {})),
             "gwd_kc": dict(getattr(p, "gwd_kc", {})),
@@ -6794,7 +6816,7 @@ def deserialize(data):
     p.carpentry = data.get("carpentry")
     p.home, p.blessed = data.get("home"), data.get("blessed", 0)
     p.potion_kills = data.get("potion_kills") or {}
-    p.bonfire = data.get("bonfire")
+    p.bonfire, p.pet = data.get("bonfire"), data.get("pet")
     p.traps = data.get("traps", {})
     p.gwd_kc = data.get("gwd_kc", {})
     p.task_streak = data.get("task_streak", 0)
@@ -7661,12 +7683,13 @@ REST_PER_BEAT = 10
 def _step_energy(p):
     """Run energy for one room: 8 at Agility 1, 3 at 99."""
     return (8 - 5 * (min(99, p.lvl("agility")) - 1) / 98) \
-        * (0.75 if _has_upgrade(p, "practice beams") else 1)
+        * (0.75 if _has_upgrade(p, "practice beams") else 1) \
+        * (0.75 if _cape(p, "agility") else 1) * (1 - _graceful(p))
 
 
 def _energy_regen(p):
     """Run energy back per action: 1 at Agility 1, 3 at 99."""
-    return 1 + 2 * (min(99, p.lvl("agility")) - 1) / 98
+    return (1 + 2 * (min(99, p.lvl("agility")) - 1) / 98) * (1 + _graceful(p))
 
 
 def _free_travel(p):
@@ -7788,7 +7811,7 @@ def _journey_line(p, a, ran, where):
 
 
 def _rest_step(p):
-    p.run_energy = min(100, getattr(p, "run_energy", 100) + REST_PER_BEAT)
+    p.run_energy = min(100, getattr(p, "run_energy", 100) + REST_PER_BEAT * (1 + _graceful(p)))
     if p.run_energy >= 100:
         p.auto = None
         say("You are rested: run energy is back to 100.", "bgreen")
@@ -9713,7 +9736,9 @@ def talk_wise_old_man(p):
         return
     say("Wise Old Man: \"Ah, a true master! I can sell you: "
         + ", ".join(f"{s} cape" for s in mastered)
-        + f" — {SKILLCAPE_PRICE:,} coins each. Type 'skillcape <skill>'.\"",
+        + f" — {SKILLCAPE_PRICE:,} coins each. Type 'skillcape <skill>'. Each has a "
+        "perk while you wear it, or from anywhere once it hangs on a cape rack in your "
+        "house.\"",
         "gold")
 
 
@@ -9778,7 +9803,7 @@ add_item("ring of wealth", 3600, equip={"slot": "ring"})
 def cmd_enchant(p, arg):
     name = arg.strip().lower()
     if not name:
-        say("Enchant which ring? " + ", ".join(
+        say("Enchant what? " + ", ".join(
             f"{base} → {e[0]} (magic {e[1]})" for base, e in ENCHANT.items()),
             "bcyan")
         say("  Each needs cosmic + elemental runes (rune shop, or craft "
@@ -9788,7 +9813,7 @@ def cmd_enchant(p, arg):
         next((b for b, e in ENCHANT.items()
               if name in b or name in e[0]), None)
     if not base:
-        say("You can't enchant that. ('enchant' lists the rings.)", "grey")
+        say("You can't enchant that. ('enchant' lists them.)", "grey")
         return
     enchanted, lvl, xp, runes = ENCHANT[base]
     if not p.has(base):
@@ -9848,7 +9873,8 @@ def cmd_steal(p, arg):
         say(f"You need thieving level {lvl} for the {stall}.", "byellow")
         return
     say(f"You wait for the stallkeeper to look away...")
-    if random.random() < gather_chance(p.lvl("thieving"), lvl):
+    if random.random() < gather_chance(p.lvl("thieving"), lvl) \
+            * (1.1 if _cape(p, "thieving") else 1):
         item = random.choices([i for i, _ in loot],
                               weights=[w for _, w in loot])[0]
         p.add(item)
@@ -10925,7 +10951,7 @@ REGIONS["feldip_hills"] = "Kandarin"
 
 
 def _trap_slots(p):
-    return 1 + p.lvl("hunter") // 20      # 1 at lvl 1 -> 5 at 80+
+    return 1 + _cape(p, "hunter") + p.lvl("hunter") // 20      # 1 at lvl 1 -> 5 at 80+
 
 
 def _hunter_gate(p):
@@ -13020,7 +13046,7 @@ def cmd_log(p, arg):
     if want in ("recent", "latest"):
         return _log_recent(p)
     if want:
-        mine = {m: n for n, pg in pages.items() for m in pg["from"]}
+        mine = {m: n for n, pg in reversed(pages.items()) for m in pg["from"]}
         for pool in (pages, mine, items):
             hits = [want] if want in pool else [n for n in pool if want in n]
             opened = sorted({mine.get(h, h) if pool is mine else h for h in hits})
@@ -14954,6 +14980,11 @@ def _build_guide():
         for q, items in table.items():
             for i in items:
                 put(i, part, _quest(q))
+    for boss, pet in PETS.items():
+        put(pet, "get", f"{boss}, about 1 in {round(1 / PET_CHANCE)} kills")
+    put("mark of grace", "get", f"one finished rooftop lap in {round(1 / MARK_CHANCE)}")
+    for s, (n, _slot) in GRACE.items():
+        put(f"graceful {s}", "get", f"Grace in Burthorpe, {n} marks of grace")
     for i, d in ITEMS.items():
         if i != "coins" and not d.get("no_ge"):
             put(i, "get", f"Grand Exchange, {d['value']:,} coins, once you have had one")
@@ -15789,7 +15820,7 @@ TRAVEL_NAMES.append("Zul-Andra")
 
 
 # ===========================================================================
-#  HOUSE UPGRADES: twenty rooms that need other skills to build
+#  HOUSE UPGRADES: rooms that need other skills to build
 # ===========================================================================
 # Each is built once with 'build <name>' and joins p.house. Whatever else they
 # remember lives in p.home (saved), see _home().
@@ -16352,6 +16383,10 @@ def _home_actions(p):
         acts.append(("servant", "Saw logs", "servant"))
     if _has_upgrade(p, "rune altar") and p.has("rune essence"):
         acts.append(("rune altar", "Craft", "craftrune all"))
+    if _has_upgrade(p, "cape rack"):
+        acts.append(("cape rack", "Hang capes" if any(p.has(f"{s} cape") for s in SKILLS)
+                     else "Look", "rack all" if any(p.has(f"{s} cape") for s in SKILLS)
+                     else "rack"))
     out = [{"name": n, "kind": "service", "actions": [{"label": l, "cmd": c}]}
            for n, l, c in acts]
     if _has_upgrade(p, "boss portals"):
@@ -19939,7 +19974,9 @@ def _lookup_skills():
                          f"{n[0]} obstacles a lap" if n else ""))
     add("agility", [members, "XP is per obstacle. A fall gives half.",
                     "Agility makes each room you run cost less energy, from 8 to 3, "
-                    "and brings energy back up to three times as fast."], rows)
+                    "and brings energy back up to three times as fast.",
+                    f"One finished rooftop lap in {round(1 / MARK_CHANCE)} gives a mark of grace. "
+                    "Grace in Burthorpe trades them for graceful clothes."], rows)
     add("farming", [
         members, "'farm <seed>' plants, waters and picks. XP is per harvest; "
         "watering a crop adds more, and makes it grow twice as fast.",
@@ -19994,12 +20031,14 @@ _VERB_HELP = {
     "eat": "Eat food", "drink": "Drink a potion", "pray": "Use a prayer",
     "autoeat": "Eat automatically when badly hurt", "cast": "Cast a spell",
     "chop": "Cut a tree", "mine": "Mine a rock", "fish": "Fish here",
-    "cook": "Cook raw food", "light": "Light a fire", "bonfire": "Burn 5 logs for extra hitpoints", "bury": "Bury bones",
+    "cook": "Cook raw food", "light": "Light a fire", "bonfire": "Burn 5 logs for extra hitpoints",
+    "rack": "Hang skill capes at home", "unrack": "Take a cape down",
+    "grace": "Marks of grace for graceful clothes", "pet": "Choose who follows you", "bury": "Bury bones",
     "smelt": "Turn ore into bars", "smith": "Make metal items from bars",
     "craft": "Make leather and jewellery", "cut": "Cut a gem or a tree",
     "fletch": "Make a bow", "string": "String a bow", "spin": "Spin wool or flax",
     "tan": "Tan hides", "clean": "Clean a herb", "brew": "Mix a potion",
-    "enchant": "Enchant a ring", "craftrune": "Turn essence into runes",
+    "enchant": "Enchant a ring or amulet", "craftrune": "Turn essence into runes",
     "bank": "See your bank", "deposit": "Put items in the bank",
     "withdraw": "Take items from the bank", "shop": "See what the shop sells",
     "buy": "Buy from the shop", "sell": "Sell to the shop at 40% of value",
@@ -20293,6 +20332,17 @@ def _command_pool(p, verb):
     if verb == "cook":
         return [(i, *_recipe(p, "cooking", RAW_TO_COOKED[i][2], {i: 1}, xp))
                 for i, xp in COOK_XP.items() if i in RAW_TO_COOKED]
+    if verb == "rack":
+        return [("all", "Every skill cape you carry", True)] + [
+            (s, CAPE_PERKS[s], True) for s in SKILLS if p.has(f"{s} cape")]
+    if verb == "unrack":
+        return [(s, CAPE_PERKS[s], True) for s in _racked(p)]
+    if verb == "grace":
+        return [(s, f"{n} marks. You have {p.count('mark of grace')}",
+                 p.has("mark of grace", n)) for s, (n, _slot) in GRACE.items()]
+    if verb == "pet":
+        return [("off", "Walk alone", True)] + [
+            (i, "", True) for i in PETS.values() if p.has(i) or p.bank.get(i)]
     if verb == "bonfire":
         return [(i, *_recipe(p, "firemaking", FIRE_LEVELS.get(i, 1), {i: BONFIRE_LOGS},
                              BONFIRE_LOGS * ITEMS[i]["log_fm_xp"])) for i in BONFIRE_KILLS]
@@ -20304,8 +20354,8 @@ def _command_pool(p, verb):
                              * (2.5 if verb == "worship" else 1)))
                 for i, d in ITEMS.items() if "bury" in d]
     if verb == "smelt":
-        return [(b, *_recipe(p, "smithing", need, ores, xp))
-                for b, (ores, need, xp) in SMELT.items()]
+        return [(b, *_recipe(p, "smithing", need, _smelt_needs(p, b), xp))
+                for b, (_o, need, xp) in SMELT.items()]
     if verb == "smith":
         return [(f"{m} {k}", *_recipe(p, "smithing", _smith_level(m, k),
                                       {f"{m} bar": n}, n * (12 + base // 3)))
@@ -21228,7 +21278,7 @@ def cmd_bonfire(p, arg):
 
 
 def _bonfire_kills(p, logs):
-    return BONFIRE_KILLS[logs]
+    return int(BONFIRE_KILLS[logs] * (1.5 if _cape(p, "firemaking") else 1))
 
 
 def _bonfire_burns(p):
@@ -21243,3 +21293,361 @@ def _bonfire_burns(p):
 
 
 HANDLERS["bonfire"] = cmd_bonfire
+
+# ===========================================================================
+#  SKILL CAPE PERKS AND THE CAPE RACK
+# ===========================================================================
+# A perk works while the cape is worn, or from anywhere once it hangs on the rack
+# in your house.
+CAPE_PERKS = {
+    "attack": "special attacks cost 10% less energy",
+    "strength": "+1 max melee hit",
+    "defence": "works as a ring of life that does not break",
+    "hitpoints": "each kill heals twice as much",
+    "ranged": "works as Ava's accumulator",
+    "prayer": "prayers drain 10% slower",
+    "magic": "10% chance to keep the runes",
+    "cooking": "you never burn food",
+    "woodcutting": "10% chance of an extra log",
+    "fishing": "10% chance of an extra fish",
+    "firemaking": "bonfires last 50% longer",
+    "crafting": "10% chance to keep the materials",
+    "smithing": "smelting uses half the coal",
+    "mining": "10% chance of an extra ore",
+    "runecrafting": "10% more runes",
+    "agility": "running costs 25% less energy",
+    "herblore": "10% chance of an extra potion",
+    "thieving": "10% better chance to succeed",
+    "slayer": "10% more Slayer points",
+    "farming": "10% more from every harvest",
+    "fletching": "10% chance of double ammo",
+    "construction": "10% chance to keep the planks",
+    "hunter": "one more trap",
+}
+for _s, _perk in CAPE_PERKS.items():
+    EFFECT_NOTES[f"{_s} cape"] = _perk + ", while worn or on your cape rack"
+HOUSE_UPGRADES["cape rack"] = (78, {"any": 1}, {"mahogany plank": 25, "gold bar": 10, "coins": 250000},
+                               3500, "skill capes on it work everywhere, all at once ('rack')")
+
+
+def _racked(p):
+    return (getattr(p, "home", None) or {}).get("capes") or []
+
+
+def _cape(p, skill):
+    """Is this skill cape's perk working?"""
+    return p.equipment.get("cape") == f"{skill} cape" or skill in _racked(p)
+
+
+def _some_more(n, share=0.10):
+    """A share of n, with the fraction as a chance."""
+    whole = int(n * share + 1e-9)
+    return whole + (random.random() < n * share - whole)
+
+
+def cmd_rack(p, arg):
+    if not _has_upgrade(p, "cape rack"):
+        say("You need a cape rack in your house. ('upgrades cape rack' shows the cost)", "byellow")
+        return
+    want = arg.strip().lower().replace(" cape", "")
+    if not want:
+        banner("Cape rack", color="gold", line_color="brown")
+        for s in SKILLS:
+            up = s in _racked(p)
+            print("  " + paint(("✓ " if up else "  ") + f"{s:13}", "bgreen" if up else "grey")
+                  + paint(CAPE_PERKS[s], "bcyan" if up else "grey"))
+        say("  'rack all' hangs every skill cape you carry. 'unrack <skill>' takes one "
+            "down.", "grey")
+        return
+    if p.location != "your_house":
+        say("Your cape rack is at home.", "byellow")
+        return
+    held = [s for s in SKILLS if p.has(f"{s} cape") and s not in _racked(p)
+            and (want == "all" or want in s)]
+    if not held:
+        say("You carry no skill cape to hang" + ("" if want == "all" else f" for '{want}'") + ".",
+            "byellow")
+        return
+    for s in held:
+        p.take(f"{s} cape")
+    _home(p)["capes"] = [*_racked(p), *held]
+    say("On the rack: " + ", ".join(f"{s} ({CAPE_PERKS[s]})" for s in held) + ".", "gold")
+    return True
+
+
+def cmd_unrack(p, arg):
+    want = arg.strip().lower().replace(" cape", "")
+    if p.location != "your_house" or want not in _racked(p):
+        say("Take down which cape? On the rack at home: " + (", ".join(_racked(p)) or "none") + ".",
+            "byellow")
+        return
+    _home(p)["capes"] = [s for s in _racked(p) if s != want]
+    p.add(f"{want} cape")
+    say(f"You take the {want} cape down.")
+    return True
+
+
+HANDLERS.update({"rack": cmd_rack, "unrack": cmd_unrack})
+
+
+def _gathered(skill, item):
+    if skill == "woodcutting":
+        return item.endswith("logs")
+    if skill == "fishing":
+        return item.startswith("raw ")
+    if skill == "mining":
+        return item in {v[0] for v in ROCKS.values()} or item in GEM_CUT
+    if skill == "runecrafting":
+        return item in RUNECRAFT
+    if skill == "herblore":
+        return item in POTIONS
+    if skill == "fletching":
+        return item in FLETCH_AMMO
+    return skill == "farming" and "seed" not in item and item not in ("acorn", "coins")
+
+
+def _with_cape(skill, plain):
+    """The command with its cape perk: a little more made, or materials kept."""
+    def command(p, arg):
+        if not _cape(p, skill):
+            return plain(p, arg)
+        before = dict(p.inventory)
+        r = plain(p, arg)
+        used, made = _changes(p, before)
+        if skill in ("crafting", "construction"):
+            keep = {i: q for i, q in used.items() if ITEMS[i]["value"] <= 5000 and i != "coins"
+                    and (skill == "crafting" or i.endswith("plank"))}
+            if r and keep and random.random() < 0.10:
+                for i, q in keep.items():
+                    p.add(i, q)
+                say(f"Your {skill} cape saves the materials.", "bgreen")
+            return r
+        for i, q in made.items():
+            if _gathered(skill, i):
+                more = q * (random.random() < 0.10) if skill == "fletching" else _some_more(q)
+                if more:
+                    p.add(i, more)
+                    say(f"Your {skill} cape gives {more} more {i}.", "bgreen")
+        return r
+    return command
+
+
+def _dress_commands():
+    for skill, verb in (("woodcutting", "chop"), ("fishing", "fish"), ("mining", "mine"),
+                        ("runecrafting", "craftrune"), ("herblore", "brew"),
+                        ("fletching", "fletch"), ("crafting", "craft"), ("crafting", "cut"),
+                        ("farming", "farm"), ("farming", "harvest"), ("construction", "build")):
+        plain = HANDLERS[verb]
+        new = _with_cape(skill, plain)
+        for v in [v for v, f in HANDLERS.items() if f is plain]:
+            HANDLERS[v] = new
+
+
+_dress_commands()
+
+# ===========================================================================
+#  MARKS OF GRACE AND GRACEFUL CLOTHES
+# ===========================================================================
+# Old School's prices and its 30% faster energy. Here the full set also makes each
+# room cost 30% less, since clothes have no weight in this game.
+GRACE = {"hood": (35, "head"), "top": (55, "body"), "legs": (60, "legs"),
+         "gloves": (30, "gloves"), "boots": (40, "boots"), "cape": (40, "cape")}
+MARK_CHANCE = 0.20
+add_item("mark of grace", 1, members=True, no_ge=True)
+EFFECT_NOTES["mark of grace"] = "from finished rooftop laps. Grace in Burthorpe takes them"
+for _s, (_n, _slot) in GRACE.items():
+    add_item(f"graceful {_s}", 1, members=True, no_ge=True, equip={"slot": _slot})
+    EFFECT_NOTES[f"graceful {_s}"] = "the full set makes running 30% cheaper and energy return 30% faster"
+
+
+def _graceful(p):
+    """The share of the graceful bonus worn: 0 to 0.30, a third of it for the set."""
+    n = sum(p.equipment.get(slot) == f"graceful {s}" for s, (_n, slot) in GRACE.items())
+    return n / len(GRACE) * 0.20 + (0.10 if n == len(GRACE) else 0)
+
+
+def cmd_grace(p, arg):
+    if p.location != "burthorpe":
+        say("Grace trades graceful clothes for marks of grace in Burthorpe. Finished "
+            "rooftop laps give marks.", "grey")
+        return
+    want = arg.strip().lower().replace("graceful ", "")
+    if want not in GRACE:
+        say(f"Grace: \"Marks for clothes, dear.\" You have {p.count('mark of grace')}. "
+            + ", ".join(f"{s} {n}" for s, (n, _x) in GRACE.items())
+            + ". ('grace hood' buys one)", "bcyan")
+        return
+    cost = GRACE[want][0]
+    if not p.take("mark of grace", cost):
+        say(f"Grace: \"That is {cost} marks. You have {p.count('mark of grace')}.\"", "byellow")
+        return
+    p.add(f"graceful {want}")
+    say(f"Grace hands you the graceful {want}. ('equip graceful' puts all of it on)", "bgreen")
+    return True
+
+
+HANDLERS["grace"] = cmd_grace
+QUEST_TALK["grace"] = lambda p: cmd_grace(p, "")
+NPC_NAMES["grace"] = "Grace"
+ROOMS["burthorpe"]["npc"] = _npcs("burthorpe") + ["grace"]
+ROOMS["burthorpe"]["desc"] += " GRACE sits on a roof, buying marks."
+
+_lap_plain = cmd_agility
+
+
+def cmd_agility(p, arg):                            # noqa: F811 (wraps prior)
+    r = _lap_plain(p, arg)
+    if r and p.location in ROOFTOPS and getattr(p, "lap", ("", 1))[1] == 0 \
+            and p.location == p.lap[0] and random.random() < MARK_CHANCE:
+        p.add("mark of grace")
+        say("A mark of grace glints on the last ledge.", "byellow")
+    return r
+
+
+for _v in [v for v, f in HANDLERS.items() if f is _lap_plain]:
+    HANDLERS[_v] = cmd_agility
+
+_equip_one = cmd_equip
+
+
+def cmd_equip(p, arg):                              # noqa: F811 (wraps prior)
+    if arg.strip().lower() != "graceful":
+        return _equip_one(p, arg)
+    own = [f"graceful {s}" for s in GRACE if p.has(f"graceful {s}")]
+    if not own:
+        say("You carry no graceful clothes. (Grace in Burthorpe has them)", "byellow")
+        return
+    for i in own:
+        p.equip_item(i, silent=True)
+    say("You put on: " + ", ".join(own) + ".", "bgreen")
+
+
+for _v in [v for v, f in HANDLERS.items() if f is _equip_one]:
+    HANDLERS[_v] = cmd_equip
+
+# ===========================================================================
+#  BOSS PETS
+# ===========================================================================
+PET_CHANCE = 1 / 500
+PETS = {
+    "king black dragon": "prince black dragon", "obor": "little obor",
+    "giant mole": "baby mole", "general graardor": "general graardor jr",
+    "kree'arra": "kree'arra jr", "k'ril tsutsaroth": "k'ril tsutsaroth jr",
+    "commander zilyana": "zilyana jr", "kalphite queen": "kalphite princess",
+    "dagannoth rex": "dagannoth rex jr", "dagannoth prime": "dagannoth prime jr",
+    "dagannoth supreme": "dagannoth supreme jr", "the nightmare": "little nightmare",
+    "callisto": "callisto cub", "venenatis": "venenatis spiderling",
+    "vet'ion": "vet'ion jr", "scorpia": "scorpia's offspring",
+    "chaos elemental": "chaos elemental jr", "corporeal beast": "pet dark core",
+    "kraken": "pet kraken", "cerberus": "hellpuppy",
+    "thermonuclear smoke devil": "pet smoke devil", "abyssal sire": "abyssal orphan",
+    "grotesque guardians": "noon", "zulrah": "pet snakeling", "vorkath": "vorki",
+    "crystalline hunllef": "youngllef", "zalcano": "smolcano", "verzik vitur": "lil' zik",
+    "tztok-jad": "tzrek-jad", "tzkal-zuk": "jal-nib-rek", "nex": "nexling",
+}
+for _boss, _pet in PETS.items():
+    if _pet not in ITEMS:
+        add_item(_pet, 1, members=True, no_ge=True)
+    ITEMS[_pet]["no_ge"] = True
+    EFFECT_NOTES[_pet] = f"a pet from {_boss}. 'pet {_pet}' lets it follow you"
+MONSTERS["nex"]["drops"] = [d for d in MONSTERS["nex"]["drops"] if d[0] != "nexling"]
+_quest_kill_petless = _quest_on_kill
+
+
+def _quest_on_kill(p, target):                      # noqa: F811 (wraps prior)
+    _quest_kill_petless(p, target)
+    pet = PETS.get(target)
+    if pet and pet not in p.owned and random.random() < PET_CHANCE:
+        p.add(pet)
+        _log_loot(p, pet, 1, target)
+        say(f"Something small is following you: {pet.upper()}! ('pet {pet}')", "gold", "bold")
+
+
+def cmd_pet(p, arg):
+    want = arg.strip().lower()
+    own = [i for i in PETS.values() if p.has(i) or p.bank.get(i)]
+    if want in ("off", "none"):
+        p.pet = None
+        say("You walk alone.", "grey")
+        return
+    pet = next((i for i in own if want and want in i), None)
+    if not pet:
+        say((f"'{want}' is not a pet of yours. " if want else "")
+            + "Your pets: " + (", ".join(own) or "none. Each boss has one, about 1 in "
+                               f"{round(1 / PET_CHANCE)} kills") + ".", "bcyan")
+        return
+    p.pet = pet
+    say(f"{pet[0].upper() + pet[1:]} follows you.", "bgreen")
+
+
+HANDLERS["pet"] = HANDLERS["pets"] = cmd_pet
+_look_petless = cmd_look
+
+
+def cmd_look(p, arg):                               # noqa: F811 (wraps prior)
+    r = _look_petless(p, arg)
+    pet = getattr(p, "pet", None)
+    if pet:
+        say(f"  {pet[0].upper() + pet[1:]} is with you.", "grey")
+    return r
+
+
+for _v in [v for v, f in HANDLERS.items() if f is _look_petless]:
+    HANDLERS[_v] = cmd_look
+_log_pages_petless = _log_pages
+
+
+def _log_pages():                                   # noqa: F811 (wraps prior)
+    if not _LOG_PAGES:
+        _log_pages_petless()
+        # last, so that a boss's own page is found first
+        _LOG_PAGES["boss pets"] = {"section": "bosses", "from": list(PETS), "items": {
+            pet: [(boss, PET_CHANCE)] for boss, pet in PETS.items()}}
+    return _LOG_PAGES
+
+# ===========================================================================
+#  EVERY ITEM HAS A FIRST SOURCE
+# ===========================================================================
+# The Grand Exchange sells you only what you have had before, so nothing may come
+# from there alone.
+def _stock(shop, *items, room=None, note=""):
+    if room:
+        ROOMS[room]["shop"] = shop
+        ROOMS[room]["desc"] += note
+    SHOPS.setdefault(shop, {}).update({i: ITEMS[i]["value"] for i in items})
+
+
+_stock("staves and clothes", "staff of air", "staff of water", "staff of earth",
+       "staff of fire", "wizard hat", "wizard robe", "blue cape", "black cape", "red cape",
+       "green cape", "yellow cape", "purple cape", room="varrock_square",
+       note=" A shop sells staves and clothes ('shop').")
+_stock("black armour", "black sword", "black scimitar", "black med helm", "black full helm",
+       "black chainbody", "black platelegs", "black platebody", room="falador_square",
+       note=" An armourer sells black steel ('shop').")
+_stock("champions", "rune med helm", "rune chainbody", "rune crossbow", "coif",
+       "hardleather gloves", "team cape", "cape of legends", room="champions_guild",
+       note=" The guild shop is open to members of the guild ('shop').")
+_stock("monastery", "holy symbol", room="monastery", note=" A monk sells holy symbols ('shop').")
+_stock("burthorpe", "climbing boots", room="burthorpe", note=" A climber sells boots ('shop').")
+_stock("chainmail", "mithril med helm", "mithril chainbody", "adamant med helm",
+       "adamant chainbody")
+_stock("general", "garlic", "chef's hat")
+_stock("neitiznot", "berserker helm")
+_stock("tai_bwo", "snakeskin body")
+_stock("magic_guild", "mystic robe top", "mystic robe bottom", "mystic gloves", "mystic boots")
+
+
+def _new_drops():
+    for foe, item, chance in (
+            ("giant rat", "raw rat meat", 1.0), ("imp", "amulet of accuracy", 0.05),
+            ("fire giant", "dragon longsword", 0.01), ("mithril dragon", "dragon boots", 0.03),
+            ("adamant dragon", "amulet of glory", 0.04),
+            ("rune dragon", "dragon kiteshield", 0.01)):
+        MONSTERS[foe]["drops"].append((item, 1, 1, chance))
+
+
+_new_drops()
+# gem amulets take the same enchantments as the rings, as in Old School
+for _gem, _made in (("sapphire", "amulet of magic"), ("emerald", "amulet of defence"),
+                    ("ruby", "amulet of strength"), ("diamond", "amulet of power")):
+    ENCHANT[f"{_gem} amulet"] = (_made, *ENCHANT[f"{_gem} ring"][1:])

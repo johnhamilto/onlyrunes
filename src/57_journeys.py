@@ -12,12 +12,13 @@ REST_PER_BEAT = 10
 def _step_energy(p):
     """Run energy for one room: 8 at Agility 1, 3 at 99."""
     return (8 - 5 * (min(99, p.lvl("agility")) - 1) / 98) \
-        * (0.75 if _has_upgrade(p, "practice beams") else 1)
+        * (0.75 if _has_upgrade(p, "practice beams") else 1) \
+        * (0.75 if _cape(p, "agility") else 1) * (1 - _graceful(p))
 
 
 def _energy_regen(p):
     """Run energy back per action: 1 at Agility 1, 3 at 99."""
-    return 1 + 2 * (min(99, p.lvl("agility")) - 1) / 98
+    return (1 + 2 * (min(99, p.lvl("agility")) - 1) / 98) * (1 + _graceful(p))
 
 
 def _free_travel(p):
@@ -139,7 +140,7 @@ def _journey_line(p, a, ran, where):
 
 
 def _rest_step(p):
-    p.run_energy = min(100, getattr(p, "run_energy", 100) + REST_PER_BEAT)
+    p.run_energy = min(100, getattr(p, "run_energy", 100) + REST_PER_BEAT * (1 + _graceful(p)))
     if p.run_energy >= 100:
         p.auto = None
         say("You are rested: run energy is back to 100.", "bgreen")

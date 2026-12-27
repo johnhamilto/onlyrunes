@@ -449,7 +449,9 @@ def talk_wise_old_man(p):
         return
     say("Wise Old Man: \"Ah, a true master! I can sell you: "
         + ", ".join(f"{s} cape" for s in mastered)
-        + f" — {SKILLCAPE_PRICE:,} coins each. Type 'skillcape <skill>'.\"",
+        + f" — {SKILLCAPE_PRICE:,} coins each. Type 'skillcape <skill>'. Each has a "
+        "perk while you wear it, or from anywhere once it hangs on a cape rack in your "
+        "house.\"",
         "gold")
 
 
@@ -514,7 +516,7 @@ add_item("ring of wealth", 3600, equip={"slot": "ring"})
 def cmd_enchant(p, arg):
     name = arg.strip().lower()
     if not name:
-        say("Enchant which ring? " + ", ".join(
+        say("Enchant what? " + ", ".join(
             f"{base} → {e[0]} (magic {e[1]})" for base, e in ENCHANT.items()),
             "bcyan")
         say("  Each needs cosmic + elemental runes (rune shop, or craft "
@@ -524,7 +526,7 @@ def cmd_enchant(p, arg):
         next((b for b, e in ENCHANT.items()
               if name in b or name in e[0]), None)
     if not base:
-        say("You can't enchant that. ('enchant' lists the rings.)", "grey")
+        say("You can't enchant that. ('enchant' lists them.)", "grey")
         return
     enchanted, lvl, xp, runes = ENCHANT[base]
     if not p.has(base):
@@ -584,7 +586,8 @@ def cmd_steal(p, arg):
         say(f"You need thieving level {lvl} for the {stall}.", "byellow")
         return
     say(f"You wait for the stallkeeper to look away...")
-    if random.random() < gather_chance(p.lvl("thieving"), lvl):
+    if random.random() < gather_chance(p.lvl("thieving"), lvl) \
+            * (1.1 if _cape(p, "thieving") else 1):
         item = random.choices([i for i, _ in loot],
                               weights=[w for _, w in loot])[0]
         p.add(item)

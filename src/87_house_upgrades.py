@@ -1,5 +1,5 @@
 # ===========================================================================
-#  HOUSE UPGRADES: twenty rooms that need other skills to build
+#  HOUSE UPGRADES: rooms that need other skills to build
 # ===========================================================================
 # Each is built once with 'build <name>' and joins p.house. Whatever else they
 # remember lives in p.home (saved), see _home().
@@ -562,6 +562,10 @@ def _home_actions(p):
         acts.append(("servant", "Saw logs", "servant"))
     if _has_upgrade(p, "rune altar") and p.has("rune essence"):
         acts.append(("rune altar", "Craft", "craftrune all"))
+    if _has_upgrade(p, "cape rack"):
+        acts.append(("cape rack", "Hang capes" if any(p.has(f"{s} cape") for s in SKILLS)
+                     else "Look", "rack all" if any(p.has(f"{s} cape") for s in SKILLS)
+                     else "rack"))
     out = [{"name": n, "kind": "service", "actions": [{"label": l, "cmd": c}]}
            for n, l, c in acts]
     if _has_upgrade(p, "boss portals"):

@@ -434,6 +434,8 @@ def _quest_on_kill(p, target):
             mult = 5 if p.task_streak % 10 == 0 else \
                 3 if p.task_streak % 5 == 0 else 1
             pts *= mult
+            if _cape(p, "slayer"):
+                pts += _some_more(pts)
             p.slayer_points += pts
             banner("SLAYER TASK COMPLETE", color="teal", line_color="teal")
             say(f"You finish your task of {task['amount']} {target}s! "

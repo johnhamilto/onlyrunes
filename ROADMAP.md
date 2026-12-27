@@ -82,6 +82,14 @@ For show only for now. Perks for finished pages or ranks may come later.
 - **Clue scrolls and achievement diaries.** Not scheduled. Both would fit after
   the collection log.
 
+## Also done in December 2026
+
+- Burst and barrage spells, soul runes (Runecrafting 90)
+- Monkfish, karambwan, anglerfish and dark crab; dragon and crystal harpoons
+- Bonfires, skill cape perks and the cape rack, graceful clothes, boss pets
+- The Grand Exchange sells only what you have had before and pays 40%. Every item
+  has another first source, checked by `tests/test_ten.py`
+
 ## Still to decide
 
 - **Auto-fight in the raid.** Suggested: manual only, so the raid stays a

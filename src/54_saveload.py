@@ -30,6 +30,7 @@ def serialize(p):
             "carpentry": dict(_carpentry(p)),
             "home": copy.deepcopy(_home(p)), "blessed": getattr(p, "blessed", 0),
             "potion_kills": dict(getattr(p, "potion_kills", None) or {}),
+            "pet": getattr(p, "pet", None),
             "bonfire": getattr(p, "bonfire", None),
             "traps": dict(getattr(p, "traps", {})),
             "gwd_kc": dict(getattr(p, "gwd_kc", {})),
@@ -108,7 +109,7 @@ def deserialize(data):
     p.carpentry = data.get("carpentry")
     p.home, p.blessed = data.get("home"), data.get("blessed", 0)
     p.potion_kills = data.get("potion_kills") or {}
-    p.bonfire = data.get("bonfire")
+    p.bonfire, p.pet = data.get("bonfire"), data.get("pet")
     p.traps = data.get("traps", {})
     p.gwd_kc = data.get("gwd_kc", {})
     p.task_streak = data.get("task_streak", 0)

@@ -19,12 +19,14 @@ _VERB_HELP = {
     "eat": "Eat food", "drink": "Drink a potion", "pray": "Use a prayer",
     "autoeat": "Eat automatically when badly hurt", "cast": "Cast a spell",
     "chop": "Cut a tree", "mine": "Mine a rock", "fish": "Fish here",
-    "cook": "Cook raw food", "light": "Light a fire", "bonfire": "Burn 5 logs for extra hitpoints", "bury": "Bury bones",
+    "cook": "Cook raw food", "light": "Light a fire", "bonfire": "Burn 5 logs for extra hitpoints",
+    "rack": "Hang skill capes at home", "unrack": "Take a cape down",
+    "grace": "Marks of grace for graceful clothes", "pet": "Choose who follows you", "bury": "Bury bones",
     "smelt": "Turn ore into bars", "smith": "Make metal items from bars",
     "craft": "Make leather and jewellery", "cut": "Cut a gem or a tree",
     "fletch": "Make a bow", "string": "String a bow", "spin": "Spin wool or flax",
     "tan": "Tan hides", "clean": "Clean a herb", "brew": "Mix a potion",
-    "enchant": "Enchant a ring", "craftrune": "Turn essence into runes",
+    "enchant": "Enchant a ring or amulet", "craftrune": "Turn essence into runes",
     "bank": "See your bank", "deposit": "Put items in the bank",
     "withdraw": "Take items from the bank", "shop": "See what the shop sells",
     "buy": "Buy from the shop", "sell": "Sell to the shop at 40% of value",
@@ -318,6 +320,17 @@ def _command_pool(p, verb):
     if verb == "cook":
         return [(i, *_recipe(p, "cooking", RAW_TO_COOKED[i][2], {i: 1}, xp))
                 for i, xp in COOK_XP.items() if i in RAW_TO_COOKED]
+    if verb == "rack":
+        return [("all", "Every skill cape you carry", True)] + [
+            (s, CAPE_PERKS[s], True) for s in SKILLS if p.has(f"{s} cape")]
+    if verb == "unrack":
+        return [(s, CAPE_PERKS[s], True) for s in _racked(p)]
+    if verb == "grace":
+        return [(s, f"{n} marks. You have {p.count('mark of grace')}",
+                 p.has("mark of grace", n)) for s, (n, _slot) in GRACE.items()]
+    if verb == "pet":
+        return [("off", "Walk alone", True)] + [
+            (i, "", True) for i in PETS.values() if p.has(i) or p.bank.get(i)]
     if verb == "bonfire":
         return [(i, *_recipe(p, "firemaking", FIRE_LEVELS.get(i, 1), {i: BONFIRE_LOGS},
                              BONFIRE_LOGS * ITEMS[i]["log_fm_xp"])) for i in BONFIRE_KILLS]
@@ -329,8 +342,8 @@ def _command_pool(p, verb):
                              * (2.5 if verb == "worship" else 1)))
                 for i, d in ITEMS.items() if "bury" in d]
     if verb == "smelt":
-        return [(b, *_recipe(p, "smithing", need, ores, xp))
-                for b, (ores, need, xp) in SMELT.items()]
+        return [(b, *_recipe(p, "smithing", need, _smelt_needs(p, b), xp))
+                for b, (_o, need, xp) in SMELT.items()]
     if verb == "smith":
         return [(f"{m} {k}", *_recipe(p, "smithing", _smith_level(m, k),
                                       {f"{m} bar": n}, n * (12 + base // 3)))

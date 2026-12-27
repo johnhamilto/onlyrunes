@@ -329,6 +329,11 @@ def _build_guide():
         for q, items in table.items():
             for i in items:
                 put(i, part, _quest(q))
+    for boss, pet in PETS.items():
+        put(pet, "get", f"{boss}, about 1 in {round(1 / PET_CHANCE)} kills")
+    put("mark of grace", "get", f"one finished rooftop lap in {round(1 / MARK_CHANCE)}")
+    for s, (n, _slot) in GRACE.items():
+        put(f"graceful {s}", "get", f"Grace in Burthorpe, {n} marks of grace")
     for i, d in ITEMS.items():
         if i != "coins" and not d.get("no_ge"):
             put(i, "get", f"Grand Exchange, {d['value']:,} coins, once you have had one")
