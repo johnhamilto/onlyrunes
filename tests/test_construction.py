@@ -1,18 +1,20 @@
 """Construction — the 22nd skill: sawmill, house, furniture perks, home tp."""
-import io, sys, contextlib
 
-sys.path.insert(0, "/Users/administrator/RuneScape Text Adventure")
-import adventure as a
+import contextlib
+import io
 
-FAILS = []
-
-
-def check(label, cond, extra=""):
-    if cond:
-        print(f"  ok  {label}")
-    else:
-        FAILS.append(label)
-        print(f"FAIL  {label}  {extra}")
+from onlyrunes.core.player import Player
+from onlyrunes.core.tables import ITEMS
+from onlyrunes.core.xp import SKILLS, XP_TABLE
+from onlyrunes.systems.commands.dispatch import dispatch
+from onlyrunes.systems.house.building import cmd_build, cmd_home
+from onlyrunes.systems.saves import deserialize, serialize
+from onlyrunes.systems.skills.cooking import cmd_cook
+from onlyrunes.systems.skills.prayer import cmd_pray
+from onlyrunes.systems.skills.smithing import cmd_smith
+from onlyrunes.systems.world.look import cmd_look
+from onlyrunes.systems.world.travel import cmd_rest
+from onlyrunes.systems.world.walking import cmd_go
 
 
 def run(fn, *args):
@@ -22,99 +24,93 @@ def run(fn, *args):
     return buf.getvalue()
 
 
-check("construction registered", "construction" in a.SKILLS
-      and len(a.SKILLS) >= 22)
-check("construction cape", "construction cape" in a.ITEMS)
-
-p = a.Player("Tester")
-p.members = True
-for s in a.SKILLS:
-    p.skills[s] = a._XP_TABLE[70]
-p.hp = p.max_hp
-
-# --- sawmill ---------------------------------------------------------------
-p.location = "grand_exchange"
-run(a.cmd_go, p, "mill")
-check("sawmill reachable", p.location == "sawmill")
-p.add("logs", 6); p.add("oak logs", 25); p.add("coins", 3000)
-out = run(a.dispatch, p, "saw logs 6")
-check("batch sawing planks", p.count("plank") == 6, out)
-run(a.dispatch, p, "saw oak logs 25")
-check("oak planks sawn", p.count("oak plank") >= 21)
-coins_after = p.count("coins")
-check("sawmill charges", coins_after < 3000 + 25)
-
-# --- house + build -----------------------------------------------------------
-p.location = "rimmington"
-run(a.cmd_go, p, "house")
-check("house reachable", p.location == "your_house")
-out = run(a.cmd_build, p, "")
-check("build menu lists perks", "portal chamber" in out and "oak bed" in out, out)
-while p.has("hammer"):
-    p.take("hammer")                      # starter kit includes one
-out = run(a.cmd_build, p, "crude chair")
-check("build needs hammer", "You need a hammer" in out, out)
-p.add("hammer")
-xp0 = p.skills["construction"]
-run(a.cmd_build, p, "crude chair")
-check("chair built + xp", "crude chair" in p.house
-      and p.skills["construction"] > xp0)
-xp0 = p.skills["construction"]
-p.add("plank", 2)
-out = run(a.cmd_build, p, "crude chair")
-check("rebuilding gives xp, not a second chair", p.house.count("crude chair") == 1
-      and p.skills["construction"] > xp0, out)
-
-p.add("steel bar", 2); p.add("gold bar", 2); p.add("law rune", 25)
-for f in ("oak bed", "workbench", "kitchen range", "chapel altar",
-          "portal chamber"):
-    run(a.cmd_build, p, f)
-check("all furniture built", len(p.house) == 6, str(p.house))
-
-# --- perks --------------------------------------------------------------------
-p.hp = 5
-p.prayer_points = 1
-out = run(a.cmd_rest, p, "")
-check("home bed full rest incl prayer", p.hp == p.max_hp
-      and p.prayer_points == p.prayer_max(), out)
-p.add("raw trout")
-out = run(a.cmd_cook, p, "raw trout")
-check("cook at home", not p.has("raw trout"), out)
-p.add("bronze bar")
-out = run(a.cmd_smith, p, "bronze dagger")
-check("smith at home workbench", p.has("bronze dagger"), out)
-p.prayer_points = 0
-run(a.cmd_pray, p, "altar")
-check("pray at home altar", p.prayer_points == p.prayer_max())
-out = run(a.cmd_home, p, "")
-check("already home msg", "already home" in out, out)
-p.location = "canifis"
-out = run(a.cmd_home, p, "")
-check("home teleport works", p.location == "your_house", out)
-
-# --- gates + persistence ---------------------------------------------------------
-q = a.Player("F2P")
-q.location = "your_house"
-out = run(a.cmd_build, q, "crude chair")
-check("construction members-gated", "members skill" in out, out)
-q2 = a.Player("Low")
-q2.members = True
-q2.location = "your_house"
-q2.add("hammer"); q2.add("oak plank", 10)
-out = run(a.cmd_build, q2, "oak bed")
-check("level gate", "level 10" in out, out)
-q2.location = "lumbridge_castle"
-out = run(a.cmd_home, q2, "")
-check("home gated on portal", "no portal chamber" in out, out)
-
-out = run(a.cmd_look, p, "")
-check("look lists furniture", "furniture:" in out and "portal chamber" in out,
-      out)
-p2 = a.deserialize(a.serialize(p))
-check("house serialized", p2.house == p.house)
-old = a.deserialize({k: v for k, v in a.serialize(p).items() if k != "house"})
-check("old saves default no house", old.house == [])
-
-print()
-print("FAILURES:", len(FAILS), FAILS if FAILS else "")
-sys.exit(1 if FAILS else 0)
+def test_construction():
+    assert ("construction" in SKILLS
+          and len(SKILLS) >= 22), "construction registered"
+    assert "construction cape" in ITEMS, "construction cape"
+    p = Player("Tester")
+    p.members = True
+    for s in SKILLS:
+        p.skills[s] = XP_TABLE[70]
+    p.hp = p.max_hp
+    # --- sawmill ---
+    p.location = "grand_exchange"
+    run(cmd_go, p, "mill")
+    assert p.location == "sawmill", "sawmill reachable"
+    p.add("logs", 6); p.add("oak logs", 25); p.add("coins", 3000)
+    p.add("logs", 6); p.add("oak logs", 25); p.add("coins", 3000)
+    p.add("logs", 6); p.add("oak logs", 25); p.add("coins", 3000)
+    out = run(dispatch, p, "saw logs 6")
+    assert p.count("plank") == 6, ("batch sawing planks", out)
+    run(dispatch, p, "saw oak logs 25")
+    assert p.count("oak plank") >= 21, "oak planks sawn"
+    coins_after = p.count("coins")
+    assert coins_after < 3000 + 25, "sawmill charges"
+    # --- house + build ---
+    p.location = "rimmington"
+    run(cmd_go, p, "house")
+    assert p.location == "your_house", "house reachable"
+    out = run(cmd_build, p, "")
+    assert "portal chamber" in out and "oak bed" in out, ("build menu lists perks", out)
+    while p.has("hammer"):
+        p.take("hammer")                      # starter kit includes one
+    out = run(cmd_build, p, "crude chair")
+    assert "You need a hammer" in out, ("build needs hammer", out)
+    p.add("hammer")
+    xp0 = p.skills["construction"]
+    run(cmd_build, p, "crude chair")
+    assert ("crude chair" in p.house
+          and p.skills["construction"] > xp0), "chair built + xp"
+    xp0 = p.skills["construction"]
+    p.add("plank", 2)
+    out = run(cmd_build, p, "crude chair")
+    assert (p.house.count("crude chair") == 1
+          and p.skills["construction"] > xp0), ("rebuilding gives xp, not a second chair", out)
+    p.add("steel bar", 2); p.add("gold bar", 2); p.add("law rune", 25)
+    p.add("steel bar", 2); p.add("gold bar", 2); p.add("law rune", 25)
+    p.add("steel bar", 2); p.add("gold bar", 2); p.add("law rune", 25)
+    for f in ("oak bed", "workbench", "kitchen range", "chapel altar",
+              "portal chamber"):
+        run(cmd_build, p, f)
+    assert len(p.house) == 6, ("all furniture built", str(p.house))
+    # --- perks ---
+    p.hp = 5
+    p.prayer_points = 1
+    out = run(cmd_rest, p, "")
+    assert (p.hp == p.max_hp
+          and p.prayer_points == p.prayer_max()), ("home bed full rest incl prayer", out)
+    p.add("raw trout")
+    out = run(cmd_cook, p, "raw trout")
+    assert not p.has("raw trout"), ("cook at home", out)
+    p.add("bronze bar")
+    out = run(cmd_smith, p, "bronze dagger")
+    assert p.has("bronze dagger"), ("smith at home workbench", out)
+    p.prayer_points = 0
+    run(cmd_pray, p, "altar")
+    assert p.prayer_points == p.prayer_max(), "pray at home altar"
+    out = run(cmd_home, p, "")
+    assert "already home" in out, ("already home msg", out)
+    p.location = "canifis"
+    out = run(cmd_home, p, "")
+    assert p.location == "your_house", ("home teleport works", out)
+    # --- gates + persistence ---
+    q = Player("F2P")
+    q.location = "your_house"
+    out = run(cmd_build, q, "crude chair")
+    assert "members skill" in out, ("construction members-gated", out)
+    q2 = Player("Low")
+    q2.members = True
+    q2.location = "your_house"
+    q2.add("hammer"); q2.add("oak plank", 10)
+    q2.add("hammer"); q2.add("oak plank", 10)
+    out = run(cmd_build, q2, "oak bed")
+    assert "level 10" in out, ("level gate", out)
+    q2.location = "lumbridge_castle"
+    out = run(cmd_home, q2, "")
+    assert "no portal chamber" in out, ("home gated on portal", out)
+    out = run(cmd_look, p, "")
+    assert "furniture:" in out and "portal chamber" in out, ("look lists furniture", out)
+    p2 = deserialize(serialize(p))
+    assert p2.house == p.house, "house serialized"
+    old = deserialize({k: v for k, v in serialize(p).items() if k != "house"})
+    assert old.house == [], "old saves default no house"

@@ -1,0 +1,445 @@
+"""The raid itself."""
+
+from __future__ import annotations
+
+import random
+
+from onlyrunes.content.toa.art import CHEST_OPEN, CHEST_SHUT, layer_frames
+from onlyrunes.content.toa.puzzles import puzzle_shown
+from onlyrunes.content.toa.rewards import TOA_UNIQUES
+from onlyrunes.content.toa.state import (
+    INVOCATIONS,
+    TOA_PACK,
+    TOA_PATHS,
+    TOA_ROOMS,
+    end_raid,
+    invoked,
+    raid,
+    toa,
+)
+from onlyrunes.core.parsing import DIRECTIONS
+from onlyrunes.core.tables import (
+    ALL_QUESTS,
+    ITEMS,
+    MONSTERS,
+    NPC_NAMES,
+    QUEST_HINTS,
+    QUEST_POINTS,
+    QUEST_SPAWNS,
+    QUEST_STARTS,
+    REGIONS,
+    ROOMS,
+    command,
+    npcs_in,
+)
+from onlyrunes.core.term import banner, paint, say
+from onlyrunes.systems.combat.victory import AFTER_SLAYER, on_kill
+from onlyrunes.systems.quests.journal import quest_stage
+from onlyrunes.systems.records.collection_log import log_loot
+from onlyrunes.systems.records.guide import guide_rows
+from onlyrunes.systems.world.look import cmd_look
+from onlyrunes.systems.world.walking import cmd_go
+
+
+def toa_level(names):
+    return sum(INVOCATIONS[n][0] for n in names)
+
+
+@command("invoke", "invocations")
+def cmd_invoke(p, arg):
+    t, want = toa(p), arg.strip().lower().rstrip("?!")
+    if p.raid:
+        say(
+            "The raid has begun. Its invocations are: "
+            + (", ".join(p.raid["inv"]) or "none")
+            + f". Raid level {p.raid['level']}.",
+            "bcyan",
+        )
+        return
+    if want in ("none", "clear", "off"):
+        t["inv"] = []
+        say("No invocations. Raid level 0.", "bcyan")
+        return
+    if not want:
+        banner("Invocations", color="gold", line_color="brown")
+        group = None
+        for n, (lvl, g, text) in INVOCATIONS.items():
+            if g and g != group:
+                say(f"  One of these ({g}):", "grey")
+            group = g
+            on = n in t["inv"]
+            print(
+                "  "
+                + paint("✓ " if on else "  ", "bgreen")
+                + paint(f"{n:18}", "bgreen" if on else "bwhite")
+                + paint(f"+{lvl:<3}", "gold")
+                + paint(text, "grey")
+            )
+        say(
+            f"  Raid level {toa_level(t['inv'])} of {_toa_top()}. 'invoke <name>' switches one, "
+            "'invoke none' clears them.",
+            "bcyan",
+        )
+        return
+    name = want if want in INVOCATIONS else next((n for n in INVOCATIONS if want in n), None)
+    if not name:
+        say("No such invocation. 'invoke' lists them.")
+        return
+    lvl, group, text = INVOCATIONS[name]
+    if name in t["inv"]:
+        t["inv"].remove(name)
+        if name == "overclocked" and "insanity" in t["inv"]:
+            t["inv"].remove("insanity")
+    else:
+        t["inv"] = [n for n in t["inv"] if not group or INVOCATIONS[n][1] != group] + [name]
+        if name == "insanity" and "overclocked" not in t["inv"]:
+            t["inv"].append("overclocked")
+    say(
+        f"{name.capitalize()} {'on' if name in t['inv'] else 'off'}: {text}. Raid level "
+        f"{toa_level(t['inv'])}.",
+        "bcyan",
+    )
+    return True
+
+
+def _toa_top():
+    best = {}
+    for n, (lvl, g, _t) in INVOCATIONS.items():
+        best[g or n] = max(best.get(g or n, 0), lvl)
+    return sum(best.values())
+
+
+@command("raid")
+def cmd_raid(p, arg):
+    want, r, t = arg.strip().lower(), raid(p), toa(p)
+    if want in ("start", "begin", "enter"):
+        if r:
+            say("You are already in a raid. ('raid leave' ends it)", "byellow")
+            return
+        if p.location != "toa_lobby":
+            say("Raids start in the lobby of the Tombs of Amascut, south of Sophanem.", "grey")
+            return
+        packed = sum(
+            n
+            for i, n in p.inventory.items()
+            if "heal" in ITEMS.get(i, {}) or ITEMS.get(i, {}).get("potion")
+        )
+        if packed > TOA_PACK:
+            say(
+                f"The Tombs let you bring {TOA_PACK} pieces of food and potion in all. You carry "
+                f"{packed}. The camp bank and the lobby bank take the rest ('deposit').",
+                "byellow",
+            )
+            return
+        p.raid = {
+            "inv": list(t["inv"]),
+            "level": toa_level(t["inv"]),
+            "done": [],
+            "solved": [],
+            "puzzle": {},
+            "deaths": 0,
+            "points": 0,
+            "loot": None,
+        }
+        p.location = "toa_nexus"
+        say(f"The stone closes behind you. Raid level {p.raid['level']}.", "gold", "bold")
+        cmd_look(p, "")
+        return True
+    if want in ("leave", "quit", "end"):
+        if not r:
+            say("You are not in a raid.", "grey")
+            return
+        end_raid(p)
+        p.location = "toa_lobby"
+        say("You leave the Tombs. The raid is over.", "byellow")
+        cmd_look(p, "")
+        return True
+    if not r:
+        say(
+            f"Raids finished: {t['clears']}."
+            + (f" Best raid level: {t['best']}." if t["best"] >= 0 else "")
+            + f" Next raid level: {toa_level(t['inv'])}. In the lobby, 'invoke' sets the level "
+            "and 'raid start' begins.",
+            "bcyan",
+        )
+        return
+    say(f"Raid level {r['level']}. Deaths: {r['deaths']}. Points: {r['points']:,}.", "bcyan")
+    for path, boss in TOA_PATHS.items():
+        print(
+            "  "
+            + paint("✓ " if path in r["done"] else "  ", "bgreen")
+            + paint(f"{path.capitalize():9}", "bwhite")
+            + paint(
+                "done"
+                if path in r["done"]
+                else f"{boss.title()} waits"
+                if path in r["solved"]
+                else "challenge first",
+                "grey",
+            )
+        )
+    if len(r["done"]) == 4:
+        say("  The Wardens' door is open ('wardens').", "gold")
+
+
+def _toa_supplies(p):
+    share = next(
+        (
+            s
+            for i, s in (("no help needed", 0), ("need less help", 1), ("need some help", 2))
+            if invoked(p, i)
+        ),
+        3,
+    )
+    if not share:
+        return
+    p.add("honey locust", 2 * share)
+    if share == 3 or len(p.raid["done"]) % 2 == 0:
+        p.add("ambrosia")
+    say(
+        f"A helpful spirit leaves supplies: {2 * share} honey locusts"
+        + (" and ambrosia" if share == 3 or len(p.raid["done"]) % 2 == 0 else "")
+        + ".",
+        "bgreen",
+    )
+
+
+@on_kill.listen(order=AFTER_SLAYER)
+def _toa_kill(p, target):
+    if target == "menaphite akh" and quest_stage(p, "beneath_cursed_sands") == "akh":
+        p.quests["beneath_cursed_sands"] = "door"
+        say(
+            "The akh comes apart in the wind. Behind it, the pyramid's door has three dials. "
+            "('dial')",
+            "byellow",
+            "bold",
+        )
+        return
+    r = p.raid
+    if not r or not MONSTERS[target].get("toa"):
+        return
+    if target == "the wardens":
+        r["points"] += 3000
+        t = toa(p)
+        t["clears"] += 1
+        t["best"] = max(t["best"], r["level"])
+        r["loot"] = "waiting"
+        p.location = "toa_vault"
+        banner("TOMBS OF AMASCUT: COMPLETE", color="byellow", line_color="gold")
+        say(
+            f"The second Warden falls, and the floor opens onto the vault. Raids finished: "
+            f"{t['clears']}. Open the sarcophagus with 'claim'.",
+            "gold",
+            "bold",
+        )
+        return
+    path = next(k for k, b in TOA_PATHS.items() if b == target)
+    r["done"].append(path)
+    r["points"] += 1000
+    p.location = "toa_nexus"
+    p.hp = min(p.max_hp, p.hp + p.max_hp // 3)
+    say(
+        f"The path of {path.capitalize()} is finished. You return to the nexus. "
+        + (
+            f"{4 - len(r['done'])} to go."
+            if len(r["done"]) < 4
+            else "All four are done, and the Wardens' door is open ('wardens')."
+        ),
+        "bgreen",
+        "bold",
+    )
+    _toa_supplies(p)
+
+
+def _toa_chance(r):
+    """Chance of a unique: 3% at raid level 0, 15% at 300, less for lost points."""
+    return min(0.25, 0.03 + r["level"] * 0.0004) * min(1, r["points"] / 9000)
+
+
+TOA_COMMON = [
+    ("soul rune", 30, 60),
+    ("blood rune", 80, 160),
+    ("death rune", 120, 240),
+    ("raw monkfish", 25, 50),
+    ("grimy torstol", 4, 8),
+    ("runite ore", 6, 12),
+    ("magic logs", 50, 100),
+    ("uncut diamond", 10, 20),
+    ("dragon bones", 15, 30),
+    ("coins", 60000, 140000),
+]
+
+
+@command("claim")
+def cmd_claim(p, arg):
+    r = raid(p)
+    if not r or p.location != "toa_vault" or r["loot"] != "waiting":
+        say("There is nothing here to claim.", "grey")
+        return
+    r["loot"] = "taken"
+    unique = None
+    if random.random() < _toa_chance(r):
+        unique = random.choices(list(TOA_UNIQUES), weights=TOA_UNIQUES.values())[0]
+    glow = "purple" if unique else "white"
+    layer_frames(
+        (CHEST_SHUT, "brown"),
+        (CHEST_SHUT, glow),
+        (CHEST_SHUT, glow, "bold"),
+        (CHEST_OPEN, glow),
+        (CHEST_OPEN, "gold", "bold"),
+        delay=0.3,
+    )
+    if unique:
+        p.add(unique)
+        log_loot(p, unique, 1, "the wardens")
+        say(f"The light turns PURPLE. {unique.upper()}!", "bmagenta", "bold")
+        return True
+    size = (0.5 + min(1, r["points"] / 9000) / 2) * (1 + r["level"] / 150)
+    for item, lo, hi in random.sample(TOA_COMMON, 3):
+        n = max(1, int(random.randint(lo, hi) * size))
+        p.add(item, n)
+        log_loot(p, item, n, "the wardens")
+        print("  " + paint(f"Loot: {item} x{n:,}", "byellow"))
+    return True
+
+
+@guide_rows.listen(order=110)
+def _guide_toa(guide):
+    for i, w in TOA_UNIQUES.items():
+        guide.put(i, "get", f"the Tombs of Amascut, {w} in 24 of its rare rewards")
+    for i in ("honey locust", "ambrosia"):
+        guide.put(i, "get", "a helpful spirit, between bosses in the Tombs of Amascut")
+
+
+# --- the rooms ------------------------------------------------------------------------
+ROOMS.update(
+    {
+        "jaltevas": dict(
+            name="Jaltevas",
+            desc="A camp of tents at the foot of a pyramid with no name on any map. The "
+            "pyramid's door faces the camp ('pyramid').",
+            exits={"north": "sophanem", "pyramid": "toa_lobby"},
+            bank=True,
+            members=True,
+        ),
+        "toa_lobby": dict(
+            name="Tombs of Amascut: Lobby",
+            desc="A quiet hall. An obelisk by the wall holds the invocations ('invoke'), and a "
+            "stairway goes down to the raid ('raid start'). You may bring 28 pieces of food "
+            "and potion.",
+            exits={"out": "jaltevas"},
+            bank=True,
+            prayer_altar=True,
+            members=True,
+            qlock=(
+                "beneath_cursed_sands",
+                ("complete",),
+                "The pyramid is sealed. (Quest: Beneath Cursed Sands, Maisa in Sophanem)",
+            ),
+        ),
+        "toa_nexus": dict(
+            name="Tombs of Amascut: Nexus",
+            desc="Four doors around a dark pool: a crocodile ('crondis'), an eye ('het'), a scarab "
+            "('scabaras') and a baboon ('apmeken'). A fifth door, sealed until the four are "
+            "done, goes down ('wardens').",
+            exits={**{path: f"toa_{path}" for path in TOA_PATHS}, "wardens": "toa_wardens"},
+            members=True,
+        ),
+        "toa_crondis": dict(
+            name="The Path of Crondis",
+            desc="A dying palm stands over a dry basin. Beyond it, something large moves in the "
+            "water.",
+            exits={"back": "toa_nexus"},
+            members=True,
+        ),
+        "toa_het": dict(
+            name="The Path of Het",
+            desc="A shaft of light crosses a hall of mirrors. The far door has a seal of dark glass.",
+            exits={"back": "toa_nexus"},
+            members=True,
+        ),
+        "toa_scabaras": dict(
+            name="The Path of Scabaras",
+            desc="Nine tiles in a square, in front of a shut door. The walls tick with insects.",
+            exits={"back": "toa_nexus"},
+            members=True,
+        ),
+        "toa_apmeken": dict(
+            name="The Path of Apmeken",
+            desc="Incense and damp fur. Three baboons sit in a row and watch you.",
+            exits={"back": "toa_nexus"},
+            members=True,
+        ),
+        "toa_wardens": dict(
+            name="The Wardens' Chamber",
+            desc="Two stone giants sit on either side of an obelisk, and light runs between them.",
+            exits={"back": "toa_nexus"},
+            members=True,
+        ),
+        "toa_vault": dict(
+            name="The Vault",
+            desc="A low room of gold and dust, with one sarcophagus ('claim'). The stairs go up "
+            "('up').",
+            exits={"up": "toa_lobby"},
+            members=True,
+        ),
+    }
+)
+for _rm in ("jaltevas", "toa_lobby", *TOA_ROOMS):
+    REGIONS[_rm] = "AlKharid"
+ROOMS["sophanem"]["exits"]["south"] = "jaltevas"
+ROOMS["sophanem"]["desc"] += " MAISA waits by the south gate, on the road to Jaltevas."
+ROOMS["sophanem"]["npc"] = npcs_in("sophanem") + ["beneath_cursed_sands"]
+for _path, _boss in TOA_PATHS.items():
+    QUEST_SPAWNS.append(
+        (
+            f"toa_{_path}",
+            _boss,
+            (
+                lambda k: (
+                    lambda p: bool(p.raid) and k in p.raid["solved"] and k not in p.raid["done"]
+                )
+            )(_path),
+        )
+    )
+QUEST_SPAWNS.append(
+    (
+        "toa_wardens",
+        "the wardens",
+        lambda p: bool(p.raid) and not p.raid["loot"] and len(p.raid["done"]) == 4,
+    )
+)
+
+
+@cmd_go.around
+def _toa_go(inner, p, arg):
+    here = p.location
+    dest = ROOMS[here]["exits"].get(DIRECTIONS.get(arg.strip().lower(), arg.strip().lower()))
+    if dest == "toa_wardens" and len((raid(p) or {"done": ()})["done"]) < 4:
+        say("The Wardens' door is sealed until all four paths are done.", "byellow")
+        return
+    if here == "toa_vault" and dest and (p.raid or {}).get("loot") == "waiting":
+        say("Open the sarcophagus first ('claim'). It will not wait for you.", "byellow")
+        return
+    r = inner(p, arg)
+    raid(p)  # walking out ends the raid
+    return r
+
+
+@cmd_look.around
+def _toa_look(inner, p, arg):
+    r = inner(p, arg)
+    if p.raid:
+        puzzle_shown(p)
+    return r
+
+
+ALL_QUESTS["beneath_cursed_sands"] = "Beneath Cursed Sands"
+ALL_QUESTS["dragon_slayer"] = ALL_QUESTS.pop("dragon_slayer")  # keep it last
+QUEST_POINTS["beneath_cursed_sands"] = 2
+QUEST_STARTS["beneath_cursed_sands"] = "Maisa, Sophanem"
+NPC_NAMES["beneath_cursed_sands"] = "Maisa"
+QUEST_HINTS["beneath_cursed_sands"] = {
+    "akh": "defeat the Menaphite akh at Jaltevas, south of Sophanem",
+    "door": "open the pyramid at Jaltevas ('dial')",
+}

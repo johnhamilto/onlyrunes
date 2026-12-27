@@ -1,26 +1,21 @@
 """Ape Atoll / Monkey Madness: the sail route, Garkor's greegree chain,
 the Marim disguise gate, the rooftop course, and the Jungle Demon."""
-import io, sys, contextlib, random, os
 
-sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)),
-                                ".."))
-import adventure as a
+import contextlib
+import io
 
-FAILS = []
-
-
-def check(label, cond, extra=""):
-    if cond:
-        print(f"  ok  {label}")
-    else:
-        FAILS.append(label)
-        print(f"FAIL  {label}  {extra}")
+from onlyrunes.core.player import Player
+from onlyrunes.core.xp import SKILLS, XP_TABLE
+from onlyrunes.systems.commands.dispatch import dispatch
+from onlyrunes.systems.quests.journal import quest_stage
+from onlyrunes.systems.quests.spawns import room_monsters
+from onlyrunes.systems.records.achievements import check_achievements
 
 
 def do(p, cmd):
     b = io.StringIO()
     with contextlib.redirect_stdout(b):
-        a.dispatch(p, cmd)
+        dispatch(p, cmd)
     import re
     return re.sub(r"\x1b\[[0-9;]*m", "", b.getvalue())
 
@@ -30,10 +25,10 @@ def flat(s):
 
 
 def maxed(name):
-    p = a.Player(name)
+    p = Player(name)
     p.members = True
-    for s in a.SKILLS:
-        p.skills[s] = a._XP_TABLE[99]
+    for s in SKILLS:
+        p.skills[s] = XP_TABLE[99]
     p.add("rune scimitar")
     p.equip_item("rune scimitar", silent=True)
     p.style = "melee"
@@ -52,87 +47,63 @@ def kill(p, mon, cap=250):
     return p.combat is None
 
 
-random.seed(12)
-
-# ---- quest start + the sail route --------------------------------------------
-p = maxed("Gnomefriend")
-p.location = "tree_gnome_stronghold"
-out = do(p, "talk narnode")
-check("Narnode starts the quest", a._q(p, "monkey_madness") == "squad",
-      out[:200])
-do(p, "go sail")
-if p.combat:
-    kill(p, p.combat["name"])
-    p.location = "ape_atoll_beach"
-check("the ship reaches Ape Atoll", p.location == "ape_atoll_beach")
-
-# ---- Garkor's chain: squad -> bones -> greegree --------------------------------
-p.combat = None
-out = do(p, "talk garkor")
-check("Garkor asks for monkey bones",
-      a._q(p, "monkey_madness") == "bones", out[:200])
-out = do(p, "talk garkor")
-check("no bones yet: Garkor waits", a._q(p, "monkey_madness") == "bones"
-      and "bones" in out.lower(), out[:200])
-won = kill(p, "monkey")
-check("a beach monkey falls", won and p.has("monkey bones"))
-out = do(p, "talk garkor")
-check("bones become the greegree",
-      a._q(p, "monkey_madness") == "demon" and p.has("monkey greegree"),
-      out[:200])
-
-# ---- Marim is sealed to humans -------------------------------------------------
-out = do(p, "go marim")
-check("Marim refuses the undisguised",
-      p.location == "ape_atoll_beach" and "HUMAN" in flat(out),
-      flat(out)[:160])
-do(p, "equip monkey greegree")
-check("greegree worn (amulet slot)",
-      p.equipment.get("amulet") == "monkey greegree")
-out = do(p, "go marim")
-check("the disguise opens Marim", p.location == "marim", out[:120])
-
-# ---- the rooftop agility course -------------------------------------------------
-ag = a.Player("Vaulter")
-ag.members = True
-ag.skills["agility"] = a._XP_TABLE[40]
-ag.location = "marim"
-out = do(ag, "agility")
-check("course refuses under 48", "level 48" in out, out[:120])
-ax0 = p.skills["agility"]
-out = do(p, "agility")
-check("laps grant agility xp", p.skills["agility"] > ax0, out[:150])
-
-# ---- the Jungle Demon ------------------------------------------------------------
-tourist = maxed("Tourist")
-check("demon hidden from non-questers",
-      "jungle demon" not in a._room_monsters(tourist, "jungle_demon_lair"))
-check("demon bound for the quester",
-      "jungle demon" in a._room_monsters(p, "jungle_demon_lair"))
-do(p, "go temple")
-check("the temple stairs open at the demon stage",
-      p.location == "jungle_demon_lair")
-at0 = p.skills["attack"]
-won = kill(p, "jungle demon")
-check("Jungle Demon slain, quest complete",
-      won and a._q(p, "monkey_madness") == "complete")
-check("xp + dragon scimitar granted", p.skills["attack"] - at0 >= 20000
-      and p.has("dragon scimitar"))
-check("demon gone after the fall",
-      "jungle demon" not in a._room_monsters(p, "jungle_demon_lair"))
-a._check_achievements(p)
-check("Monkey Business achievement", "monkey_business" in p.achievements)
-
-# ---- the lair stays sealed for outsiders ------------------------------------------
-tourist.location = "marim"
-out = do(tourist, "go temple")
-check("stairs sealed pre-quest", tourist.location == "marim"
-      and "Monkey Madness" in flat(out), flat(out)[:160])
-
-# ---- marim archers are farmable, monkeys drop bones -------------------------------
-won = kill(p, "monkey archer")
-check("monkey archers fightable in Marim", won)
-
-print()
-print("FAILURES:", len(FAILS), FAILS if FAILS else "")
-sys.exit(1 if FAILS else 0)
+def test_quest_start_the_sail_route():
+    p = maxed("Gnomefriend")
+    p.location = "tree_gnome_stronghold"
+    out = do(p, "talk narnode")
+    assert quest_stage(p, "monkey_madness") == "squad", ("Narnode starts the quest", out[:200])
+    do(p, "go sail")
+    if p.combat:
+        kill(p, p.combat["name"])
+        p.location = "ape_atoll_beach"
+    assert p.location == "ape_atoll_beach", "the ship reaches Ape Atoll"
+    # --- Garkor's chain: squad -> bones -> greegree ---
+    p.combat = None
+    out = do(p, "talk garkor")
+    assert quest_stage(p, "monkey_madness") == "bones", ("Garkor asks for monkey bones", out[:200])
+    out = do(p, "talk garkor")
+    assert (quest_stage(p, "monkey_madness") == "bones"
+          and "bones" in out.lower()), ("no bones yet: Garkor waits", out[:200])
+    won = kill(p, "monkey")
+    assert won and p.has("monkey bones"), "a beach monkey falls"
+    out = do(p, "talk garkor")
+    assert quest_stage(p, "monkey_madness") == "demon" and p.has("monkey greegree"), ("bones become the greegree", out[:200])
+    # --- Marim is sealed to humans ---
+    out = do(p, "go marim")
+    assert p.location == "ape_atoll_beach" and "HUMAN" in flat(out), ("Marim refuses the undisguised", flat(out)[:160])
+    do(p, "equip monkey greegree")
+    assert p.equipment.get("amulet") == "monkey greegree", "greegree worn (amulet slot)"
+    out = do(p, "go marim")
+    assert p.location == "marim", ("the disguise opens Marim", out[:120])
+    # --- the rooftop agility course ---
+    ag = Player("Vaulter")
+    ag.members = True
+    ag.skills["agility"] = XP_TABLE[40]
+    ag.location = "marim"
+    out = do(ag, "agility")
+    assert "level 48" in out, ("course refuses under 48", out[:120])
+    ax0 = p.skills["agility"]
+    out = do(p, "agility")
+    assert p.skills["agility"] > ax0, ("laps grant agility xp", out[:150])
+    # --- the Jungle Demon ---
+    tourist = maxed("Tourist")
+    assert "jungle demon" not in room_monsters(tourist, "jungle_demon_lair"), "demon hidden from non-questers"
+    assert "jungle demon" in room_monsters(p, "jungle_demon_lair"), "demon bound for the quester"
+    do(p, "go temple")
+    assert p.location == "jungle_demon_lair", "the temple stairs open at the demon stage"
+    at0 = p.skills["attack"]
+    won = kill(p, "jungle demon")
+    assert won and quest_stage(p, "monkey_madness") == "complete", "Jungle Demon slain, quest complete"
+    assert (p.skills["attack"] - at0 >= 20000
+          and p.has("dragon scimitar")), "xp + dragon scimitar granted"
+    assert "jungle demon" not in room_monsters(p, "jungle_demon_lair"), "demon gone after the fall"
+    check_achievements(p)
+    assert "monkey_business" in p.achievements, "Monkey Business achievement"
+    # --- the lair stays sealed for outsiders ---
+    tourist.location = "marim"
+    out = do(tourist, "go temple")
+    assert (tourist.location == "marim"
+          and "Monkey Madness" in flat(out)), ("stairs sealed pre-quest", flat(out)[:160])
+    # --- marim archers are farmable, monkeys drop bones ---
+    won = kill(p, "monkey archer")
+    assert won, "monkey archers fightable in Marim"

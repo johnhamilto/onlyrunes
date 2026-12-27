@@ -1,21 +1,17 @@
 """Black Knights' Fortress: the 12-QP gate, the disguise gear-lock, the
 cabbage sabotage, and multi-NPC talk. (Rewrite — the original suite was
 lost to tmp cleanup.)"""
-import io, sys, contextlib, random, os
 
-sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)),
-                                ".."))
-import adventure as a
+import contextlib
+import io
 
-FAILS = []
-
-
-def check(label, cond, extra=""):
-    if cond:
-        print(f"  ok  {label}")
-    else:
-        FAILS.append(label)
-        print(f"FAIL  {label}  {extra}")
+from onlyrunes.content.quests.searching import cmd_search
+from onlyrunes.core.player import Player
+from onlyrunes.core.tables import MONSTERS
+from onlyrunes.systems.commands.dispatch import dispatch
+from onlyrunes.systems.quests.journal import quest_points, quest_stage
+from onlyrunes.systems.world.walking import cmd_go
+from onlyrunes.web.api import player_from_json, player_to_json
 
 
 def run(fn, *args):
@@ -26,67 +22,51 @@ def run(fn, *args):
 
 
 def do(p, cmd):
-    return run(a.dispatch, p, cmd)
+    return run(dispatch, p, cmd)
 
 
-random.seed(20)
-
-p = a.Player("Squire")
-p.location = "white_knights_castle"
-
-# 12-QP gate
-out = do(p, "talk amik")
-check("amik demands 12 qp", a._q(p, "black_knights") == "not_started", out)
-for k in ("cooks_assistant", "sheep_shearer", "dorics_quest",
-          "romeo_juliet", "vampyre_slayer", "ernest_chicken"):
-    p.quests[k] = "complete"
-check("bots have 12 qp", a.quest_points(p) >= 12)
-out = do(p, "talk amik")
-check("quest starts with 12 qp", a._q(p, "black_knights") == "infiltrate",
-      out)
-
-# multi-NPC room lists names
-out = do(p, "talk")
-check("multi-npc room offers a pick", "talk" in out.lower(), out)
-
-# the fortress demands the disguise
-p.location = "monastery"
-out = run(a.cmd_go, p, "fortress")
-check("fortress bars the undisguised",
-      p.location == "monastery" and "wearing" in out, out)
-for it in ("bronze med helm", "iron chainbody"):
-    p.add(it)
-    run(p.equip_item, it, True)
-run(a.cmd_go, p, "fortress")
-check("disguise admits you", p.location == "black_knights_fortress")
-
-# sabotage needs the cabbage
-if p.has("cabbage"):
-    p.take("cabbage", p.count("cabbage"))
-out = run(a.cmd_search, p, "")
-check("no cabbage, no sabotage",
-      a._q(p, "black_knights") == "infiltrate", out)
-p.add("cabbage")
-out = run(a.cmd_search, p, "")
-check("cabbage curdles the brew",
-      a._q(p, "black_knights") == "sabotaged", out)
-
-# the reward
-p.location = "white_knights_castle"
-coins0 = p.count("coins")
-qp0 = a.quest_points(p)
-out = do(p, "talk amik")
-check("quest complete", a._q(p, "black_knights") == "complete", out)
-check("2,500 coins paid", p.count("coins") - coins0 == 2500)
-check("+3 quest points", a.quest_points(p) == qp0 + 3)
-
-# the fortress garrison
-check("black knight registered", "black knight" in a.MONSTERS)
-blob = a.player_to_json(p)
-p2 = a.player_from_json(blob)
-check("quest survives the save",
-      p2.quests.get("black_knights") == "complete")
-
-print()
-print("FAILURES:", len(FAILS), FAILS if FAILS else "")
-sys.exit(1 if FAILS else 0)
+def test_bkf():
+    p = Player("Squire")
+    p.location = "white_knights_castle"
+    # 12-QP gate
+    out = do(p, "talk amik")
+    assert quest_stage(p, "black_knights") == "not_started", ("amik demands 12 qp", out)
+    for k in ("cooks_assistant", "sheep_shearer", "dorics_quest",
+              "romeo_juliet", "vampyre_slayer", "ernest_chicken"):
+        p.quests[k] = "complete"
+    assert quest_points(p) >= 12, "bots have 12 qp"
+    out = do(p, "talk amik")
+    assert quest_stage(p, "black_knights") == "infiltrate", ("quest starts with 12 qp", out)
+    # multi-NPC room lists names
+    out = do(p, "talk")
+    assert "talk" in out.lower(), ("multi-npc room offers a pick", out)
+    # the fortress demands the disguise
+    p.location = "monastery"
+    out = run(cmd_go, p, "fortress")
+    assert p.location == "monastery" and "wearing" in out, ("fortress bars the undisguised", out)
+    for it in ("bronze med helm", "iron chainbody"):
+        p.add(it)
+        run(p.equip_item, it, True)
+    run(cmd_go, p, "fortress")
+    assert p.location == "black_knights_fortress", "disguise admits you"
+    # sabotage needs the cabbage
+    if p.has("cabbage"):
+        p.take("cabbage", p.count("cabbage"))
+    out = run(cmd_search, p, "")
+    assert quest_stage(p, "black_knights") == "infiltrate", ("no cabbage, no sabotage", out)
+    p.add("cabbage")
+    out = run(cmd_search, p, "")
+    assert quest_stage(p, "black_knights") == "sabotaged", ("cabbage curdles the brew", out)
+    # the reward
+    p.location = "white_knights_castle"
+    coins0 = p.count("coins")
+    qp0 = quest_points(p)
+    out = do(p, "talk amik")
+    assert quest_stage(p, "black_knights") == "complete", ("quest complete", out)
+    assert p.count("coins") - coins0 == 2500, "2,500 coins paid"
+    assert quest_points(p) == qp0 + 3, "+3 quest points"
+    # the fortress garrison
+    assert "black knight" in MONSTERS, "black knight registered"
+    blob = player_to_json(p)
+    p2 = player_from_json(blob)
+    assert p2.quests.get("black_knights") == "complete", "quest survives the save"

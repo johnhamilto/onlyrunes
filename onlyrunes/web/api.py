@@ -1,0 +1,151 @@
+"""Web / browser api  (driven by index.html via pyodide)."""
+
+from __future__ import annotations
+
+import contextlib
+import io
+import json
+
+from onlyrunes.core.banners import LOGO
+from onlyrunes.core.tables import ROOMS
+from onlyrunes.core.term import banner, bar_meter, paint, rule, session, show_art
+from onlyrunes.core.xp import SKILLS
+from onlyrunes.systems.commands.dispatch import dispatch
+from onlyrunes.systems.commands.runs import auto_step, run_beat
+from onlyrunes.systems.help import intro_tips
+from onlyrunes.systems.records.achievements import check_achievements
+from onlyrunes.systems.records.goals import next_goal
+from onlyrunes.systems.saves import deserialize, serialize
+from onlyrunes.systems.world.clock import pass_time
+from onlyrunes.systems.world.look import cmd_look
+from onlyrunes.web.outcome import command_failed, progress
+
+
+# These let JavaScript run the game one command at a time, capturing the
+# coloured (ANSI) text output so xterm.js can render it in the browser.
+def enable_web():
+    """Force ANSI colour on (Pyodide stdout is not a TTY) + enable web anims."""
+    session.color = True
+    session.web = True
+
+
+def enable_beta():
+    """Unlock dev/test-only commands (the browser calls this on beta/localhost)."""
+    session.beta = True
+
+
+def _capture(fn, *args, **kwargs):
+    buf = io.StringIO()
+    with contextlib.redirect_stdout(buf):
+        fn(*args, **kwargs)
+    return buf.getvalue()
+
+
+def web_logo():
+    """Splash logo + tagline for the title screen."""
+
+    def _show():
+        show_art(LOGO, "gold")
+        print(paint("        Adventures in Gielinor".center(78), "bgreen"))
+        print(paint("   A love letter to Old School RuneScape".center(78), "grey"))
+        rule("brown")
+
+    return _capture(_show)
+
+
+def web_welcome(player):
+    """Welcome line + getting-started guide + room, for a brand-new session."""
+
+    def _show():
+        print(
+            paint(f"\nWelcome to Gielinor, {player.name}! ", "bgreen", "bold")
+            + paint("New here? This will get you going:", "grey")
+        )
+        intro_tips()
+        print()
+        cmd_look(player, "")
+
+    return _capture(_show)
+
+
+def resume_summary(player):
+    """Print a 'welcome back' status block + current room (shared web/CLI)."""
+    done = sum(1 for s in player.quests.values() if s == "complete")
+    total_lvl = sum(player.lvl(s) for s in SKILLS)
+    banner(f"Welcome back, {player.name}!", color="gold")
+    print(
+        "  "
+        + paint("Combat level ", "white")
+        + paint(str(player.combat_level()), "byellow", "bold")
+        + paint("    Hitpoints ", "white")
+        + bar_meter(player.hp, player.max_hp, 16)
+        + paint(f"    Coins: {player.coins:,}", "gold")
+    )
+    print(
+        "  "
+        + paint(f"Total level: {total_lvl}", "white")
+        + paint(f"    Quests completed: {done}", "bmagenta")
+        + paint(f"    Style: {player.style}", "grey")
+    )
+    print(
+        "  "
+        + paint("You were last at: ", "grey")
+        + paint(ROOMS[player.location]["name"], "bcyan", "bold")
+    )
+    print("  " + paint("Next up: ", "bcyan", "bold") + paint(next_goal(player), "bcyan"))
+    print()
+    cmd_look(player, "")
+
+
+def web_resume(player):
+    """Status summary + location, shown when a saved game is loaded."""
+    return _capture(resume_summary, player)
+
+
+def web_command(player, line):
+    """Run one command; return JSON {text, alive, auto, failed} for the
+    browser. 'failed' tells the command box to keep what was typed."""
+    buf = io.StringIO()
+    before, hp = progress(player), player.hp
+    fighting = player.combat is not None
+    with contextlib.redirect_stdout(buf):
+        alive = dispatch(player, line)
+    failed = bool(alive) and command_failed(
+        player, line, before, hp, fighting, session.attempted, buf.getvalue()
+    )
+    return json.dumps(
+        {
+            "text": buf.getvalue(),
+            "alive": alive,
+            "auto": player.auto is not None,
+            "beat": int(run_beat(player) * 1000),
+            "steady": bool((player.auto or {}).get("steady")),
+            "failed": failed,
+        }
+    )
+
+
+def web_autostep(player):
+    """One autopilot kill or repeated action, browser-paced. Same shape as web_command."""
+    buf = io.StringIO()
+    with contextlib.redirect_stdout(buf):
+        auto_step(player)
+        pass_time(player)
+        check_achievements(player)
+    return json.dumps(
+        {
+            "text": buf.getvalue(),
+            "alive": True,
+            "auto": player.auto is not None,
+            "beat": int(run_beat(player) * 1000),
+            "steady": bool((player.auto or {}).get("steady")),
+        }
+    )
+
+
+def player_to_json(player):
+    return json.dumps(serialize(player))
+
+
+def player_from_json(text):
+    return deserialize(json.loads(text))

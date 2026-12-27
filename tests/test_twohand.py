@@ -1,18 +1,17 @@
 """Two-handed weapons: no shield alongside godswords, bows, spears, mauls."""
-import io, sys, contextlib, random
 
-sys.path.insert(0, "/Users/administrator/RuneScape Text Adventure")
-import adventure as a
+import contextlib
+import io
 
-FAILS = []
-
-
-def check(label, cond, extra=""):
-    if cond:
-        print(f"  ok  {label}")
-    else:
-        FAILS.append(label)
-        print(f"FAIL  {label}  {extra}")
+from onlyrunes.core.player import Player
+from onlyrunes.core.tables import ITEMS
+from onlyrunes.core.term import session
+from onlyrunes.core.xp import SKILLS, XP_TABLE
+from onlyrunes.systems.beta import cmd_devmax
+from onlyrunes.systems.character.outfits import best_gear_for_style
+from onlyrunes.systems.combat.foes import new_monster
+from onlyrunes.systems.combat.player_turn import resolve_player_hit
+from onlyrunes.systems.records.examine import cmd_examine
 
 
 def run(fn, *args):
@@ -22,77 +21,63 @@ def run(fn, *args):
     return " ".join(buf.getvalue().split())   # wrap-tolerant
 
 
-for n in ("bandos godsword", "magic shortbow", "granite maul",
-          "zamorakian spear", "hill giant club", "karil's crossbow",
-          "dharok's greataxe", "saradomin sword", "yew longbow",
-          "guthan's warspear", "torag's hammers", "verac's flail"):
-    check(f"2h flag: {n}", a.ITEMS[n]["equip"].get("two_handed") is True)
-for n in ("abyssal whip", "rune scimitar", "rune crossbow", "ahrim's staff",
-          "dragon dagger", "bronze sword", "saradomin godsword"):
-    expected = n == "saradomin godsword"
-    check(f"{'2h' if expected else '1h'}: {n}",
-          bool(a.ITEMS[n]["equip"].get("two_handed")) is expected)
-
-p = a.Player("Tester")
-p.members = True
-for s in a.SKILLS:
-    p.skills[s] = a._XP_TABLE[99]
-
-p.add("rune kiteshield")
-p.add("bandos godsword")
-run(p.equip_item, "rune kiteshield", True)
-out = run(p.equip_item, "bandos godsword")
-check("2h evicts shield", p.equipment["shield"] is None
-      and p.equipment["weapon"] == "bandos godsword", out)
-check("shield back in pack", p.has("rune kiteshield"))
-check("message explains", "needs both hands" in out, out)
-
-out = run(p.equip_item, "rune kiteshield")
-check("shield evicts 2h weapon", p.equipment["weapon"] is None
-      and p.equipment["shield"] == "rune kiteshield", out)
-check("weapon back in pack", p.has("bandos godsword"))
-
-p.add("abyssal whip")
-run(p.equip_item, "abyssal whip", True)
-check("1h + shield coexist", p.equipment["weapon"] == "abyssal whip"
-      and p.equipment["shield"] == "rune kiteshield")
-
-melee = a._best_gear_for_style("melee")
-check("melee BIS: 2h weapon, no shield",
-      a.ITEMS[melee.get("weapon", "")]["equip"].get("two_handed")
-      and "shield" not in melee, melee.get("weapon"))
-ranged = a._best_gear_for_style("ranged")
-w = ranged.get("weapon", "")
-is2h = a.ITEMS[w]["equip"].get("two_handed", False)
-check("ranged BIS respects 2h", ("shield" not in ranged) == bool(is2h))
-
-q = a.Player("Max")
-a.session.beta = True
-run(a.cmd_devmax, q, "")
-w = q.equipment.get("weapon")
-if a.ITEMS.get(w, {}).get("equip", {}).get("two_handed"):
-    check("maxme: no shield with 2h", q.equipment.get("shield") is None)
-else:
-    check("maxme: no shield with 2h", True)
-
-r = a.Player("R")
-r.members = True
-for s in a.SKILLS:
-    r.skills[s] = a._XP_TABLE[80]
-r.style = "ranged"
-r.add("magic shortbow")
-r.add("rune arrow", 100)
-run(r.equip_item, "magic shortbow", True)
-run(r.equip_item, "rune arrow", True)
-random.seed(1)
-m = a._new_monster(a.Player(), "cow")
-out = run(a._resolve_player_hit, r, m)
-check("2h bow shoots fine", "shoot" in out or "glances" in out
-      or "fail" in out, out)
-
-out = run(a.cmd_examine, p, "bandos godsword")
-check("examine says two-handed", "two-handed" in out, out)
-
-print()
-print("FAILURES:", len(FAILS), FAILS if FAILS else "")
-sys.exit(1 if FAILS else 0)
+def test_twohand():
+    for n in ("bandos godsword", "magic shortbow", "granite maul",
+              "zamorakian spear", "hill giant club", "karil's crossbow",
+              "dharok's greataxe", "saradomin sword", "yew longbow",
+              "guthan's warspear", "torag's hammers", "verac's flail"):
+        assert ITEMS[n]["equip"].get("two_handed") is True, f"2h flag: {n}"
+    for n in ("abyssal whip", "rune scimitar", "rune crossbow", "ahrim's staff",
+              "dragon dagger", "bronze sword", "saradomin godsword"):
+        expected = n == "saradomin godsword"
+        assert bool(ITEMS[n]["equip"].get("two_handed")) is expected, f"{'2h' if expected else '1h'}: {n}"
+    p = Player("Tester")
+    p.members = True
+    for s in SKILLS:
+        p.skills[s] = XP_TABLE[99]
+    p.add("rune kiteshield")
+    p.add("bandos godsword")
+    run(p.equip_item, "rune kiteshield", True)
+    out = run(p.equip_item, "bandos godsword")
+    assert (p.equipment["shield"] is None
+          and p.equipment["weapon"] == "bandos godsword"), ("2h evicts shield", out)
+    assert p.has("rune kiteshield"), "shield back in pack"
+    assert "needs both hands" in out, ("message explains", out)
+    out = run(p.equip_item, "rune kiteshield")
+    assert (p.equipment["weapon"] is None
+          and p.equipment["shield"] == "rune kiteshield"), ("shield evicts 2h weapon", out)
+    assert p.has("bandos godsword"), "weapon back in pack"
+    p.add("abyssal whip")
+    run(p.equip_item, "abyssal whip", True)
+    assert (p.equipment["weapon"] == "abyssal whip"
+          and p.equipment["shield"] == "rune kiteshield"), "1h + shield coexist"
+    melee = best_gear_for_style("melee")
+    assert (ITEMS[melee.get("weapon", "")]["equip"].get("two_handed")
+          and "shield" not in melee), ("melee BIS: 2h weapon, no shield", melee.get("weapon"))
+    ranged = best_gear_for_style("ranged")
+    w = ranged.get("weapon", "")
+    is2h = ITEMS[w]["equip"].get("two_handed", False)
+    assert ("shield" not in ranged) == bool(is2h), "ranged BIS respects 2h"
+    q = Player("Max")
+    session.beta = True
+    run(cmd_devmax, q, "")
+    w = q.equipment.get("weapon")
+    if ITEMS.get(w, {}).get("equip", {}).get("two_handed"):
+        assert q.equipment.get("shield") is None, "maxme: no shield with 2h"
+    else:
+        assert True, "maxme: no shield with 2h"
+    r = Player("R")
+    r.members = True
+    for s in SKILLS:
+        r.skills[s] = XP_TABLE[80]
+    r.style = "ranged"
+    r.add("magic shortbow")
+    r.add("rune arrow", 100)
+    run(r.equip_item, "magic shortbow", True)
+    run(r.equip_item, "rune arrow", True)
+    m = new_monster(Player(), "cow")
+    out = run(resolve_player_hit, r, m)
+    assert ("shoot" in out or "glances" in out
+          or "fail" in out), ("2h bow shoots fine", out)
+    out = run(cmd_examine, p, "bandos godsword")
+    assert "two-handed" in out, ("examine says two-handed", out)

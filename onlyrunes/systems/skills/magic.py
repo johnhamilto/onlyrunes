@@ -1,0 +1,106 @@
+"""Magic."""
+
+from __future__ import annotations
+
+from onlyrunes.core.parsing import ASKED, resolve_named
+from onlyrunes.core.tables import ITEMS, ROOMS, SPELLS, command
+from onlyrunes.core.term import say
+from onlyrunes.systems.character.equipment import cmd_autocast
+from onlyrunes.systems.combat.formulas import consume_runes
+from onlyrunes.systems.world.look import cmd_look
+
+
+@command("cast")
+def cmd_cast(p, arg):
+    spell = arg.strip().lower()
+    if spell not in SPELLS:
+        say("Known spells: " + ", ".join(SPELLS))
+        return
+    s = SPELLS[spell]
+    if s.get("book", "standard") != p.spellbook:
+        say(
+            f"{spell.title()} belongs to the {s.get('book')} spellbook — swap books at its altar.",
+            "byellow",
+        )
+        return
+    if p.lvl("magic") < s["lvl"]:
+        say(f"You need magic level {s['lvl']} to cast {spell}.")
+        return
+    if s["type"] == "lunar":  # moonclan utility magic
+        if not consume_runes(p, s["runes"]):
+            say("You don't have the runes.")
+            return
+        s["effect"](p)
+        p.gain_xp("magic", s["xp"])
+        return
+    if s["type"] == "combat":
+        cmd_autocast(p, spell)
+        return
+    if s["type"] == "tele":
+        if ROOMS[s["dest"]].get("members") and not p.members:
+            say(f"{ROOMS[s['dest']]['name']} is in members' lands.", "bmagenta")
+            return
+        if s["dest"] == "trollheim" and "trollheim" not in p.seen:
+            say("You have to climb Trollheim once before you can teleport there.", "byellow")
+            return
+        if not consume_runes(p, s["runes"]):
+            say("You don't have the runes.")
+            return
+        p.location = s["dest"]
+        p.gain_xp("magic", s["xp"])
+        say(f"You teleport in a flash of light.")
+        cmd_look(p, "")
+        return
+    if s["type"] == "alch":
+        say(
+            f"Cast it on what? For example 'cast {spell} steel bar'. It never picks an "
+            "item for you.",
+            "byellow",
+        )
+
+
+@command("alch", repeats=True)
+def cmd_alch(p, arg):
+    """'alch <item>': high alchemy if you can cast it, else low. A first word of
+    'high' or 'low' picks the spell."""
+    words = arg.strip().lower().split()
+    spells = ["high alchemy", "low alchemy"]
+    if words and words[0] in ("high", "low"):
+        spells = [words.pop(0) + " alchemy"]
+    item = " ".join(words)
+    if p.spellbook != "standard":
+        say("Alchemy belongs to the standard spellbook. Swap books at your altar.", "byellow")
+        return
+    spell = next((n for n in spells if p.lvl("magic") >= SPELLS[n]["lvl"]), None)
+    if not spell:
+        say(f"You need magic level {SPELLS[spells[-1]]['lvl']} to cast {spells[-1]}.")
+        return
+    if not item:
+        say(
+            f"Cast it on what? For example 'cast {spell} steel bar'. It never picks an "
+            "item for you.",
+            "byellow",
+        )
+        return
+    if item not in p.inventory:
+        found = resolve_named(item, p.inventory)
+        if found is ASKED:
+            return
+        if not found:
+            say(f"You don't have any {item}.")
+            return
+        item = found
+    if item == "coins" or not ITEMS.get(item, {}).get("value"):
+        say(f"Alchemy does nothing to {item}.", "byellow")
+        return
+    s = SPELLS[spell]
+    spare = p.count(item) - s["runes"].get(item, 0)
+    if spare < 1 or not consume_runes(p, s["runes"]):
+        say(f"You don't have the runes for {spell}.")
+        return
+    gold = max(1, int(ITEMS[item]["value"] * s["ratio"]))
+    p.take(item)
+    p.add("coins", gold)
+    say(f"You turn the {item} into {gold:,} coins.")
+    p.gain_xp("magic", s["xp"])
+    return True

@@ -1,0 +1,45 @@
+[project]
+name = "onlyrunes"
+version = "1.0.0"
+description = "A text adventure in Gielinor, played in the browser or a terminal"
+requires-python = ">=3.12"
+readme = "README.md"
+
+[project.scripts]
+onlyrunes = "onlyrunes.cli:main"
+
+[project.optional-dependencies]
+dev = ["ruff", "mypy", "pytest", "pytest-xdist", "playwright"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = [".", "tests"]
+addopts = "-q --strict-markers"
+markers = ["browser: plays in a real browser"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+extend-exclude = ["archive"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "C90", "PLR0915", "SIM", "UP", "RUF100"]
+ignore = ["E501", "SIM108", "SIM102", "E731"]
+
+[tool.ruff.lint.per-file-ignores]
+"__init__.py" = ["F401", "I001"]    # these import modules to load them, in a set order
+
+[tool.ruff.format]
+skip-magic-trailing-comma = true
+
+[tool.ruff.lint.isort]
+split-on-trailing-comma = false
+
+[tool.ruff.lint.mccabe]
+max-complexity = 12
+
+[tool.mypy]
+python_version = "3.12"
+packages = ["onlyrunes.core", "onlyrunes.systems"]
+strict = true
+exclude = ["^archive/"]

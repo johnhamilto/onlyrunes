@@ -1,0 +1,377 @@
+"""Player."""
+
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+from typing import Any
+
+from onlyrunes.core.animation import animate, tint
+from onlyrunes.core.banners import ART_LEVELUP
+from onlyrunes.core.gear import EQUIP_SLOTS, ammo_fits, ammo_need, best_attack_type, launcher
+from onlyrunes.core.tables import ALL_QUESTS, ITEMS, PRAYERS
+from onlyrunes.core.term import XP_RATE, banner, paint, say, session
+from onlyrunes.core.xp import SKILLS, XP_TABLE, level_from_xp, xp_progress
+
+
+def _starting_skills():
+    """Everything at level 1, except hitpoints at 10."""
+    return {s: XP_TABLE[10] if s == "hitpoints" else 0 for s in SKILLS}
+
+
+def _new_carpentry():
+    return {"job": None, "points": 0, "done": 0, "outfit": False}
+
+
+def _new_home():
+    return {"nests_at": 0, "monsters": [], "mounted": [], "fused": []}
+
+
+@dataclass
+class Player:
+    """One adventurer. Everything here is plain data; saving lists the fields to keep."""
+
+    name: str = "Guest"
+    location: str = "lumbridge_castle"
+    skills: dict[str, int] = field(default_factory=_starting_skills)  # skill -> xp
+    hp: int = 10
+    inventory: dict[str, int] = field(default_factory=dict)
+    bank: dict[str, int] = field(default_factory=dict)
+    owned: set[str] = field(default_factory=set)  # every item you have ever had
+    equipment: dict[str, str | None] = field(default_factory=lambda: dict.fromkeys(EQUIP_SLOTS))
+    members: bool = False  # unlocks members areas and skills
+    quests: dict[str, str] = field(default_factory=dict)  # quest -> stage
+
+    # how you fight
+    style: str = "melee"  # melee / ranged / magic
+    train: str = "shared"  # melee xp: attack / strength / defence / shared
+    attack_type: str = "slash"  # stab / slash / crush
+    autocast: str = "wind strike"
+    spellbook: str = "standard"  # standard / ancient / lunar
+    prayer_book: str = "normal"  # normal / curses
+    prayer_points: int = 1
+    active_prayers: list[str] = field(default_factory=list)
+    drain_mult: float = 1  # how fast prayer drains in this fight
+    leeched: float = 0  # what the leech curses add
+    run_energy: float = 100
+    spec_energy: int = 100
+    combat: dict[str, Any] | None = None  # the fight you are in
+    auto: dict[str, Any] | None = None  # the repeated action you are in
+    poison: int = 0  # poison ticks left
+    frozen: bool = False  # the next attack fails
+    venge: bool = False  # the next hit is thrown back
+    heat: int = 0
+    stat_drain: dict[str, int] = field(default_factory=dict)  # skill -> levels lost
+    stat_boost: dict[str, int] = field(default_factory=dict)  # skill -> levels gained
+    potion_kills: dict[str, int] = field(default_factory=dict)  # potion -> kills it lasts
+    blessed: int = 0  # kills for which prayer drains slower
+    bonfire: dict[str, int] | None = None
+    auto_drank: dict[str, int] | None = None
+    autoeat: bool = True
+    unlocks: list[str] = field(default_factory=list)  # slayer unlocks bought
+    auto_off: list[str] = field(default_factory=list)  # and those switched off
+    kit_base: dict[str, Any] | None = None  # what to wear again after a fight
+    god: bool = False  # beta only
+
+    # minigames and raids
+    cave_wave: int = 0  # Fight Caves (0 = not in them)
+    inferno_wave: int = 0
+    barrows: list[str] = field(default_factory=list)  # brothers slain this run
+    barrows_loots: int = 0
+    gwd_kc: dict[str, int] = field(default_factory=dict)
+    duel: dict[str, Any] | None = None
+    plunder_tier: int = 0
+    raid: dict[str, Any] | None = None  # the Tombs of Amascut raid in progress
+    toa: dict[str, Any] | None = None  # raids finished, invocations chosen
+
+    # skilling and the house
+    actions: int = 0  # lifetime clock: crops grow on it
+    fire: dict[str, Any] | None = None
+    lap: tuple[str, int] = ("", 1)  # agility course and the next obstacle
+    farm: dict[str, dict[str, Any]] = field(default_factory=dict)
+    gardeners: dict[str, dict[str, Any]] = field(default_factory=dict)
+    garden_haul: dict[str, int] = field(default_factory=dict)
+    crops: int = 0
+    house: list[str] = field(default_factory=list)
+    carpentry: dict[str, Any] = field(default_factory=_new_carpentry)
+    home: dict[str, Any] = field(default_factory=_new_home)
+    traps: dict[str, dict[str, Any]] = field(default_factory=dict)
+    kingdom: dict[str, Any] | None = None
+    potions_made: int = 0
+
+    # slayer, records and the collection log
+    task_streak: int = 0
+    slayer_task: dict[str, Any] | None = None
+    slayer_points: int = 0
+    achievements: list[str] = field(default_factory=list)
+    kills: int = 0
+    kill_log: dict[str, int] = field(default_factory=dict)
+    bosses: list[str] = field(default_factory=list)
+    loot_log: dict[str, int] = field(default_factory=dict)
+    log_first: dict[str, list[Any]] = field(default_factory=dict)
+    log_last: dict[str, Any] = field(default_factory=dict)
+    log_news: list[Any] = field(default_factory=list)
+    pet: str | None = None
+
+    # the page
+    automap: str = "compass"  # off / compass / full
+    tips_seen: list[str] = field(default_factory=list)
+    seen: set[str] = field(default_factory=set)  # places found ('goto' walks these)
+    macros: list[list[Any]] = field(default_factory=list)
+    last_cmd: str = ""  # empty Enter repeats this (not saved)
+
+    def __post_init__(self):
+        self.seen.add(self.location)
+        # starter kit — now includes basic armour so new adventurers aren't
+        # one-shot fodder (combat felt punishing with just a sword + 10 HP).
+        for it, q in [
+            ("bronze sword", 1),
+            ("bronze full helm", 1),
+            ("bronze platebody", 1),
+            ("bronze platelegs", 1),
+            ("bronze kiteshield", 1),
+            ("leather gloves", 1),
+            ("leather boots", 1),
+            ("bronze pickaxe", 1),
+            ("bronze axe", 1),
+            ("small fishing net", 1),
+            ("tinderbox", 1),
+            ("hammer", 1),
+            ("shears", 1),
+            ("bread", 3),
+            ("coins", 25),
+        ]:
+            self.add(it, q)
+        for it in (
+            "bronze sword",
+            "bronze full helm",
+            "bronze platebody",
+            "bronze platelegs",
+            "bronze kiteshield",
+            "leather gloves",
+            "leather boots",
+        ):
+            self.equip_item(it, silent=True)
+
+    # --- skills ---------------------------------------------------------
+    def lvl(self, skill):
+        base = level_from_xp(self.skills[skill])
+        base -= self.stat_drain.get(skill, 0)
+        base += self.stat_boost.get(skill, 0)
+        return max(1, base)
+
+    def base_lvl(self, skill):
+        """Unboosted/undrained level (for requirements that ignore potions)."""
+        return level_from_xp(self.skills[skill])
+
+    @property
+    def max_hp(self):
+        fire = self.bonfire
+        return self.lvl("hitpoints") + (fire["hp"] if fire else 0)
+
+    def combat_level(self):
+        base = 0.25 * (self.lvl("defence") + self.lvl("hitpoints") + self.lvl("prayer") // 2)
+        melee = 0.325 * (self.lvl("attack") + self.lvl("strength"))
+        rng = 0.325 * (self.lvl("ranged") * 3 // 2)
+        mag = 0.325 * (self.lvl("magic") * 3 // 2)
+        return int(base + max(melee, rng, mag))
+
+    # --- prayer ---------------------------------------------------------
+    def prayer_max(self):
+        return self.lvl("prayer")
+
+    def prayer_mult(self, kind):
+        """Effective-level multiplier for attack/strength/defence from prayers."""
+        boost = 0.0  # the best one counts: they do not add up
+        for name in self.active_prayers:
+            b = PRAYERS.get(name, (0, 0, {}, None))[2].get(kind, 0.0)
+            if b and name.startswith("leech"):
+                b += self.leeched
+            boost = max(boost, b)
+        return 1.0 + boost
+
+    def prayer_protects(self, style):
+        return any(PRAYERS.get(name, (0, 0, {}, None))[3] == style for name in self.active_prayers)
+
+    def prayer_drain(self):
+        base = sum(PRAYERS.get(n, (0, 0, {}, None))[1] for n in self.active_prayers)
+        # prayer bonus from gear (e.g. holy symbol) slows the drain
+        return (
+            base
+            * self.drain_mult
+            * (0.75 if self.blessed > 0 else 1)
+            * (0.9 if cape_perk(self, "prayer") else 1)
+            / (1 + self.equip_bonus("prayer") / 30)
+        )
+
+    def gain_xp(self, skill, amount):
+        amount = int(amount * XP_RATE * (1.05 if has_upgrade(self, "hall of mastery") else 1))
+        before = self.lvl(skill)
+        self.skills[skill] += amount
+        if not session.quiet:  # batches summarise xp at the end
+            print(paint(f"  +{amount} {skill} xp", "bcyan"))
+        after = self.lvl(skill)
+        if after > before:
+            animate(
+                [
+                    tint(ART_LEVELUP, "byellow"),
+                    tint(ART_LEVELUP, "bwhite"),
+                    tint(ART_LEVELUP, "gold"),
+                    tint(ART_LEVELUP, "byellow", "bold"),
+                ],
+                delay=0.11,
+                center=True,
+            )
+            banner(
+                f"LEVEL UP!  Your {skill} is now level {after}.", color="byellow", line_color="gold"
+            )
+            _, _, _, to_next = xp_progress(self.skills[skill])
+            if after >= 99:
+                say(f"  You have mastered {skill} — level 99!", "gold", "bold")
+            else:
+                say(f"  {to_next:,} xp to level {after + 1}.", "grey")
+            if skill == "hitpoints":
+                self.hp = self.max_hp
+
+    # --- inventory ------------------------------------------------------
+    def add(self, item, qty=1):
+        self.owned.add(item)  # the Grand Exchange sells you only these
+        self.inventory[item] = self.inventory.get(item, 0) + qty
+
+    def take(self, item, qty=1):
+        if self.inventory.get(item, 0) < qty:
+            return False
+        self.inventory[item] -= qty
+        if self.inventory[item] <= 0:
+            del self.inventory[item]
+        return True
+
+    def has(self, item, qty=1):
+        return self.inventory.get(item, 0) >= qty
+
+    def count(self, item):
+        return self.inventory.get(item, 0)
+
+    @property
+    def coins(self):
+        return self.inventory.get("coins", 0)
+
+    def find_tool(self, kind):
+        """Return an equipped/inventory tool name of the given kind, or None."""
+        # check inventory and equipped weapon
+        for item in list(self.inventory):
+            if ITEMS.get(item, {}).get("tool") == kind:
+                return item
+        w = self.equipment["weapon"]
+        if w and ITEMS.get(w, {}).get("tool") == kind:
+            return w
+        return None
+
+    # --- equipment ------------------------------------------------------
+    def equip_bonus(self, field):
+        total = 0
+        for slot, item in self.equipment.items():
+            if item and (slot != "ammo" or ammo_fits(self.equipment.get("weapon"), item)):
+                total += ITEMS[item].get("equip", {}).get(field, 0)
+                if item == "fused ring":
+                    total += sum(
+                        ITEMS[i].get("equip", {}).get(field, 0) for i in self.home["fused"]
+                    )
+        return total
+
+    def equip_item(self, item, silent=False):
+        info = ITEMS.get(item, {})
+        eq = info.get("equip")
+        if not eq:
+            if not silent:
+                say(f"You can't equip {item}.")
+            return False
+        if info.get("members") and not self.members:
+            say(f"{item} is members-only. Type 'membership' to unlock it.")
+            return False
+        for skill, req in eq.get("req", {}).items():
+            if self.lvl(skill) < req:
+                say(f"You need {skill} level {req} to wield {item}.")
+                return False
+        qreq = eq.get("quest")
+        if qreq and self.quests.get(qreq) != "complete":
+            say(
+                f"Only those who complete '{ALL_QUESTS.get(qreq, qreq)}' may wear the {item}.",
+                "byellow",
+            )
+            return False
+        if not self.has(item):
+            say(f"You don't have {item}.")
+            return False
+        slot = eq["slot"]
+        # two-handed weapons need both hands; shields evict them right back
+        if slot == "weapon" and eq.get("two_handed") and self.equipment.get("shield"):
+            shield = self.equipment["shield"]
+            self.add(shield)
+            self.equipment["shield"] = None
+            if not silent:
+                say(f"You sling the {shield} on your back — the {item} needs both hands.", "grey")
+        if slot == "shield":
+            w = self.equipment.get("weapon")
+            if w and ITEMS.get(w, {}).get("equip", {}).get("two_handed"):
+                self.add(w)
+                self.equipment["weapon"] = None
+                if not silent:
+                    say(f"You put away the {w} to raise a shield.", "grey")
+        if self.equipment[slot]:
+            self.add(self.equipment[slot])
+        self.take(item)
+        self.equipment[slot] = item
+        if slot == "weapon":  # default to the weapon's best melee type
+            self.attack_type = best_attack_type(item)
+        if not silent:
+            say(f"You equip the {item}.")
+            w = self.equipment.get("weapon")
+            if slot == "ammo" and launcher(w) and not ammo_fits(w, item):
+                say(f"  Your {w} can't fire them. {ammo_need(w)}", "byellow")
+        return True
+
+    def unequip(self, slot):
+        if self.equipment.get(slot):
+            self.add(self.equipment[slot])
+            say(f"You unequip the {self.equipment[slot]}.")
+            self.equipment[slot] = None
+        else:
+            say(f"Nothing equipped in {slot}.")
+
+
+def house_perk(p, furniture):
+    """True when standing in your house with that furniture built."""
+    return p.location == "your_house" and furniture in p.house
+
+
+def has_upgrade(p, name):
+    return name in p.house
+
+
+def trophy(p, m):
+    return m.get("boss") and has_upgrade(p, "trophy hall") and m["name"] in p.home["mounted"]
+
+
+# --- ring workbench --------------------------------------------------------------
+def wears_ring(p, name):
+    """Is this ring being worn, alone or as half of a fused ring?"""
+    worn = p.equipment.get("ring")
+    return worn == name or (worn == "fused ring" and name in p.home["fused"])
+
+
+def spend_ring(p, name):
+    """A one-use ring breaks. The other half of a fused ring stays on."""
+    worn, p.equipment["ring"] = p.equipment.get("ring"), None
+    if worn == "fused ring":
+        rest = [r for r in p.home["fused"] if r != name]
+        p.home["fused"] = []
+        p.equipment["ring"] = rest[0] if rest else None
+
+
+def racked(p):
+    return p.home.get("capes") or []
+
+
+def cape_perk(p, skill):
+    """Is this skill cape's perk working?"""
+    return p.equipment.get("cape") == f"{skill} cape" or skill in racked(p)

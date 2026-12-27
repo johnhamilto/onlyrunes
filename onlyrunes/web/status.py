@@ -1,0 +1,112 @@
+"""Status."""
+
+from __future__ import annotations
+
+import json
+
+from onlyrunes.core.parsing import DIRECTIONS
+from onlyrunes.core.tables import HANDLERS, ROOMS
+from onlyrunes.core.xp import SKILLS
+from onlyrunes.systems.records.goals import next_goal
+from onlyrunes.systems.skills.farming import crop_name, patch_state
+from onlyrunes.systems.skills.hunter import HUNT
+
+# verbs kept out of the web tab-completion list (dev tools; still runnable)
+HIDDEN_VERBS = {"maxme", "devmax", "dev", "spawn", "god", "godmode"}
+
+
+def web_status(player):
+    """Compact live status for the browser status bar (HUD)."""
+    drain = player.stat_drain
+    m = player.combat
+    enemy = None
+    if m:
+        enemy = {"name": m["name"], "hp": max(0, m["cur"]), "max": m["hp"], "level": m.get("level")}
+    return json.dumps(
+        {
+            "name": player.name,
+            "combat": player.combat_level(),
+            "hp": player.hp,
+            "max_hp": player.max_hp,
+            "coins": player.coins,
+            "total": sum(player.lvl(s) for s in SKILLS),
+            "location": ROOMS[player.location]["name"],
+            "style": player.style,
+            "stance": player.attack_type,
+            "energy": int(player.run_energy),
+            "spec": int(player.spec_energy),
+            "members": bool(player.members),
+            "prayer": int(player.prayer_points),
+            "prayer_max": player.prayer_max(),
+            "in_combat": m is not None,
+            "enemy": enemy,
+            "poison": int(player.poison),
+            "frozen": bool(player.frozen),
+            "drain": max(drain.values()) if drain else 0,
+            "exits": _room_exits(player),
+        }
+    )
+
+
+def _room_exits(player):
+    """Ordered list of the current room's exits, for clickable nav buttons."""
+    ex = ROOMS[player.location].get("exits", {})
+    order = ["north", "east", "south", "west", "up", "down"]
+    return [d for d in order if d in ex] + [d for d in ex if d not in order]
+
+
+def web_commands():
+    """Sorted command verbs for the browser's tab-completion / history."""
+    verbs = set(HANDLERS) | set(DIRECTIONS)
+    # dev tools stay runnable on beta but are hidden from autocomplete/help
+    verbs -= HIDDEN_VERBS
+    verbs.discard("?")
+    return json.dumps(sorted(verbs))
+
+
+def web_panel(player):
+    """Live sidebar data: goal, slayer standing, farm patches, traps."""
+    task = player.slayer_task
+    patches = []
+    for pid, crop in sorted(player.farm.items()):
+        room, ptype = pid.split(":")
+        ready, left = patch_state(player, crop)
+        patches.append(
+            {
+                "place": ROOMS[room]["name"],
+                "type": ptype,
+                "crop": crop_name(crop["seed"]),
+                "ready": ready,
+                "left": left,
+            }
+        )
+    traps = []
+    for slot in sorted(player.traps, key=int):
+        info = player.traps[slot]
+        trap, lvl, spring, xp, loot = HUNT[info["creature"]]
+        elapsed = player.actions - info["at"]
+        traps.append(
+            {
+                "creature": info["creature"],
+                "ready": elapsed >= spring,
+                "left": max(0, spring - elapsed),
+            }
+        )
+    return json.dumps(
+        {
+            "goal": next_goal(player),
+            "task": (
+                {
+                    "monster": task["monster"],
+                    "amount": task["amount"],
+                    "remaining": task["remaining"],
+                }
+                if task and task.get("remaining", 0) > 0
+                else None
+            ),
+            "streak": player.task_streak,
+            "points": player.slayer_points,
+            "patches": patches,
+            "traps": traps,
+        }
+    )

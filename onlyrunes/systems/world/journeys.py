@@ -1,0 +1,159 @@
+"""Journeys: walking takes time, and agility is what shortens it."""
+
+from __future__ import annotations
+
+import contextlib
+import io
+import sys
+
+from onlyrunes.core.tables import HANDLERS, ROOMS, SPELLS
+from onlyrunes.core.term import paint, say, session
+from onlyrunes.systems.commands.runs import REPEAT_SECONDS, RUNS, RunKind, play_run
+from onlyrunes.systems.world.energy import can_run, graceful, step_energy
+from onlyrunes.systems.world.happenings import ambient, maybe_ambush
+from onlyrunes.systems.world.look import cmd_look
+from onlyrunes.systems.world.maps import teleport_for
+
+# 'goto' and 'travel' move one room per beat. Running is quick but uses run
+# energy; without energy you walk. Agility lowers what each room costs and
+# speeds up recovery, so at 99 you never have to walk. Teleports are instant.
+RUN_SECONDS = 0.25
+WALK_SECONDS = 1.0
+REST_PER_BEAT = 10
+
+
+def _road_length(start, end):
+    """Rooms between two places by the shortest road, locked or not."""
+    dist, todo = {start: 0}, [start]
+    for room in todo:
+        for to in ROOMS[room]["exits"].values():
+            if to in ROOMS and to not in dist:
+                dist[to] = dist[room] + 1
+                todo.append(to)
+    return dist.get(end, 12)
+
+
+def leave_runs(p):
+    """Walking away from a wave fight abandons it."""
+    if p.location == "fight_caves" and p.cave_wave:
+        p.cave_wave = 0
+        say("You leave the Fight Caves — your run is abandoned.", "byellow")
+    if ROOMS[p.location].get("inferno") and p.inferno_wave:
+        p.inferno_wave = 0
+        say("You leave the Inferno — your run is abandoned.", "byellow")
+
+
+def arrive(p, room):
+    p.location = room
+    cmd_look(p, "")
+    ambient(p)
+    maybe_ambush(p)
+
+
+def steady_run(p, job):
+    """Start something that goes at its own pace: Enter does not hurry it."""
+    p.auto = dict(job, steady=True)
+    play_run(p)
+
+
+def start_journey(p, path=None, hub=None):
+    left = len(path) if path else _road_length(p.location, hub)
+    end = hub
+    if path:
+        end = p.location
+        for d in path:
+            end = ROOMS[end]["exits"][d]
+    if left > 1:
+        runs = can_run(p)
+        say(
+            f"You set off for {ROOMS[end]['name']}, {left} rooms away"
+            + ("." if runs else ", on foot: you are out of breath."),
+            "bgreen",
+        )
+        tele = teleport_for(end)
+        if tele and path and p.lvl("magic") >= SPELLS[tele]["lvl"]:
+            say(f"  ('cast {tele}' is instant)", "grey")
+    steady_run(
+        p, {"journey": True, "path": list(path or []), "hub": hub, "left": left, "crumbs": []}
+    )
+
+
+def _journey_step(p):
+    a = p.auto
+    ran = can_run(p)
+    if ran:
+        p.run_energy = max(0, p.run_energy - step_energy(p))
+    a["left"] -= 1
+    if a["hub"]:
+        if a["left"] > 0:
+            _journey_line(p, a, ran, "")
+            return
+        p.auto = None
+        leave_runs(p)
+        arrive(p, a["hub"])
+        return
+    d = a["path"].pop(0)
+    before, coins = p.location, p.count("coins")
+    buf = io.StringIO()
+    with contextlib.redirect_stdout(buf):
+        HANDLERS["go"](p, d)
+    if p.location == before:  # a locked or tolled door said no
+        p.auto = None
+        if a["crumbs"]:
+            say("You walk: " + " → ".join(a["crumbs"]) + " …and stop short.", "bcyan")
+        print(buf.getvalue(), end="")
+        return
+    a["crumbs"].append(d)
+    fight = p.combat is not None
+    if fight or p.count("coins") < coins:  # an ambush, or a door that took coins
+        print(buf.getvalue(), end="")
+    if fight:
+        p.auto = None
+    elif a["left"] > 0:
+        _journey_line(p, a, ran, ROOMS[p.location]["name"])
+    else:
+        p.auto = None
+        say("You walk: " + " → ".join(a["crumbs"]) + ".", "bcyan")
+        cmd_look(p, "")
+
+
+def _journey_line(p, a, ran, where):
+    if session.web or sys.stdout.isatty():
+        print(
+            "  "
+            + paint(
+                f"{'run' if ran else 'walk'}: {where + ', ' if where else ''}{a['left']} to go",
+                "grey" if ran else "byellow",
+            )
+            + paint(f"  ({int(p.run_energy)} energy)", "grey")
+        )
+
+
+def _rest_step(p):
+    p.run_energy = min(100, p.run_energy + REST_PER_BEAT * (1 + graceful(p)))
+    if p.run_energy >= 100:
+        p.auto = None
+        say("You are rested: run energy is back to 100.", "bgreen")
+
+
+def _steady_step(p):
+    (_journey_step if p.auto.get("journey") else _rest_step)(p)
+
+
+def _steady_stop(p):
+    a, p.auto = p.auto, None
+    if a.get("journey") and a["hub"]:
+        say(f"You turn back. You are still in {ROOMS[p.location]['name']}.", "byellow")
+    elif a.get("journey"):
+        say(f"You stop in {ROOMS[p.location]['name']}.", "byellow")
+    else:
+        say(f"You get up. Run energy: {int(p.run_energy)}/100.", "byellow")
+
+
+def _steady_beat(p):
+    if not p.auto.get("journey"):
+        return REPEAT_SECONDS
+    return RUN_SECONDS if can_run(p) else WALK_SECONDS
+
+
+RUNS["steady"] = RunKind(_steady_step, _steady_stop, _steady_beat, hurried=False)

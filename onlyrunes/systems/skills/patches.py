@@ -1,0 +1,201 @@
+"""Patches."""
+
+from __future__ import annotations
+
+import random
+
+from onlyrunes.core.hooks import extensible
+from onlyrunes.core.tables import command
+from onlyrunes.core.term import say, session
+from onlyrunes.systems.house.upgrades import room_view
+from onlyrunes.systems.skills.farming import (
+    SEEDS,
+    WATER_XP,
+    cmd_farm,
+    crop_name,
+    crop_xp,
+    farm_gate,
+    find_seed,
+    patch_seed,
+    patch_state,
+    plant_xp,
+)
+from onlyrunes.systems.skills.gardeners import gardener_report
+
+
+@command("plant", "sow")
+def cmd_plant(p, arg):
+    if not farm_gate(p):
+        return
+    patches = room_view(p).get("patches", [])
+    if not patches:
+        say(
+            "There's no farming patch here. (Lumbridge farm, Falador Park, "
+            "Catherby, Ardougne, Canifis)",
+            "grey",
+        )
+        return
+    want = arg.strip().lower()
+    if want and not want.endswith(" seed"):
+        want += " seed"
+    seed = (
+        want
+        if want in SEEDS
+        else next((s for s in SEEDS if want and want in s), None)
+        if want
+        else next((s for s in SEEDS if p.has(s) and SEEDS[s][0] in patches), None)
+    )
+    if not seed:
+        have = [s for s in SEEDS if p.has(s)]
+        say(
+            "Plant what? You have: "
+            + (
+                ", ".join(have)
+                if have
+                else "no seeds (seed stall in Draynor, farming shop in Falador Park, "
+                "or monster drops)."
+            ),
+            "bcyan",
+        )
+        return
+    ptype, lvl, grow, product, lo, hi, xp = SEEDS[seed]
+    if ptype not in patches:
+        say(f"No {ptype} patch here for {seed}.", "byellow")
+        return
+    pid = f"{p.location}:{ptype}"
+    crop = p.farm.get(pid)
+    if crop:
+        ready, left = patch_state(p, crop)
+        say(
+            f"The {ptype} patch already grows {crop['seed'].replace(' seed', '')}"
+            + (" — it's READY ('harvest')." if ready else f" (~{left} actions to go)."),
+            "byellow",
+        )
+        return
+    if p.lvl("farming") < lvl:
+        say(f"You need farming level {lvl} to plant {seed}.", "byellow")
+        return
+    if not p.has(seed):
+        say(f"You have no {seed}.", "byellow")
+        return
+    p.take(seed)
+    p.farm[pid] = {"seed": seed, "at": p.actions}
+    say(
+        f"You sow the {seed} into the {ptype} patch. It will be ready in "
+        f"about {grow} actions — go adventure and come back!",
+        "green",
+    )
+    p.gain_xp("farming", plant_xp(seed))
+    return True
+
+
+@command("harvest")
+@extensible
+def cmd_harvest(p, arg):
+    if not farm_gate(p):
+        return
+    patches = room_view(p).get("patches", [])
+    if not patches:
+        say("There's no farming patch here.", "grey")
+        return
+    want = arg.strip().lower()
+    grown = [(t, p.farm.get(f"{p.location}:{t}")) for t in patches]
+    grown = [(t, c) for t, c in grown if c and (not want or want in t)]
+    if not grown:
+        say(
+            "Nothing is planted here."
+            if not want
+            else f"Nothing growing in a '{want}' patch here.",
+            "grey",
+        )
+        return
+    harvested = False
+    for ptype, crop in grown:
+        ready, left = patch_state(p, crop)
+        name = crop["seed"].replace(" seed", "")
+        if not ready:
+            say(f"The {name} isn't ready — about {left} actions to go.", "byellow")
+            continue
+        _pick_crop(p, ptype, crop)
+        harvested = True
+    return True if harvested else None
+
+
+@cmd_farm.around
+def _farming_farm(inner, p, arg):
+    """One command for a patch: sow it, water it while it grows, and once it is
+    ready pick it and sow again."""
+    want = " ".join(arg.lower().split())
+    if not want:
+        inner(p, "")
+        if p.members:
+            gardener_report(p)
+        return
+    if not farm_gate(p):
+        return
+    patches = room_view(p).get("patches", [])
+    if not patches:
+        say("There's no farming patch here. ('farm' lists them.)", "grey")
+        return
+    if want in ("allotment", "herb", "tree"):
+        ptype, seed = want, patch_seed(p, want)
+    else:
+        seed = find_seed(p, want, patches)
+        if not seed:
+            say(f"No such seed: {want}.")
+            return
+        ptype = SEEDS[seed][0]
+    if ptype not in patches:
+        say(
+            f"There's no {ptype} patch here. This place has: " + ", ".join(patches) + ".", "byellow"
+        )
+        return
+    if seed and p.lvl("farming") < SEEDS[seed][1]:
+        say(f"You need farming level {SEEDS[seed][1]} to plant {seed}.", "byellow")
+        return
+    pid = f"{p.location}:{ptype}"
+    crop = p.farm.get(pid)
+    if crop and not patch_state(p, crop)[0]:
+        crop["at"] -= 1  # this action counts twice for it
+        left = max(0, patch_state(p, crop)[1] - 1)
+        session.step_note = f"watered {crop_name(crop['seed'])}, {left} to go"
+        say(f"You water the {crop_name(crop['seed'])}. (~{left} actions to go)", "green")
+        if ptype != "tree":
+            p.gain_xp("farming", SEEDS[crop["seed"]][6] * WATER_XP)
+        return False
+    if crop:
+        _pick_crop(p, ptype, crop)
+    if not seed or not p.has(seed):
+        if crop:
+            say("You have no more seeds for it.", "grey")
+            return True
+        say(
+            f"You have no {seed or ptype + ' seeds you can plant'}. Seeds come from "
+            "the shop in Falador Park, the Draynor stall, bird's nests, monsters "
+            "and Wyson.",
+            "byellow",
+        )
+        return
+    p.take(seed)
+    p.farm[pid] = {"seed": seed, "at": p.actions}
+    say(
+        f"You plant the {seed}. (~{SEEDS[seed][2]} actions; 'farm {ptype}' again waters it)",
+        "green",
+    )
+    p.gain_xp("farming", plant_xp(seed))
+    return True
+
+
+def _pick_crop(p, ptype, crop):
+    _t, _l, _g, product, lo, hi, _x = SEEDS[crop["seed"]]
+    qty = random.randint(lo, hi)
+    p.add(product, qty)
+    del p.farm[f"{p.location}:{ptype}"]
+    p.crops = p.crops + (1 if ptype == "tree" else qty)
+    say(
+        f"The {crop_name(crop['seed'])} tree is fully grown. You take {qty} {product}."
+        if ptype == "tree"
+        else f"You harvest {qty}x {product} from the {ptype} patch!",
+        "bgreen",
+    )
+    p.gain_xp("farming", crop_xp(crop["seed"], qty))
