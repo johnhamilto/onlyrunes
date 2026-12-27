@@ -1,125 +1,89 @@
 # OnlyRunes
 
-> **Unofficial fork** of [OnlyRunes/onlyrunes](https://github.com/OnlyRunes/onlyrunes).
-> It adds a touch layout, a Look Up panel (items, monsters, skill training), and
-> repeating actions on a timer (`chop magic all`, `fight cow auto 10`), `ge sell <item> all`,
-> `examine` and `use <item>` with where items come from and what they are for,
-> inventory filters (`inventory bar`), and a command box with coloring, suggestions
-> and a preview. Several commands can run in one line (`travel brimhaven; talk duradel`)
-> and be saved as your own buttons. Slayer points buy auto-fight upgrades
-> and a slayer ring (`auto` lists them). What comes next: [ROADMAP.md](ROADMAP.md).
-> Play it at https://johnhamilto.github.io/onlyrunes/. GitHub Pages serves the top
-> folder of `main`, so run `./build_site.sh` before pushing.
+A text adventure inspired by Old School RuneScape, in the browser or a terminal.
+Play it at **https://johnhamilto.github.io/onlyrunes/**.
 
-A text adventure inspired by Old School RuneScape, playable in the terminal
-**or** the browser. Live at **https://onlyrunes.net**.
+This is an unofficial fork of [OnlyRunes/onlyrunes](https://github.com/OnlyRunes/onlyrunes)
+with a touch layout, a command box that colours and completes what you type, your own
+buttons, auto-fights, a Look Up panel, and more to do at high levels, up to the Tombs of
+Amascut. What comes next is in [ROADMAP.md](ROADMAP.md).
 
-Explore the cities of Misthalin, Asgarnia and the Kharidian Desert, train your
-skills, fight monsters, bank loot, trade on the Grand Exchange, unlock members
-content, and complete classic quests.
+## Running it
 
-## Play in the terminal
+It needs Python 3.12 or later and nothing else.
 
 ```bash
-python3 adventure.py
+python3 -m onlyrunes                              # in the terminal
+
+scripts/build && python3 -m http.server 8000      # in the browser: http://localhost:8000
 ```
 
-No dependencies — pure Python 3. Type `help` for commands.
+The page runs the same Python with [Pyodide](https://pyodide.org). `scripts/build` packs
+the package into `page/onlyrunes.zip`, which is what the browser loads.
 
-## Play in the browser (locally)
+## Layout
 
-The web version runs the same `adventure.py` client-side via Pyodide
-(Python→WebAssembly) with an xterm.js terminal.
+| Path | What it holds |
+|---|---|
+| `onlyrunes/core/` | What everything stands on: the `Player`, the tables of items, monsters and rooms, events, text output |
+| `onlyrunes/systems/` | The rules: combat, skills, economy, house, travel, quests, records, saves |
+| `onlyrunes/content/` | The world: places, items, monsters, bosses, quests, the raid |
+| `onlyrunes/web/` | What the page asks for: status, buttons, suggestions, the Look Up panel |
+| `page/` | The page's JavaScript modules, styles and packed game. `index.html` is at the top because GitHub Pages serves the top folder |
+| `scripts/` | `scripts/build` packs the game, `scripts/check` tests everything |
+| `tests/` | The tests, in the same folders as the package |
+| `archive/` | The original project's Discord bot, landing pages, deploy files and notes. Nothing uses them |
+
+Each layer only imports from the ones above it in this table: `core`, then `systems`, then
+`content`, then `web`. A test checks that, and that nothing imports in circles.
+
+## How the parts connect
+
+Nothing replaces another module's function. A feature attaches in one of these ways:
+
+| To do this | Use |
+|---|---|
+| Add an item, monster, place, spell, recipe | A row in a table of `onlyrunes/core/tables.py`, or `add_item`, `add_mob`, `add_quest` |
+| Add a command | `@command("sail", repeats=True)` on a function `(player, argument)`. It returns `True` when it did something, `False` when it tried without luck, `None` when it could not be tried |
+| React to something | `@on_kill.listen()` for a monster's death, `@time_passes.listen()` for each action |
+| Change a rule for one case | `@cmd_light.around` on a function that gets the rest of the rule as its first argument |
+| Offer completions, buttons, item notes, training notes | `@completes`, `@room_buttons`, `@guide_rows.listen`, `@trains` |
+
+`Event` and `Extensible` are in `onlyrunes/core/hooks.py`.
+
+## Adding content
+
+One new module is enough. `tests/examples/lighthouse.py` adds a place, an item, a boss, a
+quest and a skill with its command, suggestions and button. To put something like it in the
+game:
+
+1. Copy it into a folder of `onlyrunes/content/`, and make it yours.
+2. Add it to `onlyrunes/content/__init__.py`. That file loads the world in order, so a module
+   that adds to a place comes after the module that makes the place.
+3. Run `scripts/check`. If you meant to change something the recordings cover, run
+   `python3 tests/golden/record.py` and say in the commit what changed.
+4. Run `scripts/build` and commit `page/onlyrunes.zip` with your change.
+
+A new field on `Player` needs a type and a default in `onlyrunes/core/player.py`, and a line
+in `onlyrunes/systems/saves.py` if it should be saved. Old saves get the default.
+
+## Checks
 
 ```bash
-./build_site.sh                       # builds adventure.py from src/, copies to site/
-cd site && python3 -m http.server 8000
-# open http://localhost:8000
+pip install --group dev && playwright install chromium    # once
+scripts/check                                             # everything, a few minutes
+scripts/check types                                       # one step
 ```
 
-(You can't just open the file — Pyodide needs to `fetch()` `adventure.py`, so
-serve it over http.)
+GitHub runs `scripts/check` on every push. It covers:
 
-## Source layout — edit `src/`, not `adventure.py`
+- **Recordings.** `tests/golden/` holds 77 played games. Every reply, button and save must
+  still be the same.
+- **Shape.** Layers, no import cycles, functions of at most 60 lines, modules of at most 500.
+- **Types and style.** mypy (strict for `core` and `systems`) and ruff.
+- **The page.** A real browser, 390 pixels wide, plays a fight.
 
-The game ships and runs as a single module, but the source lives in ordered
-fragments under **`src/`** (named by system: `30_combat.py`, `50_quests.py`,
-`60_content_*` … the numeric prefix is the load order). `build.py`
-concatenates them into `adventure.py`:
+## Licence and trademarks
 
-```bash
-python3 build.py        # src/*.py -> adventure.py   (build_site.sh runs this too)
-```
-
-`adventure.py` is generated — don't hand-edit it (a test enforces it stays in
-sync with `src/`). To add a new region, add a new `src/9N_content_*.py`.
-
-## Project layout
-
-| Path | What it is |
-|------|------------|
-| `src/*.py` | The game source, split into ordered fragments (edit here) |
-| `build.py` | Concatenates `src/` → `adventure.py` |
-| `adventure.py` | Generated single-file game (CLI + web API); runnable, tracked |
-| `site/index.html` | Browser front-end (Pyodide + xterm.js) |
-| `site/adventure.py` | Generated copy for deploy (tracked; rebuilt by `build_site.sh`) |
-| `build_site.sh` | Builds `adventure.py` from `src/`, copies it → `site/` |
-| `deploy.sh` | Build + deploy to Cloudflare |
-| `wrangler.jsonc` | Cloudflare Worker config (static assets) |
-| `DEPLOY.md` | Hosting / domain guide |
-
-## Deploy
-
-Manual:
-
-```bash
-npx --yes wrangler login   # one time
-./deploy.sh
-```
-
-Or connect this repo to Cloudflare for automatic deploys on `git push`.
-
-## Environments: beta vs live
-
-| | Branch | Worker | URL |
-|---|---|---|---|
-| **live** | `main` | `onlyrunes` | https://onlyrunes.net |
-| **beta** | `beta` | `onlyrunes-beta` | https://beta.onlyrunes.net |
-
-The beta site shows a `BETA` badge and uses a separate save slot.
-
-Typical flow:
-
-```bash
-git switch beta
-# ...make changes, commit...
-git push                 # -> auto-deploys to beta.onlyrunes.net
-
-# happy with it? promote to live:
-git switch main
-git merge beta
-git push                 # -> auto-deploys to onlyrunes.net
-```
-
-Manual deploys: `./deploy.sh` (live) or `./deploy.sh beta`.
-
-## Saves
-
-Browser progress auto-saves to `localStorage`. Use `save export` to download a
-save file and `save import` to restore it on another device.
-
-## Contributing
-
-Issues and pull requests are welcome — bug reports, balance feedback, new
-content (areas, monsters, quests, gear), and fixes. The whole game lives in
-`adventure.py`; run `python3 adventure.py` to play it in the terminal.
-
-## License
-
-Released under the [MIT License](LICENSE) — free to use, modify, and share.
-
----
-
-OnlyRunes is a fan-made tribute and parody. It is **not** affiliated with,
-endorsed by, or connected to Jagex Ltd. or RuneScape. "RuneScape" is a
-trademark of Jagex. All original code and world here are our own.
+See [LICENSE](LICENSE). A fan-made parody, not affiliated with or endorsed by Jagex Ltd.
+"RuneScape" is a trademark of Jagex.

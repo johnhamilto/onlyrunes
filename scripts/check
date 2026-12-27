@@ -1,0 +1,67 @@
+#!/usr/bin/env python3
+"""Everything that must hold before a change is pushed. Exits 0 when it all does.
+
+    scripts/check            the whole list, about three minutes
+    scripts/check types      only the steps whose title has that word
+"""
+
+from __future__ import annotations
+
+import os
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+PYTHON = sys.executable
+PYTEST = [PYTHON, "-m", "pytest", "-p", "no:cacheprovider"]
+SHAPE = [*PYTEST, "tests/test_architecture.py", "-v", "-k"]
+
+STEPS: list[tuple[str, list[str]]] = [
+    ("1 package: core, systems, content, web; no cycles, nothing numbered",
+     [*SHAPE, "layers or cycles or loaded or says"]),
+    ("2 nothing is redefined or patched", [*SHAPE, "redefined"]),
+    ("3 new content takes one new module", [*PYTEST, "tests/test_extending.py", "-v"]),
+    ("4 player state is typed, and saves from before the refactor load",
+     [*PYTEST, "tests/test_architecture.py", "tests/systems/test_saves.py", "-v",
+      "-k", "player_state or saves"]),
+    ("5 lint: ruff, complexity at most 12", [PYTHON, "-m", "ruff", "check", "."]),
+    ("5 format: ruff", [PYTHON, "-m", "ruff", "format", "--check", "."]),
+    ("5 types: mypy, strict on core and systems", [PYTHON, "-m", "mypy"]),
+    ("6 functions at most 60 lines, modules at most 500", [*SHAPE, "short"]),
+    ("7 golden playthroughs", [*PYTEST, "tests/test_golden.py", "-n", "auto"]),
+    ("7 every other test", [*PYTEST, "tests", "-n", "auto", "-m", "not browser",
+                            "--ignore=tests/test_golden.py", "--ignore=tests/test_architecture.py",
+                            "--ignore=tests/test_extending.py"]),
+    ("8 the page's archive is up to date", [PYTHON, "scripts/build", "--check"]),
+    ("8 page: JavaScript and CSS in modules, a fight at 390px",
+     [*PYTEST, "tests/web/test_page.py", "tests/web/test_files.py", "-v"]),
+    ("9 README and GitHub Actions", [*PYTEST, "tests/test_docs.py", "-v"]),
+]
+
+
+def main() -> int:
+    wanted = " ".join(sys.argv[1:]).lower()
+    failed = []
+    for title, command in STEPS:
+        if wanted not in title.lower():
+            continue
+        started = time.monotonic()
+        done = subprocess.run(command, cwd=ROOT, capture_output=True, text=True, check=False,
+                              env={**os.environ, "PYTHONDONTWRITEBYTECODE": "1"})
+        output = (done.stdout + done.stderr).strip().splitlines()
+        ok = done.returncode == 0
+        print(f"{'PASS' if ok else 'FAIL'}  {title}  ({time.monotonic() - started:.0f}s)")
+        shown = [line for line in output if " PASSED" in line] + output[-1:] if ok else output[-40:]
+        for line in shown:
+            print("        " + line)
+        sys.stdout.flush()
+        if not ok:
+            failed.append(title)
+    print("\nAll checks passed." if not failed else "\nFailed: " + "; ".join(failed))
+    return 1 if failed else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

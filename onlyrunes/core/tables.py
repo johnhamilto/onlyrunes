@@ -60,6 +60,18 @@ def add_item(name: str, value: int = 1, **kw: Any) -> None:
     ITEMS[name] = {"value": value, **kw}
 
 
+def add_quest(
+    key: str, title: str, *, npc: str, starts: str, points: int,
+    hints: dict[str, str], talk: Callable[..., Any],
+) -> None:
+    """Add a quest whose giver is called `npc`; put `key` in a room's "npc" list.
+
+    `hints` says what to do next at each stage: `Player.quests[key]` holds the stage,
+    and "complete" ends it."""
+    ALL_QUESTS[key], NPC_NAMES[key], QUEST_STARTS[key] = title, npc, starts
+    QUEST_POINTS[key], QUEST_HINTS[key], QUEST_TALK[key] = points, hints, talk
+
+
 # --- commands ---------------------------------------------------------------
 HANDLERS: dict[str, Callable[..., Any]] = {}  # verb -> what it does
 BATCHABLE: set[str] = set()  # verbs that take a count, or 'all'

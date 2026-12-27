@@ -1,4 +1,4 @@
-"""Xp / levels  (old school runescape curve)."""
+"""Skills, and the levels that experience gives (Old School RuneScape's curve)."""
 
 from __future__ import annotations
 
@@ -70,3 +70,10 @@ MEMBERS_SKILLS = {
     "construction",
     "hunter",
 }
+
+
+def add_skill(name: str, members: bool = False) -> None:
+    """Add a skill. Saves from before it start it at level 1."""
+    SKILLS.append(name)
+    if members:
+        MEMBERS_SKILLS.add(name)
