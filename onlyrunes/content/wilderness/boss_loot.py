@@ -105,8 +105,13 @@ add_item(
         "req": {"defence": 70, "prayer": 60},
     },
 )
-add_item("god cape", 80000, members=True, equip={"slot": "cape", "amagic": 10, "dmagic": 10})
-EFFECT_NOTES["god cape"] = "imbued at the Mage Arena by the god you chose — the mage's cape"
+add_item(
+    "god cape",
+    80000,
+    members=True,
+    equip={"slot": "cape", "amagic": 10, "dmagic": 10, "rune_save": 0.72},
+)
+EFFECT_NOTES["god cape"] = "makes 72% of your casts free. Kolodion can imbue it"
 add_item(
     "god staff",
     60000,

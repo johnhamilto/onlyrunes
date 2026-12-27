@@ -32,8 +32,9 @@ export const submitFromBox = () => {
 };
 // ---- coloring, suggestions and preview (onlyrunes/web/suggest.py) ----
 const NOTHING = { spans: [], suggest: [], hint: "", ghost: "" };
-let now = NOTHING, after = () => {};
+let now = NOTHING, after = () => {}, tab = () => false;
 export const onDraw = (fn) => { after = fn; };
+export const onTab = (fn) => { tab = fn; };      // gets 1, -1, or 0 to undo; true if it did something
 // What the row needs to know: what can follow, and whether the line can be sent as it is.
 export const typed = () => {
   const v = input.value, whole = now.spans.length && !now.spans.some(([, kind]) => kind === "bad" || kind === "part");
@@ -97,15 +98,11 @@ const boxKey = (e) => {
     e.preventDefault(); submitInput(e.key); return;
   }
   if (e.key === "Enter") { e.preventDefault(); submitFromBox(); }
-  else if (e.key === "Tab" && !e.shiftKey) {       // take the first completion, else go to the row
-    e.preventDefault();
-    if (now.suggest.length && input.value.trim()) setBox(now.suggest[0][0].trimEnd() + " ");
-    else byId("row").querySelector("button")?.focus();
-  }
-  else if (e.key === "Escape" && input.value) { setBox(""); }
+  else if (e.key === "Tab") { if (tab(e.shiftKey ? -1 : 1)) e.preventDefault(); }
+  else if (e.key === "Escape" && input.value) { if (!tab(0)) setBox(""); }
   else if (e.key === "ArrowRight" && now.ghost
            && input.selectionStart === input.value.length) {
-    e.preventDefault(); setBox(input.value + now.ghost + " ");
+    e.preventDefault(); setBox(input.value + now.ghost);
   }
   else if (e.key === "ArrowUp") {
     e.preventDefault();

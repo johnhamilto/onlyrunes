@@ -176,7 +176,7 @@ def test_the_row_completes_what_is_typed(phone: Screen) -> None:
 @pytest.mark.parametrize("size", SIZES)
 def test_it_fits_every_size(phone: Screen, size: tuple[int, int]) -> None:
     phone.page.set_viewport_size({"width": size[0], "height": size[1]})
-    for command in ("stats", "inventory", "map", "look"):
+    for command in ("stats", "inventory", "spells", "map", "look"):
         phone.type(command)
         phone.fits()
     phone.page.set_viewport_size({"width": PHONE[0], "height": PHONE[1]})
@@ -242,17 +242,46 @@ def test_a_computer_is_played_from_the_keyboard(computer: Screen) -> None:
     assert "Not" not in computer.row[0]
     computer.page.fill("#cmdInput", "")
     keys.press("Tab")
-    assert computer.ask("document.activeElement.closest('#row') !== null"), "Tab goes to the row"
-    keys.press("ArrowRight")
-    assert computer.ask("document.activeElement.textContent") == computer.row[1]
+    assert computer.page.input_value("#cmdInput") == computer.row[0], "Tab picks from the row"
+    keys.press("Escape")
+    assert computer.page.input_value("#cmdInput") == ""
+    keys.press("Shift+Tab")
+    assert computer.ask("document.activeElement.closest('#row') !== null"), "or go there"
     keys.type("lo")
     assert computer.page.input_value("#cmdInput") == "lo", "typing goes to the command line"
     keys.press("Tab")
-    assert computer.page.input_value("#cmdInput") == "look "
+    assert computer.page.input_value("#cmdInput") == "look"
     keys.press("Enter")
     computer.settle()
     keys.press("ArrowUp")
     assert computer.page.input_value("#cmdInput") == "look"
+    assert not computer.errors
+
+
+def test_tab_goes_through_the_completions(computer: Screen) -> None:
+    keys, box = computer.page.keyboard, lambda: computer.page.input_value("#cmdInput")
+    computer.page.fill("#cmdInput", "")
+    keys.type("goto ")
+    offered = [word for word in computer.row if word != "go"]
+    keys.press("Tab")
+    assert box() == f"goto {offered[0]}", "the first, without a space after it"
+    keys.press("Tab")
+    assert box() == f"goto {offered[1]}"
+    assert computer.page.inner_text("#row .picked") == offered[1]
+    keys.press("Shift+Tab")
+    assert box() == f"goto {offered[0]}"
+    for _ in offered:
+        keys.press("Tab")
+    assert box() == f"goto {offered[0]}", "after the last comes the first"
+    keys.press("Shift+Tab")
+    assert box() == "goto ", "and before the first, what you had typed"
+    keys.press("Escape")
+    keys.type("exam")
+    keys.press("Tab")
+    keys.press("Space")
+    keys.press("Tab")
+    assert box().startswith("examine ") and len(box()) > 8, "a space moves on to the next word"
+    computer.page.fill("#cmdInput", "")
     assert not computer.errors
 
 

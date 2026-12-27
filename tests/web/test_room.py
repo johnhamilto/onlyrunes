@@ -100,3 +100,25 @@ def test_a_fight_only_offers_food_and_drink():
 
 def test_an_unknown_item_offers_nothing():
     assert web_offers(player("cow_field", 40), "moon") == "[]"
+
+
+def _map(room: str, mode: str = "compass") -> list[str]:
+    p = player(room, 70)
+    p.automap = mode
+    text = strip_ansi(json.loads(web_command(p, "look"))["text"].replace("\ue001", "MAP "))
+    return [line for line in text.splitlines() if line.startswith("MAP ")]
+
+
+def test_the_mini_map_shows_what_lies_around():
+    assert [line.split("\t")[0] for line in _map("varrock_square")] == [
+        "MAP here",
+        "MAP north",
+        "MAP west",
+        "MAP east",
+        "MAP south",
+    ]
+    assert _map("air_altar") == ["MAP here\tAir Altar\tFalador"], "the region, if not in the name"
+
+
+def test_without_the_mini_map_the_exits_are_a_sentence():
+    assert not _map("varrock_square", "off")

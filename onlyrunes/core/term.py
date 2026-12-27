@@ -74,6 +74,7 @@ _CODES = {
 
 # Marks for the page, which draws the text itself. Outside the browser they are left out.
 HEADING = "\ue000"  # starts a line that is a heading
+MAP = "\ue001"  # starts a line of the mini-map: a side, a tab, and what lies there
 ART = "\ue002"  # starts a line of a drawing, which must not wrap
 _LINK = "\ue003{}\ue004{}\ue004{}\ue005"  # kind, target, words
 _MARKS = re.compile("\ue003[^\ue004]*\ue004[^\ue004]*\ue004|[\ue000-\ue005]")

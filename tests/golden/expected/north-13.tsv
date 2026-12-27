@@ -1,160 +1,160 @@
-deposit all	04c038f68980	5bfabd74f0e0	0d7a54a22fed
-shear	ccce97f7e0d3	f0915ac4064a	ea5f1f0ba71e
-rest	2d1ec2844016	5bfabd74f0e0	ea5f1f0ba71e
-challenge	b89fa0f38df5	f0915ac4064a	548261b9d3ea
-pet kree'arra jr	ab05dcbb2608	5bfabd74f0e0	14a005ebb197
-special	ea77a34fa2a9	f0915ac4064a	cf362b07fba3
-talk Brundt the Chieftain	7011d684482f	5bfabd74f0e0	f788af09d749
-steal	207eec7872f0	f0915ac4064a	eac2527467fa
-d	57be341ecb8c	f0915ac4064a	46c12b9c7194
-craftrune	f67726da39e5	f0915ac4064a	7ec5a750016e
-craftrune	f67726da39e5	f0915ac4064a	baa0fd316bbe
-pickpocket	38d4ba823c27	f0915ac4064a	5d3c17bf86a4
-d	57be341ecb8c	f0915ac4064a	9cffce1d09f6
-thieve	38d4ba823c27	f0915ac4064a	348a2da606e0
-craft dragonfire ward	af818ecb78fb	f0915ac4064a	72859dba9765
-bank	cee11df40f73	5bfabd74f0e0	d84713c12e48
-talk Olaf the Bard	18fe8514cc5f	5bfabd74f0e0	3078c43c2e5c
-enchant ruby ring	6ac4b160357e	f0915ac4064a	32b83d0daebe
-contracts fix	70daf5b6a0fe	f0915ac4064a	199acf7b4035
-agility	174218f8511d	5bfabd74f0e0	7f0b5fd7563a
-rest	2d1ec2844016	5bfabd74f0e0	7f0b5fd7563a
-goto bank	14284498e1ca	f0915ac4064a	3bad1184d289
-store	3edc159fe837	f0915ac4064a	408a289b4480
-bless	6f3b007769fa	f0915ac4064a	49eed63a5a11
-talk Olaf the Bard	18fe8514cc5f	5bfabd74f0e0	c33fdf679584
-goals	72ac82c2c5e9	5bfabd74f0e0	67ff58ea5bbb
-talk Brundt the Chieftain	7011d684482f	5bfabd74f0e0	1afe3b21eb01
-rest	2d1ec2844016	5bfabd74f0e0	1afe3b21eb01
-1	2bd21eb7a4ad	f0915ac4064a	0e49d71a7d3a
-agility	99a11026945c	5bfabd74f0e0	4b5e3ce02059
-goto ge	91e3580dec08	5485ec30fa05	831288d0378a
-enchant diamond amulet	b986a40b9d05	6a6511893cbe	257314fc5487
-examine fragment of seren	5d4a39fc5413	2425e5ed844f	18f9400d8682
-fight fragment of seren	686650072f09	5b6c640a4b19	93f79c8e8007
-examine fragment of seren	5d4a39fc5413	5b6c640a4b19	0554c710f5a1
-plant maple seed	50989384adb0	5b6c640a4b19	7555962abfc6
-discard	50989384adb0	5b6c640a4b19	8e46f8aa3fbe
-goto The Gates of Prifddinas	50989384adb0	5b6c640a4b19	ab2494154015
-examine fragment of seren	5d4a39fc5413	5b6c640a4b19	48d6dd0e3c13
-auto gear off auto 2	50989384adb0	5b6c640a4b19	11b8be2dd94c
-flee	e2424b0f5f63	5b6c640a4b19	cc0869b2fb2b
-drop	50989384adb0	5b6c640a4b19	94be04b182d0
-special	18ec0ed07036	ac68723b9d3f	2bfa3faf090e
-flee	3901515c4cea	0f7d83726ba4	f79945c0024f
-examine fragment of seren	5d4a39fc5413	7037eb1afd71	4fed98891a2e
-fight fragment of seren	686650072f09	e28370397a75	3518156aed62
-look	e3b0c44298fc	e28370397a75	f59073a8fd74
-goto range	50989384adb0	e28370397a75	58109f76c263
-remove head auto 2	50989384adb0	e28370397a75	abc002412ee5
-examine fragment of seren	5d4a39fc5413	e28370397a75	5661e9bac9db
-discard	50989384adb0	e28370397a75	0d3bb232f202
-spec	f668eaf0537e	4e3c3918db8a	5bd83254949f
-loadout melee	ae616ace67ef	4e3c3918db8a	5dd9d11d6a47
-loadout melee	ae616ace67ef	4e3c3918db8a	1e1346263c06
-drop	50989384adb0	4e3c3918db8a	bd5697e4f970
-rule	50989384adb0	4e3c3918db8a	5f34204c677f
-flee	3901515c4cea	fad7e01e5aa9	e40fec4ef709
-dungeon	be893e2651cd	405a6ec01bdb	ef8216e398f1
-examine fragment of seren	5d4a39fc5413	ebfb29f4cca4	48726b1556ca
-kingdom	6ea1adfd925b	d40ad25935f9	9d8589adb751
-fight fragment of seren	686650072f09	c6d32e40513d	4dbacc1e7c5f
-pray	94e9d06b8958	c6d32e40513d	f958fbe0db89
-examine fragment of seren	5d4a39fc5413	c6d32e40513d	51a8f95b8e21
-attack	88e7e025bbc8	e9da70b2dc40	70d798a9c672
-unrack	50989384adb0	e9da70b2dc40	653130426d9b
-spec	6e90789532d6	61d61a99b473	4a1387cbfa65
-pray	94e9d06b8958	61d61a99b473	e19aef78b9f0
-search	50989384adb0	61d61a99b473	55350244376a
-drink	de2d0516cabf	61d61a99b473	57fd6dfc93e0
-pray	94e9d06b8958	61d61a99b473	ec28c5e1cbc8
-goto ge	50989384adb0	61d61a99b473	2c788848422f
-train shared 3	50989384adb0	61d61a99b473	cb62dfe18158
-flee	3901515c4cea	9dea98c26992	9d09424ece00
-examine fragment of seren	5d4a39fc5413	e5da7d3c8ed8	a96b7eeff3f6
-fight fragment of seren	686650072f09	31980c2b5f67	e02105294fdb
-fish	50989384adb0	31980c2b5f67	33b72965470c
-attack	323c4dffb414	76e1edbad08c	f86ff8d3507e
-flee	e2424b0f5f63	76e1edbad08c	67b7613fd9b4
-walk al kharid palace 3	50989384adb0	76e1edbad08c	95a99a5915ac
-eat	715f1218d78e	76e1edbad08c	7b233992cd23
-stop	50989384adb0	76e1edbad08c	80664cb8fa38
-me	50989384adb0	76e1edbad08c	e323b5dae76d
-s	50989384adb0	75de3451163f	77e08cd01cf7
-pray	94e9d06b8958	76e1edbad08c	1443659e0a75
-flee	86ca9a64fedf	fc078ce3f036	28b5277ea6db
-examine fragment of seren	5d4a39fc5413	fc078ce3f036	f97389e4db6b
-spec	5b154c959568	fc078ce3f036	fa500d654692
-flee	e2424b0f5f63	fc078ce3f036	5c3ba32157e9
-d	50989384adb0	87ed32e3bc58	62adff5aa01d
-spec	5b154c959568	fc078ce3f036	b3e7bcade200
-flee	780ae9c5f587	5f9c1e4f91a8	ac9ee4bb2b82
-	c31a0f99529f	51b364a74c08	696dad2b7aa2
-pray	94e9d06b8958	51b364a74c08	ade96ac454d4
-attack	ce5bd8a4bb8e	5cf8d3fba182	8e2c68847832
-e	9a04502521fa	05079565fae7	bd4bc02e6ab4
-automap compass 3	a653ce47f015	fda00d062aa6	e891216213ff
-fish	483f982cb31f	aa0e18e8bf78	3c92e26cbed0
-fish all	483f982cb31f	0d2004d508f3	96cf981d7e0e
-fish	483f982cb31f	fb1cf3cdc02f	9c5a84235f28
-fish	483f982cb31f	6639c956b0e4	99afee0dc944
-string shortbow auto 2	7c76631aea1f	6639c956b0e4	11a21d823f84
-clog cave horror auto 2	b816f3a589e2	6639c956b0e4	a5d75b332b8e
-string magic shortbow auto 2	487d42738055	6639c956b0e4	b36685760096
-fish	483f982cb31f	6639c956b0e4	d116cda001af
-n	57be341ecb8c	6639c956b0e4	e588a305b764
-fish	483f982cb31f	6639c956b0e4	5093b1c06b33
-fish	483f982cb31f	6639c956b0e4	e70ea79f6d72
-w	b62bb11ef836	94d9a5f21635	f48da3d32dcc
-me	4acf16be4d7f	94d9a5f21635	eaca223c0a82
-attack	b4b742e7429a	61e6c0de2ff6	f609c23070a8
-fight	b4b742e7429a	61e6c0de2ff6	4e54f99ca6cf
-automap full all	0d6d13e34278	94d9a5f21635	e140ea3cec47
-spin	9caf8f21e364	61e6c0de2ff6	fd608a54fbad
-talk Gypsy Aris	77cab3ce4ca3	94d9a5f21635	c99c8b864af3
-stop	a55a01671a7f	94d9a5f21635	04ef6fabb32e
-deposit all	0c994088f7c0	61e6c0de2ff6	f29608b1c550
-look	b62bb11ef836	94d9a5f21635	844de47047f2
-deposit all	0c994088f7c0	61e6c0de2ff6	264feb819b9e
-profile	4acf16be4d7f	94d9a5f21635	e86467f726de
-talk Gypsy Aris	a55fc23abc54	94d9a5f21635	5a3de0a0cb24
-talk Gypsy Aris	a55fc23abc54	94d9a5f21635	098839e77ceb
-cook	2c4c1bdb9a6a	61e6c0de2ff6	6862bfefe3c8
-skillcape	7ca575339f60	61e6c0de2ff6	2ffba94b195b
-wyson all auto 2	c778c52639fa	61e6c0de2ff6	811ee46806df
-contracts new expert all	c932eee659e9	61e6c0de2ff6	09b2def8e005
-cook	2c4c1bdb9a6a	61e6c0de2ff6	0552e79a07a4
-contracts new adept 3	c932eee659e9	61e6c0de2ff6	c767bf14b26e
-rest	2d1ec2844016	94d9a5f21635	c767bf14b26e
-clog fire giant all	4c3bedfbf137	61e6c0de2ff6	d7a833de30c2
-rest	2d1ec2844016	94d9a5f21635	d7a833de30c2
-cook	2c4c1bdb9a6a	61e6c0de2ff6	266e25acd610
-bank	cee11df40f73	94d9a5f21635	b13a24d1697f
-kill	b4b742e7429a	61e6c0de2ff6	94e2ad241d68
-cook	2c4c1bdb9a6a	61e6c0de2ff6	e4249c29d7c6
-enchant diamond amulet auto 2	b986a40b9d05	61e6c0de2ff6	33d51ae5ac34
-bank	cee11df40f73	94d9a5f21635	490bc85b46cd
-shop	3edc159fe837	61e6c0de2ff6	40d5739af4a6
-next	7b6683f92d1e	61e6c0de2ff6	88bb6c218dda
-rest	2d1ec2844016	94d9a5f21635	88bb6c218dda
-turn	016055342499	61e6c0de2ff6	4826ceab3136
-cook	2c4c1bdb9a6a	61e6c0de2ff6	68080374927e
-deposit all	0c994088f7c0	61e6c0de2ff6	5231779f0534
-attack	b4b742e7429a	61e6c0de2ff6	2f5a4b53e3bb
-feast	28002ea21ea0	61e6c0de2ff6	82c42f32166d
-spin	9caf8f21e364	61e6c0de2ff6	b98f2b0df81c
-deposit	0c994088f7c0	61e6c0de2ff6	455fcceeb902
-1	2bd21eb7a4ad	61e6c0de2ff6	8b8c0c485b94
-feast	28002ea21ea0	61e6c0de2ff6	423a4febeb7c
-talk gypsy aris 3	9941f7af8c5a	61e6c0de2ff6	2b99b1260a8e
-deposit all	0c994088f7c0	61e6c0de2ff6	3d0b36562bcc
-mount damis 3	bcd72018f28e	61e6c0de2ff6	22f3bedd464d
-talk the Cook	172543825c1d	94d9a5f21635	4bb241d66306
-goto range	f32b2702f917	61e6c0de2ff6	cbf6686905b7
-w	091755d211df	822cb8f8a232	3d910d793bba
-fight cow auto all	a9e171bfbb35	af56f3bd95db	ed347e07fb83
-bury superior dragon bones	1207745b2d45	e2229976e8bd	110b7499f608
-fight cow auto all	595ed48242de	c9818ed6f693	10809a3f521c
-fight cow	475774b45425	1eedc56fd359	e9ad4c9a775c
-examine cow	dd5af9aa4fac	1eedc56fd359	2b0952289c60
-pray	94e9d06b8958	1eedc56fd359	b0e348ec162d
+deposit all	04c038f68980	80e317413584	0d7a54a22fed
+settrap barb-tailed kebbit	af1a21aa772b	a708dfb06e32	ea5f1f0ba71e
+patches guam	e15bd132d3b6	a708dfb06e32	548261b9d3ea
+spec	ea77a34fa2a9	a708dfb06e32	fc05549c9068
+talk Brundt the Chieftain	7011d684482f	80e317413584	1c999f8b3fe6
+spells chaos auto 2	ff6d41e585de	80e317413584	e8dd394ede01
+deposit all	0c994088f7c0	a708dfb06e32	501f16155fa7
+bank	cee11df40f73	80e317413584	ec3281960a7a
+rest	2d1ec2844016	80e317413584	ec3281960a7a
+tutorial	f67cc7ee535f	80e317413584	b326f0f102c2
+talk Olaf the Bard	18fe8514cc5f	80e317413584	c8994faa3338
+bug	ccecc1bfb0b9	80e317413584	5c90032ffec0
+bank	cee11df40f73	80e317413584	80f19fbefdb1
+talk Olaf the Bard	18fe8514cc5f	80e317413584	f44a6254d229
+enchant ruby ring	6ac4b160357e	a708dfb06e32	cc529d2c98c7
+contracts fix	70daf5b6a0fe	a708dfb06e32	cd6650f64d67
+agility	174218f8511d	80e317413584	d91d54706a00
+rest	2d1ec2844016	80e317413584	d91d54706a00
+goto bank	14284498e1ca	a708dfb06e32	0fa855846dfc
+stats herblore auto 2	6b6d49904439	a708dfb06e32	87c348b0ebbf
+bank	cee11df40f73	80e317413584	760b1769a478
+deposit all	0c994088f7c0	a708dfb06e32	85bb80bd7257
+stop	a55a01671a7f	80e317413584	fc95208a383f
+cast earth wave all	0b576f8e1106	a708dfb06e32	d78e9b642c94
+agility	99a11026945c	80e317413584	b38affb49cd1
+goto ge	91e3580dec08	08ab23d8fb44	bc9867991f2c
+enchant diamond amulet	b986a40b9d05	b99b9d9a5e62	513d43e7bd12
+examine fragment of seren	5d4a39fc5413	9e6fc0423ea8	7804fcf5e44c
+fight fragment of seren	686650072f09	f65801b5a662	be5c69b8d8db
+examine fragment of seren	5d4a39fc5413	f65801b5a662	0b06343beed7
+pickpocket	50989384adb0	f65801b5a662	820b77b21ae6
+cast water bolt auto 2	50989384adb0	f65801b5a662	191da68cb744
+examine fragment of seren	5d4a39fc5413	f65801b5a662	3e3db7cbb2c7
+auto gear off auto 2	50989384adb0	f65801b5a662	4eeea3db8cd5
+flee	e2424b0f5f63	f65801b5a662	4f24ab69c700
+drop	50989384adb0	f65801b5a662	186f0e08b903
+spec	18ec0ed07036	ae056c29ff93	da6bbdfd927d
+flee	3901515c4cea	0e9109b12e41	506b3f1627d7
+examine fragment of seren	5d4a39fc5413	bb46fafc0650	b72d04ce4195
+fight fragment of seren	686650072f09	3ab2465582e4	410bcd2f8db7
+log kraken auto 2	50989384adb0	3ab2465582e4	24ad6fd9401b
+examine fragment of seren	5d4a39fc5413	3ab2465582e4	a5534343f06e
+flee	3901515c4cea	0ef00b10f035	41705eac0564
+examine fragment of seren	5d4a39fc5413	7cddc5056fa9	79f0d4efb704
+fight fragment of seren	686650072f09	69469f6c39d8	5835b9ceece4
+light logs	50989384adb0	69469f6c39d8	bf25c6f74bb2
+light logs	50989384adb0	69469f6c39d8	ed94931d2ea8
+drop	50989384adb0	69469f6c39d8	c96b0255d614
+ritual	50989384adb0	69469f6c39d8	639308f5c241
+flee	e2424b0f5f63	69469f6c39d8	f83e0db3cbee
+dungeon	50989384adb0	69469f6c39d8	823dab24ef6d
+pray	94e9d06b8958	69469f6c39d8	feb44ef938dc
+kills	50989384adb0	69469f6c39d8	3e55d7eb1f26
+attack	26ebd85d016e	cd3b07d36fc3	6b7d697a01d3
+pray	94e9d06b8958	cd3b07d36fc3	5598ec522d74
+examine fragment of seren	5d4a39fc5413	cd3b07d36fc3	5e39482ef5cd
+attack	546ce790c4a6	cd3b07d36fc3	0a842ef217f5
+u	50989384adb0	38c12511ceae	d4427b2f2697
+spec	0c852ab347d5	045ff7fb985d	ce7912ab2c72
+pray	94e9d06b8958	045ff7fb985d	900a1268c65e
+saw	50989384adb0	045ff7fb985d	ef90fe9432da
+drink	de2d0516cabf	045ff7fb985d	a3b6d780336e
+pray	94e9d06b8958	045ff7fb985d	52ad20ec9405
+goto ge	50989384adb0	045ff7fb985d	f663f38f66a5
+tan	50989384adb0	045ff7fb985d	1158aa362ab4
+pray	94e9d06b8958	045ff7fb985d	516724a1623f
+flee	04bf6f1b0f8d	045ff7fb985d	933da66d7036
+flee	e2424b0f5f63	045ff7fb985d	e4e99a0bf04d
+fight fragment of seren	50989384adb0	045ff7fb985d	ea60407c25f4
+fish	50989384adb0	045ff7fb985d	f6735ffe8242
+attack	d07b56739f2c	5a23c4a17258	1c0fd1b99353
+flee	e2424b0f5f63	5a23c4a17258	db185a46fbb1
+upgrades trophy hall 3	50989384adb0	5a23c4a17258	b79f27623637
+eat	715f1218d78e	5a23c4a17258	e25f84aef9cf
+stop	50989384adb0	5a23c4a17258	bcd37871621d
+map	50989384adb0	5a23c4a17258	11fe13ffd888
+rule	50989384adb0	5a23c4a17258	0d7947feadaf
+pray	94e9d06b8958	5a23c4a17258	3f7bb64fcfa0
+flee	4b2b25d17671	33027a2ff2d5	e3cdbfa0d120
+examine fragment of seren	5d4a39fc5413	33027a2ff2d5	f037e2f4568a
+spec	bf4891c3a7be	33027a2ff2d5	1485fb9554f0
+flee	3901515c4cea	d478c19bfb8c	c38362f8dd38
+d	57be341ecb8c	b6273e5f98b8	eacf2bd0eff3
+fight fragment of seren	686650072f09	1cbef18fe0ed	9b034bc93f11
+flee	3901515c4cea	f619fd2466ba	17ee7f687b96
+	00232c5a131d	18ecdf1c4ccf	a5ad82d5c9fc
+pray	94e9d06b8958	18ecdf1c4ccf	2c0cc38b883e
+attack	5e9a3db2f529	9b6041cb1a34	556e5c6ccb1c
+e	50989384adb0	1a3ecc95b102	84933acd5335
+automap compass 3	50989384adb0	9b6041cb1a34	9530febac0b1
+attack	546ce790c4a6	9b6041cb1a34	c9c338e911b7
+flee	04bf6f1b0f8d	9b6041cb1a34	fb0d5b17edc0
+examine fragment of seren	5d4a39fc5413	9b6041cb1a34	f77aa8406e93
+spec	cb5871e1035e	b18baaf44d3a	23b733add34d
+deposit all	0c994088f7c0	433bee57568c	3930c3875c01
+stats slayer	5b48fe78c01b	98381c1b7776	3ba3d78da7f9
+rest	cd05b924cf85	d6a7b153b91d	60fcd31ae795
+spin	9caf8f21e364	39aa8d05e3b3	ae7405e0f325
+pet off all	5e1b84d84e03	39aa8d05e3b3	b29831cc0afe
+cook	2c4c1bdb9a6a	39aa8d05e3b3	bddfc76fd64d
+spin	9caf8f21e364	39aa8d05e3b3	f86a551cedca
+s	fbee365af6dd	1610e731a195	864274c230dc
+string maple longbow all	43660b57d371	fd8469ad5d7d	6edfa0dc70cd
+attack	b4b742e7429a	fd8469ad5d7d	c407d41736d2
+fight	b4b742e7429a	fd8469ad5d7d	f2014b7a5138
+automap full all	1936ea7929e8	1610e731a195	86a94a448751
+mine clay all	3f9b7187b8a0	fd8469ad5d7d	b3167a6f337f
+mine copper all	3f9b7187b8a0	fd8469ad5d7d	1abebbf6b0c5
+stop	a55a01671a7f	1610e731a195	73af765bcc69
+mine tin all	3f9b7187b8a0	fd8469ad5d7d	b9f39ac71aa8
+look	fbee365af6dd	1610e731a195	12aea0109a70
+mine tin all	3f9b7187b8a0	fd8469ad5d7d	5af48662a800
+press	016055342499	fd8469ad5d7d	e407523531c9
+mine copper all	3f9b7187b8a0	fd8469ad5d7d	65a3fdac0126
+mine copper all	3f9b7187b8a0	fd8469ad5d7d	d8b07bf92cbe
+mine clay	3f9b7187b8a0	fd8469ad5d7d	6805eedf61ea
+shop	3edc159fe837	fd8469ad5d7d	f35bdfbf1c6d
+withdraw bronze axe auto 2	808c0c3fe76c	fd8469ad5d7d	7d8b3e3ebbab
+contracts new expert all	c932eee659e9	fd8469ad5d7d	8d77a3b0b0da
+mine clay	3f9b7187b8a0	fd8469ad5d7d	b6a142da3418
+contracts new adept 3	c932eee659e9	fd8469ad5d7d	07db9ebb9ce4
+mine clay all	3f9b7187b8a0	fd8469ad5d7d	4f98cdce4816
+xyzzy	2bd21eb7a4ad	fd8469ad5d7d	2885a8d15936
+mine copper all	3f9b7187b8a0	fd8469ad5d7d	809a83090861
+rewards rock hammer 3	a1b3fe07ae49	fd8469ad5d7d	13291513df00
+journal	f071ff4c94ba	1610e731a195	8230cbdcf58c
+mine clay	3f9b7187b8a0	fd8469ad5d7d	e9d1925f6ccb
+enchant diamond amulet auto 2	b986a40b9d05	fd8469ad5d7d	211f56fb9bb5
+mine tin	3f9b7187b8a0	fd8469ad5d7d	e3d6f1ce12c0
+shear	ccce97f7e0d3	fd8469ad5d7d	ba4dd140648b
+nests	def2a1b53f9b	fd8469ad5d7d	d1f54e1256e1
+mine clay	3f9b7187b8a0	fd8469ad5d7d	0b4845cbd7fb
+character	028a82de4270	1610e731a195	42a8118992d9
+mine copper	3f9b7187b8a0	fd8469ad5d7d	4b57c6f69049
+loadout melee all	3a8356030e6a	fd8469ad5d7d	c949a8d8939b
+mine clay all	3f9b7187b8a0	fd8469ad5d7d	f0945efec7c3
+deposit	808c0c3fe76c	fd8469ad5d7d	2ee819d0a310
+1	2bd21eb7a4ad	fd8469ad5d7d	43e758bf2ca7
+feast	28002ea21ea0	fd8469ad5d7d	56dc7718ed68
+store	3edc159fe837	fd8469ad5d7d	52a6375d73e3
+gardeners	da28d8ab7059	1610e731a195	b9b95948b45d
+mine tin	3f9b7187b8a0	fd8469ad5d7d	105e0c2320e0
+mine clay	3f9b7187b8a0	fd8469ad5d7d	e286b9f49198
+mine clay all	3f9b7187b8a0	fd8469ad5d7d	adde0e7efd6d
+bury bones all	42beeccd1397	fd8469ad5d7d	6cb06abb3c31
+worn	2eb28d769488	1610e731a195	88cf71fb055c
+mine tin	3f9b7187b8a0	fd8469ad5d7d	56a62bbdcce6
+bury superior dragon bones	42beeccd1397	fd8469ad5d7d	53ad3f72d728
+mine tin	3f9b7187b8a0	fd8469ad5d7d	384c5e446430
+mine copper	3f9b7187b8a0	fd8469ad5d7d	80cc0c017581
+mine clay	3f9b7187b8a0	fd8469ad5d7d	a3a6a4ae0310
+mine clay all	3f9b7187b8a0	fd8469ad5d7d	58e1bf516cac
+mine tin	3f9b7187b8a0	fd8469ad5d7d	8577124cfbc4
+mine clay all	3f9b7187b8a0	fd8469ad5d7d	c0f4bd89624d
+mine copper all	3f9b7187b8a0	fd8469ad5d7d	395faba6a12d
+train strength	d53352d0b2bb	1610e731a195	67e8b71f8d7f
+goto range	41e3f62da5a6	a7d1c15dd1ea	b46d2d6be575
+goto ge	7805c9231d8c	81c00cc3bdfe	ba5d24733260
+bank	cee11df40f73	5f7ffc5fe013	57235b53c1db
+deposit all	0c994088f7c0	57849b280a02	f6fe1c07c7ea

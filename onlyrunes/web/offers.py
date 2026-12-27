@@ -5,7 +5,8 @@ from __future__ import annotations
 import json
 
 from onlyrunes.core.player import Player
-from onlyrunes.core.tables import ITEMS, POTIONS, RAW_TO_COOKED, ROOMS, SHOPS
+from onlyrunes.core.tables import ITEMS, POTIONS, RAW_TO_COOKED, ROOMS, SHOPS, SPELLS
+from onlyrunes.systems.character.spells import runes_short
 from onlyrunes.systems.house.upgrades import room_view
 from onlyrunes.systems.skills.farming import SEEDS
 
@@ -46,8 +47,22 @@ def _trades(p: Player, item: str) -> list[str]:
     return does
 
 
+def _for_spell(p: Player, name: str) -> list[str]:
+    """Cast it, or look for the runes that are missing."""
+    spell = SPELLS[name]
+    verb = {"combat": "autocast", "alch": "alch"}.get(spell["type"], "cast")
+    cast = "alch " + name.split()[0] if verb == "alch" else f"{verb} {name}"
+    short = runes_short(p, spell["runes"])
+    ready = p.lvl("magic") >= spell["lvl"] and not short
+    does = [cast] if ready and not (p.combat and verb != "autocast") else []
+    return [*does, f"examine {name}", *(f"examine {rune}" for rune in short)]
+
+
 def web_offers(player: Player, item: str) -> str:
-    """The commands for an item, as [{text, cmd}], the likeliest first."""
+    """The commands for an item, or for `spell:` and a name, as [{text, cmd}], likeliest first."""
+    kind, _colon, spell = item.partition(":")
+    if kind == "spell" and spell in SPELLS:
+        return json.dumps([{"text": c, "cmd": c} for c in _for_spell(player, spell)])
     if item not in ITEMS:
         return "[]"
     does: list[str] = []

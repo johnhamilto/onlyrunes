@@ -35,6 +35,7 @@ VERB_HELP = {
     "pray": "Use a prayer",
     "autoeat": "Eat automatically when badly hurt",
     "cast": "Cast a spell",
+    "spells": "Your spells and the runes each needs. Add a rune or a name: spells law",
     "chop": "Cut a tree",
     "mine": "Mine a rock",
     "fish": "Fish here",
@@ -86,6 +87,7 @@ VERB_HELP = {
     "saw": "Saw logs into planks",
     "build": "Build furniture at home",
     "contract": "Carpentry jobs in three towns",
+    "imbue": "Make a god cape save more runes, at the Mage Arena",
     "ava": "Make an ammo-saving backpack",
     "translate": "Work out Ava's notes",
     "upgrades": "Big projects for your house",
@@ -158,6 +160,7 @@ COMBAT_VERBS = [
     "examine",
     "inventory",
     "stats",
+    "spells",
 ]
 
 
@@ -173,6 +176,7 @@ def canonical_verb(verb: str) -> str:
 # The box keeps your text when a command fails. Most handlers do not report
 # failure, so: a command that should do something and changed nothing failed.
 READ_ONLY = {
+    "spells",
     "look",
     "stats",
     "inventory",

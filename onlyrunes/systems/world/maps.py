@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from onlyrunes.core.hooks import extensible
 from onlyrunes.core.player import Player
 from onlyrunes.core.tables import REGIONS, ROOMS, SPELLS, command
 from onlyrunes.core.term import banner, paint, print_drawing, say
@@ -65,13 +66,28 @@ def local_compass(p: Player) -> str:
     return "\n".join(out)
 
 
+#: regions whose name is written as one word in the tables
+_REGION_NAMES = {"AlKharid": "Al Kharid", "ApeAtoll": "Ape Atoll", "PortSarim": "Port Sarim"}
+
+
+def region_name(room: str) -> str:
+    region = REGIONS.get(room, "")
+    return _REGION_NAMES.get(region, region)
+
+
+@extensible
+def show_compass(p: Player) -> None:
+    """The mini-map. The page draws its own (web/room.py)."""
+    print_drawing(local_compass(p))
+
+
 def show_automap(p: Player) -> None:
     mode = p.automap
     if mode == "compass":
-        print_drawing(local_compass(p))
+        show_compass(p)
     elif mode == "full":
         print_drawing(render_region_map(REGIONS.get(p.location, "")))
-        print_drawing(local_compass(p))
+        show_compass(p)
 
 
 @command("map")
@@ -91,8 +107,8 @@ def cmd_map(p: Player, arg: str) -> None:
         + paint(f"  ·  {ROOMS[p.location]['name']}", "white")
     )
     print()
-    print_drawing(local_compass(p))
-    say("\n  tip: 'map off|compass|full' sets the mini-map shown on each move.", "grey")
+    show_compass(p)
+    say("\n  The mini-map shown on each move: 'map off', 'map compass' or 'map full'.", "grey")
 
 
 @command("automap")

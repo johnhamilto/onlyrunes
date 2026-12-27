@@ -7,7 +7,13 @@ from onlyrunes.core.player import Player
 from onlyrunes.core.tables import ITEMS, ROOMS, SPELLS, command
 from onlyrunes.core.term import say
 from onlyrunes.systems.character.equipment import cmd_autocast
-from onlyrunes.systems.combat.formulas import consume_runes
+from onlyrunes.systems.character.spells import (
+    casts_said,
+    pay_runes,
+    runes_short,
+    say_short,
+    show_spells,
+)
 from onlyrunes.systems.world.look import cmd_look
 
 
@@ -15,7 +21,7 @@ from onlyrunes.systems.world.look import cmd_look
 def cmd_cast(p: Player, arg: str) -> None:
     spell = arg.strip().lower()
     if spell not in SPELLS:
-        say("Known spells: " + ", ".join(SPELLS))
+        show_spells(p, missing=spell)
         return
     s = SPELLS[spell]
     if s.get("book", "standard") != p.spellbook:
@@ -28,10 +34,11 @@ def cmd_cast(p: Player, arg: str) -> None:
         say(f"You need magic level {s['lvl']} to cast {spell}.")
         return
     if s["type"] == "lunar":  # moonclan utility magic
-        if not consume_runes(p, s["runes"]):
-            say("You don't have the runes.")
+        if not pay_runes(p, s["runes"]):
+            say_short(p, spell)
             return
         s["effect"](p)
+        say(casts_said(p, spell, s["runes"]), "grey")
         p.gain_xp("magic", s["xp"])
         return
     if s["type"] == "combat":
@@ -44,12 +51,13 @@ def cmd_cast(p: Player, arg: str) -> None:
         if s["dest"] == "trollheim" and "trollheim" not in p.seen:
             say("You have to climb Trollheim once before you can teleport there.", "byellow")
             return
-        if not consume_runes(p, s["runes"]):
-            say("You don't have the runes.")
+        if not pay_runes(p, s["runes"]):
+            say_short(p, spell)
             return
         p.location = s["dest"]
         p.gain_xp("magic", s["xp"])
         say("You teleport in a flash of light.")
+        say(casts_said(p, spell, s["runes"]), "grey")
         cmd_look(p, "")
         return
     if s["type"] == "alch":
@@ -96,12 +104,16 @@ def cmd_alch(p: Player, arg: str) -> bool | None:
         return None
     s = SPELLS[spell]
     spare = p.count(item) - s["runes"].get(item, 0)
-    if spare < 1 or not consume_runes(p, s["runes"]):
-        say(f"You don't have the runes for {spell}.")
+    if spare < 1 or not pay_runes(p, s["runes"]):
+        if runes_short(p, s["runes"]):
+            say_short(p, spell)
+        else:
+            say(f"Your last {item} would pay for the spell itself.")
         return None
     gold = max(1, int(ITEMS[item]["value"] * s["ratio"]))
     p.take(item)
     p.add("coins", gold)
     say(f"You turn the {item} into {gold:,} coins.")
+    say(casts_said(p, spell, s["runes"]), "grey")
     p.gain_xp("magic", s["xp"])
     return True

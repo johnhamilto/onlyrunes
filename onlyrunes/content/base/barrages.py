@@ -80,3 +80,26 @@ def _add_barrages() -> None:
 
 
 _add_barrages()
+
+
+#: what a hit of each kind does besides its damage, and what a barrage does
+_EFFECTS = {
+    "smoke": ("does 1 to 4 more damage", "does 1 to 4 more damage, twice"),
+    "shadow": ("lowers its attack by 3", "lowers its attack by 6"),
+    "blood": ("heals you a quarter of the damage", "heals you half of the damage"),
+    "ice": (
+        "freezes it for a turn, or half the time if it is a boss",
+        "freezes it for a turn, or three times in four if it is a boss",
+    ),
+}
+
+
+def _note_effects() -> None:
+    for name, spell in SPELLS.items():
+        kind = name.split()[0]
+        if spell.get("book") == "ancient" and kind in _EFFECTS:
+            twice = spell["effect"].__name__ == "both"
+            spell["note"] = "a hit " + _EFFECTS[kind][twice]
+
+
+_note_effects()

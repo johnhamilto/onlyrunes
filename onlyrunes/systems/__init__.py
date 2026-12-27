@@ -6,6 +6,7 @@ import onlyrunes.systems.character.equipment
 import onlyrunes.systems.character.food
 import onlyrunes.systems.character.outfits
 import onlyrunes.systems.character.sheets
+import onlyrunes.systems.character.spells
 import onlyrunes.systems.combat.auto_care
 import onlyrunes.systems.combat.auto_gear
 import onlyrunes.systems.combat.autofight

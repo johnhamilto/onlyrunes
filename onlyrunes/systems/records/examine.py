@@ -5,8 +5,9 @@ from __future__ import annotations
 from typing import Any
 
 from onlyrunes.core.player import Player
-from onlyrunes.core.tables import ALL_QUESTS, EFFECT_NOTES, ITEMS, MONSTERS, command
+from onlyrunes.core.tables import ALL_QUESTS, EFFECT_NOTES, ITEMS, MONSTERS, SPELLS, command
 from onlyrunes.core.term import banner, col, paint, say
+from onlyrunes.systems.character.spells import examine_spell
 from onlyrunes.systems.combat.specials import SPECIAL_ATTACKS
 from onlyrunes.systems.records.collection_log import log_count, log_note, log_pages
 from onlyrunes.systems.records.guide import say_guide
@@ -136,21 +137,24 @@ def _examine_item(p: Player, name: str) -> None:
 def cmd_examine(p: Player, arg: str) -> None:
     name = arg.strip().lower()
     if not name:
-        say("Examine what? (an item or a creature)")
+        say("Examine what? (an item, a creature or a spell)")
         return
-    if name not in MONSTERS and name not in ITEMS:
+    if name not in MONSTERS and name not in ITEMS and name not in SPELLS:
         # forgiving lookup: unique substring match (creatures first)
         hits = [m for m in MONSTERS if name in m] or [i for i in ITEMS if name in i]
+        hits = hits or [spell for spell in SPELLS if name in spell]
         if len(hits) > 1:
             say("Which one? " + ", ".join(sorted(hits)[:8]))
             return
         name = hits[0] if hits else name
-    if name in MONSTERS:
+    if name in SPELLS:
+        examine_spell(p, name)
+    elif name in MONSTERS:
         _examine_monster(p, name)
     elif name in ITEMS:
         _examine_item(p, name)
     else:
-        say("No such item or creature to examine.")
+        say("No such item, creature or spell to examine.")
 
 
 @command("bestiary", "kills", "killlog")

@@ -2,7 +2,7 @@
 // and marks headings, drawings and the words that can be tapped.
 import { element } from "./dom.js";
 
-const HEADING = "\ue000", ART = "\ue002";
+const HEADING = "\ue000", MAP = "\ue001", ART = "\ue002";
 const TOKEN = /\x1b\[([\d;]*)m|\ue003([^\ue004]*)\ue004([^\ue004]*)\ue004|(\ue005)|[\ue000-\ue002]|([^\x1b\ue000-\ue005]+)/g;
 export const plain = (s) => s.replace(/\x1b\[[\d;]*m|\ue003[^\ue004]*\ue004[^\ue004]*\ue004|[\ue000-\ue005]/g, "");
 
@@ -70,7 +70,7 @@ const grid = (lines, now) => {
   const rows = lines.map((line) => noIndent(line).split("\t"));
   const wide = Math.max(...rows.map((r) => r.length));
   const box = element("div", "cells");
-  box.style.gridTemplateColumns = `repeat(${wide - 1}, auto) minmax(0, 1fr)`;
+  box.style.gridTemplateColumns = `repeat(${wide - 1}, auto) minmax(min-content, 1fr)`;
   for (const row of rows) row.forEach((cell, i) => {
     const e = element("span"); addLine(e, cell.trimEnd(), now, false);
     if (i === row.length - 1 && row.length < wide) e.style.gridColumn = `${i + 1} / -1`;
@@ -86,6 +86,18 @@ export const drawing = (text, now = { code: "", bold: false }) => {
   return pre;
 };
 
+// The mini-map: each line is a side, a tab and what lies there.
+const map = (lines, now) => {
+  const box = element("div", "map");
+  for (const line of lines) {
+    const [side, words, region] = line.replace(MAP, "").split("\t"), e = element("span", side);
+    addLine(e, words, now, false);
+    if (region) e.append(element("small", "", region));
+    box.append(e);
+  }
+  return box;
+};
+
 // Some text from the game -> the blocks of the story.
 export const blocks = (text) => {
   const out = [], now = { code: "", bold: false };
@@ -97,6 +109,10 @@ export const blocks = (text) => {
     const line = lines[i], words = plain(line);
     if (!words.trim() || isRule(words)) { addLine(element("p"), line, now, false); gap = true; i++; continue; }
     if (line.includes(HEADING)) { const h = element("h2"); addLine(h, line, now, true); h.textContent = words.trim(); add(h); i++; continue; }
+    if (line.includes(MAP)) {
+      const end = together(i, (l) => l.includes(MAP));
+      add(map(lines.slice(i, end), now)); i = end; continue;
+    }
     if (line.includes(ART)) {
       const end = together(i, (l) => l.includes(ART));
       const cut = lines.slice(i, end), used = cut.map(plain).filter((l) => l.trim());

@@ -1,27 +1,27 @@
-goto lumbridge forest	96e720caa26b	f3f01271eed6	94560ed627d9
-	ed73b2bc85be	b65731f5b1dd	bdfb5ca859a7
-	ed73b2bc85be	07d9012d30d2	b73eb1fdb313
-	ed73b2bc85be	c2ed59c9ace7	2f5001b91147
-chop oak 5	365d840d7be3	a56d704a5db3	90d8705e001f
-chop oak	aa08062f536c	cc6ea3b8eba0	297fb7bf1d16
-light oak logs	b4d26be4e529	07f81c5199a1	1ada300c464d
-goto al kharid mine	9e83edd599a3	01e5f78634f1	27ae6bb82a1b
-	d01b6542c484	3f13ce544eb0	09c4d80a506c
-	d01b6542c484	29c47817ef7a	e2660f0cae30
-	d01b6542c484	f27a4db6d677	e55beabc9dd6
-mine iron 5	428de0bbfa3c	511295a9df52	edfb3cd51fb4
-goto furnace	4a3557853561	2bd1991c79d6	d326bdb838da
-smelt iron bar all	c2067cde62a1	9dcc1d0389b4	79a7f21ff71d
-goto anvil	30f0dec6d1da	dd0d14be553c	f1a4b5c2ea85
-smith iron dagger all	ead78276b0d7	db09db2e845a	9e8132220fae
-goto draynor village	9cf79c67075b	b95a06553bce	2c09feecef39
-fish	c9b87e259344	ee83c6dd903b	919ddb43f657
-fish all	ead66d79c1b0	08b7603bcec7	2f73caaa5266
-stop	c745c6949c8a	2cbc33b818ce	2f73caaa5266
-cook raw shrimp	2f986f5e73b2	dc667945d02f	b134f24622d1
-inventory	1f3c6b4f097e	88ebf68703dd	f1c1750d8507
-stats mining	6ac2a5e69e4f	2975c10685ca	61befe1b8020
-goto essence mine	d03a846b9eb7	7607d692b9cc	9de18211c228
-mine 20	31e7ef34b313	f4cc71b60197	0032f34332bf
-goto air altar	bbacee887b7a	8f8ce6ee989a	cdbd3c521304
-craftrune	4fd395ee41a8	2790c1af52a2	878938545f11
+goto lumbridge forest	7e5bca2d3801	758b361cb615	94560ed627d9
+	ed73b2bc85be	bdaa3343d9ec	bdfb5ca859a7
+	ed73b2bc85be	3d9c652d8c8b	b73eb1fdb313
+	ed73b2bc85be	2f8a40aaf184	2f5001b91147
+chop oak 5	365d840d7be3	20c76df2304c	90d8705e001f
+chop oak	aa08062f536c	654a0b5ae90c	297fb7bf1d16
+light oak logs	b4d26be4e529	658bebd917e6	1ada300c464d
+goto al kharid mine	a327cb70d4ed	a7c7e1f6d891	27ae6bb82a1b
+	d01b6542c484	02c1ed3cf803	09c4d80a506c
+	d01b6542c484	7b4f6b433189	e2660f0cae30
+	d01b6542c484	75d8c9577d6b	e55beabc9dd6
+mine iron 5	428de0bbfa3c	be8f703e15c4	edfb3cd51fb4
+goto furnace	819f4129bbe6	0656417f305d	d326bdb838da
+smelt iron bar all	c2067cde62a1	6853c02adffa	79a7f21ff71d
+goto anvil	30f0dec6d1da	f6a12ab19a96	f1a4b5c2ea85
+smith iron dagger all	ead78276b0d7	6b43bc9deeca	9e8132220fae
+goto draynor village	f12815803bd6	a50d5910b719	2c09feecef39
+fish	c9b87e259344	c68195b9da86	919ddb43f657
+fish all	ead66d79c1b0	02045b14a358	2f73caaa5266
+stop	c745c6949c8a	fa3336347164	2f73caaa5266
+cook raw shrimp	2f986f5e73b2	a7c7c0dd03cd	b134f24622d1
+inventory	1f3c6b4f097e	28dc7425e3ed	f1c1750d8507
+stats mining	6ac2a5e69e4f	1a8437c08f22	61befe1b8020
+goto essence mine	d03a846b9eb7	51b6201dd429	9de18211c228
+mine 20	31e7ef34b313	7c8e2d479b42	0032f34332bf
+goto air altar	4318b5e15f75	d59849884e1c	cdbd3c521304
+craftrune	4fd395ee41a8	173be93e6a4d	878938545f11

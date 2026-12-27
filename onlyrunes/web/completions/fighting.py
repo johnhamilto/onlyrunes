@@ -7,6 +7,7 @@ from onlyrunes.content.toa.state import INVOCATIONS, toa
 from onlyrunes.core.completions import Offer, completes
 from onlyrunes.core.player import Player, house_perk
 from onlyrunes.core.tables import MONSTERS, PRAYERS, SPELLS
+from onlyrunes.systems.character.spells import in_your_book, runes_short
 from onlyrunes.systems.combat.autofight import brothers_left
 from onlyrunes.systems.combat.boss_access import boss_auto_block, has_unlock
 from onlyrunes.systems.house.upgrades import room_view
@@ -26,10 +27,13 @@ def _spell_pool(p: Player, combat_only: bool) -> list[Offer]:
             continue
         ok = p.lvl("magic") >= s["lvl"]
         runes = ", ".join(f"{q} {r}" for r, q in s["runes"].items())
+        short = runes_short(p, s["runes"])
+        if short:
+            runes += ". Short of " + ", ".join(f"{q} {r}" for r, q in short.items())
         if s["type"] == "alch":  # needs an item: offer the ones you hold
             out += alch_pool(p, n)
             continue
-        out.append((n, runes if ok else f"Needs magic {s['lvl']}", ok))
+        out.append((n, runes if ok else f"Needs magic {s['lvl']}", ok and not short))
     return out
 
 
@@ -113,6 +117,12 @@ def _ritual(p: Player, _verb: str) -> list[Offer]:
 @completes("cast")
 def _cast(p: Player, _verb: str) -> list[Offer]:
     return _spell_pool(p, False)
+
+
+@completes("spells")
+def _spells(p: Player, _verb: str) -> list[Offer]:
+    runes = {r.removesuffix(" rune") for s in in_your_book(p).values() for r in s["runes"]}
+    return [(r, f"Spells that use {r} runes", True) for r in sorted(runes)]
 
 
 @completes("autocast")

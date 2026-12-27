@@ -1,5 +1,5 @@
 // The row above the command line: what you can do next, or what can follow while you type.
-import { input, onDraw, setBox, submitFromBox, typed } from "./box.js";
+import { input, onDraw, onTab, setBox, submitFromBox, typed } from "./box.js";
 import { byId, element } from "./dom.js";
 import { retire } from "./log.js";
 import { macroNames, runMacro } from "./macros.js";
@@ -11,7 +11,7 @@ const row = byId("row");
 let chosen = null;                // the word in the story that the row is about
 
 // ---- what is in the row: {text, cmd, kind, fill, answer, macro, hint, cls} ----
-const ALWAYS = ["look", "inventory", "me", "help"].map((cmd) => ({ text: cmd, cmd }));
+const ALWAYS = ["look", "inventory", "spells", "me", "help"].map((cmd) => ({ text: cmd, cmd }));
 const ANSWERS = { load: [["load it", "yes"], ["start a new game", "no"]], import: [["choose a file", "file"], ["cancel", "cancel"]] };
 const groups = () => JSON.parse(state.game.web_room_actions(state.player));
 const offers = (group) => group.actions.map((a) => ({ ...a, kind: /^(eat|drink) /.test(a.cmd) ? "item" : group.kind }));
@@ -51,13 +51,17 @@ const draw1 = (one) => {
   return b;
 };
 let drawn = "";
+let cycle = null;                 // while Tab goes through the row (below)
 const fade = () => row.classList.toggle("more", row.scrollLeft + row.clientWidth < row.scrollWidth - 4);
 row.addEventListener("scroll", fade, { passive: true });
 window.addEventListener("resize", fade);
 const ASKS = { name: "Type your name", import: "Paste your save code" };
 export const drawRow = () => {
+  if (cycle && input.value !== cycle.value) cycle = null;
+  if (cycle) { drawCycle(); return; }
   input.placeholder = ASKS[state.mode] || "Type a command";
   if (input.value.trim()) chosen = null;
+  row.querySelector(".picked")?.classList.remove("picked");
   const list = contents(), key = JSON.stringify(list);
   if (key !== drawn) {                      // else keep the words in place under fast fingers
     const inside = row.contains(document.activeElement);
@@ -70,6 +74,31 @@ export const drawRow = () => {
   document.querySelectorAll(".link.on").forEach((e) => e.classList.remove("on"));
   if (chosen) chosen.link.classList.add("on");
 };
+// ---- Tab goes through what is in the row, and fills in each word without a space ----
+// cycle: { words: [button], at, typed: what was in the box before, value: what is in it now }
+const says = (b) => (b.does.fill ?? b.does.cmd ?? "").trimEnd();
+const drawCycle = () => {
+  cycle.words.forEach((b, i) => b.classList.toggle("picked", i === cycle.at));
+  cycle.words[cycle.at].scrollIntoView({ block: "nearest", inline: "center" });
+  row.querySelector(".hint")?.remove();
+  const { hint } = typed();
+  if (hint) row.append(element("span", "hint", hint));
+  fade();
+};
+onTab((step) => {
+  if (!cycle) {
+    const words = [...row.querySelectorAll("button")].filter(says);
+    if (step < 1 || !playing()) return false;
+    if (!words.length) return !!input.value;
+    cycle = { words, at: -1, typed: input.value };
+  }
+  cycle.at = step ? cycle.at + step : -1;
+  if (cycle.at === cycle.words.length) cycle.at = 0;
+  if (cycle.at < 0) { const before = cycle.typed; cycle = null; drawn = ""; setBox(before); return true; }
+  cycle.value = says(cycle.words[cycle.at]);
+  setBox(cycle.value);
+  return true;
+});
 const choose = (link, list) => { chosen = link && { link, offers: list }; drawRow(); };
 
 // ---- doing what a word says ----
@@ -92,7 +121,7 @@ export const follow = (link) => {
   if (link.classList.contains("old") || !playing()) return;
   if (chosen && chosen.link === link) { choose(null); return; }
   let list;
-  if (to.startsWith("item:")) list = JSON.parse(state.game.web_offers(state.player, to.slice(5))).map((a) => ({ ...a, kind: "item" }));
+  if (/^(item|spell):/.test(to)) list = JSON.parse(state.game.web_offers(state.player, to.replace(/^item:/, ""))).map((a) => ({ ...a, kind: "item" }));
   else if (to.startsWith("here:")) {
     const group = state.inCombat ? null : groups().find((g) => g.name === to.slice(5));
     if (!group && state.inCombat) return;

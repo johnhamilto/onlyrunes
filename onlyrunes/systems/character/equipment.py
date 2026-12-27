@@ -8,6 +8,7 @@ from onlyrunes.core.parsing import ASKED, resolve_named
 from onlyrunes.core.player import Player
 from onlyrunes.core.tables import ITEMS, SPELLS, command
 from onlyrunes.core.term import paint, say
+from onlyrunes.systems.character.spells import casts_said, show_spells
 
 
 @command("equip", "wield", "wear")
@@ -97,12 +98,7 @@ def cmd_autocast(p: Player, arg: str) -> None:
     spell = arg.strip().lower()
     book = p.spellbook
     if spell not in SPELLS or SPELLS[spell]["type"] != "combat":
-        combat_spells = [
-            s
-            for s in SPELLS
-            if SPELLS[s]["type"] == "combat" and SPELLS[s].get("book", "standard") == book
-        ]
-        say(f"Combat spells ({book} book): " + ", ".join(combat_spells))
+        show_spells(p, ("combat",), missing=spell)
         return
     if SPELLS[spell].get("book", "standard") != book:
         say(
@@ -129,3 +125,4 @@ def cmd_autocast(p: Player, arg: str) -> None:
     p.autocast = spell
     p.style = "magic"
     say(f"You will autocast {spell}. Style set to magic.")
+    say(casts_said(p, spell, SPELLS[spell]["runes"]), "grey")

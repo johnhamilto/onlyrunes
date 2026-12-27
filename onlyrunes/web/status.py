@@ -11,6 +11,7 @@ from onlyrunes.core.xp import SKILLS
 from onlyrunes.systems.records.goals import next_goal
 from onlyrunes.systems.skills.farming import crop_name, patch_state
 from onlyrunes.systems.skills.hunter import HUNT
+from onlyrunes.web.room import compass
 
 # verbs kept out of the web tab-completion list (dev tools; still runnable)
 HIDDEN_VERBS = {"maxme", "devmax", "dev", "spawn", "god", "godmode"}
@@ -105,6 +106,7 @@ def web_panel(player: Player) -> str:
             "points": player.slayer_points,
             "patches": patches,
             "traps": traps,
+            "map": "\n".join(compass(player)),
             "pack": sorted((name, n) for name, n in player.inventory.items() if name != "coins"),
         }
     )

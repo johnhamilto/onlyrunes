@@ -2,7 +2,7 @@
 import { byId, element, number } from "./dom.js";
 import { inPlace } from "./log.js";
 import { onRefresh, playing, state } from "./state.js";
-import { addWords, linkTo } from "./text.js";
+import { addWords, blocks, linkTo } from "./text.js";
 
 const count = (label, now, most) => {
   const e = element("span"), low = most && now <= most / 3;
@@ -21,6 +21,8 @@ const vitals = (st) => {
   return all;
 };
 const foe = (st) => [element("span", "where", st.enemy.name), count("", st.enemy.hp, st.enemy.max)];
+// the place at the top right shows the map
+const where = (place) => { const e = element("span", "where"); e.append(linkTo(place, "go", "map")); return e; };
 const joined = (parts) => parts.flatMap((e, i) => i ? [", ", e] : [e]);
 
 const wide = window.matchMedia("(min-width: 900px)");
@@ -30,7 +32,7 @@ const when = (one) => one.ready ? element("b", "", "ready") : `about ${one.left}
 const drawNotes = (st) => {
   const d = JSON.parse(state.game.web_panel(state.player)), out = [];
   const add = (title, ...body) => { if (body.length) out.push(element("h3", "", title), ...body); };
-  out.push(element("h2", "", st.location), paragraph(...joined(vitals(st)), "."));
+  out.push(...blocks(d.map), paragraph(...joined(vitals(st)), "."));
   if (st.enemy) out.push(paragraph("Fighting ", foe(st)[0], " ", foe(st)[1]));
   const goal = element("p"); addWords(goal, d.goal); add("Next", goal);
   if (d.task) add("Slayer task", paragraph(`${d.task.remaining} of ${d.task.amount} `, linkTo(d.task.monster, "npc", "task")));
@@ -47,7 +49,7 @@ onRefresh((st) => {
   if (!st) return;
   state.place = st.location;
   inPlace(st.location);
-  const line = [...vitals(st), ...(st.enemy ? foe(st) : [element("span", "where", st.location)])];
+  const line = [...vitals(st), ...(st.enemy ? foe(st) : [where(st.location)])];
   byId("status").replaceChildren(...line);
   if (wide.matches && playing()) drawNotes(st);
 });

@@ -86,7 +86,7 @@ def _kill_step(p: Player) -> None:
             on_kill(p, target)
     if res != "won":
         if res == "noattack":
-            print(buf.getvalue().strip()[-200:], end="")
+            print("\n".join(buf.getvalue().strip().splitlines()[-2:]))
         elif res == "fled":
             print(end="")
         _auto_finish(p, res if res in ("died", "nofood") else "stopped")

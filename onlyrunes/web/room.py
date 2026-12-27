@@ -11,9 +11,11 @@ from collections.abc import Callable
 from onlyrunes.core.buttons import Group, buttons_here
 from onlyrunes.core.parsing import DIRECTIONS
 from onlyrunes.core.player import Player
-from onlyrunes.core.tables import ROOMS
-from onlyrunes.core.term import HEADING, an, link, mark, paint, say, session
+from onlyrunes.core.tables import MONSTERS, ROOMS
+from onlyrunes.core.term import HEADING, MAP, an, link, mark, paint, say, session
+from onlyrunes.systems.combat.foes import the
 from onlyrunes.systems.world.look import counts_here, describe_room
+from onlyrunes.systems.world.maps import region_name, show_automap, show_compass
 from onlyrunes.web.lists import listed
 
 Span = tuple[int, int]
@@ -81,6 +83,10 @@ def weave(desc: str, groups: list[Group], exits: dict[str, str]) -> tuple[str, l
 
 
 def _named(group: Group) -> str:
+    foe = MONSTERS.get(group.name, {})
+    if foe.get("boss"):  # 'Porazdir' and 'the kraken'
+        called = the({**foe, "name": group.name})
+        return link(called, group.kind, f"here:{group.name}")
     first, *_rest = name = group.name.split()
     plain = group.name.islower() and first not in ("the", "a", "your", "wave")
     article = an(name[0]).split()[0] + " " if plain and not name[-1].endswith("s") else ""
@@ -99,6 +105,32 @@ def _ways(exits: dict[str, str]) -> str:
     return listed(told, last=" and ") + "."
 
 
+_SIDES = {"north": "↑\u00a0{}", "west": "←\u00a0{}", "east": "{}\u00a0→", "south": "↓\u00a0{}"}
+
+
+def compass(p: Player) -> list[str]:
+    """The mini-map's lines: where you are, and what lies on each side."""
+    here, region = ROOMS[p.location], region_name(p.location)
+    known = region in here["name"]
+    lines = [f"here\t{here['name']}" + ("" if known else f"\t{region}")]
+    for side, arrow in _SIDES.items():
+        if side in here["exits"]:
+            words = arrow.format(ROOMS[here["exits"][side]]["name"])
+            lines.append(f"{side}\t{link(words, 'go', f'way:{side}')}")
+    return [mark(MAP) + line for line in lines]
+
+
+@show_compass.around
+def _compass_on_the_page(inner: Callable[[Player], None], /, p: Player) -> None:
+    if not session.web:
+        inner(p)
+        return
+    print("\n".join(compass(p)))
+    others = {way: to for way, to in ROOMS[p.location]["exits"].items() if way not in _SIDES}
+    if others:
+        say(_ways(others))
+
+
 @describe_room.around
 def _look_on_the_page(inner: Callable[[Player], None], /, p: Player) -> None:
     if not session.web:
@@ -112,5 +144,6 @@ def _look_on_the_page(inner: Callable[[Player], None], /, p: Player) -> None:
         say("Also here: " + listed([_named(g) for g in left]) + ".")
     for line in counts_here(p, room):
         say(line, "grey")
-    if room["exits"]:
+    if p.automap == "off":
         say(_ways(room["exits"]))
+    show_automap(p)

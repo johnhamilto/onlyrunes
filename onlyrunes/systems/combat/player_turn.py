@@ -122,7 +122,13 @@ def _resisted(p: Player, m: Monster, kind: str, atype: str, dmg: int) -> int:
     if m.get("mage_only") and kind != "magic" and dmg > 0:
         m["cur"] += dmg
         dmg = 0
-        print("  " + paint('Kolodion swats it aside: "MAGIC, in MY arena!"', "bmagenta"))
+        print(
+            "  "
+            + paint(
+                f"{the(m)[0].upper()}{the(m)[1:]} swats it aside. Only magic hurts in the arena.",
+                "bmagenta",
+            )
+        )
     return dmg
 
 

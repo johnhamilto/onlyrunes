@@ -132,6 +132,7 @@ def _examine(p: Player, _verb: str) -> list[Offer]:
             for i, d in sorted(ITEMS.items())
             if i not in p.inventory
         ]
+        + [(n, f"Spell, magic level {s['lvl']}", True) for n, s in SPELLS.items()]
     )
 
 

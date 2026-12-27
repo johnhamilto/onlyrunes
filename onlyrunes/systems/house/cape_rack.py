@@ -18,7 +18,7 @@ CAPE_PERKS = {
     "hitpoints": "each kill heals twice as much",
     "ranged": "works as Ava's accumulator",
     "prayer": "prayers drain 10% slower",
-    "magic": "10% chance to keep the runes",
+    "magic": "works as a god cape: 72% of casts are free",
     "cooking": "you never burn food",
     "woodcutting": "10% chance of an extra log",
     "fishing": "10% chance of an extra fish",

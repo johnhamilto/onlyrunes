@@ -66,6 +66,7 @@ import onlyrunes.content.morytania.region
 import onlyrunes.content.morytania.fenkenstrain
 import onlyrunes.content.wilderness.boss_loot
 import onlyrunes.content.wilderness.warlords
+import onlyrunes.content.wilderness.mage_arena_ii
 import onlyrunes.content.bosses.superboss_loot
 import onlyrunes.content.bosses.superbosses
 import onlyrunes.content.bosses.superboss_lairs

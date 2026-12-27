@@ -3,7 +3,7 @@ import { input } from "./box.js";
 import { byId, isTouch } from "./dom.js";
 import { follow, unchoose } from "./row.js";
 
-for (const id of ["log", "notes"]) {
+for (const id of ["log", "notes", "status"]) {
   const area = byId(id);
   area.addEventListener("click", (e) => {
     const link = e.target.closest(".link");

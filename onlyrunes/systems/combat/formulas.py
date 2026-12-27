@@ -10,6 +10,13 @@ from onlyrunes.core.player import Player, best_ammo, cape_perk
 from onlyrunes.core.tables import ITEMS, SPELLS, Monster
 from onlyrunes.core.term import paint, say, session
 from onlyrunes.systems.character.consumables import potion_on
+from onlyrunes.systems.character.spells import (
+    casts_left,
+    casts_said,
+    pay_runes,
+    say_short,
+    warn_when_few,
+)
 
 
 def accuracy(att_roll: float, def_roll: float) -> float:
@@ -112,8 +119,8 @@ def _magic_attack(p: Player) -> Attack | None:
     weapon = equip_stats(p.equipment.get("weapon"))
     bonus, damage = p.equip_bonus("amagic"), p.equip_bonus("mdmg")
     if weapon.get("rune_fed"):  # Tumeken's shadow multiplies the magic gear you wear
-        if not consume_runes(p, weapon["rune_fed"]):
-            say("Tumeken's shadow needs 2 soul runes and 5 chaos runes a cast.")
+        if not pay_runes(p, weapon["rune_fed"]):
+            say_short(p, "Tumeken's shadow", weapon["rune_fed"])
             return None
         times = 4 if p.raid else 3
         more = min(1.0, damage * times / 100)
@@ -131,6 +138,16 @@ def _magic_attack(p: Player) -> Attack | None:
     return ("magic", "magic", _magic_roll(p, bonus), max_hit)
 
 
+def say_magic_ready(p: Player) -> None:
+    """As a fight begins: how many casts the runes are good for."""
+    weapon = p.equipment.get("weapon") or ""
+    fed, spell = equip_stats(weapon).get("rune_fed"), SPELLS.get(p.autocast)
+    if fed:
+        say(casts_said(p, weapon, fed), "grey")
+    elif spell and not equip_stats(weapon).get("powered"):
+        say(casts_said(p, p.autocast, spell["runes"]), "grey")
+
+
 def _cast_autocast(p: Player) -> dict[str, Any] | None:
     """Pay for the chosen combat spell and return it, or say what is missing."""
     spell = SPELLS.get(p.autocast)
@@ -144,9 +161,11 @@ def _cast_autocast(p: Player) -> dict[str, Any] | None:
     if p.lvl("magic") < spell["lvl"]:
         say(f"You need magic level {spell['lvl']} to cast {p.autocast}.")
         return None
-    if not consume_runes(p, spell["runes"]):
-        say(f"You don't have the runes for {p.autocast}.")
+    had = casts_left(p, spell["runes"])
+    if not pay_runes(p, spell["runes"]):
+        say_short(p, p.autocast)
         return None
+    warn_when_few(p, p.autocast, spell["runes"], had and had[0])
     p.gain_xp("magic", max(1, spell["xp"] // 2))  # xp per cast, OSRS-style
     session.spell_cast = p.autocast
     return spell
@@ -185,20 +204,3 @@ def player_def_roll(p: Player, atype: str) -> int:
     """Player's defence roll against an incoming attack of the given type."""
     def_lvl = int(p.lvl("defence") * p.prayer_mult("defence"))
     return (def_lvl + 9) * (p.equip_bonus(DKEY[atype]) + 64)
-
-
-def consume_runes(p: Player, runes: dict[str, int]) -> bool:
-    # staves provide unlimited runes of their element
-    provided = set()
-    for item in p.equipment.values():
-        if item and "provides" in ITEMS.get(item, {}):
-            provided.add(ITEMS[item]["provides"])
-    needed = {r: q for r, q in runes.items() if r not in provided}
-    for r, q in needed.items():
-        if not p.has(r, q):
-            return False
-    if needed and cape_perk(p, "magic") and random.random() < 0.10:
-        return True
-    for r, q in needed.items():
-        p.take(r, q)
-    return True

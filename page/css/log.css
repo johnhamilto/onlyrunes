@@ -6,18 +6,29 @@
 #log:focus-visible { outline-offset: -2px; }
 #log > :first-child { margin-top: 12px; }
 #log > :last-child { margin-bottom: 14px; }
-#log p { margin: 3px 0 0; text-wrap: pretty; overflow-wrap: break-word; }
-#log .gap { margin-top: .72em; }
-#log h2 { margin: 1em 0 0; font-size: 1.22em; line-height: 1.25; font-weight: 650;
+#log p { margin: 0; text-wrap: pretty; overflow-wrap: break-word; }
+#log .gap { margin-top: .38em; }
+#log h2 { margin: .5em 0 0; font-size: 1.22em; line-height: 1.25; font-weight: 650;
   color: var(--bright); text-wrap: balance; }
-#log h2 + p, #log h2 + .cells { margin-top: 3px; }
-#log .said { margin-top: 1.15em; font-style: italic; color: var(--muted); }
+#log h2 + p, #log h2 + .cells, #log .said + .gap:not(h2) { margin-top: 0; }
+#log .said { margin-top: .55em; font-style: italic; color: var(--muted); }
 #log strong { font-weight: 600; }
-#log .cells { display: grid; column-gap: 1.1em; row-gap: 2px; margin: .5em 0 0;
+#log .cells { display: grid; column-gap: 1.1em; row-gap: 0; margin: .25em 0 0;
   font-variant-numeric: lining-nums tabular-nums; }
 #log .cells > span { text-wrap: pretty; }
-#log pre { margin: .7em 0 0; font-variant-ligatures: none; font-feature-settings: "calt" 0; font-family: var(--mono); line-height: 1.25; tab-size: 4; }
+#log pre { margin: .35em 0 0; font-variant-ligatures: none; font-feature-settings: "calt" 0; font-family: var(--mono); line-height: 1.25; tab-size: 4; }
 #log pre.art { overflow: hidden; font-size: 14px; }
+
+/* The mini-map: where you are in the middle, and what lies on each side of it. */
+.map { display: grid; grid-template-columns: minmax(min-content, 1fr) auto minmax(min-content, 1fr); gap: 0 .7em;
+  align-items: center; margin: .3em 0; max-width: 34em; line-height: 1.25; }
+.map > span { grid-column: 2; text-align: center; text-wrap: balance; }
+.map > :is(.north, .south) { grid-column: 1 / -1; }
+.map .north { grid-row: 1; } .map > :is(.here, .west, .east) { grid-row: 2; } .map .south { grid-row: 3; }
+.map .west { grid-column: 1; text-align: right; } .map .east { grid-column: 3; text-align: left; }
+.map .here { padding: .1em .6em; border: 1px solid var(--muted); color: var(--bright); font-weight: 600; }
+.map small { display: block; font-size: max(.8em, .875rem); font-weight: 400; color: var(--muted); }
+.map .link { padding: .15em 0; }
 
 /* Underlined means it can be tapped. The padding makes the target taller than the line. */
 .link { cursor: pointer; text-decoration: underline; text-decoration-thickness: 1px;

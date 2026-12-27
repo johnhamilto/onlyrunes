@@ -23,7 +23,12 @@ def _gear_score(eq: dict[str, Any], style: str) -> float:
             + eq.get("ammo_save", 0) * 10
         )
     elif style == "magic":
-        score = eq.get("amagic", 0) * 3 + eq.get("mdmg", 0) * 2 + defsum * 0.05
+        score = (
+            eq.get("amagic", 0) * 3
+            + eq.get("mdmg", 0) * 2
+            + defsum * 0.05
+            + eq.get("rune_save", 0) * 10
+        )
     else:
         best_atk = max(eq.get("astab", 0), eq.get("aslash", 0), eq.get("acrush", 0))
         score = best_atk + eq.get("str", 0) * 2 + defsum * 0.05

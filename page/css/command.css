@@ -6,18 +6,19 @@
 #row.more { mask-image: linear-gradient(90deg, #000 84%, #0000); -webkit-mask-image: linear-gradient(90deg, #000 84%, #0000); }
 #row button { flex: none; padding: 0 12px; }
 #row button:focus-visible { outline-offset: -4px; }
-#row button.held { background: var(--press); }
+#row button.held, #row button.picked { background: var(--press); }
+#row button.picked { color: var(--bright); box-shadow: inset 0 -2px var(--bright); }
 #row button.no { color: var(--muted); }
 #row .typed { color: var(--muted); }
 #row .own { color: var(--bright); font-style: italic; }
 #row span.hint { flex: none; align-self: center; padding: 0 12px; color: var(--muted); font-size: 1rem; }
 
-#command { flex: none; display: flex; align-items: center; gap: 10px; min-height: 52px;
+#command { flex: none; display: flex; align-items: center; gap: 10px; min-height: 46px;
   margin: 0 calc(-1 * var(--side)); border-top: 1px solid var(--line); color: var(--muted);
   padding: 0 var(--side) max(0px, calc(env(safe-area-inset-bottom) - 12px)); }
-#cmdWrap { position: relative; flex: 1; height: 50px; }
+#cmdWrap { position: relative; flex: 1; height: 46px; }
 #cmdInput, #cmdView { position: absolute; inset: 0; width: 100%; margin: 0; padding: 0; border: 0;
-  font: 400 1.1875rem/50px var(--read); font-variant-ligatures: none; font-kerning: none; letter-spacing: 0; }
+  font: 400 1.1875rem/46px var(--read); font-variant-ligatures: none; font-kerning: none; letter-spacing: 0; }
 #cmdInput { background: none; border-radius: 0; outline: 0; appearance: none; color: var(--bright); caret-color: var(--bright); }
 #cmdInput::placeholder { color: var(--muted); -webkit-text-fill-color: var(--muted); opacity: 1; font-style: italic; }
 /* a coloured copy lies under the box, whose own text is then clear */
@@ -27,19 +28,19 @@
 #cmdView > div { width: max-content; }
 #cmdView .bad { color: var(--red); } #cmdView .ok { color: var(--green); }
 #cmdView .warn, #cmdView .ghost { color: var(--muted); }
-#clearBtn { display: none; flex: none; width: 44px; height: 50px; margin-right: -14px; font-size: 1rem; }
+#clearBtn { display: none; flex: none; width: 44px; height: 46px; margin-right: -14px; font-size: 1rem; }
 #command.has #clearBtn { display: block; }
 
 /* A mouse cannot swipe: there the row wraps, and keeps two lines so nothing jumps. */
 @media (hover: hover) and (pointer: fine) {
-  #row { flex-wrap: wrap; align-content: flex-start; height: auto; min-height: 89px; max-height: 127px; padding-block: 6px; white-space: nowrap;
+  #row { flex-wrap: wrap; align-content: flex-start; height: auto; min-height: 77px; max-height: 109px; padding-block: 6px; white-space: nowrap;
     overflow: hidden auto; scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
   #row.more { mask-image: none; -webkit-mask-image: none; }
-  #row button { height: 38px; }
+  #row button { height: 32px; }
   #row button:hover { background: var(--press); }
   #row button:focus-visible { outline-offset: -3px; }
   #row span.hint { white-space: normal; }
-  #command { min-height: 58px; }
+  #command { min-height: 50px; }
 }
 @media (min-width: 900px) {
   #row { margin: 0 -12px; padding-inline: 0; }

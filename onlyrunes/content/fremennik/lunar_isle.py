@@ -156,6 +156,7 @@ SPELLS.update(
             "runes": {"astral rune": 2, "law rune": 1, "earth rune": 2},
         },
         "vengeance": {
+            "note": "the next hit you take rebounds on the attacker",
             "type": "lunar",
             "lvl": 62,
             "xp": 112,
@@ -164,6 +165,7 @@ SPELLS.update(
             "runes": {"astral rune": 4, "death rune": 2, "earth rune": 10},
         },
         "cure me": {
+            "note": "cures poison",
             "type": "lunar",
             "lvl": 71,
             "xp": 69,
@@ -172,6 +174,7 @@ SPELLS.update(
             "runes": {"astral rune": 2, "cosmic rune": 2},
         },
         "humidify": {
+            "note": "makes 4 waterskins, up to 12",
             "type": "lunar",
             "lvl": 68,
             "xp": 65,

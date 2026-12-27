@@ -7,7 +7,7 @@ import difflib
 from onlyrunes.core.player import Player, house_perk
 from onlyrunes.core.tables import ROOMS, SPELLS, TRAVEL_HUBS, command
 from onlyrunes.core.term import say
-from onlyrunes.systems.combat.formulas import consume_runes
+from onlyrunes.systems.character.spells import pay_runes
 from onlyrunes.systems.world.doors import quest_door
 from onlyrunes.systems.world.energy import free_travel, step_energy
 from onlyrunes.systems.world.journeys import arrive, leave_runs, start_journey, steady_run
@@ -49,7 +49,7 @@ def cmd_travel(p: Player, arg: str) -> None:
         arrive(p, room)
         return
     tp = teleport_for(room)  # a teleport you can pay for saves the walk
-    if tp and p.lvl("magic") >= SPELLS[tp]["lvl"] and consume_runes(p, SPELLS[tp]["runes"]):
+    if tp and p.lvl("magic") >= SPELLS[tp]["lvl"] and pay_runes(p, SPELLS[tp]["runes"]):
         leave_runs(p)
         p.gain_xp("magic", SPELLS[tp]["xp"])
         say(f"You cast {tp} and vanish in a flash of light!", "bblue")

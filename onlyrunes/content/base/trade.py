@@ -19,6 +19,7 @@ def _open_trade() -> None:
                 "ava's accumulator",
                 "ava's assembler",
                 "vorkath's head",
+                "imbued god cape",
             )
         ):
             del d["no_ge"]

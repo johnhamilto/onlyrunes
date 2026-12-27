@@ -32,7 +32,7 @@ def cmd_help(_p: Player, _a: str) -> None:
         "saw <logs>, build (your house), home, "
         "settrap <creature>, check (traps) — "
         "add a count, or 'all' to go on until you stop: 'mine iron 10', 'cook all'",
-        "Magic": "cast <spell> (teleports), alch <item> [n|all], autocast <combat spell>, "
+        "Magic": "spells (what each needs), cast <spell> (teleports), alch <item> [n|all], autocast <combat spell>, "
         "enchant <ring>",
         "Town": "bank, deposit/withdraw <item> [n], shop, buy/sell <item> [n], "
         "ge buy <item> [n], ge sell <item> [n|all]",

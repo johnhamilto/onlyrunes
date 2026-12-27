@@ -36,6 +36,7 @@ PLACES = {
     "saw": "sawmill",
     "bless": _room_with("prayer_altar"),
     "ava": "draynor_manor",
+    "imbue": "mage_arena",
 }
 
 
@@ -55,6 +56,7 @@ def _try_recipe(cmd, made, needs, where):
     verb = cmd.split()[0]
     p = kitted(_place_for(verb, made, where))
     finish_all_quests(p)
+    p.kill_log["kolodion"] = 1
     if verb == "fletch" and "bench" in where:
         p.house = [*p.house, "fletching bench"]
     p.inventory = {"needle": 1, "thread": 30, "chisel": 1, "knife": 1, "hammer": 1, "tinderbox": 1}

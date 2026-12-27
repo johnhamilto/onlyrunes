@@ -78,6 +78,7 @@ has what a line can carry besides colour; in a terminal each of these prints pla
 | a word that can be tapped | `link(words, kind, target)`: the target is a command, `item:` and a name, or `here:` and the name of a `Group` |
 | a heading, a drawing | `banner(text)`, `show_art(art)` |
 | a table | `col(text, width)` for every cell but the last |
+| what can be done with a spell | `link(words, "go", "spell:" + name)` |
 
 A command in quotes, such as `'goto bank'`, can be tapped without any of these. What a place
 offers is a `Group` from `@room_buttons`. `onlyrunes/web/room.py` links it to the first of its

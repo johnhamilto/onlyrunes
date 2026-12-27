@@ -6,7 +6,7 @@ from onlyrunes.core.hooks import extensible
 from onlyrunes.core.player import Player
 from onlyrunes.core.tables import command
 from onlyrunes.core.term import an, say
-from onlyrunes.systems.combat.formulas import consume_runes
+from onlyrunes.systems.character.spells import pay_runes
 from onlyrunes.systems.house.upgrades import room_view
 
 # --- Gem cutting (mining rocks can strike gems; cut them with a chisel) -----
@@ -126,7 +126,7 @@ def cmd_enchant(p: Player, arg: str) -> bool | None:
     if p.lvl("magic") < lvl:
         say(f"You need magic level {lvl} to enchant {an(base)}.", "byellow")
         return None
-    if not consume_runes(p, runes):
+    if not pay_runes(p, runes):
         say("You need: " + ", ".join(f"{q}x {r}" for r, q in runes.items()) + ".", "byellow")
         return None
     p.take(base)

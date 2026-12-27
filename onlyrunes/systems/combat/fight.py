@@ -14,7 +14,7 @@ from onlyrunes.systems.character.food import autoeat_bite
 from onlyrunes.systems.combat.auto_gear import auto_kit
 from onlyrunes.systems.combat.defeat import duel_loss, handle_death
 from onlyrunes.systems.combat.foes import new_monster, the
-from onlyrunes.systems.combat.formulas import style_atk_bonus
+from onlyrunes.systems.combat.formulas import say_magic_ready, style_atk_bonus
 from onlyrunes.systems.combat.player_turn import resolve_player_hit
 from onlyrunes.systems.combat.showcase import play_boss_intro, show_portrait
 from onlyrunes.systems.combat.specials import SPECIAL_ATTACKS, do_special, spec_cost
@@ -105,6 +105,8 @@ def start_combat(p: Player, mname: str) -> None:
         "white",
         "bold",
     )
+    if p.style == "magic":
+        say_magic_ready(p)
     if style_atk_bonus(p) < 0:  # off-style gear sabotages accuracy
         say(f"Your gear is poor for {p.style}: expect misses. 'gear {p.style}'", "byellow")
     combat_prompt(p)
@@ -157,6 +159,8 @@ _FREE = {
     "equipment": ("equipment", False),
     "worn": ("equipment", False),
     "examine": ("examine", True),
+    "spells": ("spells", True),
+    "spellbook": ("spells", True),
 }
 
 

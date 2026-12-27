@@ -88,6 +88,7 @@ def log_pages() -> dict[str, LogPage]:
     for item in BARROWS_GEAR:
         put("barrows", "minigames", "barrows", item, 0.30 / len(BARROWS_GEAR))
     put("fight caves", "minigames", "tztok-jad", "fire cape", 1)
+    put("mage arena", "bosses", "kolodion", "imbued god cape", 1)
     put("inferno", "minigames", "tzkal-zuk", "infernal cape", 1)
     for item in DEFENDER_ORDER:
         put(
