@@ -1,23 +1,22 @@
-"""Boss pets."""
+"""Boss pets: a rare drop from each boss, one of which can follow you."""
 
 from __future__ import annotations
 
 import random
 from collections.abc import Callable
-from typing import Any
 
 from onlyrunes.core.player import Player
 from onlyrunes.core.tables import PETS, command
 from onlyrunes.core.term import say
 from onlyrunes.systems.combat.victory import AFTER_SLAYER, on_kill
-from onlyrunes.systems.records.collection_log import LOG_PAGES, log_loot, log_pages
+from onlyrunes.systems.records.collection_log import LOG_PAGES, LogPage, log_loot, log_pages
 from onlyrunes.systems.world.look import cmd_look
 
 PET_CHANCE = 1 / 500
 
 
 @on_kill.listen(order=AFTER_SLAYER)
-def _rewards_kill(p: Player, target: str) -> None:
+def _maybe_drop_pet(p: Player, target: str) -> None:
     pet = PETS.get(target)
     if pet and pet not in p.owned and random.random() < PET_CHANCE:
         p.add(pet)
@@ -51,16 +50,15 @@ def cmd_pet(p: Player, arg: str) -> None:
 
 
 @cmd_look.around
-def _rewards_look(inner: Callable[..., Any], p: Player, arg: str) -> Any:
-    r = inner(p, arg)
+def _look_with_pet(inner: Callable[[Player, str], None], p: Player, arg: str) -> None:
+    inner(p, arg)
     pet = p.pet
     if pet:
         say(f"  {pet[0].upper() + pet[1:]} is with you.", "grey")
-    return r
 
 
 @log_pages.around
-def _rewards_log_pages(inner: Callable[..., Any]) -> dict[str, dict[str, Any]]:
+def _add_pet_page(inner: Callable[[], dict[str, LogPage]]) -> dict[str, LogPage]:
     if not LOG_PAGES:
         inner()
         # last, so that a boss's own page is found first

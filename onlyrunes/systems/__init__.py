@@ -46,11 +46,15 @@ import onlyrunes.systems.quests.spawns
 import onlyrunes.systems.quests.talk
 import onlyrunes.systems.records.achievements
 import onlyrunes.systems.records.collection_log
+import onlyrunes.systems.records.conditions
 import onlyrunes.systems.records.defenders
 import onlyrunes.systems.records.examine
 import onlyrunes.systems.records.goals
 import onlyrunes.systems.records.guide
+import onlyrunes.systems.records.guide_entries
 import onlyrunes.systems.records.pets
+import onlyrunes.systems.records.quest_items
+import onlyrunes.systems.records.recipes
 import onlyrunes.systems.saves
 import onlyrunes.systems.skills.agility
 import onlyrunes.systems.skills.cape_perks

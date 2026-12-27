@@ -12,7 +12,7 @@ from onlyrunes.core.player import Player
 from onlyrunes.core.tables import ROOMS, TRAVEL_HUBS, command
 from onlyrunes.core.term import say
 from onlyrunes.core.xp import SKILLS
-from onlyrunes.systems.records.guide import QUEST_GIVES
+from onlyrunes.systems.records.quest_items import QUEST_GIVES
 
 SAVE_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "savegame.json")
 

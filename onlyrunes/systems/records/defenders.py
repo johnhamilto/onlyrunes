@@ -1,13 +1,8 @@
-"""Troll country  (burthorpe, the warriors' guild, and the troll stronghold)."""
+"""The defenders of the Warriors' Guild: off-hand weapons, earned in order of tier."""
 
 from __future__ import annotations
 
-# Burthorpe sits north of Taverley. The Warriors' Guild weighs your arm at
-# the door (attack + strength 130) and its cyclopes yield DEFENDERS tier by
-# tier; Death Plateau climbs to the Troll Stronghold and the peak of
-# Trollheim — where a crack in the mountain drops into the God Wars.
-
-# --- defenders: off-hand weapons, earned in order ---------------------------
+# (metal, attack and defence bonus, strength bonus, value)
 DEFENDER_TIERS = [
     ("bronze", 3, 1, 300),
     ("iron", 5, 2, 700),

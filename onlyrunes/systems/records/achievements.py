@@ -1,4 +1,4 @@
-"""Achievements."""
+"""Achievements: what each one is called, when it is earned, and the list of them."""
 
 from __future__ import annotations
 
@@ -7,8 +7,19 @@ from onlyrunes.core.player import Player
 from onlyrunes.core.tables import ALL_QUESTS, command
 from onlyrunes.core.term import banner, paint
 from onlyrunes.core.xp import SKILLS
-from onlyrunes.systems.quests.journal import quest_stage
+from onlyrunes.systems.records.conditions import (
+    DAGANNOTH_KINGS,
+    GOD_WARS_GENERALS,
+    SLAYER_BOSSES,
+    WILDERNESS_WARLORDS,
+    Condition,
+    beaten,
+    finished,
+    mastered_skills,
+    quests_done,
+)
 
+# key: (title, what to do). content adds the ones that are earned elsewhere.
 ACHIEVEMENTS = {
     "first_blood": ("First Blood", "Defeat your first monster."),
     "apprentice": ("Apprentice", "Reach total level 100."),
@@ -52,97 +63,53 @@ ACHIEVEMENTS = {
 }
 
 
+def _total_level(at_least: int) -> Condition:
+    return lambda p: sum(p.base_lvl(s) for s in SKILLS) >= at_least
+
+
+_EARNED_WHEN: dict[str, Condition] = {
+    "first_blood": lambda p: p.kills >= 1,
+    "apprentice": _total_level(100),
+    "adventurer": _total_level(500),
+    "veteran": _total_level(1000),
+    "skill_master": lambda p: mastered_skills(p) >= 1,
+    "quester": lambda p: quests_done(p) >= 3,
+    "hero": lambda p: quests_done(p) >= len(ALL_QUESTS),
+    "herbalist": lambda p: p.potions_made >= 1,
+    "dragonslayer": beaten("king black dragon"),
+    "giant_slayer": beaten("obor"),
+    "crandor_saved": finished("dragon_slayer"),
+    "fire_cape": beaten("tztok-jad"),
+    "grave_robber": lambda p: p.barrows_loots >= 1,
+    "whack_a_mole": beaten("giant mole"),
+    "green_thumb": lambda p: p.crops >= 25,
+    "god_slayer": beaten(*GOD_WARS_GENERALS),
+    "taskmaster": lambda p: p.task_streak >= 10,
+    "hive_slayer": beaten("kalphite queen"),
+    "king_slayer": beaten(*DAGANNOTH_KINGS),
+    "infernal": beaten("tzkal-zuk"),
+    "dreamless": beaten("the nightmare"),
+    "warlord": beaten(*WILDERNESS_WARLORDS),
+    "apex_slayer": beaten(*SLAYER_BOSSES),
+    "snake_charmer": beaten("zulrah"),
+    "dragonkin_bane": finished("dragon_slayer_2"),
+    "vorkath": beaten("vorkath"),
+    "crystal_singer": finished("song_of_the_elves"),
+    "monkey_business": finished("monkey_madness"),
+    "regent": finished("throne_of_miscellania"),
+    "gloved": finished("recipe_for_disaster"),
+    "dreamer": finished("lunar_diplomacy"),
+    "gauntleted": beaten("crystalline hunllef"),
+    "stonebreaker": beaten("zalcano"),
+    "deaths_end": beaten("nex"),
+    "final_boss": beaten("verzik vitur"),
+    "rich": lambda p: p.coins >= 100000,
+}
+
+
 @extensible
 def earned_achievements(p: Player) -> set[str]:
-    got = set()
-    total = sum(p.base_lvl(s) for s in SKILLS)
-    if p.kills >= 1:
-        got.add("first_blood")
-    if total >= 100:
-        got.add("apprentice")
-    if total >= 500:
-        got.add("adventurer")
-    if total >= 1000:
-        got.add("veteran")
-    if any(p.base_lvl(s) >= 99 for s in SKILLS):
-        got.add("skill_master")
-    done = sum(1 for k in ALL_QUESTS if quest_stage(p, k) == "complete")
-    if done >= 3:
-        got.add("quester")
-    if done >= len(ALL_QUESTS):
-        got.add("hero")
-    if p.potions_made >= 1:
-        got.add("herbalist")
-    bosses = p.bosses
-    if "king black dragon" in bosses:
-        got.add("dragonslayer")
-    if "obor" in bosses:
-        got.add("giant_slayer")
-    if quest_stage(p, "dragon_slayer") == "complete":
-        got.add("crandor_saved")
-    if "tztok-jad" in bosses:
-        got.add("fire_cape")
-    if p.barrows_loots >= 1:
-        got.add("grave_robber")
-    if "giant mole" in bosses:
-        got.add("whack_a_mole")
-    if p.crops >= 25:
-        got.add("green_thumb")
-    if all(
-        g in bosses
-        for g in ("general graardor", "kree'arra", "k'ril tsutsaroth", "commander zilyana")
-    ):
-        got.add("god_slayer")
-    if p.task_streak >= 10:
-        got.add("taskmaster")
-    if "kalphite queen" in bosses:
-        got.add("hive_slayer")
-    if all(k in bosses for k in ("dagannoth rex", "dagannoth prime", "dagannoth supreme")):
-        got.add("king_slayer")
-    if "tzkal-zuk" in bosses:
-        got.add("infernal")
-    if "the nightmare" in bosses:
-        got.add("dreamless")
-    if all(w in bosses for w in ("callisto", "venenatis", "vet'ion", "corporeal beast")):
-        got.add("warlord")
-    if all(
-        b in bosses
-        for b in (
-            "kraken",
-            "cerberus",
-            "abyssal sire",
-            "grotesque guardians",
-            "thermonuclear smoke devil",
-        )
-    ):
-        got.add("apex_slayer")
-    if "zulrah" in bosses:
-        got.add("snake_charmer")
-    if quest_stage(p, "dragon_slayer_2") == "complete":
-        got.add("dragonkin_bane")
-    if "vorkath" in bosses:
-        got.add("vorkath")
-    if quest_stage(p, "song_of_the_elves") == "complete":
-        got.add("crystal_singer")
-    if quest_stage(p, "monkey_madness") == "complete":
-        got.add("monkey_business")
-    if quest_stage(p, "throne_of_miscellania") == "complete":
-        got.add("regent")
-    if quest_stage(p, "recipe_for_disaster") == "complete":
-        got.add("gloved")
-    if "nex" in bosses:
-        got.add("deaths_end")
-    if "verzik vitur" in bosses:
-        got.add("final_boss")
-    if quest_stage(p, "lunar_diplomacy") == "complete":
-        got.add("dreamer")
-    if "crystalline hunllef" in bosses:
-        got.add("gauntleted")
-    if "zalcano" in bosses:
-        got.add("stonebreaker")
-    if p.coins >= 100000:
-        got.add("rich")
-    return got
+    return {key for key, earned in _EARNED_WHEN.items() if earned(p)}
 
 
 def check_achievements(p: Player) -> None:

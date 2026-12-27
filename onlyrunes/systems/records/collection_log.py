@@ -1,4 +1,4 @@
-"""Collection log."""
+"""Collection log: which monsters and minigames give which rare items, and what you found."""
 
 from __future__ import annotations
 
@@ -53,15 +53,15 @@ LOG_RANKS = (
     (0.1, "Iron"),
     (0.05, "Bronze"),
 )
-LOG_PAGES = {}
+LogPage = dict[str, Any]  # "section", "from": [monsters], "items": {item: [(source, chance)]}
+LOG_PAGES: dict[str, LogPage] = {}  # filled by the first call of log_pages
 
 
 @extensible
-def log_pages() -> dict[str, dict[str, Any]]:
-    """{page: {"section", "from": [monsters], "items": {item: [(source, chance)]}}}"""
+def log_pages() -> dict[str, LogPage]:
     if LOG_PAGES:
         return LOG_PAGES
-    pages = {}
+    pages: dict[str, LogPage] = {}
 
     def put(page: str, section: str, source: str, item: str, chance: float) -> None:
         pg = pages.setdefault(page, {"section": section, "from": [], "items": {}})
@@ -191,6 +191,35 @@ def _log_section(p: Player, section: str) -> None:
     say("  'log <name>' opens a page.", "grey")
 
 
+def _found_line(p: Player, item: str) -> str:
+    where, at = p.log_first[item]
+    kill = "" if not at else f", chest {at:,}" if where == "barrows" else f", kill {at:,}"
+    return (
+        paint(f"\u2713 {item}", "bgreen")
+        + paint(f" x{p.loot_log.get(item, 1):,}", "white")
+        + paint(f"  first: {where}{kill}", "grey")
+    )
+
+
+def _missing_line(p: Player, page: str, item: str) -> str:
+    """An item still to find: its odds, and how many players would have it by now."""
+    pg = log_pages()[page]
+    sources = pg["items"][item]
+    miss = 1.0  # the chance of no luck in all the kills so far
+    for s, c in sources:
+        miss *= (1 - c) ** _source_kills(p, s)
+    best = max(c for _s, c in sources)
+    if page == "warriors' guild":
+        note, miss = f"1 in {round(1 / best)}, one tier at a time", 1.0
+    else:
+        note = "sure to drop" if best >= 1 else f"1 in {round(1 / best):,}"
+    if len(pg["from"]) > 1:
+        note += " from " + ", ".join(s for s, _c in sources)
+    if miss < 0.995 and best < 1:
+        note += f"; {1 - miss:.0%} would have it by now"
+    return paint(f"\u00b7 {item}", "white") + paint(f"  {note}", "grey")
+
+
 def _log_page(p: Player, page: str) -> None:
     pg = log_pages()[page]
     have, of = log_count(p, pg["items"]), len(pg["items"])
@@ -203,46 +232,8 @@ def _log_page(p: Player, page: str) -> None:
             + paint(_log_kills_text(p, page), "bcyan")
             + paint("" if last is None else f"  ({kills - last:,} since the last log item)", "grey")
         )
-    first = p.log_first
-    for i, sources in pg["items"].items():
-        if i in first:
-            where, at = first[i]
-            print(
-                "  "
-                + paint(f"\u2713 {i}", "bgreen")
-                + paint(f" x{p.loot_log.get(i, 1):,}", "white")
-                + paint(
-                    f"  first: {where}"
-                    + (
-                        f", kill {at:,}"
-                        if at and where != "barrows"
-                        else f", chest {at:,}"
-                        if at
-                        else ""
-                    ),
-                    "grey",
-                )
-            )
-            continue
-        miss = 1.0
-        for s, c in sources:
-            miss *= (1 - c) ** _source_kills(p, s)
-        best = max(c for _s, c in sources)
-        if page == "warriors' guild":
-            note, miss = f"1 in {round(1 / best)}, one tier at a time", 1.0
-        else:
-            note = "sure to drop" if best >= 1 else f"1 in {round(1 / best):,}"
-        if len(pg["from"]) > 1:
-            note += " from " + ", ".join(s for s, _c in sources)
-        print(
-            "  "
-            + paint(f"\u00b7 {i}", "white")
-            + paint(
-                f"  {note}"
-                + (f"; {1 - miss:.0%} would have it by now" if miss < 0.995 and best < 1 else ""),
-                "grey",
-            )
-        )
+    for i in pg["items"]:
+        print("  " + (_found_line(p, i) if i in p.log_first else _missing_line(p, page, i)))
 
 
 def _log_missing(p: Player) -> None:
@@ -281,53 +272,45 @@ def _log_recent(p: Player) -> None:
         )
 
 
-@command("log", "clog", "collection")
-def cmd_log(p: Player, arg: str) -> bool | None:
-    want = " ".join(arg.lower().split())
+def _log_item(p: Player, item: str) -> None:
+    found = f"{p.loot_log.get(item, 0):,} found" if item in p.log_first else "not found yet"
+    say(f"{item}: {found}.", "bwhite")
+    pages = [name for name, pg in log_pages().items() if item in pg["items"]]
+    say("  Pages: " + ", ".join(pages), "grey")
+
+
+def _log_search(p: Player, want: str) -> None:
+    """Open the page with this name or monster, or say which pages list this item."""
     pages, items = log_pages(), log_items()
-    if want in LOG_SECTIONS:
-        return _log_section(p, want)
-    if want in ("missing", "next"):
-        return _log_missing(p)
-    if want in ("recent", "latest"):
-        return _log_recent(p)
-    if want:
-        mine = {m: n for n, pg in reversed(pages.items()) for m in pg["from"]}
-        for pool in (pages, mine, items):
-            hits = [want] if want in pool else [n for n in pool if want in n]
-            opened = sorted({mine.get(h, h) if pool is mine else h for h in hits})
-            if len(opened) > 1:
-                say("Which one? " + ", ".join(opened[:12]), "grey")
-                return None
-            if opened and pool is items:
-                item = opened[0]
-                n = p.loot_log.get(item, 0)
-                say(
-                    f"{item}: "
-                    + (f"{n:,} found" if item in (p.log_first) else "not found yet")
-                    + ".",
-                    "bwhite",
-                )
-                say("  Pages: " + ", ".join(k for k in pages if item in pages[k]["items"]), "grey")
-                return None
-            if opened:
-                return _log_page(p, opened[0])
-        say(f"No such log page or item: {want}. ('log' lists the sections.)")
-        return None
-    have, rank = log_count(p, items), log_rank(p)
+    page_of = {m: n for n, pg in reversed(pages.items()) for m in pg["from"]}
+    for pool in (pages, page_of, items):
+        hits = [want] if want in pool else [n for n in pool if want in n]
+        opened = sorted({page_of.get(h, h) if pool is page_of else h for h in hits})
+        if len(opened) > 1:
+            say("Which one? " + ", ".join(opened[:12]), "grey")
+            return
+        if opened:
+            (_log_item if pool is items else _log_page)(p, opened[0])
+            return
+    say(f"No such log page or item: {want}. ('log' lists the sections.)")
+
+
+def _rank_line(p: Player) -> str:
+    of, have, rank = len(log_items()), log_count(p, log_items()), log_rank(p)
+    line = paint(f"Rank: {rank or 'none yet'}", "bmagenta")
+    for need, name in reversed(LOG_RANKS):
+        if have < need * of:
+            return line + paint(f"   {-(-need * of // 1) - have:.0f} more for {name}", "grey")
+    return line
+
+
+def _log_overview(p: Player) -> None:
+    pages, items = log_pages(), log_items()
+    have = log_count(p, items)
     banner(f"Collection log  ({have}/{len(items)})", color="gold")
     done = sum(log_count(p, pg["items"]) == len(pg["items"]) for pg in pages.values())
     print("  " + bar_meter(have, len(items), 18) + paint(f"   {done}/{len(pages)} pages", "white"))
-    nxt = next(((need, r) for need, r in LOG_RANKS[::-1] if have < need * len(items)), None)
-    print(
-        "  "
-        + paint(f"Rank: {rank or 'none yet'}", "bmagenta")
-        + (
-            paint(f"   {-(-nxt[0] * len(items) // 1) - have:.0f} more for {nxt[1]}", "grey")
-            if nxt
-            else ""
-        )
-    )
+    print("  " + _rank_line(p))
     for s in LOG_SECTIONS:
         got = {i for pg in pages.values() if pg["section"] == s for i in pg["items"]}
         print("   " + paint(f"log {s:10}", "bcyan") + " " + _log_score(log_count(p, got), len(got)))
@@ -343,21 +326,33 @@ def cmd_log(p: Player, arg: str) -> bool | None:
                 + _log_score(log_count(p, pages[n]["items"]), len(pages[n]["items"]))
                 + paint("  (here)", "grey")
             )
-    return None
+
+
+@command("log", "clog", "collection")
+def cmd_log(p: Player, arg: str) -> None:
+    want = " ".join(arg.lower().split())
+    if want in LOG_SECTIONS:
+        _log_section(p, want)
+    elif want in ("missing", "next"):
+        _log_missing(p)
+    elif want in ("recent", "latest"):
+        _log_recent(p)
+    elif want:
+        _log_search(p, want)
+    else:
+        _log_overview(p)
 
 
 def log_note(p: Player, item: str) -> str:
-    """For 'examine <item>'."""
+    """The line that 'examine <item>' shows, or nothing for an item outside the log."""
     if item not in log_items():
         return ""
     n = p.loot_log.get(item, 0)
-    return "collection log: " + (
-        f"found, {n:,} in all" if item in (p.log_first) else "not found yet"
-    )
+    return "collection log: " + (f"found, {n:,} in all" if item in p.log_first else "not found yet")
 
 
 @earned_achievements.around
-def _log_earned_achievements(inner: Callable[..., Any], p: Player) -> set[str]:
+def _log_earned_achievements(inner: Callable[[Player], set[str]], p: Player) -> set[str]:
     got = inner(p)
     first = p.log_first
     if first:

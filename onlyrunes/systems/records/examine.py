@@ -1,6 +1,8 @@
-"""Examine."""
+"""'examine' for items and monsters, and the bestiary of everything you have slain."""
 
 from __future__ import annotations
+
+from typing import Any
 
 from onlyrunes.core.player import Player
 from onlyrunes.core.tables import ALL_QUESTS, EFFECT_NOTES, ITEMS, MONSTERS, command
@@ -41,8 +43,7 @@ def drop_rarity(chance: float) -> tuple[str, str]:
 
 def _examine_monster(p: Player, name: str) -> None:
     m = MONSTERS[name]
-    log = p.kill_log
-    killed = log.get(name, 0)
+    killed = p.kill_log.get(name, 0)
     title = name.title()
     if m.get("level"):
         title += f"  —  combat level {m['level']}"
@@ -80,60 +81,45 @@ def _examine_monster(p: Player, name: str) -> None:
         )
 
 
-@command("examine", "inspect")
-def cmd_examine(p: Player, arg: str) -> bool | None:
-    name = arg.strip().lower()
-    if not name:
-        say("Examine what? (an item or a creature)")
-        return None
-    if name not in MONSTERS and name not in ITEMS:
-        # forgiving lookup: unique substring match (creatures first)
-        hits = [m for m in MONSTERS if name in m] or [i for i in ITEMS if name in i]
-        if len(hits) == 1:
-            name = hits[0]
-        elif len(hits) > 1:
-            say("Which one? " + ", ".join(sorted(hits)[:8]))
-            return None
-    if name in MONSTERS:
-        return _examine_monster(p, name)
-    if name not in ITEMS:
-        say("No such item or creature to examine.")
-        return None
+_BONUS_LABELS = {
+    "astab": "stab",
+    "aslash": "slash",
+    "acrush": "crush",
+    "amagic": "atk-mage",
+    "arange": "atk-rng",
+    "str": "str",
+    "rstr": "rng-str",
+    "mdmg": "mage-dmg%",
+    "dstab": "def-stab",
+    "dslash": "def-slash",
+    "dcrush": "def-crush",
+    "dmagic": "def-mage",
+    "drange": "def-rng",
+    "prayer": "prayer",
+}
+
+
+def _equip_facts(eq: dict[str, Any]) -> list[str]:
+    facts = ["slot " + eq["slot"]]
+    if eq.get("two_handed"):
+        facts.append("two-handed")
+    facts += [f"{label} {eq[stat]:+d}" for stat, label in _BONUS_LABELS.items() if eq.get(stat)]
+    facts += [f"needs {skill} {req}" for skill, req in eq.get("req", {}).items()]
+    if eq.get("quest"):
+        facts.append(f"quest-locked: {ALL_QUESTS.get(eq['quest'], eq['quest'])}")
+    return facts
+
+
+def _examine_item(p: Player, name: str) -> None:
     info = ITEMS[name]
-    bits = [f"value {info['value']}"]
+    facts = [f"value {info['value']}"]
     if "heal" in info:
-        bits.append(f"heals {info['heal']}")
+        facts.append(f"heals {info['heal']}")
     if "equip" in info:
-        eq = info["equip"]
-        bits.append("slot " + eq["slot"])
-        if eq.get("two_handed"):
-            bits.append("two-handed")
-        labels = [
-            ("astab", "stab"),
-            ("aslash", "slash"),
-            ("acrush", "crush"),
-            ("amagic", "atk-mage"),
-            ("arange", "atk-rng"),
-            ("str", "str"),
-            ("rstr", "rng-str"),
-            ("mdmg", "mage-dmg%"),
-            ("dstab", "def-stab"),
-            ("dslash", "def-slash"),
-            ("dcrush", "def-crush"),
-            ("dmagic", "def-mage"),
-            ("drange", "def-rng"),
-            ("prayer", "prayer"),
-        ]
-        for f, lbl in labels:
-            if eq.get(f):
-                bits.append(f"{lbl} {eq[f]:+d}")
-        for skill, req in eq.get("req", {}).items():
-            bits.append(f"needs {skill} {req}")
-        if eq.get("quest"):
-            bits.append(f"quest-locked: {ALL_QUESTS.get(eq['quest'], eq['quest'])}")
+        facts += _equip_facts(info["equip"])
     if info.get("members"):
-        bits.append("members")
-    say(f"{name}: " + ", ".join(bits))
+        facts.append("members")
+    say(f"{name}: " + ", ".join(facts))
     sp = SPECIAL_ATTACKS.get(name)
     if sp:
         say(f"  special: {sp['name']} ({sp['cost']}%) — {sp['desc']}", "teal")
@@ -144,7 +130,27 @@ def cmd_examine(p: Player, arg: str) -> bool | None:
         say("  " + log_note(p, name), "bcyan")
     if name != "coins":
         say_guide(name)
-    return None
+
+
+@command("examine", "inspect")
+def cmd_examine(p: Player, arg: str) -> None:
+    name = arg.strip().lower()
+    if not name:
+        say("Examine what? (an item or a creature)")
+        return
+    if name not in MONSTERS and name not in ITEMS:
+        # forgiving lookup: unique substring match (creatures first)
+        hits = [m for m in MONSTERS if name in m] or [i for i in ITEMS if name in i]
+        if len(hits) > 1:
+            say("Which one? " + ", ".join(sorted(hits)[:8]))
+            return
+        name = hits[0] if hits else name
+    if name in MONSTERS:
+        _examine_monster(p, name)
+    elif name in ITEMS:
+        _examine_item(p, name)
+    else:
+        say("No such item or creature to examine.")
 
 
 @command("bestiary", "kills", "killlog")

@@ -16,7 +16,7 @@ from onlyrunes.core.tables import (
     add_mob,
 )
 from onlyrunes.systems.quests.journal import quest_stage
-from onlyrunes.systems.records.guide import QUEST_GIVES, QUEST_NEEDS
+from onlyrunes.systems.records.quest_items import QUEST_GIVES, QUEST_NEEDS
 
 for _i, _note in {
     "barrows icon": "taken from the last of the six brothers. It is cold",
