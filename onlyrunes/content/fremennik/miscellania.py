@@ -7,6 +7,7 @@ from collections.abc import Callable
 from typing import Any
 
 from onlyrunes.core.banners import ART_QUEST
+from onlyrunes.core.belongings import Kingdom
 from onlyrunes.core.player import Player
 from onlyrunes.core.tables import (
     ALL_QUESTS,
@@ -98,7 +99,7 @@ def talk_vargas(p: Player) -> None:
             p.take("maple logs", 10)
             p.take("raw tuna", 10)
             p.quests["throne_of_miscellania"] = "complete"
-            p.kingdom = {"coffers": 0, "focus": "wood", "at": p.actions}
+            p.kingdom = Kingdom(at=p.actions)
             show_art(ART_QUEST, "gold", center=True)
             banner("QUEST COMPLETE: Throne of Miscellania", color="byellow", line_color="gold")
             say(
@@ -141,8 +142,8 @@ def _kingdom_pending(p: Player) -> int:
     k = p.kingdom
     if not k:
         return 0
-    elapsed = max(0, p.actions - k.get("at", 0))
-    return min(elapsed // _KINGDOM_RATE, _KINGDOM_MAX_UNITS, k.get("coffers", 0) // _KINGDOM_COST)
+    elapsed = max(0, p.actions - k.at)
+    return min(elapsed // _KINGDOM_RATE, _KINGDOM_MAX_UNITS, k.coffers // _KINGDOM_COST)
 
 
 @command("kingdom", "rule")
@@ -159,24 +160,24 @@ def cmd_kingdom(p: Player, arg: str) -> None:
     if a and a[0] == "deposit":
         amt = 0
         if len(a) > 1 and a[1].isdigit():
-            amt = min(int(a[1]), p.count("coins"), 500_000 - k["coffers"])
+            amt = min(int(a[1]), p.count("coins"), 500_000 - k.coffers)
         if amt <= 0:
             say("Deposit how much? 'kingdom deposit 5000' (coffers cap 500,000).", "grey")
             return
         p.take("coins", amt)
-        k["coffers"] += amt
-        say(f"You fund the coffers with {amt:,} coins (now {k['coffers']:,}).", "gold")
+        k.coffers += amt
+        say(f"You fund the coffers with {amt:,} coins (now {k.coffers:,}).", "gold")
         return
     if a and a[0] in ("focus", "assign") and len(a) > 1 and a[1] in _KINGDOM_YIELD:
-        k["focus"] = a[1]
+        k.focus = a[1]
         say(f"The workers turn to {a[1]} — they'll gather {_KINGDOM_YIELD[a[1]]}.", "bgreen")
         return
     pend = _kingdom_pending(p)
     banner("The Kingdom of Miscellania", color="gold", line_color="brown")
     print(
         "  "
-        + paint(f"Coffers: {k['coffers']:,} coins", "gold")
-        + paint(f"   Focus: {k['focus']} ({_KINGDOM_YIELD[k['focus']]})", "bgreen")
+        + paint(f"Coffers: {k.coffers:,} coins", "gold")
+        + paint(f"   Focus: {k.focus} ({_KINGDOM_YIELD[k.focus]})", "bgreen")
     )
     print(
         "  "
@@ -209,11 +210,11 @@ def _miscellania_collect(inner: Callable[..., Any], p: Player, _a: str) -> None:
                 "grey",
             )
             return
-        item = _KINGDOM_YIELD[k["focus"]]
+        item = _KINGDOM_YIELD[k.focus]
         qty = units * 2
         cost = units * _KINGDOM_COST
-        k["coffers"] -= cost
-        k["at"] = p.actions
+        k.coffers -= cost
+        k.at = p.actions
         p.add(item, qty)
         say(
             f"Your subjects present the harvest: {qty}x {item} "

@@ -187,9 +187,9 @@ def test_skills_all():
     p.location = "edgeville"
     xsl = xp(p, "slayer")
     do(p, "talk vannaka")
-    task = getattr(p, "slayer_task", None)
+    task = p.slayer_task
     if task:
-        mon = task["monster"]
+        mon = task.monster
         spot = next((r for r, d in ROOMS.items() if mon in d.get("monsters", [])), None)
         if spot:
             p.location = spot
@@ -205,7 +205,7 @@ def test_skills_all():
                     break
     assert xp(p, "slayer") > xsl, (
         "slayer trains (on-task kill)",
-        f"+{xp(p, 'slayer') - xsl} xp; task={task['monster'] if task else None}",
+        f"+{xp(p, 'slayer') - xsl} xp; task={task.monster if task else None}",
     )
     # --- coverage guard: every skill in SKILLS was exercised above ---
     missing = [s for s in SKILLS if s not in _CHECKED]

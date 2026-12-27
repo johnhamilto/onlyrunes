@@ -1,4 +1,4 @@
-"""Journal."""
+"""The quest journal: stages, hints and quest points."""
 
 from __future__ import annotations
 

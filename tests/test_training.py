@@ -92,28 +92,28 @@ def test_contracts():
     assert not cmd(p, "contract")[1], "status is not a failure"
     was, xp0 = p.location, p.skills["construction"]
     cmd(p, "contract new")
-    job = p.carpentry["job"]
-    assert job["town"] != was and job["tier"] == "expert", "the job is in another town"
-    assert not cmd(p, "contract new")[1] and p.carpentry["job"] == job, "asking twice keeps the job"
+    job = p.carpentry.job
+    assert job.town != was and job.tier == "expert", "the job is in another town"
+    assert not cmd(p, "contract new")[1] and p.carpentry.job == job, "asking twice keeps the job"
     assert cmd(p, "contract fix")[1], "cannot fix from here"
     p = player_from_json(player_to_json(p))
     cmd(p, "contract go")
     p.combat = None
     cmd(p, "contract fix")
     assert (
-        p.count("mahogany plank") == 500 - job["planks"]
-        and p.skills["construction"] - xp0 == (140 * job["planks"] + 2750) * XP_RATE
+        p.count("mahogany plank") == 500 - job.planks
+        and p.skills["construction"] - xp0 == (140 * job.planks + 2750) * XP_RATE
         and cmd(p, "contract fix")[1]
     ), "the saved job pays once"
     p.location = "ardougne"
-    assert not cmd(p, "contract new novice")[1] and p.carpentry["job"]["tier"] == "novice", (
+    assert not cmd(p, "contract new novice")[1] and p.carpentry.job.tier == "novice", (
         "lower tier on request"
     )
     cmd(p, "contract drop")
-    p.carpentry["points"] = 530
+    p.carpentry.points = 530
     cmd(p, "contract buy outfit")
-    assert p.carpentry["outfit"] and plank_xp(p, 100) == 105, "the outfit adds 5%"
-    assert not cmd(p, "contract buy crate")[1] and p.carpentry["points"] == 5, "a crate"
+    assert p.carpentry.outfit and plank_xp(p, 100) == 105, "the outfit adds 5%"
+    assert not cmd(p, "contract buy crate")[1] and p.carpentry.points == 5, "a crate"
     assert cmd(p, "contract buy crate")[1], "too poor for another"
     low = player("varrock_square", 5)
     assert cmd(low, "contract new expert")[1], "tier needs its level"

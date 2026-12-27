@@ -97,12 +97,8 @@ def web_panel(player: Player) -> str:
         {
             "goal": next_goal(player),
             "task": (
-                {
-                    "monster": task["monster"],
-                    "amount": task["amount"],
-                    "remaining": task["remaining"],
-                }
-                if task and task.get("remaining", 0) > 0
+                {"monster": task.monster, "amount": task.amount, "remaining": task.remaining}
+                if task and task.remaining > 0
                 else None
             ),
             "streak": player.task_streak,

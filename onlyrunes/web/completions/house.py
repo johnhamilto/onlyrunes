@@ -61,8 +61,8 @@ def _mount(p: Player, _verb: str) -> list[Offer]:
     return [
         (
             b,
-            "Up already" if b in p.home["mounted"] else f"{MOUNT_COST:,} coins",
-            b not in p.home["mounted"],
+            "Up already" if b in p.home.mounted else f"{MOUNT_COST:,} coins",
+            b not in p.home.mounted,
         )
         for b in MONSTERS
         if MONSTERS[b].get("boss") and boss_kills(p, b) >= MOUNT_KILLS
@@ -72,7 +72,7 @@ def _mount(p: Player, _verb: str) -> list[Offer]:
 @completes("dungeon")
 def _dungeon(p: Player, _verb: str) -> list[Offer]:
     return [(m, "", True) for m in keepable(p)] + [
-        (f"remove {m}", "Let it go", True) for m in p.home["monsters"]
+        (f"remove {m}", "Let it go", True) for m in p.home.monsters
     ]
 
 
@@ -88,7 +88,7 @@ def _fuse(p: Player, _verb: str) -> list[Offer]:
 
 @completes("contract")
 def _contract(p: Player, _verb: str) -> list[Offer]:
-    job = p.carpentry["job"]
+    job = p.carpentry.job
     office = p.location in CARPENTERS
     return (
         [("new", "Get a job", office and not job)]
@@ -105,13 +105,13 @@ def _contract(p: Player, _verb: str) -> list[Offer]:
             (
                 "fix",
                 job_text(job) if job else "No job yet",
-                bool(job) and job["town"] == p.location,
+                bool(job) and job.town == p.location,
             ),
             ("drop", "Give up the job", bool(job)),
             ("shop", "Spend carpenter points", True),
         ]
         + [
-            (f"buy {i}", f"{c} points: {d}", office and p.carpentry["points"] >= c)
+            (f"buy {i}", f"{c} points: {d}", office and p.carpentry.points >= c)
             for i, (c, d) in CARPENTER_SHOP.items()
         ]
     )

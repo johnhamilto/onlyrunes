@@ -3,6 +3,7 @@
 import contextlib
 import io
 
+from onlyrunes.core.belongings import SlayerTask
 from onlyrunes.core.player import Player
 from onlyrunes.core.tables import MONSTERS, REGIONS, ROOMS
 from onlyrunes.core.xp import SKILLS, XP_TABLE
@@ -149,7 +150,7 @@ def test_masters():
     t.members = True
     t.location = "taverley"
     run(cmd_talk, t, "")
-    assert t.slayer_task is not None and t.slayer_task["monster"] in TURAEL_TARGETS, (
+    assert t.slayer_task is not None and t.slayer_task.monster in TURAEL_TARGETS, (
         "turael assigns to anyone"
     )
     d = Player("Soft")
@@ -160,7 +161,7 @@ def test_masters():
     for s in SKILLS:
         d.skills[s] = XP_TABLE[99]
     run(cmd_talk, d, "")
-    assert d.slayer_task is not None and d.slayer_task["monster"] in DURADEL_TARGETS, (
+    assert d.slayer_task is not None and d.slayer_task.monster in DURADEL_TARGETS, (
         "duradel assigns to the worthy",
         str(d.slayer_task),
     )
@@ -181,7 +182,7 @@ def test_masters():
     for _ in range(25):
         v.slayer_task = None
         run(cmd_talk, v, "")
-        mon = v.slayer_task["monster"]
+        mon = v.slayer_task.monster
         if MONSTERS[mon].get("slayer_req", 0) > 10:
             ok = False
             break
@@ -192,7 +193,7 @@ def test_masters():
     s.slayer_points = 0
     pts_log = []
     for i in range(1, 11):
-        s.slayer_task = {"monster": "cow", "amount": 1, "remaining": 1}
+        s.slayer_task = SlayerTask(monster="cow", amount=1, remaining=1)
         before = s.slayer_points
         run(on_kill, s, "cow")
         pts_log.append(s.slayer_points - before)
@@ -202,7 +203,7 @@ def test_masters():
     assert "taskmaster" in earned_achievements(s), "taskmaster achievement"
     # skip resets
     s.location = "edgeville"
-    s.slayer_task = {"monster": "cow", "amount": 5, "remaining": 5}
+    s.slayer_task = SlayerTask(monster="cow", amount=5, remaining=5)
     s.slayer_points = 50
     run(cmd_slayerbuy, s, "skip")
     assert s.task_streak == 0, "skip resets the streak"
@@ -221,12 +222,12 @@ def test_masters():
         run(h.equip_item, item, True)
     h.add("swordfish", 500)
     h.add("rock hammer")
-    h.slayer_task = {"monster": "gargoyle", "amount": 3, "remaining": 3}
+    h.slayer_task = SlayerTask(monster="gargoyle", amount=3, remaining=3)
     h.location = "slayer_tower_2"
     run(cmd_go, h, "up")
     settle(h)
     guard = 0
-    while h.slayer_task and h.slayer_task.get("remaining", 0) > 0 and guard < 40:
+    while h.slayer_task and h.slayer_task.remaining > 0 and guard < 40:
         guard += 1
         if h.combat is None:
             if h.hp < 60:

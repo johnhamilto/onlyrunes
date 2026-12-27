@@ -1,9 +1,8 @@
-"""Cli."""
+"""The game in a terminal: the title screen and the prompt."""
 
 from __future__ import annotations
 
 import os
-from typing import Any
 
 from onlyrunes.core.banners import LOGO
 from onlyrunes.core.player import Player
@@ -15,7 +14,7 @@ from onlyrunes.systems.world.look import cmd_look
 from onlyrunes.web.api import resume_summary
 
 
-def run(player: Player, greet: Any = True) -> None:
+def run(player: Player, greet: bool = True) -> None:
     if greet:
         print(
             paint(f"\nWelcome to Gielinor, {player.name}! ", "bgreen", "bold")
@@ -39,11 +38,10 @@ def main() -> None:
     print(paint("        Adventures in Gielinor".center(78), "bgreen"))
     print(paint("   A love letter to Old School RuneScape".center(78), "grey"))
     rule("brown")
-    player = None
     if os.path.exists(SAVE_PATH):
         choice = input(paint("\nA saved game exists. Load it? (y/n) ", "byellow")).strip().lower()
-        if choice.startswith("y"):
-            player = load_game()
+        player = load_game() if choice.startswith("y") else None
+        if player:
             resume_summary(player)
             run(player, greet=False)
             return

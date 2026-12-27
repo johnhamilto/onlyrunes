@@ -1,4 +1,4 @@
-"""Building."""
+"""Construction: sawing planks, building furniture and going home."""
 
 from __future__ import annotations
 
@@ -44,7 +44,7 @@ def cmd_saw(p: Player, arg: str) -> bool | None:
     if p.location != "sawmill":
         say("You need the sawmill, north of the Grand Exchange.", "grey")
         return None
-    want = arg.strip().lower() or next((l for l in SAW if p.has(l)), "logs")
+    want = arg.strip().lower() or next((logs for logs in SAW if p.has(logs)), "logs")
     logs = want if want in SAW else want + " logs" if want + " logs" in SAW else None
     if not logs:
         say("The sawmill takes: " + ", ".join(SAW), "grey")
@@ -63,6 +63,28 @@ def cmd_saw(p: Player, arg: str) -> bool | None:
     return True
 
 
+def _list_furniture(p: Player) -> None:
+    banner("Your House — Construction", color="brown", line_color="brown")
+    for name, (lvl, mats, _xp, perk) in FURNITURE.items():
+        built = name in p.house
+        mark = (paint("✓ ", "bgreen") if built else "") + paint(
+            f"lvl {lvl}: " + ", ".join(f"{q}x {m}" for m, q in mats.items()), "grey"
+        )
+        print(
+            "  "
+            + paint(f"{name:17}", "bwhite" if not built else "grey")
+            + mark
+            + "  "
+            + paint(perk, "bcyan")
+        )
+    say(
+        "  'build <furniture> [n|all]' — you'll need a hammer. Build a "
+        "piece again to replace it: the XP is the same. Planks come from "
+        "the Varrock sawmill.",
+        "grey",
+    )
+
+
 @command("build", repeats=True)
 @extensible
 def cmd_build(p: Player, arg: str) -> bool | None:
@@ -73,28 +95,9 @@ def cmd_build(p: Player, arg: str) -> bool | None:
         say("You can only build in your own house ('go house' from Rimmington).", "grey")
         return None
     want = arg.strip().lower()
-    if not want and session.quiet:
-        return None
     if not want:
-        banner("Your House — Construction", color="brown", line_color="brown")
-        for name, (lvl, mats, xp, perk) in FURNITURE.items():
-            built = name in p.house
-            mark = (paint("✓ ", "bgreen") if built else "") + paint(
-                f"lvl {lvl}: " + ", ".join(f"{q}x {m}" for m, q in mats.items()), "grey"
-            )
-            print(
-                "  "
-                + paint(f"{name:17}", "bwhite" if not built else "grey")
-                + mark
-                + "  "
-                + paint(perk, "bcyan")
-            )
-        say(
-            "  'build <furniture> [n|all]' — you'll need a hammer. Build a "
-            "piece again to replace it: the XP is the same. Planks come from "
-            "the Varrock sawmill.",
-            "grey",
-        )
+        if not session.quiet:
+            _list_furniture(p)
         return None
     name = want if want in FURNITURE else next((f for f in FURNITURE if want in f), None)
     if not name:

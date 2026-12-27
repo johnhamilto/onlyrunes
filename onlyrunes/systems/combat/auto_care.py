@@ -1,4 +1,4 @@
-"""Auto care."""
+"""Auto-fight helpers that choose a protection prayer and drink potions."""
 
 from __future__ import annotations
 
@@ -12,10 +12,9 @@ from onlyrunes.systems.skills.prayer import in_book, overhead
 from onlyrunes.systems.skills.slayer_unlocks import AUTO_RESTORE_AT
 
 
-# --- auto prayer and auto potions (called from _fight_auto) -----------------
 def _worth_it(p: Player, m: Monster) -> bool:
     """Weak monsters are not worth prayer points or potions."""
-    return m.get("boss") or m["max_hit"] * 10 >= p.max_hp
+    return bool(m.get("boss")) or m["max_hit"] * 10 >= p.max_hp
 
 
 def note_threat(m: Monster, kind: str, weight: float) -> None:
@@ -24,7 +23,7 @@ def note_threat(m: Monster, kind: str, weight: float) -> None:
     seen[kind] = seen.get(kind, 0) + weight
 
 
-def threat(m: Monster) -> str:
+def threat(m: Monster) -> str | None:
     """The attack style to protect against, from what a player could see."""
     if m["name"].startswith("verac"):
         return None  # his flail goes through prayer

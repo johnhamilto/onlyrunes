@@ -6,6 +6,7 @@ import json
 
 import pytest
 
+from onlyrunes.core.belongings import Home
 from onlyrunes.core.player import Player, wears_ring
 from onlyrunes.core.tables import ALL_QUESTS, HOUSE_UPGRADES, ITEMS, MONSTERS, ROOMS
 from onlyrunes.core.term import XP_RATE, strip_ansi
@@ -122,7 +123,7 @@ def test_house():
     # --- the small rooms ---
     p = player(built=["bird table"])
     p.actions = 5
-    p.home = {"nests_at": 0, "monsters": [], "mounted": [], "fused": []}
+    p.home = Home()
     assert nests_ready(p) == 0, "no nest yet"
     p.actions = 10**5
     assert nests_ready(p) == NEST_CAP, "nests are capped"
@@ -186,7 +187,7 @@ def test_house():
     cmd(p, "mount giant mole")
     cmd(p, "mount giant mole")
     cmd(p, "mount giant mole")
-    assert p.home["mounted"] == ["giant mole"] and p.count("coins") == 10**7 - 50000, (
+    assert p.home.mounted == ["giant mole"] and p.count("coins") == 10**7 - 50000, (
         "one trophy, one price"
     )
     p.kill_log.update(
@@ -197,7 +198,7 @@ def test_house():
     )
     for m in ("hellhound", "cow", "steel dragon", "bloodveld"):
         cmd(p, f"dungeon {m}")
-    assert p.home["monsters"] == ["hellhound", "cow", "steel dragon"], "three at most"
+    assert p.home.monsters == ["hellhound", "cow", "steel dragon"], "three at most"
     assert "hellhound" in room_monsters(p) and "hellhound" not in ROOMS["your_house"].get(
         "monsters", []
     ), "they can be fought"
@@ -240,7 +241,7 @@ def test_house():
     p.hp = 3
     with contextlib.redirect_stdout(io.StringIO()):
         ring_of_life(p)
-    assert p.equipment["ring"] == "berserker ring" and not p.home["fused"], (
+    assert p.equipment["ring"] == "berserker ring" and not p.home.fused, (
         "a spent ring of life leaves the other"
     )
     p = player(built=["ring workbench"], coins=10**6, berserker_ring=1, archers_ring=1)

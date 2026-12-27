@@ -1,4 +1,4 @@
-"""Equipment."""
+"""Wearing items, and choosing a combat style and spell."""
 
 from __future__ import annotations
 

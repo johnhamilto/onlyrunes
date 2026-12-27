@@ -5,7 +5,7 @@ from __future__ import annotations
 from onlyrunes.core.tables import EFFECT_NOTES, HOUSE_UPGRADES, add_item
 
 # Each is built once with 'build <name>' and joins p.house. Whatever else they
-# remember lives in p.home (saved), see _home().
+# remember lives in p.home (saved): core.belongings.Home.
 
 # name: (construction level, {other skill: level}, {material: n}, xp, perk)
 # "any" in the skills means: that many OTHER skills at the level given.

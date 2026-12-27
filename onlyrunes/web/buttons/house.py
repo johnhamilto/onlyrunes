@@ -25,11 +25,11 @@ def _carpentry(p: Player) -> Iterator[Group]:
     elif p.location == "your_house":
         yield from _your_house(p)
     elif p.location in CARPENTERS:
-        job = p.carpentry["job"]
+        job = p.carpentry.job
         button = ("Go to job", "contract go")
         if not job:
             button = ("New job", "contract new")
-        elif job["town"] == p.location:
+        elif job.town == p.location:
             button = ("Fix", "contract fix")
         yield Group(CARPENTERS[p.location][1], "npc", [button, ("Contracts", "contract")])
 

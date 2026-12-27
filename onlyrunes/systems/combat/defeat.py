@@ -1,4 +1,4 @@
-"""Defeat."""
+"""What happens when the player dies or loses a duel."""
 
 from __future__ import annotations
 

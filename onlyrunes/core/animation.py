@@ -1,11 +1,10 @@
-"""Animation engine."""
+"""Plays text art as an animation, in a terminal or on the page."""
 
 from __future__ import annotations
 
 import json
 import sys
 import time
-from typing import Any
 
 from onlyrunes.core.term import paint, session, visible_len
 
@@ -29,59 +28,56 @@ def animate(
     frames: list[str],
     delay: float = 0.14,
     loops: int = 1,
-    color: Any = None,
+    color: str | tuple[str, ...] | None = None,
     center: bool = True,
     hold: float = 0.0,
-    still: Any = None,
+    still: str | None = None,
 ) -> None:
     """Play `frames` (list of multi-line art strings) as an animation.
 
     Frames are *block*-centered with one shared offset (so the art stays
     rock-steady from frame to frame, even as colour/details change).
     `still` is what a page set to reduced motion shows instead of the last frame."""
-    if isinstance(color, str):
-        color = (color,)
     blocks = [f.strip("\n").splitlines() for f in frames if f.strip("\n")]
     if not blocks:
         return
     height = max(len(b) for b in blocks)
+    rendered = _align(blocks, height, (color,) if isinstance(color, str) else color or (), center)
+    loops = max(1, loops)
+    if session.web:
+        spec = {
+            "frames": rendered,
+            "delay": int(delay * 1000),
+            "loops": loops,
+            "hold": int(hold * 1000),
+            "height": height,
+            **({"still": still} if still else {}),
+        }
+        sys.stdout.write(ANIM_OPEN + json.dumps(spec) + ANIM_CLOSE + "\n")
+    elif session.color and _is_tty():
+        _play_in_terminal(rendered, height, delay, loops, hold)
+    else:
+        print(rendered[-1])  # static fallback (pipes / tests)
+
+
+def _align(blocks: list[list[str]], height: int, color: tuple[str, ...], center: bool) -> list[str]:
+    """The frames as text of equal height and indent, so that nothing moves between them."""
     indent = 0
     if center:
         maxw = max((visible_len(ln) for b in blocks for ln in b), default=0)
         indent = max(0, (78 - maxw) // 2)
     pad = " " * indent
-    rendered = []  # equal height, equal indent => no jitter
+    rendered = []
     for b in blocks:
-        lines = [""] * (height - len(b)) + list(b)  # bottom-align (things sink)
-        out = []
-        for ln in lines:
-            ln = (pad + ln) if ln else ""
-            out.append(paint(ln, *color) if (color and ln) else ln)
-        rendered.append("\n".join(out))
-    loops = max(1, loops)
+        lines = [""] * (height - len(b)) + b  # bottom-align (things sink)
+        rendered.append("\n".join(paint(pad + ln, *color) if ln else ln for ln in lines))
+    return rendered
 
-    if session.web:
-        sys.stdout.write(
-            ANIM_OPEN
-            + json.dumps(
-                {
-                    "frames": rendered,
-                    "delay": int(delay * 1000),
-                    "loops": loops,
-                    "hold": int(hold * 1000),
-                    "height": height,
-                    **({"still": still} if still else {}),
-                }
-            )
-            + ANIM_CLOSE
-            + "\n"
-        )
-        return
 
-    if not session.color or not _is_tty():
-        print(rendered[-1])  # static fallback (pipes / tests)
-        return
-
+def _play_in_terminal(
+    rendered: list[str], height: int, delay: float, loops: int, hold: float
+) -> None:
+    """Draw each frame over the one before it."""
     up_clear = f"\x1b[{height}A\x1b[0J"  # cursor up `height` rows, clear below
     for li in range(loops):
         for fi, frame in enumerate(rendered):
@@ -96,7 +92,7 @@ def animate(
         time.sleep(hold)
 
 
-def _is_tty() -> Any:
+def _is_tty() -> bool:
     try:
         return sys.stdout.isatty()
     except Exception:

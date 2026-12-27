@@ -75,26 +75,26 @@ def test_throne_of_miscellania():
     # --- the kingdom works the action clock ---
     p.add("coins", 10000)
     do(p, "kingdom deposit 6000")
-    assert p.kingdom["coffers"] == 6000, "coffers funded"
+    assert p.kingdom.coffers == 6000, "coffers funded"
     do(p, "kingdom focus fish")
-    assert p.kingdom["focus"] == "fish", "focus set"
+    assert p.kingdom.focus == "fish", "focus set"
     out = do(p, "collect")
     assert "bare" in out, ("nothing to collect yet", out[:150])
     for _ in range(90):  # the world turns while you act
         do(p, "stats")
     tuna0 = p.count("raw tuna")
-    cof0 = p.kingdom["coffers"]
+    cof0 = p.kingdom.coffers
     out = do(p, "collect")
     assert p.count("raw tuna") > tuna0, ("subjects gathered while you adventured", out[:200])
-    assert p.kingdom["coffers"] < cof0, (
+    assert p.kingdom.coffers < cof0, (
         "wages drawn from the coffers",
-        f"{cof0} -> {p.kingdom['coffers']}",
+        f"{cof0} -> {p.kingdom.coffers}",
     )
     out = do(p, "collect")
     assert "bare" in out, ("stockpile resets after collection", out[:150])
     # --- kingdom survives the save ---
     q2 = player_from_json(player_to_json(p))
-    assert q2.kingdom is not None and q2.kingdom["focus"] == "fish", "kingdom survives save/load"
+    assert q2.kingdom is not None and q2.kingdom.focus == "fish", "kingdom survives save/load"
     # --- Lunar Diplomacy ---
     p.location = "rellekka"
     p.combat = None

@@ -1,4 +1,4 @@
-"""Monster turn."""
+"""The monster's turn, and the rings that answer it."""
 
 from __future__ import annotations
 

@@ -1,6 +1,8 @@
-"""Player."""
+"""Equipment slots, attack types, ammunition, and how good a weapon is."""
 
 from __future__ import annotations
+
+from typing import Any
 
 from onlyrunes.core.tables import ITEMS
 
@@ -53,21 +55,24 @@ AMMO = {
 }
 
 
-def launcher(weapon: str) -> str | None:
+def equip_stats(item: str | None) -> dict[str, Any]:
+    """What wearing this item gives and takes; empty for no item, or one you cannot wear."""
+    return ITEMS.get(item or "", {}).get("equip") or {}
+
+
+def launcher(weapon: str | None) -> str | None:
     """'arrow', 'bolt', 'self' (needs no ammo), or None for other weapons."""
-    eq = ITEMS.get(weapon or "", {}).get("equip", {})
-    if "arange" not in eq or eq.get("slot") != "weapon":
+    eq = equip_stats(weapon)
+    if not weapon or "arange" not in eq or eq.get("slot") != "weapon":
         return None
     return "self" if eq.get("self_ammo") else "bolt" if "crossbow" in weapon else "arrow"
 
 
-def ammo_fits(weapon: str, ammo: str) -> bool:
-    kind, level = AMMO.get(ammo, (None, 0))
-    return (
-        kind is not None
-        and launcher(weapon) == kind
-        and ITEMS[weapon]["equip"].get("req", {}).get("ranged", 1) >= level
-    )
+def ammo_fits(weapon: str | None, ammo: str | None) -> bool:
+    if ammo not in AMMO:
+        return False
+    kind, level = AMMO[ammo]
+    return launcher(weapon) == kind and equip_stats(weapon).get("req", {}).get("ranged", 1) >= level
 
 
 def ammo_need(weapon: str) -> str:
@@ -78,12 +83,13 @@ def ammo_need(weapon: str) -> str:
 def ranged_value(weapon: str, ammo: str | None) -> int:
     """How good a launcher is with this ammo: accuracy times strength."""
     eq = ITEMS[weapon]["equip"]
-    rstr = eq.get("rstr", 0) + (ITEMS[ammo]["equip"]["rstr"] if ammo else 0)
-    return (eq["arange"] + 64) * (rstr + 64)
+    rstr: int = eq.get("rstr", 0) + (ITEMS[ammo]["equip"]["rstr"] if ammo else 0)
+    accuracy: int = eq["arange"]
+    return (accuracy + 64) * (rstr + 64)
 
 
 def best_attack_type(item: str) -> str:
     """The melee attack type (stab/slash/crush) a weapon hits best with."""
-    eq = ITEMS.get(item, {}).get("equip", {})
-    vals = {t: eq.get(AKEY[t], 0) for t in ("stab", "slash", "crush")}
-    return max(vals, key=vals.get) if any(v > 0 for v in vals.values()) else "slash"
+    eq = equip_stats(item)
+    vals: dict[str, int] = {t: eq.get(AKEY[t], 0) for t in ("stab", "slash", "crush")}
+    return max(vals, key=lambda t: vals[t]) if any(v > 0 for v in vals.values()) else "slash"

@@ -1,4 +1,4 @@
-"""Slayer unlocks: auto-fight upgrades and the slayer ring."""
+"""Slayer unlocks for auto-fights, and which bosses may be auto-fought."""
 
 from __future__ import annotations
 

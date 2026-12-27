@@ -1,4 +1,4 @@
-"""Color & text-art toolkit."""
+"""Text output: colours, wrapping, banners and meters, and the state of this session."""
 
 from __future__ import annotations
 
@@ -7,7 +7,6 @@ import re
 import sys
 import textwrap
 from dataclasses import dataclass, field
-from typing import Any
 
 
 # ANSI colors that gracefully disable when output isn't an interactive
@@ -106,7 +105,7 @@ def banner(text: str, color: str = "gold", line_color: str = "brown") -> None:
     print(f"\n{bar}\n{title}\n{bar}")
 
 
-def rule(color: Any = "grey") -> None:
+def rule(color: str = "grey") -> None:
     print(paint("-" * 78, color))
 
 

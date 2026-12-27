@@ -1,4 +1,4 @@
-"""Consumables."""
+"""Food and potions carried: how much they heal and how long they last."""
 
 from __future__ import annotations
 
@@ -8,7 +8,6 @@ from onlyrunes.core.tables import ITEMS
 from onlyrunes.core.term import paint
 
 
-# --- eating, magic utility ------------------------------------------------
 @extensible
 def foods_carried(p: Player) -> list[str]:
     """Every food in the pack, the one that heals most first."""
@@ -19,7 +18,7 @@ def foods_carried(p: Player) -> list[str]:
 
 def eat_up(p: Player) -> None:
     """Between actions: eat from the pack until well again."""
-    ate = {}
+    ate: dict[str, int] = {}
     while p.hp < p.max_hp * 0.7:
         food = next(iter(foods_carried(p)), None)
         if not food:

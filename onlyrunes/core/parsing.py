@@ -1,8 +1,10 @@
-"""Parsing."""
+"""Finds the skill, item, amount or boss that a typed argument means."""
 
 from __future__ import annotations
 
-from typing import Any
+from collections.abc import Collection
+from enum import Enum
+from typing import Final
 
 from onlyrunes.core.term import say
 from onlyrunes.core.xp import SKILLS
@@ -24,10 +26,16 @@ def parse_item_qty(arg: str) -> tuple[str, int]:
     return arg.strip().lower(), 1
 
 
-ASKED = object()  # sentinel: resolve_named already asked "which one?"
+class Asked(Enum):
+    """The answer of `resolve_named` when it has already asked "which one?"."""
+
+    ASKED = "asked"
 
 
-def resolve_named(name: str, pool: dict[str, Any] | list[str]) -> Any:
+ASKED: Final = Asked.ASKED
+
+
+def resolve_named(name: str, pool: Collection[str]) -> str | Asked | None:
     """Resolve a (possibly partial) item name against a pool of names, the
     way 'eat trout' finds cooked trout. Returns the resolved name, None
     (nothing close — the caller prints its own refusal), or ASKED (it was
@@ -46,6 +54,6 @@ def resolve_named(name: str, pool: dict[str, Any] | list[str]) -> Any:
 DIRECTIONS = {"n": "north", "s": "south", "e": "east", "w": "west", "u": "up", "d": "down"}
 
 
-# --- trophy hall, dungeon, boss portals --------------------------------------------
-def pick_boss(want: str, pool: dict[str, Any] | list[str]) -> str | None:
+def pick_boss(want: str, pool: Collection[str]) -> str | None:
+    """The first name in the pool that contains `want`; an exact match comes first."""
     return want if want in pool else next((b for b in pool if want and want in b), None)

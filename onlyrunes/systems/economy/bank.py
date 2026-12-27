@@ -1,4 +1,4 @@
-"""Bank."""
+"""The bank: 'bank', 'deposit' and 'withdraw'; also 'drop'."""
 
 from __future__ import annotations
 

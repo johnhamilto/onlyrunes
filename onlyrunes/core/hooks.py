@@ -1,13 +1,10 @@
-"""Extension points."""
+"""Event and Extensible: how a feature adds to a rule that another module owns."""
 
 from __future__ import annotations
 
 from collections.abc import Callable
 from functools import partial
-from typing import Concatenate, ParamSpec, TypeVar
-
-P = ParamSpec("P")
-R = TypeVar("R")
+from typing import Concatenate
 
 
 class Event[**P]:

@@ -1,4 +1,4 @@
-"""Text art."""
+"""The big text art: the logo, and what shows at a fight, level, win, death or quest."""
 
 from __future__ import annotations
 

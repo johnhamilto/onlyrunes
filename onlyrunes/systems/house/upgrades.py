@@ -1,11 +1,9 @@
-"""Upgrades."""
+"""House upgrades: what they need, what they add to the house, and their costs."""
 
 from __future__ import annotations
 
-from typing import Any
-
 from onlyrunes.core.player import Player, has_upgrade
-from onlyrunes.core.tables import HOUSE_UPGRADES, ROOMS, command
+from onlyrunes.core.tables import HOUSE_UPGRADES, ROOMS, Room, command
 from onlyrunes.core.term import banner, paint, say
 from onlyrunes.core.xp import SKILLS
 
@@ -18,7 +16,7 @@ DUNGEON_COST = {"easy": 2_000, "medium": 10_000, "hard": 50_000, "elite": 150_00
 FUSE_COST = 100_000
 
 
-def room_view(p: Player) -> dict[str, Any]:
+def room_view(p: Player) -> Room:
     """The room as THIS player finds it: their own house has what they built."""
     r = ROOMS[p.location]
     if p.location != "your_house" or not p.house:
@@ -64,7 +62,7 @@ def cmd_upgrades(p: Player, arg: str) -> None:
         say("No such upgrade. 'upgrades' lists them.", "grey")
         return
     if name:
-        lvl, skills, mats, xp, perk = HOUSE_UPGRADES[name]
+        _lvl, _skills, mats, _xp, perk = HOUSE_UPGRADES[name]
         banner(name.title(), color="brown", line_color="brown")
         say(f"  {perk[0].upper() + perk[1:]}.", "bcyan")
         if has_upgrade(p, name):
@@ -111,5 +109,5 @@ def need_home(p: Player, upgrade: str) -> bool:
     return True
 
 
-def plank_xp(p: Player, xp: int) -> float:
-    return xp * 1.05 if p.carpentry["outfit"] else xp
+def plank_xp(p: Player, xp: float) -> float:
+    return xp * 1.05 if p.carpentry.outfit else xp

@@ -1,4 +1,4 @@
-"""Shops."""
+"""Shops: 'shop', 'buy' and 'sell'."""
 
 from __future__ import annotations
 

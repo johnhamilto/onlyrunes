@@ -28,6 +28,13 @@ class RunKind:
 RUNS: dict[str, RunKind] = {}  # "steady", "repeat" or "fight"
 
 
+def current_run(p: Player) -> dict[str, Any]:
+    """The run in progress, for code that only a run calls."""
+    if p.auto is None:
+        raise RuntimeError("no run is in progress")
+    return p.auto
+
+
 def run_kind(p: Player) -> RunKind:
     a = p.auto or {}
     return RUNS["steady" if a.get("steady") else "repeat" if a.get("repeat") else "fight"]
@@ -43,7 +50,7 @@ def run_beat(p: Player) -> float:
     return run_kind(p).beat(p)
 
 
-def play_run(p: Player, crowded: Callable[..., Any] | None = None) -> None:
+def play_run(p: Player, crowded: Callable[[Player], None] | None = None) -> None:
     """Go on with a new run. The page paces its own steps; a terminal waits here.
 
     `crowded` ends a run that has no limit when nobody is there to stop it."""

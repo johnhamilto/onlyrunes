@@ -1,4 +1,4 @@
-"""Food."""
+"""'eat', and eating by reflex when badly hurt."""
 
 from __future__ import annotations
 
@@ -46,11 +46,8 @@ def autoeat_bite(p: Player) -> str | None:
         return None
     swallow(p, food)
     note = ""
-    seen = p.tips_seen
-    if seen is None:
-        seen = p.tips_seen = []
-    if "autoeat" not in seen:
-        seen.append("autoeat")
+    if "autoeat" not in p.tips_seen:
+        p.tips_seen.append("autoeat")
         note = " 'autoeat off' to disable."
     print("  " + paint(f"(autoeat: you wolf down a {food} — hp {p.hp}/{p.max_hp}.{note})", "lime"))
     return food

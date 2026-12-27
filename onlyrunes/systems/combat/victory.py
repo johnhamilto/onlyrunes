@@ -1,4 +1,4 @@
-"""Victory."""
+"""What a kill gives: records, XP, drops and a little health."""
 
 from __future__ import annotations
 
@@ -16,7 +16,6 @@ from onlyrunes.systems.combat.showcase import play_boss_death
 from onlyrunes.systems.records.collection_log import log_loot
 from onlyrunes.systems.skills.firemaking import bonfire_burns
 
-# Bosses with bespoke, varied turns (else the generic swing below is used).
 on_kill: Event[[Player, str]] = Event()  # a monster has died (player, monster)
 
 
@@ -27,18 +26,14 @@ def victory(p: Player, m: Monster) -> None:
     else:
         show_art(ART_VICTORY, "gold", center=True)
     say(f"You have defeated {the(m)}!", "bgreen", "bold")
-    p.kills = p.kills + 1
+    p.kills += 1
     log = p.kill_log
-    if log is None:
-        log = p.kill_log = {}
     log[m["name"]] = log.get(m["name"], 0) + 1
     if log[m["name"]] in (10, 50, 100, 500, 1000):
         say(f"  Bestiary: {log[m['name']]} {m['name']} kills!", "bcyan")
     if m.get("boss"):
-        bs = p.bosses
-        if m["name"] not in bs:
-            bs.append(m["name"])
-        p.bosses = bs
+        if m["name"] not in p.bosses:
+            p.bosses.append(m["name"])
         if log[m["name"]] == BOSS_AUTO_KILLS:
             say(
                 f"  You know its ways now: {the(m)} can be auto-fought"

@@ -1,4 +1,4 @@
-"""Showcase."""
+"""The art and animations at the start and end of a fight."""
 
 from __future__ import annotations
 
@@ -45,7 +45,7 @@ def play_boss_death(name: str) -> None:
     show_art(ART_VICTORY, "gold", center=True)
 
 
-def fallback_art(name: str) -> str:
+def fallback_art(name: str) -> str | None:
     """Family silhouette for a monster with no portrait of its own."""
     for keys, art in FAMILY_ART:
         if any(k in name for k in keys):
