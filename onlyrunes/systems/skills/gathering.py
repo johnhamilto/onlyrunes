@@ -10,7 +10,7 @@ from onlyrunes.core.tables import ROCKS, ROOMS, TREES, command
 from onlyrunes.core.term import an, say
 from onlyrunes.systems.skills.jewellery import GEM_CUT, cmd_cutgem, gem_uncut
 from onlyrunes.systems.skills.nests import birds_nest
-from onlyrunes.systems.skills.tools import ROCK_CHANCE, best_tool, gather_chance
+from onlyrunes.systems.skills.tools import best_tool, gather_chance
 
 
 # --- gathering ------------------------------------------------------------
@@ -86,7 +86,7 @@ def cmd_mine(p: Player, arg: str) -> bool | None:
     eff = p.lvl("mining")
     if best_tool(p, "pickaxe") == "dragon pickaxe":
         eff += 3  # the dragon pickaxe bites deeper
-    if random.random() < gather_chance(eff, req) * ROCK_CHANCE.get(rock, 1):
+    if random.random() < gather_chance(eff, req):
         if rock == "gem rock":  # Shilo's mine: every strike a gem
             product = random.choices(list(GEM_CUT), weights=[8, 5, 2, 1])[0]
         n = p.lvl("mining") // 10 + 1 if rock == "rune essence" else 1

@@ -753,8 +753,8 @@ test_journey.py	109	level gate	systems/test_agility.py	test_a_lap_is_its_obstacl
 test_journey.py	114	rune bar	systems/test_smithing.py	test_a_rune_bar	rune bar
 test_journey.py	116	platebody needs 99	systems/test_smithing.py	test_a_rune_platebody	platebody needs 99
 test_journey.py	120	rune platebody	systems/test_smithing.py	test_a_rune_platebody	rune platebody
-test_journey.py	121	mining level	systems/test_gathering.py	test_runite_is_scarce	mining level
-test_journey.py	128	scarce	systems/test_gathering.py	test_runite_is_scarce	scarce
+test_journey.py	121	mining level	systems/test_gathering.py	test_runite_follows_the_same_odds_as_other_rocks	mining level
+test_journey.py	128	scarce	systems/test_gathering.py	test_runite_follows_the_same_odds_as_other_rocks	usual odds
 test_journey.py	134	blood rune	systems/test_runecraft.py	test_blood_runes	blood rune
 test_journey.py	136	blood level	systems/test_runecraft.py	test_blood_runes	blood level
 test_journey.py	139	the altar can be walked to	systems/test_journeys.py	test_the_blood_altar_can_be_walked_to	the altar can be walked to

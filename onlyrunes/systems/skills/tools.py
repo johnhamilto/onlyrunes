@@ -46,7 +46,6 @@ ROOFTOPS = {
     "rellekka": (80, 780, 7, 7),
     "ardougne": (90, 889, 7, 8),
 }
-ROCK_CHANCE = {"runite": 0.3}  # of the usual success rate: it is scarce
 # rune gear spreads over the last levels, as in Old School
 SMITH_LEVELS = {
     "rune dagger": 85,

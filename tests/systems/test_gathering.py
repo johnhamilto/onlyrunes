@@ -36,7 +36,7 @@ def test_bare_mine_takes_the_best_rock():
     assert expect in out, f"bare 'mine' picks the best rock ({expect}): {out[:250]}"
 
 
-def test_runite_is_scarce(in_browser):
+def test_runite_follows_the_same_odds_as_other_rocks(in_browser):
     assert send(player("mining_guild", 84, rune_pickaxe=1), "mine runite")[1]["failed"], (
         "mining level"
     )
@@ -44,7 +44,8 @@ def test_runite_is_scarce(in_browser):
     p = player("mining_guild", 99, rune_pickaxe=1)
     for _ in range(400):
         quietly(cmd_mine, p, "runite")
-    assert 60 < p.count("runite ore") < 170, f"scarce: {p.count('runite ore')}"
+    # 45% and 3 more for each of the 14 levels above 85
+    assert 320 < p.count("runite ore") < 375, f"usual odds: {p.count('runite ore')} of 400"
 
 
 def test_essence_grows_with_your_level_but_its_xp_does_not(in_browser):
