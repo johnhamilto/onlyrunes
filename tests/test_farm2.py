@@ -110,7 +110,7 @@ run(p, "wyson all")
 check("and the rest, for seeds", not p.has("mole skin") and set(p.inventory) <= set(a.WYSON_NEST) | {"bird's nest"})
 check("one empty nest per part", p.count("bird's nest") == 5)
 check("nothing left fails", run(p, "wyson all")[1]["failed"])
-check("no new seed is for sale", not [s for s in a._NEW_SEEDS if not a.ITEMS[s].get("no_ge")])
+check("a seed can be bought only after the first", run(p, "ge buy torstol seed")[1]["failed"])
 
 # --- page buttons all work where they are shown ---
 p = player("falador_park", coins=10**6, ranarr_seed=2, acorn=1, mole_claw=2)

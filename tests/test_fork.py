@@ -60,7 +60,7 @@ for cmd in ("ge sell bronze bar all", "ge sell all bronze bar"):
     coins = p.coins
     run(p, cmd)
     check(cmd, p.count("bronze bar") == 0 and p.count("iron bar") == 7
-          and p.coins == coins + 5000 * a.ITEMS["bronze bar"]["value"])
+          and p.coins == coins + 5000 * int(a.ITEMS["bronze bar"]["value"] * .4))
 p = player("grand_exchange", bronze_bar=50, iron_bar=7)
 before = dict(p.inventory)
 for cmd in ("ge sell all", "ge sell all bar", "ge sell steel bar all",
@@ -100,7 +100,7 @@ for text, want in (("ge sell mithril bar all", ["verb", "key", "ok", "num"]),
     r = sug(p, text)
     check(f"colors {text!r}", kinds(r) == want, str(r["spans"]))
 check("completion", sug(p, "ge sell mith")["ghost"] == "ril bar")
-check("preview", "13,200" in sug(p, "ge sell mithril bar all")["hint"])
+check("preview", "5,280" in sug(p, "ge sell mithril bar all")["hint"])
 for room in a.ROOMS:
     p.location = room
     for verb in ("go", "chop", "mine", "fish", "talk", "fight", "smelt", "goto"):

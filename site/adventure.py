@@ -2508,6 +2508,7 @@ class Player:
         self.hp = 10
         self.inventory = {}
         self.bank = {}
+        self.owned = set()        # every item you have ever had
         self.equipment = {slot: None for slot in EQUIP_SLOTS}
         self.style = "melee"      # melee / ranged / magic
         self.spellbook = "standard"   # standard / ancient (Desert Treasure)
@@ -2638,6 +2639,7 @@ class Player:
 
     # --- inventory ------------------------------------------------------
     def add(self, item, qty=1):
+        self.owned.add(item)      # the Grand Exchange sells you only these
         self.inventory[item] = self.inventory.get(item, 0) + qty
 
     def take(self, item, qty=1):
@@ -5316,21 +5318,51 @@ def cmd_cast(p, arg):
         cmd_look(p, "")
         return
     if s["type"] == "alch":
-        # alch the most valuable non-coin, non-rune item
-        candidates = [i for i in p.inventory
-                      if i not in ("coins",) and "rune" not in i]
-        if not candidates:
-            say("You have nothing worth alching.")
+        say(f"Cast it on what? For example 'cast {spell} steel bar'. It never picks an "
+            "item for you.", "byellow")
+
+
+def cmd_alch(p, arg):
+    """'alch <item>': high alchemy if you can cast it, else low. A first word of
+    'high' or 'low' picks the spell."""
+    words = arg.strip().lower().split()
+    spells = ["high alchemy", "low alchemy"]
+    if words and words[0] in ("high", "low"):
+        spells = [words.pop(0) + " alchemy"]
+    item = " ".join(words)
+    if getattr(p, "spellbook", "standard") != "standard":
+        say("Alchemy belongs to the standard spellbook. Swap books at your altar.", "byellow")
+        return
+    spell = next((n for n in spells if p.lvl("magic") >= SPELLS[n]["lvl"]), None)
+    if not spell:
+        say(f"You need magic level {SPELLS[spells[-1]]['lvl']} to cast {spells[-1]}.")
+        return
+    if not item:
+        say(f"Cast it on what? For example 'cast {spell} steel bar'. It never picks an "
+            "item for you.", "byellow")
+        return
+    if item not in p.inventory:
+        found = _resolve_named(item, p.inventory)
+        if found is _ASKED:
             return
-        target = max(candidates, key=lambda i: ITEMS.get(i, {}).get("value", 0))
-        if not _consume_runes(p, s["runes"]):
-            say("You don't have the runes.")
+        if not found:
+            say(f"You don't have any {item}.")
             return
-        p.take(target)
-        gold = int(ITEMS[target]["value"] * s["ratio"])
-        p.add("coins", gold)
-        say(f"You transmute the {target} into {gold} coins.")
-        p.gain_xp("magic", s["xp"])
+        item = found
+    if item == "coins" or not ITEMS.get(item, {}).get("value"):
+        say(f"Alchemy does nothing to {item}.", "byellow")
+        return
+    s = SPELLS[spell]
+    spare = p.count(item) - s["runes"].get(item, 0)
+    if spare < 1 or not _consume_runes(p, s["runes"]):
+        say(f"You don't have the runes for {spell}.")
+        return
+    gold = max(1, int(ITEMS[item]["value"] * s["ratio"]))
+    p.take(item)
+    p.add("coins", gold)
+    say(f"You turn the {item} into {gold:,} coins.")
+    p.gain_xp("magic", s["xp"])
+    return True
 
 
 # --- banking, shops, GE ---------------------------------------------------
@@ -5520,6 +5552,11 @@ def cmd_buy(p, arg):
     say(f"You buy {item} x{qty} for {cost:,} coins.")
 
 
+def _resale(item):
+    """What a shop or the Grand Exchange pays for one."""
+    return max(1, int(ITEMS.get(item, {}).get("value", 1) * 0.4))
+
+
 def cmd_sell(p, arg):
     shop = ROOMS[p.location].get("shop")
     if not shop:
@@ -5535,7 +5572,7 @@ def cmd_sell(p, arg):
     if not p.has(item, qty):
         say(f"You don't have {qty}x {item}.")
         return
-    price = max(1, int(ITEMS.get(item, {}).get("value", 1) * 0.4)) * qty
+    price = _resale(item) * qty
     p.take(item, qty)
     p.add("coins", price)
     say(f"You sell {item} x{qty} for {price:,} coins.")
@@ -5549,9 +5586,8 @@ def cmd_ge(p, arg):
     arg = arg.strip().lower()
     if not arg:
         banner("Grand Exchange")
-        say("Trade almost any item at its market value.")
+        say("Buy anything you have had before, at full value. Sell anything for 40%.")
         say("Use: ge buy <item> [n]  |  ge sell <item> [n|all]")
-        say("(Prices are the item's value; sell returns full value here.)")
         return
     action, rest = (arg.split(" ", 1) + [""])[:2]
     # 'ge sell bronze bar all' / 'ge sell all bronze bar': the whole stack
@@ -5580,10 +5616,14 @@ def cmd_ge(p, arg):
         if not qty:
             say(f"You don't have any {item}.")
             return
-    price = ITEMS[item]["value"] * qty
+    price = ITEMS[item]["value"] * qty if action == "buy" else _resale(item) * qty
     if action == "buy":
         if ITEMS[item].get("no_ge"):
             say(f"Nobody sells {item}. You have to earn it.", "byellow")
+            return
+        if item not in p.owned:
+            say(f"You have never had {item}. Get the first one yourself, and then you "
+                f"can buy more here. ('examine {item}' says where)", "byellow")
             return
         if not p.has("coins", price):
             say(f"That costs {price:,} coins; you can't afford it. "
@@ -6739,6 +6779,7 @@ def serialize(p):
                           (getattr(p, "log_first", None) or {}).items()},
             "log_last": dict(getattr(p, "log_last", None) or {}),
             "macros": list(getattr(p, "macros", [])),
+            "owned": sorted(getattr(p, "owned", ())),
             "kingdom": getattr(p, "kingdom", None)}
 
 
@@ -6829,6 +6870,11 @@ def deserialize(data):
     for i in [i for i, v in p.log_first.items() if not v[0]]:
         del p.log_first[i]      # credit for owning it, from the log's first day
         p.loot_log.pop(i, None)
+    p.owned = set(data.get("owned") or [])
+    p.owned.update(p.inventory, p.bank, filter(None, p.equipment.values()), p.log_first)
+    if "owned" not in data:         # an older save: quest rewards were yours too
+        p.owned.update(i for q, gives in _QUEST_GIVES.items()
+                       if p.quests.get(q) == "complete" for i in gives)
     # (quest-story monsters need no restoring: QUEST_SPAWNS derives them
     #  from quest state whenever a room is looked at)
     return p
@@ -6878,7 +6924,7 @@ def cmd_help(_p, _a):
                     "saw <logs>, build (your house), home, "
                     "settrap <creature>, check (traps) — "
                     "add a count, or 'all' to go on until you stop: 'mine iron 10', 'cook all'",
-        "Magic": "cast <spell> (teleports/alchemy), autocast <combat spell>, "
+        "Magic": "cast <spell> (teleports), alch <item> [n|all], autocast <combat spell>, "
                  "enchant <ring>",
         "Town": "bank, deposit/withdraw <item> [n], shop, buy/sell <item> [n], "
                 "ge buy <item> [n], ge sell <item> [n|all]",
@@ -7262,7 +7308,7 @@ HANDLERS = {
     "eat": cmd_eat, "autoeat": cmd_autoeat,
     "gear": cmd_gear, "loadout": cmd_gear, "outfit": cmd_gear,
     "clean": cmd_clean, "brew": cmd_brew, "mix": cmd_brew, "drink": cmd_drink,
-    "cast": cmd_cast,
+    "cast": cmd_cast, "alch": cmd_alch,
     "bank": cmd_bank, "deposit": cmd_deposit, "withdraw": cmd_withdraw,
     "shop": cmd_shop, "store": cmd_shop, "buy": cmd_buy, "sell": cmd_sell,
     "ge": cmd_ge, "exchange": cmd_ge,
@@ -7315,7 +7361,7 @@ def _backup_nudge(p):
 # Skilling verbs that repeat: 'mine iron 10', 'cook all', 'bury 5'. The run
 # goes on a timer: REPEAT_SECONDS an action, or the speed of your axe or pickaxe.
 BATCHABLE = {"chop", "cut", "mine", "fish", "cook", "smelt", "smith", "bury",
-             "clean", "tan", "spin", "worship", "craftrune", "pickpocket",
+             "clean", "tan", "spin", "worship", "alch", "craftrune", "pickpocket",
              "thieve", "agility", "lap", "course", "brew", "mix"}
 INSTANT = {"saw", "tan"}    # paid services without XP: the whole order at once
 REPEAT_SECONDS = 0.4
@@ -7550,6 +7596,9 @@ def dispatch(player, raw):
     verb = parts[0].lower()
     arg = parts[1] if len(parts) > 1 else ""
     whole = " ".join(raw.lower().split())
+    alch = re.match(r"(?:cast )?(high|low)(?: alch(?:emy)?)?(?: (.*))?$", whole)
+    if alch and "alch" in whole and alch[2]:    # 'cast high alchemy steel bar all'
+        verb, arg = "alch", f"{alch[1]} {alch[2]}"
     if " " in whole and whole in ROOMS[player.location]["exits"]:
         verb, arg = whole, ""           # an exit of two words: 'frozen door'
     if verb in ("quit", "exit", "q"):
@@ -12016,7 +12065,7 @@ def _ambient(p):
 #  HIGHER HERBS AND POTIONS
 # ===========================================================================
 # Levels, ingredients and XP are Old School's, except the overload. Nothing
-# here is sold on the Grand Exchange: seeds are in 81_farming.py, and every
+# here can be bought before you have had one: seeds are in 81_farming.py, and every
 # second ingredient is picked, dropped or found in a nest.
 for _h, (_leaf, _lvl, _xp, _v) in {
         "grimy toadflax": ("toadflax", 30, 8, 60),
@@ -14940,7 +14989,7 @@ def _build_guide():
                 put(i, part, _quest(q))
     for i, d in ITEMS.items():
         if i != "coins" and not d.get("no_ge"):
-            put(i, "get", f"Grand Exchange, {d['value']:,} coins")
+            put(i, "get", f"Grand Exchange, {d['value']:,} coins, once you have had one")
     return guide
 
 
@@ -19981,7 +20030,8 @@ _VERB_HELP = {
     "bank": "See your bank", "deposit": "Put items in the bank",
     "withdraw": "Take items from the bank", "shop": "See what the shop sells",
     "buy": "Buy from the shop", "sell": "Sell to the shop at 40% of value",
-    "ge": "Trade at full value: ge buy or ge sell",
+    "ge": "Buy what you have had before, or sell for 40% of value",
+    "alch": "Turn an item into coins: 60% of value with high alchemy",
     "talk": "Talk to someone here", "examine": "Details of an item or monster",
     "use": "What an item is for", "log": "Your collection log",
     "quests": "Your quest journal", "goal": "What to do next",
@@ -20063,6 +20113,14 @@ def _have(p, names, note=None):
             for i in sorted(names) if p.count(i)]
 
 
+def _alch_pool(p, name=None):
+    """What you could turn into coins, and for how much each."""
+    s = SPELLS[name or ("high alchemy" if p.lvl("magic") >= 55 else "low alchemy")]
+    return [(f"{name} {i}" if name else i, f"{max(1, int(ITEMS[i]['value'] * s['ratio'])):,}"
+             f" coins each. You have {p.count(i):,}", p.lvl("magic") >= s["lvl"])
+            for i in sorted(p.inventory) if i != "coins" and i in ITEMS]
+
+
 def _spell_pool(p, combat_only):
     out = []
     for n, s in SPELLS.items():
@@ -20071,6 +20129,9 @@ def _spell_pool(p, combat_only):
             continue
         ok = p.lvl("magic") >= s["lvl"]
         runes = ", ".join(f"{q} {r}" for r, q in s["runes"].items())
+        if s["type"] == "alch":         # needs an item: offer the ones you hold
+            out += _alch_pool(p, n)
+            continue
         out.append((n, runes if ok else f"Needs magic {s['lvl']}", ok))
     return out
 
@@ -20128,10 +20189,13 @@ def _command_pool(p, verb):
                 ("sell", "ge sell <item> [n|all]", True)]
     if verb == "ge buy":
         return [(i, f"Costs {d['value']:,}", p.coins >= d["value"])
-                for i, d in sorted(ITEMS.items()) if i != "coins"]
+                for i, d in sorted(ITEMS.items())
+                if i in p.owned and i != "coins" and not d.get("no_ge")]
+    if verb == "alch":
+        return _alch_pool(p)
     if verb == "ge sell":
         return _have(p, [i for i in inv if i != "coins" and i in ITEMS],
-                     lambda i: f"Sells for {ITEMS[i]['value']:,} each. "
+                     lambda i: f"Sells for {_resale(i):,} each. "
                      f"You have {p.count(i):,}")
     if verb == "log":
         done = lambda items: f"{_log_count(p, items)}/{len(items)} found"
@@ -20554,6 +20618,8 @@ def _suggest(p, text):
                 each = SHOPS.get(ROOMS[p.location].get("shop"), {}).get(one[0], 0)
             elif base_verb == "sell":
                 each = max(1, int(ITEMS.get(one[0], {}).get("value", 1) * 0.4))
+            elif base_verb == "ge sell":
+                each = _resale(one[0])
             else:
                 each = ITEMS[one[0]]["value"]
             total = each * n
@@ -20697,7 +20763,7 @@ def _progress(p):
     """What a successful command changes, without what time changes."""
     d = serialize(p)
     for k in ("actions", "hp", "run_energy", "spec_energy", "achievements",
-              "tips_seen", "seen"):
+              "tips_seen", "seen", "owned"):
         d.pop(k, None)
     foe = getattr(p, "combat", None)
     return json.dumps([d, foe is not None, getattr(p, "auto", None) is not None,
@@ -20950,3 +21016,61 @@ def cmd_contract(p, arg):
 
 
 HANDLERS["contract"] = HANDLERS["contracts"] = cmd_contract
+
+# ===========================================================================
+#  TRADE: the Grand Exchange sells you only what you have had before
+# ===========================================================================
+# Herbs, potions, seeds and ore can be bought again once you have had one. Unique
+# rewards and quest items still cannot.
+def _open_trade():
+    for i, d in ITEMS.items():
+        if d.get("no_ge") and d["value"] > 1 and i not in (
+                "dragon defender", "ava's attractor", "ava's accumulator",
+                "ava's assembler", "vorkath's head"):
+            del d["no_ge"]
+
+
+_open_trade()
+
+# ===========================================================================
+#  BURSTS AND BARRAGES, AND SOUL RUNES
+# ===========================================================================
+# Old School's levels, damage and runes. There they hit an area; fights here have
+# one target, so they are simply the strongest ancient spells.
+add_item("soul rune", 500, members=True)
+RUNECRAFT["soul rune"] = (90, 29.7)
+ROOMS["soul_altar"] = dict(name="Soul Altar",
+    desc="A cellar below Port Phasmatys where the ghosts will not go. The altar is "
+         "warm. ('craftrune' with rune essence)",
+    exits={"up": "port_phasmatys"}, altar="soul", members=True)
+ROOMS["port_phasmatys"]["exits"]["cellar"] = "soul_altar"
+ROOMS["port_phasmatys"]["desc"] += " A cellar door stands open ('cellar')."
+REGIONS["soul_altar"] = "Morytania"
+for _m, _lo, _hi, _c in (("the nightmare", 10, 30, 0.5), ("vet'ion", 5, 20, 0.4),
+                         ("nex", 10, 40, 0.8), ("aberrant spectre", 1, 3, 0.1)):
+    MONSTERS[_m]["drops"].append(("soul rune", _lo, _hi, _c))
+
+
+def _twice(effect):
+    """A barrage's effect lands twice as hard as a blitz's."""
+    def both(p, m, dmg):
+        effect(p, m, dmg)
+        effect(p, m, dmg)
+    return both
+
+
+def _add_barrages():
+    for name, lvl, top, xp, effect, runes in (
+            ("smoke burst", 62, 17, 36, _anc_smoke, {"air": 2, "fire": 2, "chaos": 4, "death": 2}),
+            ("shadow burst", 64, 18, 37, _anc_shadow, {"air": 1, "chaos": 4, "death": 2, "soul": 2}),
+            ("blood burst", 68, 21, 39, _anc_blood, {"blood": 2, "chaos": 4, "death": 2}),
+            ("ice burst", 70, 22, 40, _anc_ice, {"water": 4, "chaos": 4, "death": 2}),
+            ("smoke barrage", 86, 27, 48, _twice(_anc_smoke), {"air": 4, "fire": 4, "blood": 2, "death": 4}),
+            ("shadow barrage", 88, 28, 49, _twice(_anc_shadow), {"air": 4, "blood": 2, "death": 4, "soul": 3}),
+            ("blood barrage", 92, 29, 51, _anc_blood, {"blood": 4, "death": 4, "soul": 1}),
+            ("ice barrage", 94, 30, 52, _anc_ice, {"water": 6, "blood": 2, "death": 4})):
+        SPELLS[name] = {"type": "combat", "max": top, "lvl": lvl, "xp": xp, "book": "ancient",
+                        "effect": effect, "runes": {f"{r} rune": q for r, q in runes.items()}}
+
+
+_add_barrages()

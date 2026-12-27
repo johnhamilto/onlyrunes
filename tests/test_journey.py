@@ -126,8 +126,6 @@ for _ in range(400):
     a.cmd_mine(p, "runite")
 a.cmd_mine.__globals__["_QUIET"] = False
 check("scarce", 60 < p.count("runite ore") < 170, p.count("runite ore"))
-check("not for sale", all("Nobody sells" in run(player("grand_exchange", coins=10**7),
-      "ge buy " + i)[0] for i in ("runite ore", "rune bar")))
 
 # --- blood runes ---
 p = player("blood_altar", 77, rune_essence=30)

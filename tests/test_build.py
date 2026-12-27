@@ -19,7 +19,9 @@ def check(label, cond, extra=""):
         print(f"FAIL  {label}  {extra}")
 
 
-frags = sorted(glob.glob(os.path.join(SRC, "*.py")))
+sys.path.insert(0, ROOT)
+import build
+frags = build.fragments()
 check("src/ has fragments", len(frags) >= 10, str(len(frags)))
 
 # every fragment is individually parseable? NO — fragments are not standalone
@@ -45,10 +47,10 @@ check("shebang is still line 1", built.startswith("#!/usr/bin/env python3"))
 
 # fragment prefixes are unique and zero-padded (so sort == load order)
 names = [os.path.basename(p) for p in frags]
-prefixes = [n[:2] for n in names]
+prefixes = [int(n.split("_")[0]) for n in names]
 check("fragment prefixes unique", len(set(prefixes)) == len(prefixes),
       str([p for p in prefixes if prefixes.count(p) > 1]))
-check("fragments numerically ordered", names == sorted(names))
+check("fragments numerically ordered", prefixes == sorted(prefixes))
 
 print()
 print("FAILURES:", len(FAILS), FAILS if FAILS else "")

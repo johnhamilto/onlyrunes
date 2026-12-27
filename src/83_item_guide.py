@@ -328,7 +328,7 @@ def _build_guide():
                 put(i, part, _quest(q))
     for i, d in ITEMS.items():
         if i != "coins" and not d.get("no_ge"):
-            put(i, "get", f"Grand Exchange, {d['value']:,} coins")
+            put(i, "get", f"Grand Exchange, {d['value']:,} coins, once you have had one")
     return guide
 
 

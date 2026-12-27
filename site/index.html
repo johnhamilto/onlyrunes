@@ -803,7 +803,8 @@
       const details = ([name, price, , , info], have, coins) => {
         const lines = (info ? info.split("|") : []).map((l) => `<p>${esc(l)}</p>`).join("");
         const shop = `<p>Shops pay ${num(Math.max(1, Math.floor(price * 0.4)))}</p>`;
-        const buy = [1, 10, 100].map((n) =>
+        const mine = (save().owned || []).includes(name) && !/Nobody sells/.test(info || "");
+        const buy = !mine ? ["<p>You can buy this here after you have found or made one.</p>"] : [1, 10, 100].map((n) =>
           `<button data-t="buy" data-n="${n}"${coins < price * n ? " disabled" : ""}>Buy ${n}</button>`);
         const sell = [`<button data-t="sell" data-n="1"${have ? "" : " disabled"}>Sell 1</button>`,
           `<button data-t="sell" data-n="${have}"${have ? "" : " disabled"}>Sell all</button>`];
@@ -827,7 +828,7 @@
         el("input").value = "";
         el("input").placeholder = tab === "Items" ? "Search items" : tab === "Monsters" ? "Search name, place or drop" : "Search this skill";
         draw();
-        note(tab === "Items" ? (atGE() ? "Tap an item to buy or sell. Both use the price shown."
+        note(tab === "Items" ? (atGE() ? "Tap an item. You pay the price shown, and get 40% of it when you sell."
             : `${DATA.items.length} items. Prices are Grand Exchange prices.`)
           : tab === "Monsters" ? `${DATA.monsters.length} monsters. Quest and arena fights are left out.`
           : "XP is for one successful action.");

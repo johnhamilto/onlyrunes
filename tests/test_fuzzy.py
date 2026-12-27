@@ -79,6 +79,7 @@ check("'sell beef' resolves from your pack", q.count("raw beef") == 1, out)
 g = a.Player("Trader")
 g.location = "grand_exchange"
 g.inventory["coins"] = 20
+g.owned.add("swordfish")
 out = do(g, "ge buy swrdfish")
 check("GE typo suggests the item", "swordfish" in out, out)
 out = do(g, "ge buy swordfish 100")

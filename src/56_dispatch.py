@@ -25,7 +25,7 @@ def cmd_help(_p, _a):
                     "saw <logs>, build (your house), home, "
                     "settrap <creature>, check (traps) — "
                     "add a count, or 'all' to go on until you stop: 'mine iron 10', 'cook all'",
-        "Magic": "cast <spell> (teleports/alchemy), autocast <combat spell>, "
+        "Magic": "cast <spell> (teleports), alch <item> [n|all], autocast <combat spell>, "
                  "enchant <ring>",
         "Town": "bank, deposit/withdraw <item> [n], shop, buy/sell <item> [n], "
                 "ge buy <item> [n], ge sell <item> [n|all]",
@@ -409,7 +409,7 @@ HANDLERS = {
     "eat": cmd_eat, "autoeat": cmd_autoeat,
     "gear": cmd_gear, "loadout": cmd_gear, "outfit": cmd_gear,
     "clean": cmd_clean, "brew": cmd_brew, "mix": cmd_brew, "drink": cmd_drink,
-    "cast": cmd_cast,
+    "cast": cmd_cast, "alch": cmd_alch,
     "bank": cmd_bank, "deposit": cmd_deposit, "withdraw": cmd_withdraw,
     "shop": cmd_shop, "store": cmd_shop, "buy": cmd_buy, "sell": cmd_sell,
     "ge": cmd_ge, "exchange": cmd_ge,
@@ -462,7 +462,7 @@ def _backup_nudge(p):
 # Skilling verbs that repeat: 'mine iron 10', 'cook all', 'bury 5'. The run
 # goes on a timer: REPEAT_SECONDS an action, or the speed of your axe or pickaxe.
 BATCHABLE = {"chop", "cut", "mine", "fish", "cook", "smelt", "smith", "bury",
-             "clean", "tan", "spin", "worship", "craftrune", "pickpocket",
+             "clean", "tan", "spin", "worship", "alch", "craftrune", "pickpocket",
              "thieve", "agility", "lap", "course", "brew", "mix"}
 INSTANT = {"saw", "tan"}    # paid services without XP: the whole order at once
 REPEAT_SECONDS = 0.4
@@ -697,6 +697,9 @@ def dispatch(player, raw):
     verb = parts[0].lower()
     arg = parts[1] if len(parts) > 1 else ""
     whole = " ".join(raw.lower().split())
+    alch = re.match(r"(?:cast )?(high|low)(?: alch(?:emy)?)?(?: (.*))?$", whole)
+    if alch and "alch" in whole and alch[2]:    # 'cast high alchemy steel bar all'
+        verb, arg = "alch", f"{alch[1]} {alch[2]}"
     if " " in whole and whole in ROOMS[player.location]["exits"]:
         verb, arg = whole, ""           # an exit of two words: 'frozen door'
     if verb in ("quit", "exit", "q"):

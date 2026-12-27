@@ -44,7 +44,7 @@ serve it over http.)
 
 The game ships and runs as a single module, but the source lives in ordered
 fragments under **`src/`** (named by system: `30_combat.py`, `50_quests.py`,
-`60_content_*` … the 2-digit prefix is the load order). `build.py`
+`60_content_*` … the numeric prefix is the load order). `build.py`
 concatenates them into `adventure.py`:
 
 ```bash

@@ -3,8 +3,8 @@
 
 The game ships and runs as a single module (the browser fetches one
 adventure.py into Pyodide), but the source is split into system-named
-fragments under src/ for navigability. Fragment order is the 2-digit
-numeric filename prefix — it is load-bearing, since the content blocks
+fragments under src/ for navigability. Fragment order is the numeric
+filename prefix — it is load-bearing, since the content blocks
 mutate shared tables (ROOMS, MONSTERS, HANDLERS, ...) in order.
 
 Edit files in src/, then run `python3 build.py` (build_site.sh does this
@@ -18,8 +18,14 @@ SRC = os.path.join(ROOT, "src")
 OUT = os.path.join(ROOT, "adventure.py")
 
 
+def fragments():
+    """The fragments in load order: by numeric prefix, so 100 follows 99."""
+    return sorted(glob.glob(os.path.join(SRC, "*.py")),
+                  key=lambda p: int(os.path.basename(p).split("_")[0]))
+
+
 def build():
-    frags = sorted(glob.glob(os.path.join(SRC, "*.py")))
+    frags = fragments()
     if not frags:
         raise SystemExit("no fragments in src/ — nothing to build")
     parts = []

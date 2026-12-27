@@ -1,0 +1,43 @@
+
+# ===========================================================================
+#  BURSTS AND BARRAGES, AND SOUL RUNES
+# ===========================================================================
+# Old School's levels, damage and runes. There they hit an area; fights here have
+# one target, so they are simply the strongest ancient spells.
+add_item("soul rune", 500, members=True)
+RUNECRAFT["soul rune"] = (90, 29.7)
+ROOMS["soul_altar"] = dict(name="Soul Altar",
+    desc="A cellar below Port Phasmatys where the ghosts will not go. The altar is "
+         "warm. ('craftrune' with rune essence)",
+    exits={"up": "port_phasmatys"}, altar="soul", members=True)
+ROOMS["port_phasmatys"]["exits"]["cellar"] = "soul_altar"
+ROOMS["port_phasmatys"]["desc"] += " A cellar door stands open ('cellar')."
+REGIONS["soul_altar"] = "Morytania"
+for _m, _lo, _hi, _c in (("the nightmare", 10, 30, 0.5), ("vet'ion", 5, 20, 0.4),
+                         ("nex", 10, 40, 0.8), ("aberrant spectre", 1, 3, 0.1)):
+    MONSTERS[_m]["drops"].append(("soul rune", _lo, _hi, _c))
+
+
+def _twice(effect):
+    """A barrage's effect lands twice as hard as a blitz's."""
+    def both(p, m, dmg):
+        effect(p, m, dmg)
+        effect(p, m, dmg)
+    return both
+
+
+def _add_barrages():
+    for name, lvl, top, xp, effect, runes in (
+            ("smoke burst", 62, 17, 36, _anc_smoke, {"air": 2, "fire": 2, "chaos": 4, "death": 2}),
+            ("shadow burst", 64, 18, 37, _anc_shadow, {"air": 1, "chaos": 4, "death": 2, "soul": 2}),
+            ("blood burst", 68, 21, 39, _anc_blood, {"blood": 2, "chaos": 4, "death": 2}),
+            ("ice burst", 70, 22, 40, _anc_ice, {"water": 4, "chaos": 4, "death": 2}),
+            ("smoke barrage", 86, 27, 48, _twice(_anc_smoke), {"air": 4, "fire": 4, "blood": 2, "death": 4}),
+            ("shadow barrage", 88, 28, 49, _twice(_anc_shadow), {"air": 4, "blood": 2, "death": 4, "soul": 3}),
+            ("blood barrage", 92, 29, 51, _anc_blood, {"blood": 4, "death": 4, "soul": 1}),
+            ("ice barrage", 94, 30, 52, _anc_ice, {"water": 6, "blood": 2, "death": 4})):
+        SPELLS[name] = {"type": "combat", "max": top, "lvl": lvl, "xp": xp, "book": "ancient",
+                        "effect": effect, "runes": {f"{r} rune": q for r, q in runes.items()}}
+
+
+_add_barrages()

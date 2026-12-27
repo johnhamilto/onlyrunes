@@ -1588,21 +1588,51 @@ def cmd_cast(p, arg):
         cmd_look(p, "")
         return
     if s["type"] == "alch":
-        # alch the most valuable non-coin, non-rune item
-        candidates = [i for i in p.inventory
-                      if i not in ("coins",) and "rune" not in i]
-        if not candidates:
-            say("You have nothing worth alching.")
+        say(f"Cast it on what? For example 'cast {spell} steel bar'. It never picks an "
+            "item for you.", "byellow")
+
+
+def cmd_alch(p, arg):
+    """'alch <item>': high alchemy if you can cast it, else low. A first word of
+    'high' or 'low' picks the spell."""
+    words = arg.strip().lower().split()
+    spells = ["high alchemy", "low alchemy"]
+    if words and words[0] in ("high", "low"):
+        spells = [words.pop(0) + " alchemy"]
+    item = " ".join(words)
+    if getattr(p, "spellbook", "standard") != "standard":
+        say("Alchemy belongs to the standard spellbook. Swap books at your altar.", "byellow")
+        return
+    spell = next((n for n in spells if p.lvl("magic") >= SPELLS[n]["lvl"]), None)
+    if not spell:
+        say(f"You need magic level {SPELLS[spells[-1]]['lvl']} to cast {spells[-1]}.")
+        return
+    if not item:
+        say(f"Cast it on what? For example 'cast {spell} steel bar'. It never picks an "
+            "item for you.", "byellow")
+        return
+    if item not in p.inventory:
+        found = _resolve_named(item, p.inventory)
+        if found is _ASKED:
             return
-        target = max(candidates, key=lambda i: ITEMS.get(i, {}).get("value", 0))
-        if not _consume_runes(p, s["runes"]):
-            say("You don't have the runes.")
+        if not found:
+            say(f"You don't have any {item}.")
             return
-        p.take(target)
-        gold = int(ITEMS[target]["value"] * s["ratio"])
-        p.add("coins", gold)
-        say(f"You transmute the {target} into {gold} coins.")
-        p.gain_xp("magic", s["xp"])
+        item = found
+    if item == "coins" or not ITEMS.get(item, {}).get("value"):
+        say(f"Alchemy does nothing to {item}.", "byellow")
+        return
+    s = SPELLS[spell]
+    spare = p.count(item) - s["runes"].get(item, 0)
+    if spare < 1 or not _consume_runes(p, s["runes"]):
+        say(f"You don't have the runes for {spell}.")
+        return
+    gold = max(1, int(ITEMS[item]["value"] * s["ratio"]))
+    p.take(item)
+    p.add("coins", gold)
+    say(f"You turn the {item} into {gold:,} coins.")
+    p.gain_xp("magic", s["xp"])
+    return True
 
 
 # --- banking, shops, GE ---------------------------------------------------
@@ -1792,6 +1822,11 @@ def cmd_buy(p, arg):
     say(f"You buy {item} x{qty} for {cost:,} coins.")
 
 
+def _resale(item):
+    """What a shop or the Grand Exchange pays for one."""
+    return max(1, int(ITEMS.get(item, {}).get("value", 1) * 0.4))
+
+
 def cmd_sell(p, arg):
     shop = ROOMS[p.location].get("shop")
     if not shop:
@@ -1807,7 +1842,7 @@ def cmd_sell(p, arg):
     if not p.has(item, qty):
         say(f"You don't have {qty}x {item}.")
         return
-    price = max(1, int(ITEMS.get(item, {}).get("value", 1) * 0.4)) * qty
+    price = _resale(item) * qty
     p.take(item, qty)
     p.add("coins", price)
     say(f"You sell {item} x{qty} for {price:,} coins.")
@@ -1821,9 +1856,8 @@ def cmd_ge(p, arg):
     arg = arg.strip().lower()
     if not arg:
         banner("Grand Exchange")
-        say("Trade almost any item at its market value.")
+        say("Buy anything you have had before, at full value. Sell anything for 40%.")
         say("Use: ge buy <item> [n]  |  ge sell <item> [n|all]")
-        say("(Prices are the item's value; sell returns full value here.)")
         return
     action, rest = (arg.split(" ", 1) + [""])[:2]
     # 'ge sell bronze bar all' / 'ge sell all bronze bar': the whole stack
@@ -1852,10 +1886,14 @@ def cmd_ge(p, arg):
         if not qty:
             say(f"You don't have any {item}.")
             return
-    price = ITEMS[item]["value"] * qty
+    price = ITEMS[item]["value"] * qty if action == "buy" else _resale(item) * qty
     if action == "buy":
         if ITEMS[item].get("no_ge"):
             say(f"Nobody sells {item}. You have to earn it.", "byellow")
+            return
+        if item not in p.owned:
+            say(f"You have never had {item}. Get the first one yourself, and then you "
+                f"can buy more here. ('examine {item}' says where)", "byellow")
             return
         if not p.has("coins", price):
             say(f"That costs {price:,} coins; you can't afford it. "

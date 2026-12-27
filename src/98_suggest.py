@@ -28,7 +28,8 @@ _VERB_HELP = {
     "bank": "See your bank", "deposit": "Put items in the bank",
     "withdraw": "Take items from the bank", "shop": "See what the shop sells",
     "buy": "Buy from the shop", "sell": "Sell to the shop at 40% of value",
-    "ge": "Trade at full value: ge buy or ge sell",
+    "ge": "Buy what you have had before, or sell for 40% of value",
+    "alch": "Turn an item into coins: 60% of value with high alchemy",
     "talk": "Talk to someone here", "examine": "Details of an item or monster",
     "use": "What an item is for", "log": "Your collection log",
     "quests": "Your quest journal", "goal": "What to do next",
@@ -110,6 +111,14 @@ def _have(p, names, note=None):
             for i in sorted(names) if p.count(i)]
 
 
+def _alch_pool(p, name=None):
+    """What you could turn into coins, and for how much each."""
+    s = SPELLS[name or ("high alchemy" if p.lvl("magic") >= 55 else "low alchemy")]
+    return [(f"{name} {i}" if name else i, f"{max(1, int(ITEMS[i]['value'] * s['ratio'])):,}"
+             f" coins each. You have {p.count(i):,}", p.lvl("magic") >= s["lvl"])
+            for i in sorted(p.inventory) if i != "coins" and i in ITEMS]
+
+
 def _spell_pool(p, combat_only):
     out = []
     for n, s in SPELLS.items():
@@ -118,6 +127,9 @@ def _spell_pool(p, combat_only):
             continue
         ok = p.lvl("magic") >= s["lvl"]
         runes = ", ".join(f"{q} {r}" for r, q in s["runes"].items())
+        if s["type"] == "alch":         # needs an item: offer the ones you hold
+            out += _alch_pool(p, n)
+            continue
         out.append((n, runes if ok else f"Needs magic {s['lvl']}", ok))
     return out
 
@@ -175,10 +187,13 @@ def _command_pool(p, verb):
                 ("sell", "ge sell <item> [n|all]", True)]
     if verb == "ge buy":
         return [(i, f"Costs {d['value']:,}", p.coins >= d["value"])
-                for i, d in sorted(ITEMS.items()) if i != "coins"]
+                for i, d in sorted(ITEMS.items())
+                if i in p.owned and i != "coins" and not d.get("no_ge")]
+    if verb == "alch":
+        return _alch_pool(p)
     if verb == "ge sell":
         return _have(p, [i for i in inv if i != "coins" and i in ITEMS],
-                     lambda i: f"Sells for {ITEMS[i]['value']:,} each. "
+                     lambda i: f"Sells for {_resale(i):,} each. "
                      f"You have {p.count(i):,}")
     if verb == "log":
         done = lambda items: f"{_log_count(p, items)}/{len(items)} found"
@@ -601,6 +616,8 @@ def _suggest(p, text):
                 each = SHOPS.get(ROOMS[p.location].get("shop"), {}).get(one[0], 0)
             elif base_verb == "sell":
                 each = max(1, int(ITEMS.get(one[0], {}).get("value", 1) * 0.4))
+            elif base_verb == "ge sell":
+                each = _resale(one[0])
             else:
                 each = ITEMS[one[0]]["value"]
             total = each * n
@@ -744,7 +761,7 @@ def _progress(p):
     """What a successful command changes, without what time changes."""
     d = serialize(p)
     for k in ("actions", "hp", "run_energy", "spec_energy", "achievements",
-              "tips_seen", "seen"):
+              "tips_seen", "seen", "owned"):
         d.pop(k, None)
     foe = getattr(p, "combat", None)
     return json.dumps([d, foe is not None, getattr(p, "auto", None) is not None,

@@ -77,6 +77,7 @@ check("survives a save", (q.loot_log, q.log_first, q.log_last)
       == (p.loot_log, p.log_first, p.log_last))
 old = player("grand_exchange")
 old.kill_log, old.inventory["coins"] = {"zulrah": 9}, 10**8
+old.owned.add("magic fang")
 run(old, "ge buy magic fang")
 check("buying never counts", old.has("magic fang")
       and not getattr(old, "log_first", None))

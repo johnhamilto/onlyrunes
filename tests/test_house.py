@@ -70,6 +70,7 @@ check("no pool, no bath", failed and "restoration pool" in t)
 
 # --- services at home, and nowhere else ---
 p = player(built=ALL, coins=10**6, iron_ore=50, coal=90, guam_seed=1, harpoon=1, rune_essence=10)
+p.owned.add("feather")
 for line in ("bank", "ge buy feather 5", "smelt iron bar", "plant guam seed", "fish", "craftrune nature"):
     check(f"home: {line}", not cmd(p, line)[1], cmd(p, line)[0][:90])
 check("rune altar makes the named rune", p.has("nature rune"))

@@ -234,6 +234,7 @@ class Player:
         self.hp = 10
         self.inventory = {}
         self.bank = {}
+        self.owned = set()        # every item you have ever had
         self.equipment = {slot: None for slot in EQUIP_SLOTS}
         self.style = "melee"      # melee / ranged / magic
         self.spellbook = "standard"   # standard / ancient (Desert Treasure)
@@ -364,6 +365,7 @@ class Player:
 
     # --- inventory ------------------------------------------------------
     def add(self, item, qty=1):
+        self.owned.add(item)      # the Grand Exchange sells you only these
         self.inventory[item] = self.inventory.get(item, 0) + qty
 
     def take(self, item, qty=1):

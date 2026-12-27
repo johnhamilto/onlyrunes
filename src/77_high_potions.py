@@ -2,7 +2,7 @@
 #  HIGHER HERBS AND POTIONS
 # ===========================================================================
 # Levels, ingredients and XP are Old School's, except the overload. Nothing
-# here is sold on the Grand Exchange: seeds are in 81_farming.py, and every
+# here can be bought before you have had one: seeds are in 81_farming.py, and every
 # second ingredient is picked, dropped or found in a nest.
 for _h, (_leaf, _lvl, _xp, _v) in {
         "grimy toadflax": ("toadflax", 30, 8, 60),

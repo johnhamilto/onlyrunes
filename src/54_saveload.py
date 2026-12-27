@@ -51,6 +51,7 @@ def serialize(p):
                           (getattr(p, "log_first", None) or {}).items()},
             "log_last": dict(getattr(p, "log_last", None) or {}),
             "macros": list(getattr(p, "macros", [])),
+            "owned": sorted(getattr(p, "owned", ())),
             "kingdom": getattr(p, "kingdom", None)}
 
 
@@ -141,6 +142,11 @@ def deserialize(data):
     for i in [i for i, v in p.log_first.items() if not v[0]]:
         del p.log_first[i]      # credit for owning it, from the log's first day
         p.loot_log.pop(i, None)
+    p.owned = set(data.get("owned") or [])
+    p.owned.update(p.inventory, p.bank, filter(None, p.equipment.values()), p.log_first)
+    if "owned" not in data:         # an older save: quest rewards were yours too
+        p.owned.update(i for q, gives in _QUEST_GIVES.items()
+                       if p.quests.get(q) == "complete" for i in gives)
     # (quest-story monsters need no restoring: QUEST_SPAWNS derives them
     #  from quest state whenever a room is looked at)
     return p
