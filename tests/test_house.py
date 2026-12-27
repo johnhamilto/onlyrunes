@@ -80,14 +80,14 @@ check("and the world's rooms are unchanged", not a.ROOMS["your_house"].get("bank
 
 # --- travel ---
 walk, run = player(20), player(20, ["practice beams"])
-check("beams: 25% less", a._travel_cost(run) == int(a._travel_cost(walk) * .75))
+check("beams: 25% less", abs(a._step_energy(run) - a._step_energy(walk) * .75) < 1e-9)
 p = player(built=["jewellery box"], room="your_house", law_rune=9, air_rune=99, fire_rune=99)
 p.run_energy = 0
 cmd(p, "travel varrock")
 check("jewellery box is free, runes included", p.location == "varrock_square"
       and p.count("law rune") == 9)
 p.run_energy = 0
-check("but only from home", a._travel_cost(p) > 0)
+check("but only from home", not a._free_travel(p))
 
 # --- the small rooms ---
 p = player(built=["bird table"])

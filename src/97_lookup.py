@@ -216,7 +216,7 @@ def _lookup_skills():
     for metal, base in SMITH_METAL_LVL.items():
         for kind, nbars in SMITH_BARS.items():
             if f"{metal} {kind}" in ITEMS:
-                rows.append((base + nbars, f"smith {metal} {kind}",
+                rows.append((_smith_level(metal, kind), f"smith {metal} {kind}",
                              nbars * (12 + base // 3), f"{nbars} {metal} bar"
                              + ("s" if nbars > 1 else "")))
     add("smithing", [
@@ -262,9 +262,12 @@ def _lookup_skills():
     for r in ROOMS.values():
         course = r.get("agility_course")
         if course:
-            lv, xp, _dmg = AGILITY_COURSE if course is True else course
-            rows.append((lv, "agility at " + r["name"], xp, ""))
-    add("agility", [members, "A failed lap gives half XP."], rows)
+            lv, xp, _dmg, *n = AGILITY_COURSE if course is True else course
+            rows.append((lv, "agility at " + r["name"], xp,
+                         f"{n[0]} obstacles a lap" if n else ""))
+    add("agility", [members, "XP is per obstacle. A fall gives half.",
+                    "Agility makes each room you run cost less energy, from 8 to 3, "
+                    "and brings energy back up to three times as fast."], rows)
     add("farming", [
         members, "'farm <seed>' plants, waters and picks. XP is per harvest; "
         "watering a crop adds more, and makes it grow twice as fast.",

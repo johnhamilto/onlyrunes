@@ -1292,6 +1292,8 @@
       // play (= repeat last command / attack in combat)
       if ((!text && mode !== "load" && mode !== "play") || mode === "loading"
           || mode === "ended" || animating) return false;
+      // walking and resting go at their own pace: Enter or the same again changes nothing
+      if (steady && autoRunning && (!text || text.toLowerCase() === steady)) return true;
       chain = null;
       follow = true;
       term.write(text + "\r\n");   // echo onto the prompt line
@@ -1494,6 +1496,7 @@
     // ---- auto-fights and repeated skilling: one kill or action every beat ----
     let autoTimer = null;
     let autoRunning = false;
+    let steady = "";              // the command of a journey or rest in progress
     const ensureStopChip = (on) => {
       const bar = document.getElementById("actions");
       if (!bar) return;
@@ -1598,6 +1601,7 @@
         writeWithAnim(res.text, () => {
           persist();
           if (res.alive) {
+            steady = res.auto && res.steady ? (cmd.toLowerCase() || " ") : "";
             if (res.auto) { scheduleAuto(res.beat); }   // autopilot: no prompt yet
             else { prompt(); }
           } else {

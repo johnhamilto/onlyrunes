@@ -307,7 +307,7 @@ def _command_pool(p, verb):
         return [(b, *_recipe(p, "smithing", need, ores, xp))
                 for b, (ores, need, xp) in SMELT.items()]
     if verb == "smith":
-        return [(f"{m} {k}", *_recipe(p, "smithing", base + n,
+        return [(f"{m} {k}", *_recipe(p, "smithing", _smith_level(m, k),
                                       {f"{m} bar": n}, n * (12 + base // 3)))
                 for m, base in SMITH_METAL_LVL.items()
                 for k, n in SMITH_BARS.items() if f"{m} {k}" in ITEMS]

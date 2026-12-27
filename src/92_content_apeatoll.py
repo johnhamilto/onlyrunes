@@ -103,7 +103,7 @@ ROOMS.update({
              "circles the city ('agility'), and stairs descend beneath "
              "the temple ('temple').",
         exits={"beach": "ape_atoll_beach", "temple": "jungle_demon_lair"},
-        monsters=["monkey archer"], agility_course=(48, 380, 8),
+        monsters=["monkey archer"], agility_course=(48, 580 / 6, 6, 6),
         members=True,
         gear_lock=(["monkey greegree"],
                    "The wall-archers screech and draw — no HUMAN sets foot "

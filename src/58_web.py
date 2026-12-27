@@ -237,7 +237,8 @@ def web_command(player, line):
         player, line, before, hp, fighting, _ATTEMPT[0], buf.getvalue())
     return json.dumps({"text": buf.getvalue(), "alive": alive,
                        "auto": getattr(player, "auto", None) is not None,
-                       "beat": int(_beat(player) * 1000), "failed": failed})
+                       "beat": int(_beat(player) * 1000),
+                       "steady": bool((getattr(player, "auto", None) or {}).get("steady")), "failed": failed})
 
 
 def web_autostep(player):
@@ -249,7 +250,8 @@ def web_autostep(player):
         _check_achievements(player)
     return json.dumps({"text": buf.getvalue(), "alive": True,
                        "auto": getattr(player, "auto", None) is not None,
-                       "beat": int(_beat(player) * 1000)})
+                       "beat": int(_beat(player) * 1000),
+                       "steady": bool((getattr(player, "auto", None) or {}).get("steady"))})
 
 
 def web_status(player):

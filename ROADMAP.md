@@ -18,11 +18,11 @@ stop early, and supplies that help with Nex and the raid.
 
 | Skill | Last unlock today | Add |
 |---|---|---|
-| Mining | 70, adamantite | Runite ore (85) |
-| Smithing | 75, adamant platebody | Rune bar (85), then rune gear (85 to 99) |
+| Mining | 85, runite | Done, December 2026 |
+| Smithing | 99, rune platebody | Done, December 2026 |
 | Herblore | 96, overload | Done: eleven higher potions, December 2026 |
 | Farming | 85, torstol | Done: trees, gardeners, and seeds for every herb |
-| Agility | 52, Wilderness course | Rooftops: Seers' Village (60), Pollnivneach (70), Rellekka (80), Ardougne (90) |
+| Agility | 90, Ardougne rooftop | Done: nine rooftops, and journeys that take time |
 | Runecrafting | 65, death runes | Blood runes |
 | Construction | Trainable to 99 since December 2026 | Done: twenty house upgrades that need other skills |
 
@@ -30,10 +30,9 @@ Build in this order:
 
 1. **Drop tracking.** Done, with the collection log (update 3).
 2. **Restore potion.** Done, with the super restore and brews.
-3. **Runite mining and smithing.** Rune gear, `rune bar` included, already
-   exists as items. The ore, the rocks and the recipes do not.
+3. **Runite mining and smithing.** Done.
 4. **Herbs, seeds and the higher potions.** Done.
-5. **Rooftop courses**, then runecrafting and construction.
+5. **Rooftop courses.** Done. Blood runes are what is left.
 
 **Done when:** each skill in the table has at least one new unlock at 80 or
 above, and Nex is beatable at level 90 with restore potions but still hard
@@ -86,8 +85,6 @@ For show only for now. Perks for finished pages or ranks may come later.
 
 - **Auto-fight in the raid.** Suggested: manual only, so the raid stays a
   challenge after the Slayer unlocks.
-- **Runite supply.** Suggested: a slow success rate at one or two rocks, so rune
-  gear keeps its value.
 
 ## Rules for every update
 

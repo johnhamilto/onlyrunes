@@ -104,7 +104,7 @@ def _recipes():
         for kind, n in SMITH_BARS.items():
             if f"{metal} {kind}" in ITEMS:
                 yield (f"smith {metal} {kind}", f"{metal} {kind}", 1,
-                       {f"{metal} bar": n}, f"smithing {base + n}", anvil)
+                       {f"{metal} bar": n}, f"smithing {_smith_level(metal, kind)}", anvil)
     yield ("smith godsword", "godsword blade", 1, {"godsword shard": 3},
            "smithing 80", anvil)
     for god in ("bandos", "armadyl", "zamorak", "saradomin"):

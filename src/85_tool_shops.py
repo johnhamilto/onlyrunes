@@ -32,3 +32,37 @@ for _n, _i in ITEMS.items():
             f"{TOOL_SECONDS[_t]:g}s an action in repeated runs, from "
             f"{TOOL_SKILL[_i['tool']]} level {TOOL_LEVEL[_t]}"
             + ("; " + EFFECT_NOTES[_n] if _n in EFFECT_NOTES else ""))
+
+# ===========================================================================
+#  ROOFTOP AGILITY AND RUNITE
+# ===========================================================================
+# place: (level, XP a lap, obstacles, damage from a fall). One action is one
+# obstacle, so a lap's XP is shared out over its obstacles. The numbers are
+# Old School's, without the diary bonuses.
+ROOFTOPS = {
+    "draynor_village": (1, 120, 7, 2), "al_kharid_square": (20, 216, 8, 3),
+    "varrock_square": (30, 270, 9, 3), "canifis": (40, 240, 8, 4),
+    "falador_square": (50, 586, 13, 4), "seers_village": (60, 570, 6, 5),
+    "pollnivneach": (70, 890, 9, 6), "rellekka": (80, 780, 7, 7),
+    "ardougne": (90, 889, 7, 8),
+}
+for _rm, (_lvl, _lap, _n, _dmg) in ROOFTOPS.items():
+    ROOMS[_rm]["agility_course"] = (_lvl, _lap / _n, _dmg, _n)
+    ROOMS[_rm]["desc"] += " A rooftop course starts at a wall here ('agility')."
+
+add_item("runite ore", 700, members=True, no_ge=True)
+ROCKS["runite"] = ("runite ore", 85, 125)
+ROCK_CHANCE = {"runite": 0.3}       # of the usual success rate: it is scarce
+SMELT["rune bar"] = ({"runite ore": 1, "coal": 8}, 85, 50)
+SMITH_METAL_LVL["rune"] = 85
+# rune gear spreads over the last levels, as in Old School
+SMITH_LEVELS = {"rune dagger": 85, "rune sword": 89, "rune scimitar": 90,
+                "rune full helm": 92, "rune kiteshield": 97, "rune platelegs": 99,
+                "rune platebody": 99}
+for _rm in ("mining_guild", "deep_wilderness"):
+    ROOMS[_rm]["rocks"] = ROOMS[_rm].get("rocks", []) + ["runite"]
+    ROOMS[_rm]["desc"] += " A vein of blue-green runite shows in the rock."
+
+
+def _smith_level(metal, kind):
+    return SMITH_LEVELS.get(f"{metal} {kind}", SMITH_METAL_LVL[metal] + SMITH_BARS[kind])

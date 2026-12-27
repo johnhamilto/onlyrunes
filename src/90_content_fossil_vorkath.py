@@ -80,7 +80,7 @@ for _d, (_st, _drops) in _METAL_DRAGONS.items():
 for _bar in ("mithril bar", "adamant bar", "rune bar"):
     if _bar not in ITEMS:
         add_item(_bar, {"mithril bar": 420, "adamant bar": 1600,
-                        "rune bar": 12000}[_bar])
+                        "rune bar": 1200}[_bar], no_ge=_bar == "rune bar")
 
 # --- GALVEK  (Dragon Slayer II final boss) -----------------------------------
 GALVEK_ART = r"""

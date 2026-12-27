@@ -497,6 +497,8 @@ def _tool_kind(p, verb, arg):
 def _beat(p):
     """Seconds until the next kill or action of the run in progress."""
     a = getattr(p, "auto", None) or {}
+    if a.get("steady"):
+        return _steady_beat(p)
     kind = a.get("repeat") and _tool_kind(p, a["repeat"], a["arg"])
     if not kind:
         return REPEAT_SECONDS
@@ -661,12 +663,14 @@ def dispatch(player, raw):
     player.seen.add(player.location)
     if getattr(player, "auto", None) is not None:
         if not raw or " ".join(raw.lower().split()) == player.auto.get("cmd"):
+            if player.auto.get("steady"):
+                return True             # walking and resting cannot be hurried
             _auto_step(player)          # Enter or the same again: hurry it along
             _regen_energy(player)
             _check_achievements(player)
             return True
-        if player.auto.get("repeat"):
-            _repeat_finish(player)
+        if player.auto.get("repeat") or player.auto.get("steady"):
+            (_steady_stop if player.auto.get("steady") else _repeat_finish)(player)
             if raw.lower() == "stop":
                 return True
     if getattr(player, "auto", None) is not None:
@@ -734,8 +738,8 @@ def dispatch(player, raw):
             say(f"You don't know how to do that.{hint} Type 'help'.")
     if getattr(player, "auto", None) is not None:
         player.auto["cmd"] = " ".join(raw.lower().split())
-    # acting (anything but travelling) slowly restores run energy
-    if verb not in ("travel", "rest"):
+    # every action slowly restores run energy
+    if verb != "rest":
         _regen_energy(player)
     _check_achievements(player)
     _backup_nudge(player)

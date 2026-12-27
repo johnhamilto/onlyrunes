@@ -141,12 +141,12 @@ expect = max((x for x in rocks_here if a.ROCKS[x][1] <= 30),
 out = do(p7, "mine")
 check(f"bare 'mine' picks the best rock ({expect})", expect in out, out[:250])
 
-# ---- travel auto-rests in a city --------------------------------------------
+# ---- travel without energy --------------------------------------------
 p8 = a.Player("Roadie")
 p8.location = "lumbridge_castle"
 p8.run_energy = 0
 out = do(p8, "travel varrock")
-check("travel auto-rests in a city", "rest" in out.lower()
+check("travel without energy goes on foot", "on foot" in out
       and p8.location == a.TRAVEL_HUBS["varrock"], out[:300])
 p8.combat = None
 

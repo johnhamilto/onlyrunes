@@ -669,6 +669,10 @@ def _fight_auto(p, mname, ate=None):
                 if boss:
                     _clear_status(p)
                 return "nofood"
+        elif getattr(p, "autoeat", True) and p.hp <= p.max_hp * 0.4 \
+                and (food := _autoeat_bite(p)):         # so does a meal
+            if ate is not None:
+                ate[food] = ate.get(food, 0) + 1
         elif not _auto_sip(p, m):         # a drink takes the turn
             r = _resolve_player_hit(p, m)
         if r == "noattack":
@@ -677,10 +681,6 @@ def _fight_auto(p, mname, ate=None):
             break
         if _resolve_monster_hit(p, m) == "died":
             return "died"
-        if getattr(p, "autoeat", True) and p.hp <= p.max_hp * 0.4:
-            food = _autoeat_bite(p)       # the same reflex as a manual fight
-            if food and ate is not None:
-                ate[food] = ate.get(food, 0) + 1
         if _ring_of_life(p):
             return "fled"
     if p.hp <= 0:
@@ -901,7 +901,13 @@ def combat_action(p, raw):
             return _duel_loss(p)
         return _handle_death(p)
     if getattr(p, "autoeat", True) and p.hp <= p.max_hp * 0.4:
-        _autoeat_bite(p)                  # reflexes kick in when badly hurt
+        # the reflex takes a turn, like eating by hand
+        if _autoeat_bite(p) and _resolve_monster_hit(p, m) == "died":
+            p.combat = None
+            _clear_status(p)
+            if getattr(p, "duel", None):
+                return _duel_loss(p)
+            return _handle_death(p)
     if _ring_of_life(p):                  # emergency escape at low hp
         return
     _combat_prompt(p)

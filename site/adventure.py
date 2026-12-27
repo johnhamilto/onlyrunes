@@ -3404,6 +3404,10 @@ def _fight_auto(p, mname, ate=None):
                 if boss:
                     _clear_status(p)
                 return "nofood"
+        elif getattr(p, "autoeat", True) and p.hp <= p.max_hp * 0.4 \
+                and (food := _autoeat_bite(p)):         # so does a meal
+            if ate is not None:
+                ate[food] = ate.get(food, 0) + 1
         elif not _auto_sip(p, m):         # a drink takes the turn
             r = _resolve_player_hit(p, m)
         if r == "noattack":
@@ -3412,10 +3416,6 @@ def _fight_auto(p, mname, ate=None):
             break
         if _resolve_monster_hit(p, m) == "died":
             return "died"
-        if getattr(p, "autoeat", True) and p.hp <= p.max_hp * 0.4:
-            food = _autoeat_bite(p)       # the same reflex as a manual fight
-            if food and ate is not None:
-                ate[food] = ate.get(food, 0) + 1
         if _ring_of_life(p):
             return "fled"
     if p.hp <= 0:
@@ -3636,7 +3636,13 @@ def combat_action(p, raw):
             return _duel_loss(p)
         return _handle_death(p)
     if getattr(p, "autoeat", True) and p.hp <= p.max_hp * 0.4:
-        _autoeat_bite(p)                  # reflexes kick in when badly hurt
+        # the reflex takes a turn, like eating by hand
+        if _autoeat_bite(p) and _resolve_monster_hit(p, m) == "died":
+            p.combat = None
+            _clear_status(p)
+            if getattr(p, "duel", None):
+                return _duel_loss(p)
+            return _handle_death(p)
     if _ring_of_life(p):                  # emergency escape at low hp
         return
     _combat_prompt(p)
@@ -3965,22 +3971,29 @@ def cmd_agility(p, arg):
     if not course:
         say("You need an agility course (the one at Barbarian Village).")
         return
-    lvl, xp, dmg = AGILITY_COURSE if course is True else course
+    lvl, xp, dmg, *more = AGILITY_COURSE if course is True else course
+    laps = more[0] if more else 1           # obstacles in a lap
     if p.lvl("agility") < lvl:
         say(f"You need agility level {lvl} for this course.", "byellow")
         return
+    at = getattr(p, "lap", None) or (p.location, 0)
+    n = at[1] + 1 if at[0] == p.location else 1
+    p.lap = (p.location, n % laps)
+    where = f"obstacle {n} of {laps}" if laps > 1 else "the course"
+    if laps > 1:
+        _STEP_NOTE[0] = "lap done" if n == laps else f"{n}/{laps}"
     if random.random() < clamp(0.6 + p.lvl("agility") * 0.01, 0.6, 0.97):
-        say("You vault the obstacles and complete a clean lap!", "bgreen")
+        say(f"You clear {where}" + (" and finish a clean lap!" if n == laps else "."),
+            "bgreen")
         p.gain_xp("agility", xp)
         return True
-    else:
-        p.hp = max(0, p.hp - dmg)
-        say(f"You slip and take {dmg} damage, but pick yourself up. "
-            f"(HP: {max(p.hp,0)}/{p.max_hp})", "bred")
-        p.gain_xp("agility", xp // 2)
-        if p.hp <= 0:
-            _handle_death(p)
-        return True          # a lap, even if a poor one
+    p.hp = max(0, p.hp - dmg)
+    say(f"You slip on {where} and take {dmg} damage, but pick yourself up. "
+        f"(HP: {max(p.hp,0)}/{p.max_hp})", "bred")
+    p.gain_xp("agility", xp / 2)
+    if p.hp <= 0:
+        _handle_death(p)
+    return True          # a lap, even if a poor one
 
 
 # ===========================================================================
@@ -3998,16 +4011,6 @@ TRAVEL_HUBS = {
 TRAVEL_NAMES = ["Lumbridge", "Varrock", "Falador", "Al Kharid", "Draynor",
                 "Edgeville", "Barbarian Village", "Port Sarim", "Rimmington",
                 "Karamja"]
-ENERGY_REGEN = 5   # gained per non-travel action
-
-
-def _travel_cost(p):
-    # higher agility = cheaper running (30 down to a floor of 10)
-    if _house_perk(p, "jewellery box"):
-        return 0
-    return int(clamp(30 - p.lvl("agility") * 0.25, 10, 30)
-               * (0.75 if _has_upgrade(p, "practice beams") else 1))
-
 
 def _teleport_for(dest_room):
     for name, s in SPELLS.items():
@@ -4020,7 +4023,7 @@ def _regen_energy(p):
     p.actions = getattr(p, "actions", 0) + 1     # the world's clock ticks
     _bank_work(p)
     if getattr(p, "run_energy", 100) < 100:
-        p.run_energy = min(100, p.run_energy + ENERGY_REGEN)
+        p.run_energy = min(100, p.run_energy + _energy_regen(p))
     # special energy and hitpoints recover slowly, out of combat only
     # (but nothing recovers under the desert sun)
     in_desert = ROOMS.get(p.location, {}).get("desert")
@@ -4057,8 +4060,9 @@ def cmd_travel(p, arg):
     dest = arg.strip().lower()
     if not dest:
         say("Travel to which city? " + ", ".join(TRAVEL_NAMES), "bcyan")
-        say(f"Run energy: {int(getattr(p,'run_energy',100))}/100. Walking with "
-            "n/s/e/w is always free.", "grey")
+        say(f"Run energy: {int(getattr(p,'run_energy',100))}/100. Each room "
+            f"you run costs {_step_energy(p):.1f}; without energy you walk. A "
+            "teleport is instant.", "grey")
         return
     room = TRAVEL_HUBS.get(dest)
     if not room:
@@ -4078,41 +4082,19 @@ def cmd_travel(p, arg):
     if p.location == room:
         say(f"You're already in {ROOMS[room]['name']}.")
         return
-    if p.location == "fight_caves" and getattr(p, "cave_wave", 0):
-        p.cave_wave = 0
-        say("You leave the Fight Caves — your run is abandoned.", "byellow")
-    if ROOMS[p.location].get("inferno") and getattr(p, "inferno_wave", 0):
-        p.inferno_wave = 0
-        say("You leave the Inferno — your run is abandoned.", "byellow")
-    # use a teleport spell if you can (runes + magic level) — no energy cost
-    tp = _teleport_for(room) if _travel_cost(p) else None
-    if tp:
-        s = SPELLS[tp]
-        if p.lvl("magic") >= s["lvl"] and _consume_runes(p, s["runes"]):
-            p.location = room
-            p.gain_xp("magic", s["xp"])
-            say(f"You cast {tp} and vanish in a flash of light!", "bblue")
-            cmd_look(p, "")
-            _ambient(p)
-            _maybe_ambush(p)
-            return
-    # otherwise run there, spending energy (cheaper with agility)
-    cost = _travel_cost(p)
-    if getattr(p, "run_energy", 100) < cost:
-        if p.location in set(TRAVEL_HUBS.values()) or _house_perk(p, "oak bed"):
-            cmd_rest(p, "")             # catch your breath, then set off
-        else:
-            say(f"You're too winded to run that far (need {cost} energy, have "
-                f"{int(p.run_energy)}). 'rest' in a city, or walk with n/s/e/w.",
-                "byellow")
-            return
-    p.run_energy -= cost
-    say(f"You set off and travel to {ROOMS[room]['name']}.  "
-        + paint(f"(-{cost} energy → {int(p.run_energy)}/100)", "grey"), "bgreen")
-    p.location = room
-    cmd_look(p, "")
-    _ambient(p)
-    _maybe_ambush(p)
+    if _free_travel(p):
+        say(f"The jewellery box takes you to {ROOMS[room]['name']}.", "bgreen")
+        _arrive(p, room)
+        return
+    tp = _teleport_for(room)        # a teleport you can pay for saves the walk
+    if tp and p.lvl("magic") >= SPELLS[tp]["lvl"] \
+            and _consume_runes(p, SPELLS[tp]["runes"]):
+        _leave_runs(p)
+        p.gain_xp("magic", SPELLS[tp]["xp"])
+        say(f"You cast {tp} and vanish in a flash of light!", "bblue")
+        _arrive(p, room)
+        return
+    _start_journey(p, hub=room)
 
 
 def cmd_rest(p, _a):
@@ -4126,16 +4108,18 @@ def cmd_rest(p, _a):
             (not in_bed or p.prayer_points >= p.prayer_max()):
         say("You're already fully rested.", "grey")
         return
-    p.run_energy = 100
     p.spec_energy = 100
     p.hp = p.max_hp
     if in_bed:
+        p.run_energy = 100
         p.prayer_points = p.prayer_max()
         say("You sleep soundly in your own bed — everything restored, even "
             "your prayers.", "bgreen")
     else:
-        say("You rest a while in the city — hitpoints, run and special energy "
-            "fully restored.", "bgreen")
+        say("You rest a while in the city — hitpoints and special energy "
+            "restored. Your breath comes back more slowly.", "bgreen")
+        if getattr(p, "run_energy", 100) < 100:
+            _steady_run(p, {"rest": True})
 
 
 def cmd_look(p, _a):
@@ -4321,30 +4305,7 @@ def _bfs_path(p, is_target):
 
 def _walk_path(p, path):
     """Follow a list of exit directions, stopping honestly at trouble."""
-    crumbs = []
-    for d in path:
-        before = p.location
-        coins0 = p.count("coins")
-        buf = io.StringIO()
-        with contextlib.redirect_stdout(buf):
-            cmd_go(p, d)
-        if p.location == before:            # a locked/tolled door said no
-            if crumbs:
-                say("You walk: " + " → ".join(crumbs) + " …and stop short.",
-                    "bcyan")
-            print(buf.getvalue(), end="")   # replay the refusal, loudly
-            return True
-        crumbs.append(d)
-        if getattr(p, "combat", None) is not None:      # ambushed en route!
-            say("You walk: " + " → ".join(crumbs), "bcyan")
-            print(buf.getvalue(), end="")   # the ambush, as you'd have seen it
-            return True
-        if p.count("coins") < coins0:       # a door took payment — show it
-            print(buf.getvalue(), end="")
-        if len(crumbs) < len(path):
-            _regen_energy(p)                # each step moves the world
-    say("You walk: " + " → ".join(crumbs) + ".", "bcyan")
-    cmd_look(p, "")
+    _start_journey(p, path=path)
     return True
 
 
@@ -4721,7 +4682,7 @@ def cmd_mine(p, arg):
     eff = p.lvl("mining")
     if _best_tool(p, "pickaxe") == "dragon pickaxe":
         eff += 3                        # the dragon pickaxe bites deeper
-    if random.random() < gather_chance(eff, req):
+    if random.random() < gather_chance(eff, req) * ROCK_CHANCE.get(rock, 1):
         if rock == "gem rock":              # Shilo's mine: every strike a gem
             product = random.choices(list(GEM_CUT), weights=[8, 5, 2, 1])[0]
         p.add(product)
@@ -4929,7 +4890,7 @@ def cmd_smith(p, arg):
     nbars = SMITH_BARS[item_type]
     bar = f"{metal} bar"
     base_lvl = SMITH_METAL_LVL[metal]
-    req = base_lvl + nbars  # rough scaling
+    req = _smith_level(metal, item_type)
     if p.lvl("smithing") < req:
         say(f"You need smithing level {req} to smith a {metal} {item_type}.")
         return
@@ -5315,6 +5276,13 @@ def cmd_cast(p, arg):
         cmd_autocast(p, spell)
         return
     if s["type"] == "tele":
+        if ROOMS[s["dest"]].get("members") and not getattr(p, "members", False):
+            say(f"{ROOMS[s['dest']]['name']} is in members' lands.", "bmagenta")
+            return
+        if s["dest"] == "trollheim" and "trollheim" not in p.seen:
+            say("You have to climb Trollheim once before you can teleport there.",
+                "byellow")
+            return
         if not _consume_runes(p, s["runes"]):
             say("You don't have the runes.")
             return
@@ -5679,6 +5647,9 @@ def _auto_step(p):
     Clears p.auto when the run ends."""
     a = getattr(p, "auto", None)
     if not a:
+        return
+    if a.get("steady"):
+        _steady_step(p)
         return
     if a.get("repeat"):
         _repeat_step(p)
@@ -7353,6 +7324,8 @@ def _tool_kind(p, verb, arg):
 def _beat(p):
     """Seconds until the next kill or action of the run in progress."""
     a = getattr(p, "auto", None) or {}
+    if a.get("steady"):
+        return _steady_beat(p)
     kind = a.get("repeat") and _tool_kind(p, a["repeat"], a["arg"])
     if not kind:
         return REPEAT_SECONDS
@@ -7517,12 +7490,14 @@ def dispatch(player, raw):
     player.seen.add(player.location)
     if getattr(player, "auto", None) is not None:
         if not raw or " ".join(raw.lower().split()) == player.auto.get("cmd"):
+            if player.auto.get("steady"):
+                return True             # walking and resting cannot be hurried
             _auto_step(player)          # Enter or the same again: hurry it along
             _regen_energy(player)
             _check_achievements(player)
             return True
-        if player.auto.get("repeat"):
-            _repeat_finish(player)
+        if player.auto.get("repeat") or player.auto.get("steady"):
+            (_steady_stop if player.auto.get("steady") else _repeat_finish)(player)
             if raw.lower() == "stop":
                 return True
     if getattr(player, "auto", None) is not None:
@@ -7590,8 +7565,8 @@ def dispatch(player, raw):
             say(f"You don't know how to do that.{hint} Type 'help'.")
     if getattr(player, "auto", None) is not None:
         player.auto["cmd"] = " ".join(raw.lower().split())
-    # acting (anything but travelling) slowly restores run energy
-    if verb not in ("travel", "rest"):
+    # every action slowly restores run energy
+    if verb != "rest":
         _regen_energy(player)
     _check_achievements(player)
     _backup_nudge(player)
@@ -7635,6 +7610,186 @@ def main():
     run(Player(name))
 
 
+# ===========================================================================
+#  JOURNEYS: walking takes time, and Agility is what shortens it
+# ===========================================================================
+# 'goto' and 'travel' move one room per beat. Running is quick but uses run
+# energy; without energy you walk. Agility lowers what each room costs and
+# speeds up recovery, so at 99 you never have to walk. Teleports are instant.
+RUN_SECONDS = 0.25
+WALK_SECONDS = 1.0
+REST_PER_BEAT = 10
+
+
+def _step_energy(p):
+    """Run energy for one room: 8 at Agility 1, 3 at 99."""
+    return (8 - 5 * (min(99, p.lvl("agility")) - 1) / 98) \
+        * (0.75 if _has_upgrade(p, "practice beams") else 1)
+
+
+def _energy_regen(p):
+    """Run energy back per action: 1 at Agility 1, 3 at 99."""
+    return 1 + 2 * (min(99, p.lvl("agility")) - 1) / 98
+
+
+def _free_travel(p):
+    return _house_perk(p, "jewellery box")
+
+
+def _can_run(p):
+    return getattr(p, "run_energy", 100) >= _step_energy(p)
+
+
+def _road_length(start, end):
+    """Rooms between two places by the shortest road, locked or not."""
+    dist, todo = {start: 0}, [start]
+    for room in todo:
+        for to in ROOMS[room]["exits"].values():
+            if to in ROOMS and to not in dist:
+                dist[to] = dist[room] + 1
+                todo.append(to)
+    return dist.get(end, 12)
+
+
+def _leave_runs(p):
+    """Walking away from a wave fight abandons it."""
+    if p.location == "fight_caves" and getattr(p, "cave_wave", 0):
+        p.cave_wave = 0
+        say("You leave the Fight Caves — your run is abandoned.", "byellow")
+    if ROOMS[p.location].get("inferno") and getattr(p, "inferno_wave", 0):
+        p.inferno_wave = 0
+        say("You leave the Inferno — your run is abandoned.", "byellow")
+
+
+def _arrive(p, room):
+    p.location = room
+    cmd_look(p, "")
+    _ambient(p)
+    _maybe_ambush(p)
+
+
+def _steady_run(p, job):
+    """Start something that goes at its own pace: Enter does not hurry it."""
+    p.auto = dict(job, steady=True)
+    if WEB:
+        _auto_step(p)
+        return
+    live = sys.stdout.isatty()
+    try:
+        while getattr(p, "auto", None):
+            _auto_step(p)
+            if getattr(p, "auto", None):
+                _regen_energy(p)
+                if live:
+                    time.sleep(_beat(p))
+    except KeyboardInterrupt:
+        _steady_stop(p)
+
+
+def _start_journey(p, path=None, hub=None):
+    left = len(path) if path else _road_length(p.location, hub)
+    end = hub
+    if path:
+        end = p.location
+        for d in path:
+            end = ROOMS[end]["exits"][d]
+    if left > 1:
+        runs = _can_run(p)
+        say(f"You set off for {ROOMS[end]['name']}, {left} rooms away"
+            + ("." if runs else ", on foot: you are out of breath."), "bgreen")
+        tele = _teleport_for(end)
+        if tele and path and p.lvl("magic") >= SPELLS[tele]["lvl"]:
+            say(f"  ('cast {tele}' is instant)", "grey")
+    _steady_run(p, {"journey": True, "path": list(path or []), "hub": hub,
+                    "left": left, "crumbs": []})
+
+
+def _journey_step(p):
+    a = p.auto
+    ran = _can_run(p)
+    if ran:
+        p.run_energy = max(0, getattr(p, "run_energy", 100) - _step_energy(p))
+    a["left"] -= 1
+    if a["hub"]:
+        if a["left"] > 0:
+            _journey_line(p, a, ran, "")
+            return
+        p.auto = None
+        _leave_runs(p)
+        _arrive(p, a["hub"])
+        return
+    d = a["path"].pop(0)
+    before, coins = p.location, p.count("coins")
+    buf = io.StringIO()
+    with contextlib.redirect_stdout(buf):
+        cmd_go(p, d)
+    if p.location == before:                # a locked or tolled door said no
+        p.auto = None
+        if a["crumbs"]:
+            say("You walk: " + " → ".join(a["crumbs"]) + " …and stop short.", "bcyan")
+        print(buf.getvalue(), end="")
+        return
+    a["crumbs"].append(d)
+    fight = getattr(p, "combat", None) is not None
+    if fight or p.count("coins") < coins:   # an ambush, or a door that took coins
+        print(buf.getvalue(), end="")
+    if fight:
+        p.auto = None
+    elif a["left"] > 0:
+        _journey_line(p, a, ran, ROOMS[p.location]["name"])
+    else:
+        p.auto = None
+        say("You walk: " + " → ".join(a["crumbs"]) + ".", "bcyan")
+        cmd_look(p, "")
+
+
+def _journey_line(p, a, ran, where):
+    if WEB or sys.stdout.isatty():
+        print("  " + paint(f"{'run' if ran else 'walk'}: {where + ', ' if where else ''}"
+                           f"{a['left']} to go", "grey" if ran else "byellow")
+              + paint(f"  ({int(p.run_energy)} energy)", "grey"))
+
+
+def _rest_step(p):
+    p.run_energy = min(100, getattr(p, "run_energy", 100) + REST_PER_BEAT)
+    if p.run_energy >= 100:
+        p.auto = None
+        say("You are rested: run energy is back to 100.", "bgreen")
+
+
+def _steady_step(p):
+    (_journey_step if p.auto.get("journey") else _rest_step)(p)
+
+
+def _steady_stop(p):
+    a, p.auto = p.auto, None
+    if a.get("journey") and a["hub"]:
+        say(f"You turn back. You are still in {ROOMS[p.location]['name']}.", "byellow")
+    elif a.get("journey"):
+        say(f"You stop in {ROOMS[p.location]['name']}.", "byellow")
+    else:
+        say(f"You get up. Run energy: {int(p.run_energy)}/100.", "byellow")
+
+
+def _steady_beat(p):
+    if not p.auto.get("journey"):
+        return REPEAT_SECONDS
+    return RUN_SECONDS if _can_run(p) else WALK_SECONDS
+
+
+# Old School's other city teleports, now that they save time.
+SPELLS.update({
+    "house teleport": {"type": "tele", "dest": "your_house", "lvl": 40, "xp": 30,
+                       "runes": {"air rune": 1, "earth rune": 1, "law rune": 1}},
+    "camelot teleport": {"type": "tele", "dest": "seers_village", "lvl": 45,
+                         "xp": 55.5, "runes": {"air rune": 5, "law rune": 1}},
+    "ardougne teleport": {"type": "tele", "dest": "ardougne", "lvl": 51, "xp": 61,
+                          "runes": {"water rune": 2, "law rune": 2}},
+    "watchtower teleport": {"type": "tele", "dest": "yanille", "lvl": 58, "xp": 68,
+                            "runes": {"earth rune": 2, "law rune": 2}},
+    "trollheim teleport": {"type": "tele", "dest": "trollheim", "lvl": 61, "xp": 68,
+                           "runes": {"fire rune": 2, "law rune": 2}},
+})
 # ===========================================================================
 #  WEB / BROWSER API  (driven by index.html via Pyodide)
 # ===========================================================================
@@ -7874,7 +8029,8 @@ def web_command(player, line):
         player, line, before, hp, fighting, _ATTEMPT[0], buf.getvalue())
     return json.dumps({"text": buf.getvalue(), "alive": alive,
                        "auto": getattr(player, "auto", None) is not None,
-                       "beat": int(_beat(player) * 1000), "failed": failed})
+                       "beat": int(_beat(player) * 1000),
+                       "steady": bool((getattr(player, "auto", None) or {}).get("steady")), "failed": failed})
 
 
 def web_autostep(player):
@@ -7886,7 +8042,8 @@ def web_autostep(player):
         _check_achievements(player)
     return json.dumps({"text": buf.getvalue(), "alive": True,
                        "auto": getattr(player, "auto", None) is not None,
-                       "beat": int(_beat(player) * 1000)})
+                       "beat": int(_beat(player) * 1000),
+                       "steady": bool((getattr(player, "auto", None) or {}).get("steady"))})
 
 
 def web_status(player):
@@ -8283,7 +8440,7 @@ add_item('berserker helm', 60000, equip={'amagic': -5, 'arange': -5, 'dstab': 31
 add_item('maple shortbow', 400, equip={'arange': 29, 'slot': 'weapon', 'req': {'ranged': 30}})
 add_item('magic shortbow', 1600, equip={'arange': 69, 'slot': 'weapon', 'req': {'ranged': 50}}, members=True)
 add_item('rune crossbow', 16200, equip={'arange': 90, 'slot': 'weapon', 'req': {'ranged': 61}}, members=True)
-add_item('runite bolts', 300, equip={'rstr': 115, 'slot': 'ammo', 'req': {'ranged': 61}}, members=True)
+add_item('runite bolts', 110, equip={'rstr': 115, 'slot': 'ammo', 'req': {'ranged': 61}}, members=True)
 add_item('adamant bolts', 58, equip={'rstr': 100, 'slot': 'ammo', 'req': {'ranged': 46}}, members=True)
 add_item("green d'hide body", 7800, equip={'amagic': -15, 'arange': 15, 'dstab': 18, 'dslash': 27, 'dcrush': 24, 'dmagic': 20, 'drange': 35, 'slot': 'body', 'req': {'ranged': 40, 'defence': 40}})
 add_item("green d'hide chaps", 3900, equip={'amagic': -10, 'arange': 8, 'dstab': 12, 'dslash': 15, 'dcrush': 18, 'dmagic': 8, 'drange': 17, 'slot': 'legs', 'req': {'ranged': 40}})
@@ -14533,7 +14690,7 @@ def _recipes():
         for kind, n in SMITH_BARS.items():
             if f"{metal} {kind}" in ITEMS:
                 yield (f"smith {metal} {kind}", f"{metal} {kind}", 1,
-                       {f"{metal} bar": n}, f"smithing {base + n}", anvil)
+                       {f"{metal} bar": n}, f"smithing {_smith_level(metal, kind)}", anvil)
     yield ("smith godsword", "godsword blade", 1, {"godsword shard": 3},
            "smithing 80", anvil)
     for god in ("bandos", "armadyl", "zamorak", "saradomin"):
@@ -15115,6 +15272,40 @@ for _n, _i in ITEMS.items():
             f"{TOOL_SECONDS[_t]:g}s an action in repeated runs, from "
             f"{TOOL_SKILL[_i['tool']]} level {TOOL_LEVEL[_t]}"
             + ("; " + EFFECT_NOTES[_n] if _n in EFFECT_NOTES else ""))
+
+# ===========================================================================
+#  ROOFTOP AGILITY AND RUNITE
+# ===========================================================================
+# place: (level, XP a lap, obstacles, damage from a fall). One action is one
+# obstacle, so a lap's XP is shared out over its obstacles. The numbers are
+# Old School's, without the diary bonuses.
+ROOFTOPS = {
+    "draynor_village": (1, 120, 7, 2), "al_kharid_square": (20, 216, 8, 3),
+    "varrock_square": (30, 270, 9, 3), "canifis": (40, 240, 8, 4),
+    "falador_square": (50, 586, 13, 4), "seers_village": (60, 570, 6, 5),
+    "pollnivneach": (70, 890, 9, 6), "rellekka": (80, 780, 7, 7),
+    "ardougne": (90, 889, 7, 8),
+}
+for _rm, (_lvl, _lap, _n, _dmg) in ROOFTOPS.items():
+    ROOMS[_rm]["agility_course"] = (_lvl, _lap / _n, _dmg, _n)
+    ROOMS[_rm]["desc"] += " A rooftop course starts at a wall here ('agility')."
+
+add_item("runite ore", 700, members=True, no_ge=True)
+ROCKS["runite"] = ("runite ore", 85, 125)
+ROCK_CHANCE = {"runite": 0.3}       # of the usual success rate: it is scarce
+SMELT["rune bar"] = ({"runite ore": 1, "coal": 8}, 85, 50)
+SMITH_METAL_LVL["rune"] = 85
+# rune gear spreads over the last levels, as in Old School
+SMITH_LEVELS = {"rune dagger": 85, "rune sword": 89, "rune scimitar": 90,
+                "rune full helm": 92, "rune kiteshield": 97, "rune platelegs": 99,
+                "rune platebody": 99}
+for _rm in ("mining_guild", "deep_wilderness"):
+    ROOMS[_rm]["rocks"] = ROOMS[_rm].get("rocks", []) + ["runite"]
+    ROOMS[_rm]["desc"] += " A vein of blue-green runite shows in the rock."
+
+
+def _smith_level(metal, kind):
+    return SMITH_LEVELS.get(f"{metal} {kind}", SMITH_METAL_LVL[metal] + SMITH_BARS[kind])
 # ===========================================================================
 #  DESERT DEEP  (Sophanem, Pyramid Plunder, Desert Treasure -> ANCIENTS)
 # ===========================================================================
@@ -16582,7 +16773,7 @@ for _d, (_st, _drops) in _METAL_DRAGONS.items():
 for _bar in ("mithril bar", "adamant bar", "rune bar"):
     if _bar not in ITEMS:
         add_item(_bar, {"mithril bar": 420, "adamant bar": 1600,
-                        "rune bar": 12000}[_bar])
+                        "rune bar": 1200}[_bar], no_ge=_bar == "rune bar")
 
 # --- GALVEK  (Dragon Slayer II final boss) -----------------------------------
 GALVEK_ART = r"""
@@ -17345,7 +17536,7 @@ ROOMS.update({
              "circles the city ('agility'), and stairs descend beneath "
              "the temple ('temple').",
         exits={"beach": "ape_atoll_beach", "temple": "jungle_demon_lair"},
-        monsters=["monkey archer"], agility_course=(48, 380, 8),
+        monsters=["monkey archer"], agility_course=(48, 580 / 6, 6, 6),
         members=True,
         gear_lock=(["monkey greegree"],
                    "The wall-archers screech and draw — no HUMAN sets foot "
@@ -19257,7 +19448,7 @@ def _lookup_skills():
     for metal, base in SMITH_METAL_LVL.items():
         for kind, nbars in SMITH_BARS.items():
             if f"{metal} {kind}" in ITEMS:
-                rows.append((base + nbars, f"smith {metal} {kind}",
+                rows.append((_smith_level(metal, kind), f"smith {metal} {kind}",
                              nbars * (12 + base // 3), f"{nbars} {metal} bar"
                              + ("s" if nbars > 1 else "")))
     add("smithing", [
@@ -19303,9 +19494,12 @@ def _lookup_skills():
     for r in ROOMS.values():
         course = r.get("agility_course")
         if course:
-            lv, xp, _dmg = AGILITY_COURSE if course is True else course
-            rows.append((lv, "agility at " + r["name"], xp, ""))
-    add("agility", [members, "A failed lap gives half XP."], rows)
+            lv, xp, _dmg, *n = AGILITY_COURSE if course is True else course
+            rows.append((lv, "agility at " + r["name"], xp,
+                         f"{n[0]} obstacles a lap" if n else ""))
+    add("agility", [members, "XP is per obstacle. A fall gives half.",
+                    "Agility makes each room you run cost less energy, from 8 to 3, "
+                    "and brings energy back up to three times as fast."], rows)
     add("farming", [
         members, "'farm <seed>' plants, waters and picks. XP is per harvest; "
         "watering a crop adds more, and makes it grow twice as fast.",
@@ -19648,7 +19842,7 @@ def _command_pool(p, verb):
         return [(b, *_recipe(p, "smithing", need, ores, xp))
                 for b, (ores, need, xp) in SMELT.items()]
     if verb == "smith":
-        return [(f"{m} {k}", *_recipe(p, "smithing", base + n,
+        return [(f"{m} {k}", *_recipe(p, "smithing", _smith_level(m, k),
                                       {f"{m} bar": n}, n * (12 + base // 3)))
                 for m, base in SMITH_METAL_LVL.items()
                 for k, n in SMITH_BARS.items() if f"{m} {k}" in ITEMS]

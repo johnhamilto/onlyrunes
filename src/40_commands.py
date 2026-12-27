@@ -253,22 +253,29 @@ def cmd_agility(p, arg):
     if not course:
         say("You need an agility course (the one at Barbarian Village).")
         return
-    lvl, xp, dmg = AGILITY_COURSE if course is True else course
+    lvl, xp, dmg, *more = AGILITY_COURSE if course is True else course
+    laps = more[0] if more else 1           # obstacles in a lap
     if p.lvl("agility") < lvl:
         say(f"You need agility level {lvl} for this course.", "byellow")
         return
+    at = getattr(p, "lap", None) or (p.location, 0)
+    n = at[1] + 1 if at[0] == p.location else 1
+    p.lap = (p.location, n % laps)
+    where = f"obstacle {n} of {laps}" if laps > 1 else "the course"
+    if laps > 1:
+        _STEP_NOTE[0] = "lap done" if n == laps else f"{n}/{laps}"
     if random.random() < clamp(0.6 + p.lvl("agility") * 0.01, 0.6, 0.97):
-        say("You vault the obstacles and complete a clean lap!", "bgreen")
+        say(f"You clear {where}" + (" and finish a clean lap!" if n == laps else "."),
+            "bgreen")
         p.gain_xp("agility", xp)
         return True
-    else:
-        p.hp = max(0, p.hp - dmg)
-        say(f"You slip and take {dmg} damage, but pick yourself up. "
-            f"(HP: {max(p.hp,0)}/{p.max_hp})", "bred")
-        p.gain_xp("agility", xp // 2)
-        if p.hp <= 0:
-            _handle_death(p)
-        return True          # a lap, even if a poor one
+    p.hp = max(0, p.hp - dmg)
+    say(f"You slip on {where} and take {dmg} damage, but pick yourself up. "
+        f"(HP: {max(p.hp,0)}/{p.max_hp})", "bred")
+    p.gain_xp("agility", xp / 2)
+    if p.hp <= 0:
+        _handle_death(p)
+    return True          # a lap, even if a poor one
 
 
 # ===========================================================================
@@ -286,16 +293,6 @@ TRAVEL_HUBS = {
 TRAVEL_NAMES = ["Lumbridge", "Varrock", "Falador", "Al Kharid", "Draynor",
                 "Edgeville", "Barbarian Village", "Port Sarim", "Rimmington",
                 "Karamja"]
-ENERGY_REGEN = 5   # gained per non-travel action
-
-
-def _travel_cost(p):
-    # higher agility = cheaper running (30 down to a floor of 10)
-    if _house_perk(p, "jewellery box"):
-        return 0
-    return int(clamp(30 - p.lvl("agility") * 0.25, 10, 30)
-               * (0.75 if _has_upgrade(p, "practice beams") else 1))
-
 
 def _teleport_for(dest_room):
     for name, s in SPELLS.items():
@@ -308,7 +305,7 @@ def _regen_energy(p):
     p.actions = getattr(p, "actions", 0) + 1     # the world's clock ticks
     _bank_work(p)
     if getattr(p, "run_energy", 100) < 100:
-        p.run_energy = min(100, p.run_energy + ENERGY_REGEN)
+        p.run_energy = min(100, p.run_energy + _energy_regen(p))
     # special energy and hitpoints recover slowly, out of combat only
     # (but nothing recovers under the desert sun)
     in_desert = ROOMS.get(p.location, {}).get("desert")
@@ -345,8 +342,9 @@ def cmd_travel(p, arg):
     dest = arg.strip().lower()
     if not dest:
         say("Travel to which city? " + ", ".join(TRAVEL_NAMES), "bcyan")
-        say(f"Run energy: {int(getattr(p,'run_energy',100))}/100. Walking with "
-            "n/s/e/w is always free.", "grey")
+        say(f"Run energy: {int(getattr(p,'run_energy',100))}/100. Each room "
+            f"you run costs {_step_energy(p):.1f}; without energy you walk. A "
+            "teleport is instant.", "grey")
         return
     room = TRAVEL_HUBS.get(dest)
     if not room:
@@ -366,41 +364,19 @@ def cmd_travel(p, arg):
     if p.location == room:
         say(f"You're already in {ROOMS[room]['name']}.")
         return
-    if p.location == "fight_caves" and getattr(p, "cave_wave", 0):
-        p.cave_wave = 0
-        say("You leave the Fight Caves — your run is abandoned.", "byellow")
-    if ROOMS[p.location].get("inferno") and getattr(p, "inferno_wave", 0):
-        p.inferno_wave = 0
-        say("You leave the Inferno — your run is abandoned.", "byellow")
-    # use a teleport spell if you can (runes + magic level) — no energy cost
-    tp = _teleport_for(room) if _travel_cost(p) else None
-    if tp:
-        s = SPELLS[tp]
-        if p.lvl("magic") >= s["lvl"] and _consume_runes(p, s["runes"]):
-            p.location = room
-            p.gain_xp("magic", s["xp"])
-            say(f"You cast {tp} and vanish in a flash of light!", "bblue")
-            cmd_look(p, "")
-            _ambient(p)
-            _maybe_ambush(p)
-            return
-    # otherwise run there, spending energy (cheaper with agility)
-    cost = _travel_cost(p)
-    if getattr(p, "run_energy", 100) < cost:
-        if p.location in set(TRAVEL_HUBS.values()) or _house_perk(p, "oak bed"):
-            cmd_rest(p, "")             # catch your breath, then set off
-        else:
-            say(f"You're too winded to run that far (need {cost} energy, have "
-                f"{int(p.run_energy)}). 'rest' in a city, or walk with n/s/e/w.",
-                "byellow")
-            return
-    p.run_energy -= cost
-    say(f"You set off and travel to {ROOMS[room]['name']}.  "
-        + paint(f"(-{cost} energy → {int(p.run_energy)}/100)", "grey"), "bgreen")
-    p.location = room
-    cmd_look(p, "")
-    _ambient(p)
-    _maybe_ambush(p)
+    if _free_travel(p):
+        say(f"The jewellery box takes you to {ROOMS[room]['name']}.", "bgreen")
+        _arrive(p, room)
+        return
+    tp = _teleport_for(room)        # a teleport you can pay for saves the walk
+    if tp and p.lvl("magic") >= SPELLS[tp]["lvl"] \
+            and _consume_runes(p, SPELLS[tp]["runes"]):
+        _leave_runs(p)
+        p.gain_xp("magic", SPELLS[tp]["xp"])
+        say(f"You cast {tp} and vanish in a flash of light!", "bblue")
+        _arrive(p, room)
+        return
+    _start_journey(p, hub=room)
 
 
 def cmd_rest(p, _a):
@@ -414,16 +390,18 @@ def cmd_rest(p, _a):
             (not in_bed or p.prayer_points >= p.prayer_max()):
         say("You're already fully rested.", "grey")
         return
-    p.run_energy = 100
     p.spec_energy = 100
     p.hp = p.max_hp
     if in_bed:
+        p.run_energy = 100
         p.prayer_points = p.prayer_max()
         say("You sleep soundly in your own bed — everything restored, even "
             "your prayers.", "bgreen")
     else:
-        say("You rest a while in the city — hitpoints, run and special energy "
-            "fully restored.", "bgreen")
+        say("You rest a while in the city — hitpoints and special energy "
+            "restored. Your breath comes back more slowly.", "bgreen")
+        if getattr(p, "run_energy", 100) < 100:
+            _steady_run(p, {"rest": True})
 
 
 def cmd_look(p, _a):
@@ -609,30 +587,7 @@ def _bfs_path(p, is_target):
 
 def _walk_path(p, path):
     """Follow a list of exit directions, stopping honestly at trouble."""
-    crumbs = []
-    for d in path:
-        before = p.location
-        coins0 = p.count("coins")
-        buf = io.StringIO()
-        with contextlib.redirect_stdout(buf):
-            cmd_go(p, d)
-        if p.location == before:            # a locked/tolled door said no
-            if crumbs:
-                say("You walk: " + " → ".join(crumbs) + " …and stop short.",
-                    "bcyan")
-            print(buf.getvalue(), end="")   # replay the refusal, loudly
-            return True
-        crumbs.append(d)
-        if getattr(p, "combat", None) is not None:      # ambushed en route!
-            say("You walk: " + " → ".join(crumbs), "bcyan")
-            print(buf.getvalue(), end="")   # the ambush, as you'd have seen it
-            return True
-        if p.count("coins") < coins0:       # a door took payment — show it
-            print(buf.getvalue(), end="")
-        if len(crumbs) < len(path):
-            _regen_energy(p)                # each step moves the world
-    say("You walk: " + " → ".join(crumbs) + ".", "bcyan")
-    cmd_look(p, "")
+    _start_journey(p, path=path)
     return True
 
 
@@ -1009,7 +964,7 @@ def cmd_mine(p, arg):
     eff = p.lvl("mining")
     if _best_tool(p, "pickaxe") == "dragon pickaxe":
         eff += 3                        # the dragon pickaxe bites deeper
-    if random.random() < gather_chance(eff, req):
+    if random.random() < gather_chance(eff, req) * ROCK_CHANCE.get(rock, 1):
         if rock == "gem rock":              # Shilo's mine: every strike a gem
             product = random.choices(list(GEM_CUT), weights=[8, 5, 2, 1])[0]
         p.add(product)
@@ -1217,7 +1172,7 @@ def cmd_smith(p, arg):
     nbars = SMITH_BARS[item_type]
     bar = f"{metal} bar"
     base_lvl = SMITH_METAL_LVL[metal]
-    req = base_lvl + nbars  # rough scaling
+    req = _smith_level(metal, item_type)
     if p.lvl("smithing") < req:
         say(f"You need smithing level {req} to smith a {metal} {item_type}.")
         return
@@ -1603,6 +1558,13 @@ def cmd_cast(p, arg):
         cmd_autocast(p, spell)
         return
     if s["type"] == "tele":
+        if ROOMS[s["dest"]].get("members") and not getattr(p, "members", False):
+            say(f"{ROOMS[s['dest']]['name']} is in members' lands.", "bmagenta")
+            return
+        if s["dest"] == "trollheim" and "trollheim" not in p.seen:
+            say("You have to climb Trollheim once before you can teleport there.",
+                "byellow")
+            return
         if not _consume_runes(p, s["runes"]):
             say("You don't have the runes.")
             return
@@ -1967,6 +1929,9 @@ def _auto_step(p):
     Clears p.auto when the run ends."""
     a = getattr(p, "auto", None)
     if not a:
+        return
+    if a.get("steady"):
+        _steady_step(p)
         return
     if a.get("repeat"):
         _repeat_step(p)
