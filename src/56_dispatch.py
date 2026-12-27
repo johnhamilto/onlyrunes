@@ -109,6 +109,11 @@ def _examine_monster(p, name):
     print("  " + paint(f"Slain: {killed}", "bcyan")
           + (paint("   [members]", "bmagenta") if m.get("members") else "")
           + (paint("   [BOSS]", "bred", "bold") if m.get("boss") else ""))
+    page = next((n for n, pg in _log_pages().items() if name in pg["from"]), None)
+    if page:
+        got = _log_pages()[page]["items"]
+        print("  " + paint(f"Collection log: {_log_count(p, got)}/{len(got)} "
+                           f"('log {page}')", "bcyan"))
     say("  Drops:", "grey")
     for item, lo, hi, chance in sorted(m["drops"], key=lambda d: -d[3]):
         rlabel, rcolor = _drop_rarity(chance)
@@ -168,6 +173,8 @@ def cmd_examine(p, arg):
     note = EFFECT_NOTES.get(name)
     if note:
         say(f"  effect: {note}", "bmagenta")
+    if _log_note(p, name):
+        say("  " + _log_note(p, name), "bcyan")
     if name != "coins":
         _say_guide(name)
 

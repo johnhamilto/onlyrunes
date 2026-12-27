@@ -3655,6 +3655,7 @@ def _roll_drops(p, m):
                 qty = int(qty * 1.25)     # the rich get richer
             if qty > 0:
                 p.add(item, qty)
+                _log_loot(p, item, qty, m.get("name", ""))
                 value = ITEMS.get(item, {}).get("value", 0) * qty
                 total += value
                 if item != "coins" and value >= 5000:   # rare/valuable highlight
@@ -5665,7 +5666,7 @@ def _auto_step(p):
         return
     _auto_kit(p, _new_monster(target))
     task, points = getattr(p, "slayer_task", None), p.slayer_points
-    p.auto_drank = {}
+    p.auto_drank, p.log_news = {}, []
     before_xp = {s: p.skills[s] for s in SKILLS}
     before_inv = {i: q for i, q in p.inventory.items()}
     before_lvls = {s: p.lvl(s) for s in SKILLS}
@@ -5712,6 +5713,8 @@ def _auto_step(p):
     if p.auto_drank:
         print("       " + paint("drank " + ", ".join(
             f"{n}x {f} ({p.count(f)} left)" for f, n in p.auto_drank.items()), "lime"))
+    for text, color in p.log_news:
+        print("       " + paint(text.strip(), color, "bold"))
     if task and p.slayer_task is None:
         print("       " + paint(f"SLAYER TASK COMPLETE: +{p.slayer_points - points}"
                                 f" points (total {p.slayer_points})", "teal", "bold"))
@@ -6286,9 +6289,12 @@ def _quest_on_kill(p, target):
         say("The creature slumps, contained at last. The doctor will want "
             "a word.", "bgreen")
     if target == "cyclops" and random.random() < 0.20:
-        nxt = _best_defender(p) + 1     # each tier you hold earns the next
+        found = getattr(p, "log_first", None) or {}
+        nxt = next((i for i, d in enumerate(DEFENDER_ORDER) if d not in found),
+                   _best_defender(p) + 1)       # in order; none is ever skipped
         if nxt < len(DEFENDER_ORDER):
             p.add(DEFENDER_ORDER[nxt])
+            _log_loot(p, DEFENDER_ORDER[nxt], 1, "cyclops")
             say(f"The cyclops was guarding a {DEFENDER_ORDER[nxt].upper()}!",
                 "gold", "bold")
     _cave_on_kill(p, target)            # Fight Caves wave progression
@@ -6692,6 +6698,10 @@ def serialize(p):
             "unlocks": list(getattr(p, "unlocks", None) or []),
             "auto_off": list(getattr(p, "auto_off", None) or []),
             "kit_base": getattr(p, "kit_base", None),
+            "loot_log": dict(getattr(p, "loot_log", None) or {}),
+            "log_first": {i: list(v) for i, v in
+                          (getattr(p, "log_first", None) or {}).items()},
+            "log_last": dict(getattr(p, "log_last", None) or {}),
             "macros": list(getattr(p, "macros", [])),
             "kingdom": getattr(p, "kingdom", None)}
 
@@ -6774,6 +6784,11 @@ def deserialize(data):
     p.auto_off = list(data.get("auto_off") or [])
     p.kit_base = data.get("kit_base")
     p.macros = clean_macros(data.get("macros", []))
+    if "loot_log" in data:
+        p.loot_log, p.log_first, p.log_last = (
+            dict(data.get(k) or {}) for k in ("loot_log", "log_first", "log_last"))
+    else:
+        _log_backfill(p)
     # (quest-story monsters need no restoring: QUEST_SPAWNS derives them
     #  from quest state whenever a room is looked at)
     return p
@@ -6907,6 +6922,11 @@ def _examine_monster(p, name):
     print("  " + paint(f"Slain: {killed}", "bcyan")
           + (paint("   [members]", "bmagenta") if m.get("members") else "")
           + (paint("   [BOSS]", "bred", "bold") if m.get("boss") else ""))
+    page = next((n for n, pg in _log_pages().items() if name in pg["from"]), None)
+    if page:
+        got = _log_pages()[page]["items"]
+        print("  " + paint(f"Collection log: {_log_count(p, got)}/{len(got)} "
+                           f"('log {page}')", "bcyan"))
     say("  Drops:", "grey")
     for item, lo, hi, chance in sorted(m["drops"], key=lambda d: -d[3]):
         rlabel, rcolor = _drop_rarity(chance)
@@ -6966,6 +6986,8 @@ def cmd_examine(p, arg):
     note = EFFECT_NOTES.get(name)
     if note:
         say(f"  effect: {note}", "bmagenta")
+    if _log_note(p, name):
+        say("  " + _log_note(p, name), "bcyan")
     if name != "coins":
         _say_guide(name)
 
@@ -9926,6 +9948,7 @@ def cmd_loot(p, _a):
     if random.random() < 0.30:
         piece = random.choice(BARROWS_GEAR)
         p.add(piece)
+        _log_loot(p, piece, 1, "barrows")
         say(f"  ✦ BARROWS: {piece}!", "bmagenta", "bold")
     else:
         say("  (No barrows equipment this time — the brothers stir again.)",
@@ -10254,11 +10277,17 @@ def cmd_me(p, _a):
     task_str = (f"  ·  task: {task['remaining']}/{task['amount']} "
                 f"{task['monster']}s" if task and task.get("remaining")
                 else "")
+    log = _log_items()
+    pages = sum(_log_count(p, g["items"]) == len(g["items"])
+                for g in _log_pages().values())
     rows = [
         ("Total level", f"{total}   ({txp:,} xp)"),
         ("Quests", f"{done}/{len(ALL_QUESTS)} complete  ·  "
                    f"{quest_points(p)} quest points"),
         ("Achievements", f"{ach}/{len(ACHIEVEMENTS)} unlocked"),
+        ("Collection", f"{_log_count(p, log)}/{len(log)} items  \u00b7  {pages}/"
+                       f"{len(_log_pages())} pages"
+                       + (f"  \u00b7  {_log_rank(p)}" if _log_rank(p) else "")),
         ("Combat", f"{getattr(p, 'kills', 0):,} kills  ·  "
                    f"{len(bosses)}/{len(_BOSSES)} bosses slain"),
         ("Slayer", f"level {p.lvl('slayer')}  ·  "
@@ -10270,11 +10299,14 @@ def cmd_me(p, _a):
     ]
     for k, v in rows:
         print("  " + paint(f"{k:13}", "byellow") + paint(v, "white"))
+    first = getattr(p, "log_first", None)
+    if first:
+        say("  Latest log find: " + list(first)[-1], "grey")
     if bosses:
         say("  Bosses: " + ", ".join(sorted(bosses)), "grey")
     print("  " + paint("Next up      ", "bcyan", "bold")
           + paint(_next_goal(p), "bcyan"))
-    say("  ('stats' for skills, 'quests', 'achievements', 'bestiary')", "grey")
+    say("  ('stats' for skills, 'quests', 'achievements', 'bestiary', 'log')", "grey")
 
 
 HANDLERS["me"] = cmd_me
@@ -11181,6 +11213,7 @@ def _cave_on_kill(p, target):
         show_art(ART_QUEST, "gold", center=True)
         banner("THE FIGHT CAVES — CONQUERED", color="orange", line_color="red")
         p.add("fire cape")
+        _log_loot(p, "fire cape", 1, "tztok-jad")
         say("TzHaar-Mej-Jal: \"You defeated TzTok-Jad?! Unbelievable, JalYt! "
             "Take this — you have earned it.\"", "orange", "bold")
         say("You receive a FIRE CAPE! ('equip fire cape')", "bgreen", "bold")
@@ -12888,6 +12921,7 @@ def _inferno_on_kill(p, target):
         show_art(ART_QUEST, "gold", center=True)
         banner("THE INFERNO — EXTINGUISHED", color="bred", line_color="red")
         p.add("infernal cape")
+        _log_loot(p, "infernal cape", 1, "tzkal-zuk")
         say("TzHaar-Ket-Keh stares into the cooling dark: \"...Zuk is "
             "beaten. Take the cape, JalYt. It is quenched in his fire.\"",
             "orange", "bold")
@@ -12963,6 +12997,335 @@ TRAVEL_HUBS["shilo"] = "shilo_village"
 TRAVEL_NAMES.append("Shilo")
 
 
+# ===========================================================================
+#  COLLECTION LOG
+# ===========================================================================
+# p.loot_log   {item: how many monsters, chests and minigames gave} (all loot)
+# p.log_first  {item: [where, kill count]} for log items, in the order found
+# p.log_last   {page: kill count at its last log item}, for the dry streak
+# As in Old School, an item counts everywhere it is listed once it is found.
+
+LOG_SECTIONS = ("bosses", "raids", "minigames", "monsters")
+# Boss drops above 1 in 10 that still belong in the log.
+_LOG_ALSO = {"godsword shard", "odium shard", "malediction shard", "mole claw",
+             "mole skin", "god cape", "god staff"}
+_LOG_ONCE = {"elvarg", "galvek"}        # quest fights that cannot be repeated
+_LOG_GROUPS = {"dagannoth rex": "dagannoth kings", "dagannoth prime": "dagannoth kings",
+               "dagannoth supreme": "dagannoth kings",
+               "iron dragon": "metal dragons", "steel dragon": "metal dragons",
+               "mithril dragon": "metal dragons", "rune dragon": "metal dragons",
+               "adamant dragon": "metal dragons", "kolodion": "mage arena",
+               "verzik vitur": "theatre of blood"}
+# Share of the log needed for each rank, best first (Old School's rank names).
+LOG_RANKS = ((0.9, "Gilded"), (0.8, "Dragon"), (0.65, "Rune"), (0.5, "Adamant"),
+             (0.4, "Mithril"), (0.3, "Black"), (0.2, "Steel"), (0.1, "Iron"),
+             (0.05, "Bronze"))
+_LOG_PAGES = {}
+
+
+def _log_pages():
+    """{page: {"section", "from": [monsters], "items": {item: [(source, chance)]}}}"""
+    if _LOG_PAGES:
+        return _LOG_PAGES
+    pages = {}
+
+    def put(page, section, source, item, chance):
+        pg = pages.setdefault(page, {"section": section, "from": [], "items": {}})
+        if source not in pg["from"]:
+            pg["from"].append(source)
+        pg["items"].setdefault(item, []).append((source, chance))
+
+    for m, d in MONSTERS.items():
+        if m in _LOG_ONCE:
+            continue
+        for item, _lo, _hi, c in d.get("drops") or []:
+            if d.get("boss"):
+                keep = 0 < c <= 0.1 or item in _LOG_ALSO
+            else:
+                keep = 0 < c <= 0.05 and (item == "giant key" or
+                                          ITEMS[item]["value"] >= 2000)
+            if keep:
+                put(_LOG_GROUPS.get(m, m), "raids" if m == "verzik vitur" else
+                    "bosses" if d.get("boss") else "monsters", m, item, c)
+    for item in BARROWS_GEAR:
+        put("barrows", "minigames", "barrows", item, 0.30 / len(BARROWS_GEAR))
+    put("fight caves", "minigames", "tztok-jad", "fire cape", 1)
+    put("inferno", "minigames", "tzkal-zuk", "infernal cape", 1)
+    for item in DEFENDER_ORDER:
+        put("warriors' guild", "minigames", "cyclops", item, 0.20)
+    put("pyramid plunder", "minigames", "pyramid plunder", "pharaoh's sceptre", 0.04)
+    _LOG_PAGES.update(sorted(pages.items()))
+    return _LOG_PAGES
+
+
+def _log_items():
+    return {i for pg in _log_pages().values() for i in pg["items"]}
+
+
+def _source_kills(p, source):
+    if source == "barrows":
+        return getattr(p, "barrows_loots", 0)
+    return (getattr(p, "kill_log", None) or {}).get(source, 0)
+
+
+def _page_kills(p, page):
+    return sum(_source_kills(p, s) for s in _log_pages()[page]["from"])
+
+
+def _log_count(p, items):
+    """How many of these log items the player has found."""
+    return sum(1 for i in items if i in (getattr(p, "log_first", None) or {}))
+
+
+def _log_rank(p):
+    items = _log_items()
+    share = _log_count(p, items) / len(items)
+    return next((name for need, name in LOG_RANKS if share >= need), "")
+
+
+def _log_loot(p, item, qty, source):
+    """Called wherever loot is handed out. Records it, and announces the first
+    of each log item. An auto-fight hides its own text, so it repeats
+    p.log_news afterwards."""
+    if item == "coins" or qty <= 0:
+        return
+    p.loot_log = getattr(p, "loot_log", None) or {}
+    p.loot_log[item] = p.loot_log.get(item, 0) + qty
+    if item not in _log_items():
+        return
+    p.log_first = getattr(p, "log_first", None) or {}
+    p.log_last = getattr(p, "log_last", None) or {}
+    pages = _log_pages()
+    mine = [n for n, pg in pages.items() if item in pg["items"]]
+    for n in mine:
+        if source in pages[n]["from"]:
+            p.log_last[n] = _page_kills(p, n)
+    if item in p.log_first:
+        return
+    rank = _log_rank(p)
+    p.log_first[item] = [source, _source_kills(p, source)]
+    news = [(f"\u2605 COLLECTION LOG: {item} ({_log_count(p, _log_items())}"
+             f"/{len(_log_items())})", "gold")]
+    for n in mine:
+        have, of = _log_count(p, pages[n]["items"]), len(pages[n]["items"])
+        if have == of:
+            news.append((f"\u2605 PAGE COMPLETE: {n} ({of}/{of})", "bgreen"))
+        elif source in pages[n]["from"]:
+            news.append((f"  {n}: {have}/{of}", "bcyan"))
+    if _log_rank(p) != rank:
+        news.append((f"\u2605 COLLECTION RANK: {_log_rank(p)}", "bmagenta"))
+    for text, color in news:
+        print("  " + paint(text, color, "bold"))
+    p.log_news = (getattr(p, "log_news", None) or []) + news
+
+
+def _log_backfill(p):
+    """An older save: credit what the player still owns, or has made from a log
+    item, if they have beaten something that gives it."""
+    p.loot_log, p.log_first, p.log_last = {}, {}, {}
+    owned = {}
+    for i, q in [*p.inventory.items(), *p.bank.items(),
+                 *((i, 1) for i in p.equipment.values() if i),
+                 *((i, 1) for i in (_home(p)["fused"] or []))]:
+        owned[i] = owned.get(i, 0) + q
+    made_from = {}
+    for _cmd, made, _n, needs, *_r in _recipes():
+        made_from.setdefault(made, {}).update(needs)
+    todo = list(owned.items())
+    while todo:                         # a godsword was a blade was three shards
+        made, q = todo.pop()
+        for part, n in made_from.get(made, {}).items():
+            if part in _log_items() or part in made_from and "godsword" in part:
+                owned[part] = owned.get(part, 0) + n * q
+                todo.append((part, n * q))
+    for i, boss in (("fire cape", "tztok-jad"), ("infernal cape", "tzkal-zuk")):
+        if boss in p.bosses:
+            owned[i] = max(1, owned.get(i, 0))
+    best = max((n for n, d in enumerate(DEFENDER_ORDER) if owned.get(d)), default=-1)
+    for d in DEFENDER_ORDER[:best + 1]:         # they were earned in order
+        owned[d] = owned.get(d, 1)
+    for pg in _log_pages().values():
+        for i, sources in pg["items"].items():
+            if owned.get(i) and i not in p.log_first and any(
+                    _source_kills(p, s) or s in p.bosses or s == "pyramid plunder"
+                    for s, _c in sources):
+                p.log_first[i] = ["", 0]
+                p.loot_log[i] = owned[i]
+
+
+# --- reading it -------------------------------------------------------------------
+def _log_score(have, of):
+    return paint(f"{have}/{of}", "bgreen" if have == of else
+                 "byellow" if have else "grey")
+
+
+def _log_kills_text(p, page):
+    n = _page_kills(p, page)
+    what = {"barrows": "chest"}.get(page, "kill")
+    return f"{n:,} {what}{'s' if n != 1 else ''}" if n else ""
+
+
+def _log_section(p, section):
+    pages = {n: pg for n, pg in _log_pages().items() if pg["section"] == section}
+    items = {i for pg in pages.values() for i in pg["items"]}
+    banner(f"Log: {section}  ({_log_count(p, items)}/{len(items)})", color="gold")
+    for n, pg in pages.items():
+        have, of = _log_count(p, pg["items"]), len(pg["items"])
+        print("  " + paint(f"{n:27}", "bgreen" if have == of else
+                           "bwhite" if have or _page_kills(p, n) else "grey")
+              + " " * (5 - len(f"{have}/{of}")) + _log_score(have, of)
+              + paint("  " + _log_kills_text(p, n), "grey"))
+    say("  'log <name>' opens a page.", "grey")
+
+
+def _log_page(p, page):
+    pg = _log_pages()[page]
+    have, of = _log_count(p, pg["items"]), len(pg["items"])
+    banner(f"Log: {page}  ({have}/{of})", color="bgreen" if have == of else "gold")
+    kills = _page_kills(p, page)
+    if kills:
+        last = (getattr(p, "log_last", None) or {}).get(page)
+        print("  " + paint(_log_kills_text(p, page), "bcyan") + paint(
+            "" if last is None else f"  ({kills - last:,} since the last log item)",
+            "grey"))
+    first = getattr(p, "log_first", None) or {}
+    for i, sources in pg["items"].items():
+        if i in first:
+            where, at = first[i]
+            print("  " + paint(f"\u2713 {i}", "bgreen")
+                  + paint(f" x{p.loot_log.get(i, 1):,}", "white")
+                  + paint(f"  first: {where}" + (f", kill {at:,}" if at and
+                          where != "barrows" else f", chest {at:,}" if at else "")
+                          if where else "  found before the log", "grey"))
+            continue
+        miss = 1.0
+        for s, c in sources:
+            miss *= (1 - c) ** _source_kills(p, s)
+        best = max(c for _s, c in sources)
+        if page == "warriors' guild":
+            note, miss = "1 in 5, one tier at a time", 1.0
+        else:
+            note = "sure to drop" if best >= 1 else f"1 in {round(1 / best):,}"
+        if len(pg["from"]) > 1:
+            note += " from " + ", ".join(s for s, _c in sources)
+        print("  " + paint(f"\u00b7 {i}", "white") + paint(
+            f"  {note}" + (f"; {1 - miss:.0%} would have it by now"
+                           if miss < 0.995 and best < 1 else ""), "grey"))
+
+
+def _log_missing(p):
+    rows = []
+    for n, pg in _log_pages().items():
+        left = [i for i in pg["items"] if i not in (getattr(p, "log_first", None) or {})]
+        if left and (len(left) < len(pg["items"]) or _page_kills(p, n)):
+            rows.append((len(left), n, left))
+    banner("Log: closest to done", color="gold")
+    if not rows:
+        say("  No page is started yet. 'log bosses' lists them.", "grey")
+    for _k, n, left in sorted(rows)[:10]:
+        say(f"  {n}: " + ", ".join(left[:4])
+            + (f" and {len(left) - 4} more" if len(left) > 4 else ""), "white")
+
+
+def _log_recent(p):
+    first = getattr(p, "log_first", None) or {}
+    banner("Log: latest finds", color="gold")
+    if not first:
+        say("  Nothing yet.", "grey")
+    for i in list(first)[::-1][:12]:
+        where, at = first[i]
+        print("  " + paint(i, "bwhite") + paint(
+            f"  {where}" + (f", {'chest' if where == 'barrows' else 'kill'} {at:,}"
+                            if at else "") if where else "  found before the log", "grey"))
+
+
+def cmd_log(p, arg):
+    want = " ".join(arg.lower().split())
+    pages, items = _log_pages(), _log_items()
+    if want in LOG_SECTIONS:
+        return _log_section(p, want)
+    if want in ("missing", "next"):
+        return _log_missing(p)
+    if want in ("recent", "latest"):
+        return _log_recent(p)
+    if want:
+        mine = {m: n for n, pg in pages.items() for m in pg["from"]}
+        for pool in (pages, mine, items):
+            hits = [want] if want in pool else [n for n in pool if want in n]
+            opened = sorted({mine.get(h, h) if pool is mine else h for h in hits})
+            if len(opened) > 1:
+                say("Which one? " + ", ".join(opened[:12]), "grey")
+                return
+            if opened and pool is items:
+                item = opened[0]
+                n = (getattr(p, "loot_log", None) or {}).get(item, 0)
+                say(f"{item}: " + (f"{n:,} found" if item in (
+                    getattr(p, "log_first", None) or {}) else "not found yet") + ".", "bwhite")
+                say("  Pages: " + ", ".join(k for k in pages
+                                            if item in pages[k]["items"]), "grey")
+                return
+            if opened:
+                return _log_page(p, opened[0])
+        say(f"No such log page or item: {want}. ('log' lists the sections.)")
+        return
+    have, rank = _log_count(p, items), _log_rank(p)
+    banner(f"Collection log  ({have}/{len(items)})", color="gold")
+    done = sum(_log_count(p, pg["items"]) == len(pg["items"]) for pg in pages.values())
+    print("  " + bar_meter(have, len(items), 18) + paint(
+        f"   {done}/{len(pages)} pages", "white"))
+    nxt = next(((need, r) for need, r in LOG_RANKS[::-1] if have < need * len(items)), None)
+    print("  " + paint(f"Rank: {rank or 'none yet'}", "bmagenta") + (paint(
+        f"   {-(-nxt[0] * len(items) // 1) - have:.0f} more for {nxt[1]}", "grey")
+        if nxt else ""))
+    for s in LOG_SECTIONS:
+        got = {i for pg in pages.values() if pg["section"] == s for i in pg["items"]}
+        print("   " + paint(f"log {s:10}", "bcyan") + " "
+              + _log_score(_log_count(p, got), len(got)))
+    print("   " + paint("log missing", "bcyan") + paint("   pages closest to done", "grey"))
+    print("   " + paint("log recent", "bcyan") + paint("    your latest finds", "grey"))
+    for m in _room_monsters(p):
+        n = next((k for k, pg in pages.items() if m in pg["from"]), None)
+        if n:
+            print("   " + paint(f"log {n}", "bcyan") + "  " + _log_score(
+                _log_count(p, pages[n]["items"]), len(pages[n]["items"]))
+                + paint("  (here)", "grey"))
+
+
+for _v in ("log", "clog", "collection"):
+    HANDLERS[_v] = cmd_log
+
+
+def _log_note(p, item):
+    """For 'examine <item>'."""
+    if item not in _log_items():
+        return ""
+    n = (getattr(p, "loot_log", None) or {}).get(item, 0)
+    return "collection log: " + (f"found, {n:,} in all" if item in (
+        getattr(p, "log_first", None) or {}) else "not found yet")
+
+
+# --- achievements -------------------------------------------------------------------
+ACHIEVEMENTS.update({
+    "log_page": ("Page Turner", "Finish a page of your collection log."),
+    "log_half": ("Curator", "Fill half of your collection log."),
+    "log_full": ("Completionist", "Fill every slot in your collection log."),
+})
+_earned_before_log = _earned_achievements
+
+
+def _earned_achievements(p):                        # noqa: F811 (wraps prior)
+    got = _earned_before_log(p)
+    first = getattr(p, "log_first", None)
+    if first:
+        items = _log_items()
+        have = _log_count(p, items)
+        if any(all(i in first for i in pg["items"]) for pg in _log_pages().values()):
+            got.add("log_page")
+        if have * 2 >= len(items):
+            got.add("log_half")
+        if have == len(items):
+            got.add("log_full")
+    return got
 # ===========================================================================
 #  MORYTANIA COMPLETION  (Phasmatys, Fenkenstrain, Mos Le'Harmless, SLEPE)
 # ===========================================================================
@@ -14221,6 +14584,7 @@ def cmd_plunder(p, arg):
         say(f"Something glitters in the dust — an {gem}!", "bcyan")
     if tier == len(PLUNDER_TIERS) and random.random() < 0.04:
         p.add("pharaoh's sceptre")
+        _log_loot(p, "pharaoh's sceptre", 1, "pyramid plunder")
         say("Inside the golden sarcophagus lies the PHARAOH'S SCEPTRE!",
             "gold", "bold")
     p.gain_xp("thieving", xp)
@@ -17608,6 +17972,7 @@ def _quest_on_kill(p, target):                      # noqa: F811 (wraps prior)
         p.gain_xp("attack", 40000)
         p.gain_xp("strength", 40000)
         p.add("scythe of vitur")
+        _log_loot(p, "scythe of vitur", 1, "verzik vitur")
         p.quests["theatre_of_blood"] = "complete"
         p.location = "ver_sinhaza"
 # ===========================================================================
@@ -18401,7 +18766,7 @@ _VERB_HELP = {
     "buy": "Buy from the shop", "sell": "Sell to the shop at 40% of value",
     "ge": "Trade at full value: ge buy or ge sell",
     "talk": "Talk to someone here", "examine": "Details of an item or monster",
-    "use": "What an item is for",
+    "use": "What an item is for", "log": "Your collection log",
     "quests": "Your quest journal", "goal": "What to do next",
     "task": "Your slayer task", "auto": "Your slayer unlocks, on or off", "slayerbuy": "Spend slayer points",
     "pickpocket": "Pick a pocket", "steal": "Steal from a stall",
@@ -18547,6 +18912,13 @@ def _command_pool(p, verb):
         return _have(p, [i for i in inv if i != "coins" and i in ITEMS],
                      lambda i: f"Sells for {ITEMS[i]['value']:,} each. "
                      f"You have {p.count(i):,}")
+    if verb == "log":
+        done = lambda items: f"{_log_count(p, items)}/{len(items)} found"
+        return [(s, done({i for g in _log_pages().values() if g["section"] == s
+                          for i in g["items"]}), True) for s in LOG_SECTIONS] \
+            + [("missing", "Pages closest to done", True),
+               ("recent", "Your latest finds", True)] \
+            + [(n, done(g["items"]), True) for n, g in _log_pages().items()]
     if verb == "use":
         return _have(p, inv)
     if verb == "examine":
@@ -19073,7 +19445,7 @@ def web_suggest(player, text):
 # The box keeps your text when a command fails. Most handlers do not report
 # failure, so: a command that should do something and changed nothing failed.
 _READ_ONLY = {"look", "stats", "inventory", "equipment", "quests",
-              "achievements", "examine", "use", "bestiary", "map", "automap", "rest",
+              "achievements", "examine", "use", "log", "bestiary", "map", "automap", "rest",
               "task", "save", "load", "tutorial", "feedback", "help", "stop",
               "goal", "me", "farm", "kingdom", "membership", "talk", "search",
               "check", "bank", "shop"}

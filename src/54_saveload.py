@@ -42,6 +42,10 @@ def serialize(p):
             "unlocks": list(getattr(p, "unlocks", None) or []),
             "auto_off": list(getattr(p, "auto_off", None) or []),
             "kit_base": getattr(p, "kit_base", None),
+            "loot_log": dict(getattr(p, "loot_log", None) or {}),
+            "log_first": {i: list(v) for i, v in
+                          (getattr(p, "log_first", None) or {}).items()},
+            "log_last": dict(getattr(p, "log_last", None) or {}),
             "macros": list(getattr(p, "macros", [])),
             "kingdom": getattr(p, "kingdom", None)}
 
@@ -124,6 +128,11 @@ def deserialize(data):
     p.auto_off = list(data.get("auto_off") or [])
     p.kit_base = data.get("kit_base")
     p.macros = clean_macros(data.get("macros", []))
+    if "loot_log" in data:
+        p.loot_log, p.log_first, p.log_last = (
+            dict(data.get(k) or {}) for k in ("loot_log", "log_first", "log_last"))
+    else:
+        _log_backfill(p)
     # (quest-story monsters need no restoring: QUEST_SPAWNS derives them
     #  from quest state whenever a room is looked at)
     return p

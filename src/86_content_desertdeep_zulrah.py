@@ -43,6 +43,7 @@ def cmd_plunder(p, arg):
         say(f"Something glitters in the dust — an {gem}!", "bcyan")
     if tier == len(PLUNDER_TIERS) and random.random() < 0.04:
         p.add("pharaoh's sceptre")
+        _log_loot(p, "pharaoh's sceptre", 1, "pyramid plunder")
         say("Inside the golden sarcophagus lies the PHARAOH'S SCEPTRE!",
             "gold", "bold")
     p.gain_xp("thieving", xp)

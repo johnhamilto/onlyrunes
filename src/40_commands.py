@@ -1969,7 +1969,7 @@ def _auto_step(p):
         return
     _auto_kit(p, _new_monster(target))
     task, points = getattr(p, "slayer_task", None), p.slayer_points
-    p.auto_drank = {}
+    p.auto_drank, p.log_news = {}, []
     before_xp = {s: p.skills[s] for s in SKILLS}
     before_inv = {i: q for i, q in p.inventory.items()}
     before_lvls = {s: p.lvl(s) for s in SKILLS}
@@ -2016,6 +2016,8 @@ def _auto_step(p):
     if p.auto_drank:
         print("       " + paint("drank " + ", ".join(
             f"{n}x {f} ({p.count(f)} left)" for f, n in p.auto_drank.items()), "lime"))
+    for text, color in p.log_news:
+        print("       " + paint(text.strip(), color, "bold"))
     if task and p.slayer_task is None:
         print("       " + paint(f"SLAYER TASK COMPLETE: +{p.slayer_points - points}"
                                 f" points (total {p.slayer_points})", "teal", "bold"))

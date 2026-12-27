@@ -255,11 +255,17 @@ def cmd_me(p, _a):
     task_str = (f"  ·  task: {task['remaining']}/{task['amount']} "
                 f"{task['monster']}s" if task and task.get("remaining")
                 else "")
+    log = _log_items()
+    pages = sum(_log_count(p, g["items"]) == len(g["items"])
+                for g in _log_pages().values())
     rows = [
         ("Total level", f"{total}   ({txp:,} xp)"),
         ("Quests", f"{done}/{len(ALL_QUESTS)} complete  ·  "
                    f"{quest_points(p)} quest points"),
         ("Achievements", f"{ach}/{len(ACHIEVEMENTS)} unlocked"),
+        ("Collection", f"{_log_count(p, log)}/{len(log)} items  \u00b7  {pages}/"
+                       f"{len(_log_pages())} pages"
+                       + (f"  \u00b7  {_log_rank(p)}" if _log_rank(p) else "")),
         ("Combat", f"{getattr(p, 'kills', 0):,} kills  ·  "
                    f"{len(bosses)}/{len(_BOSSES)} bosses slain"),
         ("Slayer", f"level {p.lvl('slayer')}  ·  "
@@ -271,11 +277,14 @@ def cmd_me(p, _a):
     ]
     for k, v in rows:
         print("  " + paint(f"{k:13}", "byellow") + paint(v, "white"))
+    first = getattr(p, "log_first", None)
+    if first:
+        say("  Latest log find: " + list(first)[-1], "grey")
     if bosses:
         say("  Bosses: " + ", ".join(sorted(bosses)), "grey")
     print("  " + paint("Next up      ", "bcyan", "bold")
           + paint(_next_goal(p), "bcyan"))
-    say("  ('stats' for skills, 'quests', 'achievements', 'bestiary')", "grey")
+    say("  ('stats' for skills, 'quests', 'achievements', 'bestiary', 'log')", "grey")
 
 
 HANDLERS["me"] = cmd_me

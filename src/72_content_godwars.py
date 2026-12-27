@@ -423,6 +423,7 @@ def _cave_on_kill(p, target):
         show_art(ART_QUEST, "gold", center=True)
         banner("THE FIGHT CAVES — CONQUERED", color="orange", line_color="red")
         p.add("fire cape")
+        _log_loot(p, "fire cape", 1, "tztok-jad")
         say("TzHaar-Mej-Jal: \"You defeated TzTok-Jad?! Unbelievable, JalYt! "
             "Take this — you have earned it.\"", "orange", "bold")
         say("You receive a FIRE CAPE! ('equip fire cape')", "bgreen", "bold")

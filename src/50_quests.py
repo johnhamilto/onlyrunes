@@ -396,9 +396,12 @@ def _quest_on_kill(p, target):
         say("The creature slumps, contained at last. The doctor will want "
             "a word.", "bgreen")
     if target == "cyclops" and random.random() < 0.20:
-        nxt = _best_defender(p) + 1     # each tier you hold earns the next
+        found = getattr(p, "log_first", None) or {}
+        nxt = next((i for i, d in enumerate(DEFENDER_ORDER) if d not in found),
+                   _best_defender(p) + 1)       # in order; none is ever skipped
         if nxt < len(DEFENDER_ORDER):
             p.add(DEFENDER_ORDER[nxt])
+            _log_loot(p, DEFENDER_ORDER[nxt], 1, "cyclops")
             say(f"The cyclops was guarding a {DEFENDER_ORDER[nxt].upper()}!",
                 "gold", "bold")
     _cave_on_kill(p, target)            # Fight Caves wave progression

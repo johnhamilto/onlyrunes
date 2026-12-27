@@ -428,5 +428,6 @@ def _quest_on_kill(p, target):                      # noqa: F811 (wraps prior)
         p.gain_xp("attack", 40000)
         p.gain_xp("strength", 40000)
         p.add("scythe of vitur")
+        _log_loot(p, "scythe of vitur", 1, "verzik vitur")
         p.quests["theatre_of_blood"] = "complete"
         p.location = "ver_sinhaza"

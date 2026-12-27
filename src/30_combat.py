@@ -920,6 +920,7 @@ def _roll_drops(p, m):
                 qty = int(qty * 1.25)     # the rich get richer
             if qty > 0:
                 p.add(item, qty)
+                _log_loot(p, item, qty, m.get("name", ""))
                 value = ITEMS.get(item, {}).get("value", 0) * qty
                 total += value
                 if item != "coins" and value >= 5000:   # rare/valuable highlight

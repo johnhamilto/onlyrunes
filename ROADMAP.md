@@ -8,7 +8,7 @@ further written plan, so this one is ours.
 |---|---|---|
 | 1 | High-level skilling | Next |
 | 2 | Tombs of Amascut | Planned |
-| 3 | Collection log | Planned (tracking starts in update 1) |
+| 3 | Collection log | Done |
 | – | Zeah | Deferred |
 
 ## 1. High-level skilling
@@ -70,23 +70,14 @@ dying partway never traps the player.
 
 ## 3. Collection log
 
-**Goal:** a reason to go back to every boss.
+**Done.** `log` shows 92 items on 41 pages in four sections: bosses, raids,
+minigames and monsters. `log <page>`, `log missing` and `log recent` go deeper.
+The save records all loot from kills, so later pages can count it too. New rare
+drops join the log by themselves (rules at the top of
+`src/81_collection_log.py`). Older saves are credited with what the player still
+owns, or has made, from bosses they have beaten.
 
-- `log` lists each boss with kills and the drops found, such as "3 of 5".
-- `log <boss>` shows what is found, what is missing and how many of each.
-- A message appears the first time a drop is found.
-- A few rewards for finished pages. Cosmetic or convenience only.
-
-About 56 boss drops today have a 10% chance or lower. Those are the starting
-list, plus the raid rewards.
-
-**Why tracking starts in update 1:** the save has kill counts but no record of
-past drops, so anything found before tracking exists cannot be counted exactly.
-When tracking starts, items the player is holding, wearing or has banked count
-as found.
-
-**Done when:** every boss with a rare drop has a page, and totals survive
-`save export` and `save import`.
+**Open:** what a finished page or a rank gives. Cosmetic or convenience only.
 
 ## Deferred
 
@@ -101,7 +92,7 @@ as found.
   challenge after the Slayer unlocks.
 - **Runite supply.** Suggested: a slow success rate at one or two rocks, so rune
   gear keeps its value.
-- **What a finished log page pays.**
+- **What a finished log page or rank gives.**
 
 ## Rules for every update
 

@@ -523,6 +523,7 @@ def _inferno_on_kill(p, target):
         show_art(ART_QUEST, "gold", center=True)
         banner("THE INFERNO — EXTINGUISHED", color="bred", line_color="red")
         p.add("infernal cape")
+        _log_loot(p, "infernal cape", 1, "tzkal-zuk")
         say("TzHaar-Ket-Keh stares into the cooling dark: \"...Zuk is "
             "beaten. Take the cape, JalYt. It is quenched in his fire.\"",
             "orange", "bold")

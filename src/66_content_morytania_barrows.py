@@ -302,6 +302,7 @@ def cmd_loot(p, _a):
     if random.random() < 0.30:
         piece = random.choice(BARROWS_GEAR)
         p.add(piece)
+        _log_loot(p, piece, 1, "barrows")
         say(f"  ✦ BARROWS: {piece}!", "bmagenta", "bold")
     else:
         say("  (No barrows equipment this time — the brothers stir again.)",
