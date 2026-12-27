@@ -1,9 +1,8 @@
-"""Crafting."""
+"""Crafting: spinning, tanning, leather, and a few one-of-a-kind pieces."""
 
 from __future__ import annotations
 
 from collections.abc import Callable
-from typing import Any
 
 from onlyrunes.core.hooks import extensible
 from onlyrunes.core.player import Player
@@ -41,8 +40,8 @@ def cmd_spin(p: Player, arg: str) -> bool | None:
     return True
 
 
-# hide -> (leather product, coin fee per hide). Extended by later content.
-TAN_HIDES = {"cowhide": ("leather", 1)}
+# hide -> (leather product, coin fee per hide). Content adds the dragonhides.
+TAN_HIDES: dict[str, tuple[str, int]] = {"cowhide": ("leather", 1)}
 
 
 @command("tan", repeats=True)
@@ -68,7 +67,7 @@ def cmd_tan(p: Player, arg: str) -> bool | None:
 
 
 # product -> (material, qty, crafting level, xp).  Needs a needle + thread.
-CRAFT_RECIPES = {"leather body": ("leather", 1, 1, 25)}
+CRAFT_RECIPES: dict[str, tuple[str, int, int, float]] = {"leather body": ("leather", 1, 1, 25)}
 
 
 @command("craft", repeats=True)
@@ -132,7 +131,9 @@ CRYSTAL_HARPOON = {"dragon harpoon": 1, "crystal shard": 40}
 
 
 @cmd_craft.around
-def _supplies_craft(inner: Callable[..., Any], p: Player, arg: str) -> bool | None:
+def _craft_crystal_harpoon(
+    inner: Callable[[Player, str], bool | None], p: Player, arg: str
+) -> bool | None:
     if "harpoon" not in arg.lower():
         return inner(p, arg)
     if p.lvl("crafting") < 76:

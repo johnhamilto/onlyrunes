@@ -1,4 +1,4 @@
-"""Marks of grace and graceful clothes."""
+"""Run energy: what a room costs, how it comes back, and how graceful clothes help."""
 
 from __future__ import annotations
 

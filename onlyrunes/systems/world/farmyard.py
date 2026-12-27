@@ -1,4 +1,4 @@
-"""Farmyard."""
+"""Farm work without a skill: eggs, milk, wool, grain and flour."""
 
 from __future__ import annotations
 

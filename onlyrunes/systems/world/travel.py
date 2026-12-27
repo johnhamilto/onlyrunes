@@ -1,4 +1,4 @@
-"""Travel."""
+"""'travel' goes to a city by teleport or on foot, and 'rest' restores you there."""
 
 from __future__ import annotations
 
@@ -8,7 +8,7 @@ from onlyrunes.core.player import Player, house_perk
 from onlyrunes.core.tables import ROOMS, SPELLS, TRAVEL_HUBS, command
 from onlyrunes.core.term import say
 from onlyrunes.systems.combat.formulas import consume_runes
-from onlyrunes.systems.quests.journal import quest_stage
+from onlyrunes.systems.world.doors import quest_door
 from onlyrunes.systems.world.energy import free_travel, step_energy
 from onlyrunes.systems.world.journeys import arrive, leave_runs, start_journey, steady_run
 from onlyrunes.systems.world.maps import TRAVEL_NAMES, teleport_for
@@ -39,9 +39,7 @@ def cmd_travel(p: Player, arg: str) -> None:
             "bmagenta",
         )
         return
-    ql = ROOMS[room].get("qlock")
-    if ql and quest_stage(p, ql[0]) not in ql[1]:
-        say(ql[2], "byellow")
+    if not quest_door(p, room):
         return
     if p.location == room:
         say(f"You're already in {ROOMS[room]['name']}.")

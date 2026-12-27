@@ -1,4 +1,4 @@
-"""Nests."""
+"""Bird's nests: a rare find while chopping trees, and a steady one from the bird table."""
 
 from __future__ import annotations
 
@@ -44,7 +44,8 @@ def birds_nest(p: Player) -> None:
 def nests_ready(p: Player) -> int:
     if not has_upgrade(p, "bird table"):
         return 0
-    return min(NEST_CAP, (p.actions - p.home.nests_at) // NEST_ACTIONS)
+    since: int = p.actions - p.home.nests_at
+    return min(NEST_CAP, since // NEST_ACTIONS)
 
 
 @command("nests")

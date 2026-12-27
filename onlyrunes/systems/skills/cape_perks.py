@@ -1,10 +1,10 @@
-"""Cape perks."""
+"""What the gathering and making capes do: a little more made, or materials kept."""
 
 from __future__ import annotations
 
 import random
 from collections.abc import Callable
-from typing import Any
+from typing import Protocol
 
 from onlyrunes.core.player import Player, cape_perk
 from onlyrunes.core.tables import ITEMS, POTIONS, ROCKS, RUNECRAFT
@@ -39,10 +39,19 @@ def _gathered(skill: str, item: str) -> bool:
     return skill == "farming" and "seed" not in item and item not in ("acorn", "coins")
 
 
-def _with_cape(skill: str) -> Callable[..., Any]:
+Command = Callable[[Player, str], bool | None]
+
+
+class Perk(Protocol):
+    """A layer around a command: it gets the command itself first."""
+
+    def __call__(self, plain: Command, /, p: Player, arg: str) -> bool | None: ...
+
+
+def _with_cape(skill: str) -> Perk:
     """A command's cape perk: a little more made, or materials kept."""
 
-    def perk(plain: Callable[..., Any], p: Player, arg: str) -> bool | None:
+    def perk(plain: Command, /, p: Player, arg: str) -> bool | None:
         if not cape_perk(p, skill):
             return plain(p, arg)
         before = dict(p.inventory)

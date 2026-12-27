@@ -24,7 +24,7 @@ from onlyrunes.core.tables import (
 )
 from onlyrunes.core.term import banner, paint, say, show_art
 from onlyrunes.systems.quests.journal import quest_stage
-from onlyrunes.systems.records.guide import recipe_source
+from onlyrunes.systems.records.recipes import recipe_source
 from onlyrunes.systems.skills.gathering import cmd_chop
 from onlyrunes.systems.skills.slayer import talk_turael
 

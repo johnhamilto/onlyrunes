@@ -1,4 +1,4 @@
-"""Thieving."""
+"""Thieving: picking pockets, and stealing from market stalls."""
 
 from __future__ import annotations
 
@@ -49,12 +49,9 @@ def cmd_pickpocket(p: Player, arg: str) -> bool | None:
         return False
 
 
-# ring effects live in: player_recoil (combat), ring_of_life (combat),
-# cmd_smelt (forging), _roll_drops (wealth)
-
 # --- Thieving stalls ---------------------------------------------------------
 # stall -> (thieving level, xp, [(loot, weight), ...])
-STALLS = {
+STALLS: dict[str, tuple[int, float, list[tuple[str, float]]]] = {
     "tea stall": (5, 16, [("cup of tea", 1.0)]),
     "baker's stall": (20, 24, [("bread", 0.7), ("cake", 0.3)]),
     "silk stall": (35, 48, [("silk", 1.0)]),
@@ -89,7 +86,7 @@ def cmd_steal(p: Player, arg: str) -> bool | None:
     if p.lvl("thieving") < lvl:
         say(f"You need thieving level {lvl} for the {stall}.", "byellow")
         return None
-    say(f"You wait for the stallkeeper to look away...")
+    say("You wait for the stallkeeper to look away...")
     if random.random() < gather_chance(p.lvl("thieving"), lvl) * (
         1.1 if cape_perk(p, "thieving") else 1
     ):

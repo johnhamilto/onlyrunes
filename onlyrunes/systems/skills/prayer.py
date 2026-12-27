@@ -1,4 +1,4 @@
-"""Prayer."""
+"""Prayers and curses, changing between the two books, and burying bones."""
 
 from __future__ import annotations
 
@@ -9,79 +9,85 @@ from onlyrunes.systems.quests.journal import quest_stage
 from onlyrunes.systems.world.membership import ALTARS
 
 
-@command("pray", "prayer", "prayers")
-def cmd_pray(p: Player, arg: str) -> bool | None:
-    arg = arg.strip().lower()
-    mx = p.prayer_max()
-    if p.prayer_points > mx:
-        p.prayer_points = mx
-    if arg in ("recharge", "altar", "restore"):
-        if ROOMS[p.location].get("prayer_altar") or house_perk(p, "chapel altar"):
-            p.prayer_points = mx
-            say(f"You pray at the altar. Prayer points restored to {int(mx)}.", "bmagenta")
-            if p.location in ALTARS:
-                ALTARS[p.location](p)
-        else:
-            say("You need a prayer altar (e.g. Lumbridge Church) to recharge.")
-        return None
-    if arg in ("curses", "ancient curses", "normal", "regular"):
-        return _swap_prayer_book(p, "curses" if "curses" in arg else "normal")
-    if arg in ("off", "none", "clear"):
-        p.active_prayers = []
-        say("You close your mind and deactivate all prayers.", "grey")
-        return None
-    # players say 'ranged'; the old gods say 'missiles'
-    arg = (
-        arg.replace("protect from ranged", "protect from missiles")
-        .replace("protect from range", "protect from missiles")
-        .replace("deflect ranged", "deflect missiles")
+def _recharge(p: Player) -> None:
+    if not (ROOMS[p.location].get("prayer_altar") or house_perk(p, "chapel altar")):
+        say("You need a prayer altar (e.g. Lumbridge Church) to recharge.")
+        return
+    p.prayer_points = p.prayer_max()
+    say(f"You pray at the altar. Prayer points restored to {p.prayer_points}.", "bmagenta")
+    if p.location in ALTARS:
+        ALTARS[p.location](p)
+
+
+def _list_prayers(p: Player) -> None:
+    banner("Prayer", color="bmagenta", line_color="magenta")
+    print(
+        "  "
+        + paint(f"Prayer level {p.lvl('prayer')}", "bmagenta")
+        + paint(f"   Points: {int(p.prayer_points)}/{p.prayer_max()}", "white")
     )
-    if not arg:
-        banner("Prayer", color="bmagenta", line_color="magenta")
-        print(
-            "  "
-            + paint(f"Prayer level {p.lvl('prayer')}", "bmagenta")
-            + paint(f"   Points: {int(p.prayer_points)}/{mx}", "white")
-        )
-        if p.active_prayers:
-            print("  " + paint("Active: " + ", ".join(p.active_prayers), "bmagenta", "bold"))
-        say()
-        any_avail = False
-        for name, (lvl, drain, boost, prot) in PRAYERS.items():
-            if p.lvl("prayer") >= lvl and in_book(p, name):
-                any_avail = True
-                mark = "x" if name in p.active_prayers else " "
-                desc = prayer_words(name)
-                print(f"  [{mark}] {name:20} (lvl {lvl:2})  {desc}")
-        if not any_avail:
-            say("  You haven't unlocked any prayers yet (bury bones to train).", "grey")
-        say("\n  'pray <name>' to toggle · 'pray off' · 'pray recharge' at an altar.", "grey")
-        return None
-    if arg not in PRAYERS:
-        say(f"There's no prayer called '{arg}'. Type 'pray' to list them.")
-        return None
-    lvl, drain, boost, prot = PRAYERS[arg]
+    if p.active_prayers:
+        print("  " + paint("Active: " + ", ".join(p.active_prayers), "bmagenta", "bold"))
+    say()
+    known = [n for n, row in PRAYERS.items() if p.lvl("prayer") >= row[0] and in_book(p, n)]
+    for name in known:
+        mark = "x" if name in p.active_prayers else " "
+        print(f"  [{mark}] {name:20} (lvl {PRAYERS[name][0]:2})  {prayer_words(name)}")
+    if not known:
+        say("  You haven't unlocked any prayers yet (bury bones to train).", "grey")
+    say("\n  'pray <name>' to toggle · 'pray off' · 'pray recharge' at an altar.", "grey")
+
+
+def _toggle_prayer(p: Player, name: str) -> None:
+    lvl = PRAYERS[name][0]
     if p.lvl("prayer") < lvl:
-        say(f"You need prayer level {lvl} to use {arg}.")
-        return None
-    if not in_book(p, arg):
+        say(f"You need prayer level {lvl} to use {name}.")
+        return
+    if not in_book(p, name):
         say(
-            f"{arg.title()} is in your other prayer book. ("
+            f"{name.title()} is in your other prayer book. ("
             + ("'pray normal'" if p.prayer_book == "curses" else "'pray curses'")
             + " at the altar of Senntisten or your chapel altar)",
             "byellow",
         )
-        return None
-    if arg in p.active_prayers:
-        p.active_prayers.remove(arg)
-        say(f"You deactivate {arg}.", "grey")
-        return None
+        return
+    if name in p.active_prayers:
+        p.active_prayers.remove(name)
+        say(f"You deactivate {name}.", "grey")
+        return
     if p.prayer_points <= 0:
         say("You have no prayer points left. Recharge at an altar.", "bmagenta")
+        return
+    out = [n for n in p.active_prayers if _prayers_clash(n, name)]
+    p.active_prayers = [n for n in p.active_prayers if n not in out] + [name]
+    say(f"You activate {name}." + (f" ({', '.join(out)} off)" if out else ""), "bmagenta", "bold")
+
+
+@command("pray", "prayer", "prayers")
+def cmd_pray(p: Player, arg: str) -> bool | None:
+    want = arg.strip().lower()
+    p.prayer_points = min(p.prayer_points, p.prayer_max())
+    if want in ("recharge", "altar", "restore"):
+        _recharge(p)
         return None
-    out = [n for n in p.active_prayers if _prayers_clash(n, arg)]
-    p.active_prayers = [n for n in p.active_prayers if n not in out] + [arg]
-    say(f"You activate {arg}." + (f" ({', '.join(out)} off)" if out else ""), "bmagenta", "bold")
+    if want in ("curses", "ancient curses", "normal", "regular"):
+        return _swap_prayer_book(p, "curses" if "curses" in want else "normal")
+    if want in ("off", "none", "clear"):
+        p.active_prayers = []
+        say("You close your mind and deactivate all prayers.", "grey")
+        return None
+    # players say 'ranged'; the old gods say 'missiles'
+    want = (
+        want.replace("protect from ranged", "protect from missiles")
+        .replace("protect from range", "protect from missiles")
+        .replace("deflect ranged", "deflect missiles")
+    )
+    if not want:
+        _list_prayers(p)
+    elif want in PRAYERS:
+        _toggle_prayer(p, want)
+    else:
+        say(f"There's no prayer called '{want}'. Type 'pray' to list them.")
     return None
 
 
@@ -148,13 +154,17 @@ def prayer_words(name: str) -> str:
     return ", ".join(words) or _PRAYER_WORDS[name]
 
 
+def _curse_kind(name: str) -> str:
+    return "big" if name in _BIG else name.split()[0]
+
+
 def _prayers_clash(a: str, b: str) -> bool:
     """Two prayers that cannot run together: the newer one wins."""
-    kind = lambda n: "big" if n in _BIG else n.split()[0]
+    kinds = {_curse_kind(a), _curse_kind(b)}
     return (
         (overhead(a) and overhead(b))
         or bool(set(PRAYERS[a][2]) & set(PRAYERS[b][2]))
-        or (kind(a) != kind(b) and {kind(a), kind(b)} <= {"sap", "leech", "big"})
+        or (len(kinds) == 2 and kinds <= {"sap", "leech", "big"})
     )
 
 

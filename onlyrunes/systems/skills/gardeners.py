@@ -1,4 +1,4 @@
-"""Bank workers."""
+"""Gardeners you hire once, who plant the seeds in your bank and bring the harvest there."""
 
 from __future__ import annotations
 
@@ -10,9 +10,6 @@ from onlyrunes.core.term import banner, paint, say
 from onlyrunes.systems.house.upgrades import room_view
 from onlyrunes.systems.skills.farming import SEEDS, best_seed, crop_name, farm_gate
 from onlyrunes.systems.world.clock import time_passes
-
-# People you hire once, who then work from your bank. Each entry in BANK_WORK
-# is called once per player action. Gardeners are the first kind.
 
 # place: (name, farming level, fee). They keep beds of their own next to yours,
 # one for each crop patch in the place, and leave trees to you.
@@ -31,6 +28,7 @@ def _gardener_beds(room: str) -> list[str]:
     return [t for t in kinds if t != "tree"]
 
 
+@time_passes.listen(order=0)
 def _garden_work(p: Player) -> None:
     now = p.actions
     for beds in p.gardeners.values():
@@ -48,15 +46,6 @@ def _garden_work(p: Player) -> None:
                     if not p.bank[seed]:
                         del p.bank[seed]
                     beds[ptype] = {"seed": seed, "at": now}
-
-
-BANK_WORK = [_garden_work]
-
-
-@time_passes.listen(order=0)
-def _bank_work(p: Player) -> None:
-    for job in BANK_WORK:
-        job(p)
 
 
 def gardener_haul(p: Player) -> None:

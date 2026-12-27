@@ -1,4 +1,4 @@
-"""Hunter  (the 23rd skill — traps spring on the action clock)."""
+"""Hunter: setting traps for creatures and checking them later."""
 
 from __future__ import annotations
 
@@ -13,7 +13,7 @@ from onlyrunes.core.term import clamp, say
 # simultaneous traps.
 
 # creature -> (trap item, level, actions to spring, catch xp, {loot: qty})
-HUNT = {
+HUNT: dict[str, tuple[str, int, int, int, dict[str, int]]] = {
     "crimson swift": ("bird snare", 1, 12, 34, {"raw bird meat": 1, "feather": 8}),
     "copper longtail": ("bird snare", 9, 12, 61, {"raw bird meat": 1, "feather": 12}),
     "barb-tailed kebbit": ("box trap", 33, 16, 168, {"kebbit spike": 2}),

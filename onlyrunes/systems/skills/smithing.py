@@ -1,10 +1,9 @@
-"""Smithing."""
+"""Smelting ore into bars, and smithing bars into gear."""
 
 from __future__ import annotations
 
 import random
 from collections.abc import Callable
-from typing import Any
 
 from onlyrunes.core.hooks import extensible
 from onlyrunes.core.player import Player, cape_perk, house_perk, wears_ring
@@ -34,7 +33,8 @@ def cmd_smelt(p: Player, arg: str) -> bool | None:
     if bar not in SMELT:
         say("Smeltable bars: " + ", ".join(SMELT))
         return None
-    ores, req, xp = smelt_needs(p, bar), *SMELT[bar][1:]
+    _ores, req, xp = SMELT[bar]
+    ores = smelt_needs(p, bar)
     if p.lvl("smithing") < req:
         say(f"You need smithing level {req} to smelt {bar}.")
         return None
@@ -58,7 +58,9 @@ def cmd_smelt(p: Player, arg: str) -> bool | None:
     return True
 
 
-SMITH_SPECIAL: dict[str, Callable[..., Any]] = {}  # word in the name -> its own recipe
+SMITH_SPECIAL: dict[
+    str, Callable[[Player, str], bool | None]
+] = {}  # word in the name -> its own recipe
 
 
 @command("smith", repeats=True)

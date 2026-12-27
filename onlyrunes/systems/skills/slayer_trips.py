@@ -1,6 +1,8 @@
-"""Slayer trips."""
+"""The slayer ring: 'task go' teleports to your task, 'task new' gets one from afar."""
 
 from __future__ import annotations
+
+from collections.abc import Callable
 
 from onlyrunes.core.player import Player
 from onlyrunes.core.tables import REGIONS, ROOMS, TRAVEL_HUBS, command
@@ -9,11 +11,16 @@ from onlyrunes.systems.combat.boss_access import SLAYER_UNLOCKS, has_unlock
 from onlyrunes.systems.quests.journal import quest_stage
 from onlyrunes.systems.quests.spawns import room_monsters
 from onlyrunes.systems.skills.slayer import cmd_task, talk_duradel, talk_slayer_master, talk_turael
+from onlyrunes.systems.world.doors import wears_all
 from onlyrunes.systems.world.happenings import maybe_ambush
 from onlyrunes.systems.world.look import cmd_look
 
 # --- the slayer ring: 'task go' and 'task new' --------------------------------
-_MASTERS = {"turael": talk_turael, "vannaka": talk_slayer_master, "duradel": talk_duradel}
+_MASTERS: dict[str, Callable[[Player], None]] = {
+    "turael": talk_turael,
+    "vannaka": talk_slayer_master,
+    "duradel": talk_duradel,
+}
 
 
 def door_open(p: Player, room: str) -> bool:
@@ -21,14 +28,13 @@ def door_open(p: Player, room: str) -> bool:
     god's kill count must be opened by hand."""
     r = ROOMS[room]
     ql, sl, gl = r.get("qlock"), r.get("stat_lock"), r.get("gear_lock")
-    worn = set(filter(None, p.equipment.values()))
     return not (
         r.get("key")
         or r.get("kc_lock")
         or (r.get("members") and not p.members)
         or (ql and quest_stage(p, ql[0]) not in ql[1])
         or (sl and sum(p.lvl(s) for s in sl[0]) < sl[1])
-        or (gl and any(not any(a in worn for a in i.split("|")) for i in gl[0]))
+        or (gl and not wears_all(p, gl[0]))
     )
 
 

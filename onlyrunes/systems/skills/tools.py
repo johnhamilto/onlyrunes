@@ -1,4 +1,4 @@
-"""Command handlers."""
+"""Tools and skilling numbers: speeds, prices, rooftop courses and smithing levels."""
 
 from __future__ import annotations
 

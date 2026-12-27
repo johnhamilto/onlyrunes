@@ -1,4 +1,4 @@
-"""Agility."""
+"""Agility: laps of a course, or rooftops one obstacle at a time."""
 
 from __future__ import annotations
 
@@ -10,8 +10,8 @@ from onlyrunes.core.tables import ROOMS, command
 from onlyrunes.core.term import clamp, say, session
 from onlyrunes.systems.combat.defeat import handle_death
 
-# Agility: course-name -> (level, xp, fail_damage)
-AGILITY_COURSE = (1, 8, 2)  # (min level, xp per lap, fall damage)
+# The plain course, where a room has no numbers of its own: (level, xp a lap, fall damage)
+AGILITY_COURSE = (1, 8, 2)
 
 
 @command("agility", "lap", "course", repeats=True)
@@ -29,8 +29,8 @@ def cmd_agility(p: Player, arg: str) -> bool | None:
     if p.lvl("agility") < lvl:
         say(f"You need agility level {lvl} for this course.", "byellow")
         return None
-    course, done = p.lap
-    n = done + 1 if course == p.location else 1
+    last_course, done = p.lap
+    n = done + 1 if last_course == p.location else 1
     p.lap = (p.location, n % laps)
     where = f"obstacle {n} of {laps}" if laps > 1 else "the course"
     if laps > 1:

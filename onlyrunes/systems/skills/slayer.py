@@ -1,4 +1,4 @@
-"""Slayer."""
+"""Slayer tasks: the masters who give them, the points they pay, and the reward shop."""
 
 from __future__ import annotations
 
@@ -12,6 +12,24 @@ from onlyrunes.core.term import banner, paint, say
 from onlyrunes.systems.combat.victory import on_kill
 from onlyrunes.systems.house.cape_rack import some_more
 from onlyrunes.systems.quests.kills import SLAYER_POINTS
+
+
+def _task_homes(monster: str) -> str:
+    """Where a monster lives, up to four places."""
+    homes = {r["name"] for r in ROOMS.values() if monster in r.get("monsters", [])}
+    return ", ".join(sorted(homes)[:4])
+
+
+def _give_task(p: Player, master: str, targets: list[str], lo: int, hi: int) -> None:
+    mon = random.choice(targets)
+    amt = random.randint(lo, hi)
+    p.slayer_task = SlayerTask(monster=mon, amount=amt, remaining=amt)
+    banner("Slayer Assignment", color="teal", line_color="teal")
+    say(f'{master}: "Your task: slay {amt} {mon}s."', "teal")
+    homes = _task_homes(mon)
+    if homes:
+        say("  Find them at: " + homes, "grey")
+    say("  (Check progress with 'task'; spend points with 'slayerbuy'.)", "grey")
 
 
 def talk_slayer_master(p: Player) -> None:
@@ -29,53 +47,43 @@ def talk_slayer_master(p: Player) -> None:
             "teal",
         )
         return
-    mon = random.choice(SLAYER_TARGETS)
-    amt = random.randint(10, 25)
-    p.slayer_task = SlayerTask(monster=mon, amount=amt, remaining=amt)
-    banner("Slayer Assignment", color="teal", line_color="teal")
-    say(f'Vannaka: "Your task: slay {amt} {mon}s."', "teal")
-    locs = sorted({ROOMS[k]["name"] for k, r in ROOMS.items() if mon in r.get("monsters", [])})
-    if locs:
-        say("  Find them at: " + ", ".join(locs[:4]), "grey")
-    say("  (Check progress with 'task'; spend points with 'slayerbuy'.)", "grey")
+    _give_task(p, "Vannaka", SLAYER_TARGETS, 10, 25)
 
 
 @on_kill.listen(order=10)
 def _slayer_kill(p: Player, target: str) -> None:
     task = p.slayer_task
-    if task and target == task.monster and task.remaining > 0:
-        p.gain_xp("slayer", MONSTERS[target]["hp"])
-        task.remaining -= 1
-        if task.remaining <= 0:
-            pts = SLAYER_POINTS.get(MONSTERS[target].get("rank", "medium"), 5)
-            p.task_streak = p.task_streak + 1
-            mult = 5 if p.task_streak % 10 == 0 else 3 if p.task_streak % 5 == 0 else 1
-            pts *= mult
-            if cape_perk(p, "slayer"):
-                pts += some_more(pts)
-            p.slayer_points += pts
-            banner("SLAYER TASK COMPLETE", color="teal", line_color="teal")
-            say(
-                f"You finish your task of {task.amount} {target}s! "
-                f"+{pts} Slayer points (total {p.slayer_points}). See a Slayer "
-                "Master for another.",
-                "teal",
-                "bold",
-            )
-            if mult > 1:
-                say(
-                    f"  \u2726 Task streak {p.task_streak} \u2014 \u00d7{mult} points!",
-                    "gold",
-                    "bold",
-                )
-            else:
-                say(
-                    f"  (Task streak: {p.task_streak} \u2014 bonuses at every 5th and 10th.)",
-                    "grey",
-                )
-            p.slayer_task = None
-        else:
-            print("  " + paint(f"Slayer: {task.remaining} {target}s to go.", "teal"))
+    if not task or target != task.monster or task.remaining <= 0:
+        return
+    p.gain_xp("slayer", MONSTERS[target]["hp"])
+    task.remaining -= 1
+    if task.remaining > 0:
+        print("  " + paint(f"Slayer: {task.remaining} {target}s to go.", "teal"))
+        return
+    _complete_task(p, target, task.amount)
+    p.slayer_task = None
+
+
+def _complete_task(p: Player, target: str, amount: int) -> None:
+    pts = SLAYER_POINTS.get(MONSTERS[target].get("rank", "medium"), 5)
+    p.task_streak += 1
+    mult = 5 if p.task_streak % 10 == 0 else 3 if p.task_streak % 5 == 0 else 1
+    pts *= mult
+    if cape_perk(p, "slayer"):
+        pts += some_more(pts)
+    p.slayer_points += pts
+    banner("SLAYER TASK COMPLETE", color="teal", line_color="teal")
+    say(
+        f"You finish your task of {amount} {target}s! "
+        f"+{pts} Slayer points (total {p.slayer_points}). See a Slayer "
+        "Master for another.",
+        "teal",
+        "bold",
+    )
+    if mult > 1:
+        say(f"  \u2726 Task streak {p.task_streak} \u2014 \u00d7{mult} points!", "gold", "bold")
+    else:
+        say(f"  (Task streak: {p.task_streak} \u2014 bonuses at every 5th and 10th.)", "grey")
 
 
 @command("slayer")
@@ -92,11 +100,9 @@ def cmd_task(p: Player, _a: str) -> None:
     t = p.slayer_task
     if t and t.remaining > 0:
         print("  " + paint(f"Task: slay {t.remaining}/{t.amount} {t.monster}s", "white"))
-        locs = sorted(
-            {ROOMS[k]["name"] for k, r in ROOMS.items() if t.monster in r.get("monsters", [])}
-        )
-        if locs:
-            print("  " + paint("Found at: " + ", ".join(locs[:4]), "grey"))
+        homes = _task_homes(t.monster)
+        if homes:
+            print("  " + paint("Found at: " + homes, "grey"))
     else:
         print("  " + paint("No active task — see Vannaka, the Slayer Master in Edgeville.", "grey"))
     print(
@@ -119,15 +125,35 @@ SLAYER_REWARDS = {
 }
 
 
+def _hand_over(p: Player, reward: str) -> None:
+    if reward in ("earmuffs", "mirror shield", "rock hammer"):
+        p.add(reward)
+        say(f"Vannaka hands over the {reward}. Use it well.", "teal")
+    elif reward == "slayer helmet":
+        p.add("slayer helmet")
+        say(
+            "Vannaka hands you a snarling SLAYER HELMET. Wear it on task and strike true.",
+            "teal",
+            "bold",
+        )
+    elif reward == "slayer tome":
+        say("You absorb Vannaka's hard-won knowledge.", "teal")
+        p.gain_xp("slayer", 2500)
+    elif reward == "task skip":
+        p.slayer_task = None
+        p.task_streak = 0
+        say("Vannaka waves the task away. 'Talk' to me for a new one.", "teal")
+
+
 @command("slayerbuy", "rewards")
 @extensible
-def cmd_slayerbuy(p: Player, arg: str) -> None:
+def cmd_slayerbuy(p: Player, arg: str) -> bool | None:
     if not p.members:
         say("Slayer is a members skill. Type 'membership' to unlock it.", "bmagenta")
-        return
+        return None
     if p.location != "edgeville":
         say("Vannaka trades slayer points in Edgeville.", "grey")
-        return
+        return None
     want = arg.strip().lower()
     if not want:
         banner("Slayer Rewards", color="teal", line_color="teal")
@@ -135,40 +161,24 @@ def cmd_slayerbuy(p: Player, arg: str) -> None:
         for name, (cost, desc) in SLAYER_REWARDS.items():
             print(f"  {name:14} " + paint(f"{cost:>3} pts", "teal") + "  " + paint(desc, "grey"))
         say("  Buy with 'slayerbuy <reward>'.", "grey")
-        return
-    name = next((n for n in SLAYER_REWARDS if want in n), None)
-    if not name:
+        return None
+    reward = next((n for n in SLAYER_REWARDS if want in n), None)
+    if not reward:
         say("Vannaka doesn't trade that. ('slayerbuy' lists rewards.)", "grey")
-        return
-    cost, _desc = SLAYER_REWARDS[name]
+        return None
+    cost, _desc = SLAYER_REWARDS[reward]
     if p.slayer_points < cost:
         say(
             f"You need {cost} slayer points ({p.slayer_points} held). Complete tasks to earn more.",
             "byellow",
         )
-        return
-    if name == "task skip" and not p.slayer_task:
+        return None
+    if reward == "task skip" and not p.slayer_task:
         say("You have no task to skip — see Vannaka ('talk').", "grey")
-        return
+        return None
     p.slayer_points -= cost
-    if name in ("earmuffs", "mirror shield", "rock hammer"):
-        p.add(name)
-        say(f"Vannaka hands over the {name}. Use it well.", "teal")
-        return
-    if name == "slayer helmet":
-        p.add("slayer helmet")
-        say(
-            "Vannaka hands you a snarling SLAYER HELMET. Wear it on task and strike true.",
-            "teal",
-            "bold",
-        )
-    elif name == "slayer tome":
-        say("You absorb Vannaka's hard-won knowledge.", "teal")
-        p.gain_xp("slayer", 2500)
-    elif name == "task skip":
-        p.slayer_task = None
-        p.task_streak = 0
-        say("Vannaka waves the task away. 'Talk' to me for a new one.", "teal")
+    _hand_over(p, reward)
+    return None
 
 
 # --- masters in tiers --------------------------------------------------------------
@@ -212,15 +222,7 @@ def _assign_task(p: Player, master: str, targets: list[str], lo: int, hi: int) -
     ]
     if not pool:
         pool = [t for t in targets if t in MONSTERS][:1]
-    mon = random.choice(pool)
-    amt = random.randint(lo, hi)
-    p.slayer_task = SlayerTask(monster=mon, amount=amt, remaining=amt)
-    banner("Slayer Assignment", color="teal", line_color="teal")
-    say(f'{master}: "Your task: slay {amt} {mon}s."', "teal")
-    locs = sorted({ROOMS[k]["name"] for k, r in ROOMS.items() if mon in r.get("monsters", [])})
-    if locs:
-        say("  Find them at: " + ", ".join(locs[:4]), "grey")
-    say("  (Check progress with 'task'; spend points with 'slayerbuy'.)", "grey")
+    _give_task(p, master, pool, lo, hi)
 
 
 @extensible

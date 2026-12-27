@@ -1,10 +1,9 @@
-"""Graceful."""
+"""Marks of grace from rooftop laps, and the graceful clothes that Grace sells for them."""
 
 from __future__ import annotations
 
 import random
 from collections.abc import Callable
-from typing import Any
 
 from onlyrunes.core.player import Player
 from onlyrunes.core.tables import command
@@ -45,7 +44,9 @@ def cmd_grace(p: Player, arg: str) -> bool | None:
 
 
 @cmd_agility.around
-def _rewards_agility(inner: Callable[..., Any], p: Player, arg: str) -> bool | None:
+def _maybe_find_mark(
+    inner: Callable[[Player, str], bool | None], p: Player, arg: str
+) -> bool | None:
     r = inner(p, arg)
     if (
         r
@@ -60,13 +61,14 @@ def _rewards_agility(inner: Callable[..., Any], p: Player, arg: str) -> bool | N
 
 
 @cmd_equip.around
-def _rewards_equip(inner: Callable[..., Any], p: Player, arg: str) -> Any:
+def _equip_graceful(inner: Callable[[Player, str], None], p: Player, arg: str) -> None:
     if arg.strip().lower() != "graceful":
-        return inner(p, arg)
+        inner(p, arg)
+        return
     own = [f"graceful {s}" for s in GRACE if p.has(f"graceful {s}")]
     if not own:
         say("You carry no graceful clothes. (Grace in Burthorpe has them)", "byellow")
-        return None
+        return
     for i in own:
         p.equip_item(i, silent=True)
     say("You put on: " + ", ".join(own) + ".", "bgreen")

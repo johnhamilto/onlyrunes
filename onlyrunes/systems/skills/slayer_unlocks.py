@@ -1,9 +1,8 @@
-"""Slayer unlocks."""
+"""The unlocks bought with slayer points, and the switches for auto-fight care."""
 
 from __future__ import annotations
 
 from collections.abc import Callable
-from typing import Any
 
 from onlyrunes.core.player import Player
 from onlyrunes.core.tables import command
@@ -66,7 +65,7 @@ def cmd_auto(p: Player, arg: str) -> bool | None:
 
 
 @cmd_slayerbuy.around
-def _auto_slayerbuy(inner: Callable[..., Any], p: Player, arg: str) -> bool | None:
+def _buy_unlock(inner: Callable[[Player, str], bool | None], p: Player, arg: str) -> bool | None:
     want = arg.strip().lower()
     hits = [want] if want in SLAYER_REWARDS else [n for n in SLAYER_REWARDS if want and want in n]
     if len(hits) > 1 and p.location == "edgeville":

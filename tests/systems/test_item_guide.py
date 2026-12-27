@@ -7,7 +7,9 @@ from helpers import finish_all_quests, kitted, send
 
 from onlyrunes.core.player import Player
 from onlyrunes.core.tables import ALL_QUESTS, ITEMS, ROOMS
-from onlyrunes.systems.records.guide import QUEST_GIVES, QUEST_NEEDS, _item_guide, all_recipes
+from onlyrunes.systems.records.guide import _item_guide
+from onlyrunes.systems.records.quest_items import QUEST_GIVES, QUEST_NEEDS
+from onlyrunes.systems.records.recipes import all_recipes
 
 pytestmark = pytest.mark.usefixtures("in_browser")
 

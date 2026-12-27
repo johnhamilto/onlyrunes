@@ -1,4 +1,4 @@
-"""New fish, better harpoons, and bonfires."""
+"""Fishing: the spots, what bites there, and the harpoons that speed it up."""
 
 from __future__ import annotations
 
@@ -51,7 +51,10 @@ def add_fish() -> None:
     EFFECT_NOTES["anglerfish"] = "can take you over your maximum hitpoints"
 
 
-def _fish_pick(p: Player, want: str) -> str | tuple[str, tuple[str, int, int]]:
+Fish = tuple[str, int, float]  # raw fish, level, xp
+
+
+def _fish_pick(p: Player, want: str) -> str | tuple[str, Fish]:
     """(spot, (fish, level, xp)) for 'fish <want>' here, or a refusal as text."""
     spots = room_view(p).get("fish_tools", [])
     if not spots:

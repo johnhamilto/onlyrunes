@@ -1,4 +1,4 @@
-"""Magic."""
+"""Casting spells outside a fight: teleports, lunar spells and alchemy."""
 
 from __future__ import annotations
 
@@ -49,7 +49,7 @@ def cmd_cast(p: Player, arg: str) -> None:
             return
         p.location = s["dest"]
         p.gain_xp("magic", s["xp"])
-        say(f"You teleport in a flash of light.")
+        say("You teleport in a flash of light.")
         cmd_look(p, "")
         return
     if s["type"] == "alch":

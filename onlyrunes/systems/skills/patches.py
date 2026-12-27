@@ -1,10 +1,9 @@
-"""Patches."""
+"""Working a farming patch: planting, watering and harvesting."""
 
 from __future__ import annotations
 
 import random
 from collections.abc import Callable
-from typing import Any
 
 from onlyrunes.core.hooks import extensible
 from onlyrunes.core.player import Player
@@ -14,6 +13,7 @@ from onlyrunes.systems.house.upgrades import room_view
 from onlyrunes.systems.skills.farming import (
     SEEDS,
     WATER_XP,
+    Crop,
     cmd_farm,
     crop_name,
     crop_xp,
@@ -24,6 +24,13 @@ from onlyrunes.systems.skills.farming import (
     plant_xp,
 )
 from onlyrunes.systems.skills.gardeners import gardener_report
+
+
+def _seed_to_plant(p: Player, want: str, patches: list[str]) -> str | None:
+    """The seed named, or without a name the first one held that fits a patch here."""
+    if want:
+        return want if want in SEEDS else next((s for s in SEEDS if want in s), None)
+    return next((s for s in SEEDS if p.has(s) and SEEDS[s][0] in patches), None)
 
 
 @command("plant", "sow")
@@ -41,27 +48,20 @@ def cmd_plant(p: Player, arg: str) -> bool | None:
     want = arg.strip().lower()
     if want and not want.endswith(" seed"):
         want += " seed"
-    seed = (
-        want
-        if want in SEEDS
-        else next((s for s in SEEDS if want and want in s), None)
-        if want
-        else next((s for s in SEEDS if p.has(s) and SEEDS[s][0] in patches), None)
-    )
+    seed = _seed_to_plant(p, want, patches)
     if not seed:
-        have = [s for s in SEEDS if p.has(s)]
+        have = ", ".join(s for s in SEEDS if p.has(s))
         say(
             "Plant what? You have: "
             + (
-                ", ".join(have)
-                if have
-                else "no seeds (seed stall in Draynor, farming shop in Falador Park, "
+                have
+                or "no seeds (seed stall in Draynor, farming shop in Falador Park, "
                 "or monster drops)."
             ),
             "bcyan",
         )
         return None
-    ptype, lvl, grow, product, lo, hi, xp = SEEDS[seed]
+    ptype, lvl, grow, *_rest = SEEDS[seed]
     if ptype not in patches:
         say(f"No {ptype} patch here for {seed}.", "byellow")
         return None
@@ -102,8 +102,11 @@ def cmd_harvest(p: Player, arg: str) -> bool | None:
         say("There's no farming patch here.", "grey")
         return None
     want = arg.strip().lower()
-    grown = [(t, p.farm.get(f"{p.location}:{t}")) for t in patches]
-    grown = [(t, c) for t, c in grown if c and (not want or want in t)]
+    grown = [
+        (t, crop)
+        for t in patches
+        if want in t and (crop := p.farm.get(f"{p.location}:{t}")) is not None
+    ]
     if not grown:
         say(
             "Nothing is planted here."
@@ -125,7 +128,7 @@ def cmd_harvest(p: Player, arg: str) -> bool | None:
 
 
 @cmd_farm.around
-def _farming_farm(inner: Callable[..., Any], p: Player, arg: str) -> bool | None:
+def _farm_here(inner: Callable[[Player, str], bool | None], p: Player, arg: str) -> bool | None:
     """One command for a patch: sow it, water it while it grows, and once it is
     ready pick it and sow again."""
     want = " ".join(arg.lower().split())
@@ -156,40 +159,47 @@ def _farming_farm(inner: Callable[..., Any], p: Player, arg: str) -> bool | None
     if seed and p.lvl("farming") < SEEDS[seed][1]:
         say(f"You need farming level {SEEDS[seed][1]} to plant {seed}.", "byellow")
         return None
-    pid = f"{p.location}:{ptype}"
-    crop = p.farm.get(pid)
+    return _work_patch(p, ptype, seed)
+
+
+def _work_patch(p: Player, ptype: str, seed: str | None) -> bool | None:
+    """Water what grows here, or pick what is ready and sow the seed."""
+    crop = p.farm.get(f"{p.location}:{ptype}")
     if crop and not patch_state(p, crop)[0]:
-        crop["at"] -= 1  # this action counts twice for it
-        left = max(0, patch_state(p, crop)[1] - 1)
-        session.step_note = f"watered {crop_name(crop['seed'])}, {left} to go"
-        say(f"You water the {crop_name(crop['seed'])}. (~{left} actions to go)", "green")
-        if ptype != "tree":
-            p.gain_xp("farming", SEEDS[crop["seed"]][6] * WATER_XP)
+        _water(p, ptype, crop)
         return False
     if crop:
         _pick_crop(p, ptype, crop)
-    if not seed or not p.has(seed):
-        if crop:
-            say("You have no more seeds for it.", "grey")
-            return True
+    if seed and p.take(seed):
+        p.farm[f"{p.location}:{ptype}"] = {"seed": seed, "at": p.actions}
         say(
-            f"You have no {seed or ptype + ' seeds you can plant'}. Seeds come from "
-            "the shop in Falador Park, the Draynor stall, bird's nests, monsters "
-            "and Wyson.",
-            "byellow",
+            f"You plant the {seed}. (~{SEEDS[seed][2]} actions; 'farm {ptype}' again waters it)",
+            "green",
         )
-        return None
-    p.take(seed)
-    p.farm[pid] = {"seed": seed, "at": p.actions}
+        p.gain_xp("farming", plant_xp(seed))
+        return True
+    if crop:
+        say("You have no more seeds for it.", "grey")
+        return True
     say(
-        f"You plant the {seed}. (~{SEEDS[seed][2]} actions; 'farm {ptype}' again waters it)",
-        "green",
+        f"You have no {seed or ptype + ' seeds you can plant'}. Seeds come from "
+        "the shop in Falador Park, the Draynor stall, bird's nests, monsters "
+        "and Wyson.",
+        "byellow",
     )
-    p.gain_xp("farming", plant_xp(seed))
-    return True
+    return None
 
 
-def _pick_crop(p: Player, ptype: str, crop: dict[str, Any]) -> None:
+def _water(p: Player, ptype: str, crop: Crop) -> None:
+    crop["at"] -= 1  # this action counts twice for it
+    left = max(0, patch_state(p, crop)[1] - 1)
+    session.step_note = f"watered {crop_name(crop['seed'])}, {left} to go"
+    say(f"You water the {crop_name(crop['seed'])}. (~{left} actions to go)", "green")
+    if ptype != "tree":
+        p.gain_xp("farming", SEEDS[crop["seed"]][6] * WATER_XP)
+
+
+def _pick_crop(p: Player, ptype: str, crop: Crop) -> None:
     _t, _l, _g, product, lo, hi, _x = SEEDS[crop["seed"]]
     qty = random.randint(lo, hi)
     p.add(product, qty)
