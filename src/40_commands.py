@@ -1298,7 +1298,7 @@ CRAFT_RECIPES = {
 def cmd_craft(p, arg):
     name = arg.strip().lower()
     name = {"body": "leather body", "leather": "leather body"}.get(name, name)
-    if name == "trident of the swamp":  # magic fang + trident of the seas
+    if "trident" in name:  # magic fang + trident of the seas
         if not (p.has("magic fang") and p.has("trident of the seas")):
             say("The swamp trident takes a magic fang AND a trident of "
                 "the seas.")
@@ -1524,6 +1524,7 @@ def cmd_brew(p, arg):
     article = "an" if name[:1] in "aeiou" else "a"
     say(f"You mix {article} {name}.", "lime", "bold")
     p.gain_xp("herblore", rec["xp"])
+    return True
 
 
 def _boost_amount(p, skill, tier):

@@ -24,11 +24,6 @@ def _lookup_places():
 
 def _lookup_items(places):
     """[name, value, category, members only, details]"""
-    dropped = {}
-    for m in places:
-        for item, _lo, _hi, chance in MONSTERS[m]["drops"]:
-            dropped.setdefault(item, set()).add((-chance, m))
-    shop_rooms = {r["shop"]: r["name"] for r in ROOMS.values() if r.get("shop")}
     out = []
     for name, it in sorted(ITEMS.items()):
         if name == "coins":
@@ -58,13 +53,8 @@ def _lookup_items(places):
             info.append(f"Special: {sp['name']} ({sp['cost']}%), {sp['desc']}")
         if name in EFFECT_NOTES:
             info.append("Effect: " + EFFECT_NOTES[name])
-        shops = [f"{shop_rooms[k]} {stock[name]:,}" for k, stock in SHOPS.items()
-                 if name in stock and k in shop_rooms]
-        if shops:
-            info.append("Shops: " + "; ".join(shops))
-        if name in dropped:
-            info.append("Dropped by: " + ", ".join(
-                m for _c, m in sorted(dropped[name])[:8]))
+        for title, row in _guide_lines(name):
+            info.append(f"{title}: {row}")
         if slot in ("weapon", "ammo"):
             cat = "w"
         elif eq and not it.get("tool"):

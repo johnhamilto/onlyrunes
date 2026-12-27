@@ -30,6 +30,7 @@ _VERB_HELP = {
     "buy": "Buy from the shop", "sell": "Sell to the shop at 40% of value",
     "ge": "Trade at full value: ge buy or ge sell",
     "talk": "Talk to someone here", "examine": "Details of an item or monster",
+    "use": "What an item is for",
     "quests": "Your quest journal", "goal": "What to do next",
     "task": "Your slayer task", "auto": "Your slayer unlocks, on or off", "slayerbuy": "Spend slayer points",
     "pickpocket": "Pick a pocket", "steal": "Steal from a stall",
@@ -175,6 +176,8 @@ def _command_pool(p, verb):
         return _have(p, [i for i in inv if i != "coins" and i in ITEMS],
                      lambda i: f"Sells for {ITEMS[i]['value']:,} each. "
                      f"You have {p.count(i):,}")
+    if verb == "use":
+        return _have(p, inv)
     if verb == "examine":
         near = [m for m in _room_monsters(p) if m in MONSTERS]
         return [(m, _monster_note(m), True) for m in near] + _have(p, inv) \
@@ -699,7 +702,7 @@ def web_suggest(player, text):
 # The box keeps your text when a command fails. Most handlers do not report
 # failure, so: a command that should do something and changed nothing failed.
 _READ_ONLY = {"look", "stats", "inventory", "equipment", "quests",
-              "achievements", "examine", "bestiary", "map", "automap", "rest",
+              "achievements", "examine", "use", "bestiary", "map", "automap", "rest",
               "task", "save", "load", "tutorial", "feedback", "help", "stop",
               "goal", "me", "farm", "kingdom", "membership", "talk", "search",
               "check", "bank", "shop"}

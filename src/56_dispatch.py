@@ -168,6 +168,8 @@ def cmd_examine(p, arg):
     note = EFFECT_NOTES.get(name)
     if note:
         say(f"  effect: {note}", "bmagenta")
+    if name != "coins":
+        _say_guide(name)
 
 
 def cmd_bestiary(p, _a):
@@ -454,7 +456,7 @@ def _backup_nudge(p):
 # goes on a timer: REPEAT_SECONDS an action, or the speed of your axe or pickaxe.
 BATCHABLE = {"chop", "cut", "mine", "fish", "cook", "smelt", "smith", "bury",
              "clean", "tan", "spin", "worship", "craftrune", "pickpocket",
-             "thieve", "agility", "lap", "course"}
+             "thieve", "agility", "lap", "course", "brew", "mix"}
 INSTANT = {"saw", "tan"}    # paid services without XP: the whole order at once
 REPEAT_SECONDS = 0.4
 
