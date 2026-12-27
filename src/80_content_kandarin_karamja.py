@@ -462,14 +462,7 @@ def _zuk_take_turn(p, m):
         print("  " + paint(f"The fire takes {dmg} from you.", "bred")
               + "  " + paint("HP ", "white")
               + bar_meter(max(p.hp, 0), p.max_hp, 18))
-    if p.active_prayers:
-        p.prayer_points -= p.prayer_drain()
-        if p.prayer_points <= 0:
-            p.prayer_points = 0
-            p.active_prayers = []
-            print("  " + paint("Your prayers flicker out (no prayer "
-                               "points).", "bmagenta"))
-    return "died" if p.hp <= 0 else None
+    return end_monster_turn(p)
 
 
 _add_mob("tzkal-zuk",
@@ -510,6 +503,18 @@ def _inferno_challenge(p):
         "orange", "bold")
     p.inferno_wave = 1
     _inferno_start_wave(p)
+
+
+@cmd_challenge.around
+def _challenge_inferno(inner, p, arg):
+    return _inferno_challenge(p) if ROOMS[p.location].get("inferno") else inner(p, arg)
+
+
+@cmd_next.around
+def _next_inferno_wave(inner, p, arg):
+    if ROOMS[p.location].get("inferno") and p.inferno_wave:
+        return _inferno_start_wave(p)
+    return inner(p, arg)
 
 
 @on_kill.listen()

@@ -3409,6 +3409,23 @@ def _clear_status(p):
     p.stat_boost = {}
 
 
+def drain_prayer(p):
+    """Prayers cost points every turn, and go out when none are left."""
+    if not p.active_prayers:
+        return
+    p.prayer_points -= p.prayer_drain()
+    if p.prayer_points <= 0:
+        p.prayer_points = 0
+        p.active_prayers = []
+        print("  " + paint("Your prayers flicker out (no prayer points).", "bmagenta"))
+
+
+def end_monster_turn(p):
+    """The last line of every monster's turn: "died", or None when you still stand."""
+    drain_prayer(p)
+    return "died" if p.hp <= 0 else None
+
+
 def _tick_poison(p):
     """Apply one tick of poison at the start of the player's turn."""
     if _potion_on(p, "poison"):
@@ -3486,14 +3503,7 @@ def _kbd_take_turn(p, m):
             _apply_kbd_effect(p, atk["key"])
     else:
         print("  " + paint("You weather the assault.", "grey"))
-    if p.active_prayers:
-        p.prayer_points -= p.prayer_drain()
-        if p.prayer_points <= 0:
-            p.prayer_points = 0
-            p.active_prayers = []
-            print("  " + paint("Your prayers flicker out (no prayer points).",
-                               "bmagenta"))
-    return "died" if p.hp <= 0 else None
+    return end_monster_turn(p)
 
 
 def _boss_take_turn(p, m, attacks):
@@ -3532,14 +3542,7 @@ def _boss_take_turn(p, m, attacks):
                     atk["effect"](p, m, dmg)
     else:
         print("  " + paint("You weather the blow.", "grey"))
-    if p.active_prayers:
-        p.prayer_points -= p.prayer_drain()
-        if p.prayer_points <= 0:
-            p.prayer_points = 0
-            p.active_prayers = []
-            print("  " + paint("Your prayers flicker out (no prayer points).",
-                               "bmagenta"))
-    return "died" if p.hp <= 0 else None
+    return end_monster_turn(p)
 
 
 def _obor_take_turn(p, m):
@@ -3651,14 +3654,7 @@ def _resolve_monster_hit(p, m):
                 eff(p, m, dmg)
     else:
         print("  " + paint(f"You block {_the(m)}.", "grey"))
-    if p.active_prayers:
-        p.prayer_points -= p.prayer_drain()
-        if p.prayer_points <= 0:
-            p.prayer_points = 0
-            p.active_prayers = []
-            print("  " + paint("Your prayers flicker out (no prayer points).",
-                               "bmagenta"))
-    return "died" if p.hp <= 0 else None
+    return end_monster_turn(p)
 
 
 @extensible
@@ -8066,7 +8062,7 @@ def _journey_step(p):
     before, coins = p.location, p.count("coins")
     buf = io.StringIO()
     with contextlib.redirect_stdout(buf):
-        cmd_go(p, d)
+        HANDLERS["go"](p, d)
     if p.location == before:                # a locked or tolled door said no
         p.auto = None
         if a["crumbs"]:
@@ -10223,14 +10219,7 @@ def _jad_take_turn(p, m):
     nxt = random.choice(["magic", "ranged", "melee"])
     m["jad_next"] = nxt
     print("  " + paint(JAD_CUES[nxt], "byellow"))
-    if p.active_prayers:
-        p.prayer_points -= p.prayer_drain()
-        if p.prayer_points <= 0:
-            p.prayer_points = 0
-            p.active_prayers = []
-            print("  " + paint("Your prayers flicker out (no prayer points).",
-                               "bmagenta"))
-    return "died" if p.hp <= 0 else None
+    return end_monster_turn(p)
 
 
 BOSS_TURN["tztok-jad"] = _jad_take_turn
@@ -10279,9 +10268,8 @@ def _cave_start_wave(p):
 
 
 @command("challenge")
+@extensible
 def cmd_challenge(p, _a):
-    if ROOMS[p.location].get("inferno"):
-        return _inferno_challenge(p)
     if p.location != "fight_caves":
         say("There's nothing to challenge here.", "grey")
         return
@@ -10297,9 +10285,8 @@ def cmd_challenge(p, _a):
 
 
 @command("next", "wave")
+@extensible
 def cmd_next(p, _a):
-    if ROOMS[p.location].get("inferno") and p.inferno_wave:
-        return _inferno_start_wave(p)
     if p.location != "fight_caves" or not p.cave_wave:
         say("Nothing to continue. (In the Fight Caves, 'challenge' starts "
             "a run.)", "grey")
@@ -10906,14 +10893,7 @@ def _brother_take_turn(p, m):
                                    "(-2)", "bblue"))
     else:
         print("  " + paint("You weather the wight's assault.", "grey"))
-    if p.active_prayers:
-        p.prayer_points -= p.prayer_drain()
-        if p.prayer_points <= 0:
-            p.prayer_points = 0
-            p.active_prayers = []
-            print("  " + paint("Your prayers flicker out (no prayer points).",
-                               "bmagenta"))
-    return "died" if p.hp <= 0 else None
+    return end_monster_turn(p)
 
 
 for _b in BROTHERS:
@@ -14411,14 +14391,7 @@ def _zuk_take_turn(p, m):
         print("  " + paint(f"The fire takes {dmg} from you.", "bred")
               + "  " + paint("HP ", "white")
               + bar_meter(max(p.hp, 0), p.max_hp, 18))
-    if p.active_prayers:
-        p.prayer_points -= p.prayer_drain()
-        if p.prayer_points <= 0:
-            p.prayer_points = 0
-            p.active_prayers = []
-            print("  " + paint("Your prayers flicker out (no prayer "
-                               "points).", "bmagenta"))
-    return "died" if p.hp <= 0 else None
+    return end_monster_turn(p)
 
 
 _add_mob("tzkal-zuk",
@@ -14459,6 +14432,18 @@ def _inferno_challenge(p):
         "orange", "bold")
     p.inferno_wave = 1
     _inferno_start_wave(p)
+
+
+@cmd_challenge.around
+def _challenge_inferno(inner, p, arg):
+    return _inferno_challenge(p) if ROOMS[p.location].get("inferno") else inner(p, arg)
+
+
+@cmd_next.around
+def _next_inferno_wave(inner, p, arg):
+    if ROOMS[p.location].get("inferno") and p.inferno_wave:
+        return _inferno_start_wave(p)
+    return inner(p, arg)
 
 
 @on_kill.listen()
@@ -15585,9 +15570,7 @@ def _cerb_take_turn(p, m):
                            "blocked only by its matching prayer)", "bred")
               + "  " + paint("HP ", "white")
               + bar_meter(max(p.hp, 0), p.max_hp, 18))
-        if p.active_prayers:
-            p.prayer_points -= p.prayer_drain()
-        return "died" if p.hp <= 0 else None
+        return end_monster_turn(p)
     return _boss_take_turn(p, m, CERB_ATTACKS)
 
 
@@ -15602,12 +15585,7 @@ def _thermy_take_turn(p, m):
     print("  " + paint(f"The smoke scours your lungs for {dmg}.", "bred")
           + "  " + paint("HP ", "white")
           + bar_meter(max(p.hp, 0), p.max_hp, 18))
-    if p.active_prayers:
-        p.prayer_points -= p.prayer_drain()
-        if p.prayer_points <= 0:
-            p.prayer_points = 0
-            p.active_prayers = []
-    return "died" if p.hp <= 0 else None
+    return end_monster_turn(p)
 
 
 def _sire_miasma(p, m, dmg):
@@ -16223,14 +16201,7 @@ def _zulrah_take_turn(p, m):
             _zulrah_poison(p, m, dmg)
     else:
         print("  " + paint("You slip aside from the strike.", "grey"))
-    if p.active_prayers:
-        p.prayer_points -= p.prayer_drain()
-        if p.prayer_points <= 0:
-            p.prayer_points = 0
-            p.active_prayers = []
-            print("  " + paint("Your prayers flicker out (no prayer "
-                               "points).", "bmagenta"))
-    return "died" if p.hp <= 0 else None
+    return end_monster_turn(p)
 
 
 def _zulrah_intro(name):
@@ -16950,8 +16921,6 @@ for _room, _desc in {
     ROOMS[_room]["desc"] = _desc
 
 
-if __name__ == "__main__":
-    main()
 # ===========================================================================
 #  ANIMAL MAGNETISM: Ava's ammo-saving backpacks
 # ===========================================================================
@@ -18147,14 +18116,7 @@ def _hunllef_take_turn(p, m):
               + bar_meter(max(p.hp, 0), p.max_hp, 18))
     else:
         print("  " + paint("You weave between the crystal bolts.", "grey"))
-    if p.active_prayers:
-        p.prayer_points -= p.prayer_drain()
-        if p.prayer_points <= 0:
-            p.prayer_points = 0
-            p.active_prayers = []
-            print("  " + paint("Your prayers flicker out (no prayer "
-                               "points).", "bmagenta"))
-    return "died" if p.hp <= 0 else None
+    return end_monster_turn(p)
 
 
 def _hunllef_intro(name):
@@ -19348,14 +19310,7 @@ def _nex_take_turn(p, m):
                                    "FROZEN!", "bcyan"))
     else:
         print("  " + paint("You throw yourself clear of the blow.", "grey"))
-    if p.active_prayers:
-        p.prayer_points -= p.prayer_drain()
-        if p.prayer_points <= 0:
-            p.prayer_points = 0
-            p.active_prayers = []
-            print("  " + paint("Your prayers flicker out (no prayer "
-                               "points).", "bmagenta"))
-    return "died" if p.hp <= 0 else None
+    return end_monster_turn(p)
 
 
 def _nex_intro(name):
@@ -22620,6 +22575,16 @@ def _path_level(p):
 # ===========================================================================
 #  THE FIGHT ENGINE
 # ===========================================================================
+@dataclass(frozen=True)
+class RaidBoss:
+    """What makes a boss of the Tombs: its turn, and what happens at each share of its health."""
+    turn: Callable[..., Any]
+    gates: list[tuple[float, Callable[..., Any]]]
+
+
+RAID_BOSSES: dict[str, RaidBoss] = {}
+
+
 def _toa_big(p, m, share, text):
     """Damage from a special you did not avoid: a share of your hitpoints."""
     dmg = max(1, int(p.max_hp * share * min(1.5, 1 + _raid_level(p) * 0.001)
@@ -22686,22 +22651,15 @@ def _toa_cue(m, style, text):
 
 def _toa_turn(p, m):
     before = p.hp
-    _TOA_TURNS[m["toa"]](p, m)
+    RAID_BOSSES[m["toa"]].turn(p, m)
     if m.get("bleed") and p.hp > 0:
         m["bleed"] -= 1
         p.hp -= 3
         print("  " + paint("You bleed for 3.", "bred"))
     lost = max(0, before - p.hp)
-    if p.active_prayers:
-        p.prayer_points -= p.prayer_drain()
     if lost and _inv(p, "deadly prayers"):
-        p.prayer_points -= lost * 0.2
-    if p.prayer_points <= 0:
-        p.prayer_points = 0
-        if p.active_prayers:
-            p.active_prayers = []
-            print("  " + paint("Your prayers flicker out (no prayer points).", "bmagenta"))
-    return "died" if p.hp <= 0 else None
+        p.prayer_points = max(0, p.prayer_points - lost * 0.2)
+    return end_monster_turn(p)
 
 
 # --- your hits: guards, wards and thresholds -----------------------------------
@@ -22826,6 +22784,9 @@ def _kephri_turn(p, m):
               "You smash it before it hatches." if dark else "It bursts behind you.")
 
 
+RAID_BOSSES["kephri"] = RaidBoss(_kephri_turn, [(2 / 3, _kephri_swarm), (1 / 3, _kephri_swarm)])
+
+
 # --- Akkha: three stances, a memory test, four shadows, a last stand ---------------
 _AKKHA_CYCLE = ("melee", "ranged", "magic")
 _AKKHA_WORDS = {"melee": "Akkha levels his SPEAR (melee), and guards against melee.",
@@ -22921,6 +22882,10 @@ def _akkha_turn(p, m):
     (_akkha_memory if m["sp"] % 2 else _akkha_orbs)(p, m)
 
 
+RAID_BOSSES["akkha"] = RaidBoss(
+    _akkha_turn, [(x, _akkha_shadow) for x in (0.8, 0.6, 0.4, 0.2)] + [(0, _akkha_stand)])
+
+
 # --- Ba-Ba: slam, rockfall, sarcophagus, and boulders down the slope -----------------
 _BABA_MOVES = [("Back away", "back"), ("Take cover", "cover"), ("Hit the baboon", "baboon")]
 
@@ -22982,6 +22947,9 @@ def _baba_turn(p, m):
         _toa_tell(m, "A baboon is opening a sarcophagus", _BABA_MOVES, {"baboon"},
                   lambda p, m: _toa_big(p, m, 0.32, "The sarcophagus opens and burns you"),
                   "The baboon drops the lid and runs.")
+
+
+RAID_BOSSES["ba-ba"] = RaidBoss(_baba_turn, [(0.66, _baba_slope), (0.33, _baba_slope)])
 
 
 # --- Zebak: spit, jaws, tidal waves and a roar -------------------------------------------
@@ -23076,6 +23044,10 @@ def _zebak_turn(p, m):
         other = "ranged" if style == "magic" else "magic"
         _toa_cue(m, other, "Zebak rolls a red POT between his teeth (magic)." if other == "magic"
                  else "Zebak crunches a ROCK between his teeth (ranged).")
+
+
+RAID_BOSSES["zebak"] = RaidBoss(
+    _zebak_turn, [(x, _zebak_special) for x in (0.85, 0.70, 0.55, 0.40)])
 
 
 # --- the Wardens: obelisk, first warden and core, second warden ------------------------------
@@ -23230,16 +23202,9 @@ def _wardens_turn(p, m):
     _warden_raises(m)
 
 
-_TOA_TURNS = {"kephri": _kephri_turn, "akkha": _akkha_turn, "ba-ba": _baba_turn,
-              "zebak": _zebak_turn, "the wardens": _wardens_turn}
-_TOA_GATES = {
-    "kephri": [(2 / 3, _kephri_swarm), (1 / 3, _kephri_swarm)],
-    "akkha": [(x, _akkha_shadow) for x in (0.8, 0.6, 0.4, 0.2)] + [(0, _akkha_stand)],
-    "ba-ba": [(0.66, _baba_slope), (0.33, _baba_slope)],
-    "zebak": [(x, _zebak_special) for x in (0.85, 0.70, 0.55, 0.40)],
-    "the wardens": [(0.82, _wardens_wake), (0.55, _wardens_core), (0.42, _wardens_siphon),
-                    (0.28, _wardens_siphon), (0.14, _wardens_siphon), (0.05, _wardens_rage)],
-}
+RAID_BOSSES["the wardens"] = RaidBoss(_wardens_turn, [
+    (0.82, _wardens_wake), (0.55, _wardens_core), (0.42, _wardens_siphon),
+    (0.28, _wardens_siphon), (0.14, _wardens_siphon), (0.05, _wardens_rage)])
 
 
 def _toa_bosses():
@@ -23277,7 +23242,7 @@ _toa_bosses()
 def _toa_new_monster(inner, p, mname):
     m = inner(p, mname)
     if m.get("toa"):
-        m["gates"] = list(_TOA_GATES[m["toa"]])
+        m["gates"] = list(RAID_BOSSES[m["toa"]].gates)
         lvl = _raid_level(p)
         f = 1 + lvl * 0.002     # gentler than Old School, which adds 2% for every 5 levels
         path = 1 + 0.05 * _path_level(p) * (mname != "the wardens")
@@ -24077,3 +24042,7 @@ def _toa_web_room_actions(inner, player):
         if player.location == "toa_nexus":
             here = [button("raid", ("Status", "raid"), ("Leave raid", "raid leave"))]
     return json.dumps(here + out)
+
+
+if __name__ == "__main__":
+    main()

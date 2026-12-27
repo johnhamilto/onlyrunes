@@ -105,14 +105,7 @@ def _nex_take_turn(p, m):
                                    "FROZEN!", "bcyan"))
     else:
         print("  " + paint("You throw yourself clear of the blow.", "grey"))
-    if p.active_prayers:
-        p.prayer_points -= p.prayer_drain()
-        if p.prayer_points <= 0:
-            p.prayer_points = 0
-            p.active_prayers = []
-            print("  " + paint("Your prayers flicker out (no prayer "
-                               "points).", "bmagenta"))
-    return "died" if p.hp <= 0 else None
+    return end_monster_turn(p)
 
 
 def _nex_intro(name):

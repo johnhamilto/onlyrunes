@@ -89,5 +89,3 @@ for _room, _desc in {
     ROOMS[_room]["desc"] = _desc
 
 
-if __name__ == "__main__":
-    main()

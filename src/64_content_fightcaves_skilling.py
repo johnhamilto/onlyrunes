@@ -171,14 +171,7 @@ def _jad_take_turn(p, m):
     nxt = random.choice(["magic", "ranged", "melee"])
     m["jad_next"] = nxt
     print("  " + paint(JAD_CUES[nxt], "byellow"))
-    if p.active_prayers:
-        p.prayer_points -= p.prayer_drain()
-        if p.prayer_points <= 0:
-            p.prayer_points = 0
-            p.active_prayers = []
-            print("  " + paint("Your prayers flicker out (no prayer points).",
-                               "bmagenta"))
-    return "died" if p.hp <= 0 else None
+    return end_monster_turn(p)
 
 
 BOSS_TURN["tztok-jad"] = _jad_take_turn
@@ -227,9 +220,8 @@ def _cave_start_wave(p):
 
 
 @command("challenge")
+@extensible
 def cmd_challenge(p, _a):
-    if ROOMS[p.location].get("inferno"):
-        return _inferno_challenge(p)
     if p.location != "fight_caves":
         say("There's nothing to challenge here.", "grey")
         return
@@ -245,9 +237,8 @@ def cmd_challenge(p, _a):
 
 
 @command("next", "wave")
+@extensible
 def cmd_next(p, _a):
-    if ROOMS[p.location].get("inferno") and p.inferno_wave:
-        return _inferno_start_wave(p)
     if p.location != "fight_caves" or not p.cave_wave:
         say("Nothing to continue. (In the Fight Caves, 'challenge' starts "
             "a run.)", "grey")

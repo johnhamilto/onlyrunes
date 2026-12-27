@@ -105,7 +105,7 @@ def _journey_step(p):
     before, coins = p.location, p.count("coins")
     buf = io.StringIO()
     with contextlib.redirect_stdout(buf):
-        cmd_go(p, d)
+        HANDLERS["go"](p, d)
     if p.location == before:                # a locked or tolled door said no
         p.auto = None
         if a["crumbs"]:

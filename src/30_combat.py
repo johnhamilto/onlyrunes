@@ -355,6 +355,23 @@ def _clear_status(p):
     p.stat_boost = {}
 
 
+def drain_prayer(p):
+    """Prayers cost points every turn, and go out when none are left."""
+    if not p.active_prayers:
+        return
+    p.prayer_points -= p.prayer_drain()
+    if p.prayer_points <= 0:
+        p.prayer_points = 0
+        p.active_prayers = []
+        print("  " + paint("Your prayers flicker out (no prayer points).", "bmagenta"))
+
+
+def end_monster_turn(p):
+    """The last line of every monster's turn: "died", or None when you still stand."""
+    drain_prayer(p)
+    return "died" if p.hp <= 0 else None
+
+
 def _tick_poison(p):
     """Apply one tick of poison at the start of the player's turn."""
     if _potion_on(p, "poison"):
@@ -432,14 +449,7 @@ def _kbd_take_turn(p, m):
             _apply_kbd_effect(p, atk["key"])
     else:
         print("  " + paint("You weather the assault.", "grey"))
-    if p.active_prayers:
-        p.prayer_points -= p.prayer_drain()
-        if p.prayer_points <= 0:
-            p.prayer_points = 0
-            p.active_prayers = []
-            print("  " + paint("Your prayers flicker out (no prayer points).",
-                               "bmagenta"))
-    return "died" if p.hp <= 0 else None
+    return end_monster_turn(p)
 
 
 def _boss_take_turn(p, m, attacks):
@@ -478,14 +488,7 @@ def _boss_take_turn(p, m, attacks):
                     atk["effect"](p, m, dmg)
     else:
         print("  " + paint("You weather the blow.", "grey"))
-    if p.active_prayers:
-        p.prayer_points -= p.prayer_drain()
-        if p.prayer_points <= 0:
-            p.prayer_points = 0
-            p.active_prayers = []
-            print("  " + paint("Your prayers flicker out (no prayer points).",
-                               "bmagenta"))
-    return "died" if p.hp <= 0 else None
+    return end_monster_turn(p)
 
 
 def _obor_take_turn(p, m):
@@ -597,14 +600,7 @@ def _resolve_monster_hit(p, m):
                 eff(p, m, dmg)
     else:
         print("  " + paint(f"You block {_the(m)}.", "grey"))
-    if p.active_prayers:
-        p.prayer_points -= p.prayer_drain()
-        if p.prayer_points <= 0:
-            p.prayer_points = 0
-            p.active_prayers = []
-            print("  " + paint("Your prayers flicker out (no prayer points).",
-                               "bmagenta"))
-    return "died" if p.hp <= 0 else None
+    return end_monster_turn(p)
 
 
 @extensible

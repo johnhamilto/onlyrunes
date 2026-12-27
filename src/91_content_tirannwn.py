@@ -157,14 +157,7 @@ def _hunllef_take_turn(p, m):
               + bar_meter(max(p.hp, 0), p.max_hp, 18))
     else:
         print("  " + paint("You weave between the crystal bolts.", "grey"))
-    if p.active_prayers:
-        p.prayer_points -= p.prayer_drain()
-        if p.prayer_points <= 0:
-            p.prayer_points = 0
-            p.active_prayers = []
-            print("  " + paint("Your prayers flicker out (no prayer "
-                               "points).", "bmagenta"))
-    return "died" if p.hp <= 0 else None
+    return end_monster_turn(p)
 
 
 def _hunllef_intro(name):

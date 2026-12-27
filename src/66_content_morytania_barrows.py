@@ -244,14 +244,7 @@ def _brother_take_turn(p, m):
                                    "(-2)", "bblue"))
     else:
         print("  " + paint("You weather the wight's assault.", "grey"))
-    if p.active_prayers:
-        p.prayer_points -= p.prayer_drain()
-        if p.prayer_points <= 0:
-            p.prayer_points = 0
-            p.active_prayers = []
-            print("  " + paint("Your prayers flicker out (no prayer points).",
-                               "bmagenta"))
-    return "died" if p.hp <= 0 else None
+    return end_monster_turn(p)
 
 
 for _b in BROTHERS:

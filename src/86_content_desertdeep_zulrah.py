@@ -373,14 +373,7 @@ def _zulrah_take_turn(p, m):
             _zulrah_poison(p, m, dmg)
     else:
         print("  " + paint("You slip aside from the strike.", "grey"))
-    if p.active_prayers:
-        p.prayer_points -= p.prayer_drain()
-        if p.prayer_points <= 0:
-            p.prayer_points = 0
-            p.active_prayers = []
-            print("  " + paint("Your prayers flicker out (no prayer "
-                               "points).", "bmagenta"))
-    return "died" if p.hp <= 0 else None
+    return end_monster_turn(p)
 
 
 def _zulrah_intro(name):

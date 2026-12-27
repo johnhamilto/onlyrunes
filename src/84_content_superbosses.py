@@ -90,9 +90,7 @@ def _cerb_take_turn(p, m):
                            "blocked only by its matching prayer)", "bred")
               + "  " + paint("HP ", "white")
               + bar_meter(max(p.hp, 0), p.max_hp, 18))
-        if p.active_prayers:
-            p.prayer_points -= p.prayer_drain()
-        return "died" if p.hp <= 0 else None
+        return end_monster_turn(p)
     return _boss_take_turn(p, m, CERB_ATTACKS)
 
 
@@ -107,12 +105,7 @@ def _thermy_take_turn(p, m):
     print("  " + paint(f"The smoke scours your lungs for {dmg}.", "bred")
           + "  " + paint("HP ", "white")
           + bar_meter(max(p.hp, 0), p.max_hp, 18))
-    if p.active_prayers:
-        p.prayer_points -= p.prayer_drain()
-        if p.prayer_points <= 0:
-            p.prayer_points = 0
-            p.active_prayers = []
-    return "died" if p.hp <= 0 else None
+    return end_monster_turn(p)
 
 
 def _sire_miasma(p, m, dmg):
