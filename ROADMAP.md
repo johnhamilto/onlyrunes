@@ -7,7 +7,7 @@ further written plan, so this one is ours.
 | # | Update | Status |
 |---|---|---|
 | 1 | High-level skilling | Next |
-| 2 | Tombs of Amascut | Planned |
+| 2 | Tombs of Amascut | Done |
 | 3 | Collection log | Done |
 | – | Zeah | Deferred |
 
@@ -40,6 +40,9 @@ above, and Nex is beatable at level 90 with restore potions but still hard
 without them.
 
 ## 2. Tombs of Amascut
+
+**Done, December 2026.** 27 invocations, raid levels 0 to 410. Code in
+`src/105_toa_art.py` and `src/106_toa.py`, tests in `tests/test_toa.py`.
 
 **Goal:** a replayable raid with a difficulty the player chooses.
 

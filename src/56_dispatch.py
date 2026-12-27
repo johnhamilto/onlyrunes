@@ -219,7 +219,7 @@ def _best_gear_for_style(style):
         slot = eq.get("slot") if eq else None
         if not slot:
             continue
-        sc = _gear_score(eq, style)
+        sc = 0 if eq.get("rune_fed") else _gear_score(eq, style)
         if sc <= 0:                       # irrelevant to this style
             continue
         if slot not in best_score or sc > best_score[slot]:
@@ -254,6 +254,8 @@ def cmd_gear(p, arg):
         info = ITEMS.get(item, {})
         eq = info.get("equip")
         if not eq:
+            return None
+        if eq.get("rune_fed") and not all(p.has(r, n) for r, n in SHADOW_RUNES.items()):
             return None
         if info.get("members") and not getattr(p, "members", False):
             return None

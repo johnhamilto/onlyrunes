@@ -331,6 +331,10 @@ def _build_guide():
                 put(i, part, _quest(q))
     for boss, pet in PETS.items():
         put(pet, "get", f"{boss}, about 1 in {round(1 / PET_CHANCE)} kills")
+    for i, w in TOA_UNIQUES.items():
+        put(i, "get", f"the Tombs of Amascut, {w} in 24 of its rare rewards")
+    for i in ("honey locust", "ambrosia"):
+        put(i, "get", "a helpful spirit, between bosses in the Tombs of Amascut")
     put("mark of grace", "get", f"one finished rooftop lap in {round(1 / MARK_CHANCE)}")
     for s, (n, _slot) in GRACE.items():
         put(f"graceful {s}", "get", f"Grace in Burthorpe, {n} marks of grace")

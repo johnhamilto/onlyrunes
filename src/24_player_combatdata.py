@@ -234,6 +234,7 @@ class Player:
         self.hp = 10
         self.inventory = {}
         self.bank = {}
+        self.raid = self.toa = None   # Tombs of Amascut
         self.owned = set()        # every item you have ever had
         self.equipment = {slot: None for slot in EQUIP_SLOTS}
         self.style = "melee"      # melee / ranged / magic

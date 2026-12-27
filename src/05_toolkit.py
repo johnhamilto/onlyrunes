@@ -128,11 +128,12 @@ def _tint(art, *styles):
     return "\n".join(paint(ln, *styles) for ln in art.strip("\n").splitlines())
 
 
-def animate(frames, delay=0.14, loops=1, color=None, center=True, hold=0.0):
+def animate(frames, delay=0.14, loops=1, color=None, center=True, hold=0.0, still=None):
     """Play `frames` (list of multi-line art strings) as an animation.
 
     Frames are *block*-centered with one shared offset (so the art stays
-    rock-steady from frame to frame, even as colour/details change)."""
+    rock-steady from frame to frame, even as colour/details change).
+    `still` is what a page set to reduced motion shows instead of the last frame."""
     if isinstance(color, str):
         color = (color,)
     blocks = [f.strip("\n").splitlines() for f in frames if f.strip("\n")]
@@ -158,6 +159,7 @@ def animate(frames, delay=0.14, loops=1, color=None, center=True, hold=0.0):
         sys.stdout.write(ANIM_OPEN + json.dumps({
             "frames": rendered, "delay": int(delay * 1000),
             "loops": loops, "hold": int(hold * 1000), "height": height,
+            **({"still": still} if still else {}),
         }) + ANIM_CLOSE + "\n")
         return
 

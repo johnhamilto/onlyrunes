@@ -290,7 +290,7 @@ ranged_bis = a._best_gear_for_style("ranged")
 check("melee BIS weapon is a top-tier 2h",
       a.ITEMS[melee_bis.get("weapon", "")]["equip"].get("two_handed"),
       melee_bis.get("weapon"))
-check("armadyl is ranged BIS body", ranged_bis.get("body") == "armadyl chestplate",
+check("masori is ranged BIS body", ranged_bis.get("body") == "masori body",
       ranged_bis.get("body"))
 print(f"      melee BIS: {melee_bis.get('weapon')} + {melee_bis.get('body')}")
 print(f"      ranged BIS: {ranged_bis.get('weapon')} + {ranged_bis.get('body')}")

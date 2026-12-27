@@ -565,11 +565,26 @@
     const ANIM_OPEN = "\x00\x00ONLYRUNES_ANIM\x00";
     const ANIM_CLOSE = "\x00ONLYRUNES_ANIM\x00\x00";
 
+    // The engine centres frames for 78 columns. Centre them for this screen instead:
+    // a line that wraps would also break the redraw, which counts rows.
+    const fitFrames = (frames) => {
+      const cols = term.cols, lines = frames.map((f) => f.split("\n"));
+      const bare = lines.flat().map((l) => l.replace(ANSI, "").trimEnd()).filter(Boolean);
+      const lead = Math.min(...bare.map((l) => l.match(/^ */)[0].length));
+      const wide = Math.max(...bare.map((l) => l.length)) - lead;
+      const pad = " ".repeat(Math.max(0, (Math.min(cols, 78) - wide) >> 1));
+      const cut = (line) => {
+        let n = 0;                      // visible characters seen so far
+        return pad + line.replace(/\x1b\[[0-9;]*m|[^]/g, (c) =>
+          c.length > 1 ? c : ++n > lead && n <= lead + cols - pad.length ? c : "");
+      };
+      return bare.length ? lines.map((ls) => ls.map(cut).join("\n")) : frames;
+    };
     const playFrames = (anim, done) => {
-      const frames = (anim && anim.frames) || [];
+      const frames = fitFrames((anim && anim.frames) || []);
       if (!frames.length) { done(); return; }
       if (reduceMotion) {                         // accessibility: show final frame only
-        term.write(frames[frames.length - 1].replace(/\n/g, "\r\n") + "\r\n");
+        term.write((anim.still || frames[frames.length - 1]).replace(/\n/g, "\r\n") + "\r\n");
         done(); return;
       }
       const H = anim.height || frames[0].split("\n").length;
@@ -1242,7 +1257,7 @@
     // anything else.
     let chain = null;
     // what the game accepts during a fight (combat_action in src/30_combat.py)
-    const FIGHTING = /^((attack|a|hit|spec|special|eat|drink|pray|flee|run|escape|style|gear|loadout|outfit|autocast|autoeat|quests|goals?|stats|skills|inventory|inv|i|equipment|worn|examine|look|l|help|commands|[1-5])\b|task$)/i;
+    const FIGHTING = /^((attack|a|hit|spec|special|sidestep|smash|back|cover|baboon|lane|stand|step|jug|hide|left|middle|right|eat|drink|pray|flee|run|escape|style|gear|loadout|outfit|autocast|autoeat|quests|goals?|stats|skills|inventory|inv|i|equipment|worn|examine|look|l|help|commands|[1-5])\b|task$)/i;
     const STARTS_FIGHT = /^(fight|attack|dig|next|challenge|duel)\b/i;
     const splitSteps = (s) => s.split(/[;\n]+/).map(x => x.trim()).filter(Boolean).slice(0, 20);
     const runSteps = async (steps, goOn = false) => {

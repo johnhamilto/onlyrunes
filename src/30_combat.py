@@ -70,6 +70,16 @@ def _player_attack(p, m):
         wpn = p.equipment.get("weapon")
         powered = ITEMS.get(wpn, {}).get("equip", {}).get("powered") \
             if wpn else None
+        if wpn == "tumeken's shadow":   # it multiplies the magic gear you wear
+            if not _consume_runes(p, SHADOW_RUNES):
+                say("Tumeken's shadow needs 2 soul runes and 5 chaos runes a cast.")
+                return None
+            times = 4 if getattr(p, "raid", None) else 3
+            att_roll = (int(p.lvl("magic") * p.prayer_mult("magic")) + 9) \
+                * (p.equip_bonus("amagic") * times + 64)
+            more = min(1.0, p.equip_bonus("mdmg") * times / 100)
+            max_hit = int((p.lvl("magic") // 3 + 1) * (more + p.prayer_mult("mdmg")))
+            return ("magic", "magic", att_roll, max_hit)
         if powered:                     # trident-class: casts its own magic
             att_roll = (int(p.lvl("magic") * p.prayer_mult("magic")) + 9) \
                 * (p.equip_bonus("amagic") + 64)
@@ -112,6 +122,11 @@ def _player_attack(p, m):
 
 
 STYLE_COLOR = {"melee": "bred", "ranged": "bgreen", "magic": "bblue"}
+
+
+def _the(m):
+    """'the cow', but not 'the the nightmare'."""
+    return m["name"] if m["name"].startswith("the ") else "the " + m["name"]
 
 
 def _new_monster(mname):
@@ -159,11 +174,15 @@ def _resolve_player_hit(p, m, acc_mult=1.0, dmg_mult=1.0):
     def_bonus = m.get("dbonus", {}).get(atype, 0)     # monster's defence vs this type
     def_roll = (m["defence"] + 9) * (def_bonus + 64)
     hit = random.random() < _accuracy(att_roll, def_roll)
+    fang = kind == "melee" and p.equipment.get("weapon") == "osmumten's fang"
+    if fang and not hit and atype == "stab":        # a second try to hit
+        hit = random.random() < _accuracy(att_roll, def_roll)
     if not hit and barrows == "verac" and random.random() < 0.25:
         hit = True
         print("  " + paint("Verac's aura pierces its guard!", "bmagenta"))
     if hit:
-        dmg = random.randint(0, max_hit)
+        dmg = random.randint(0, max_hit) if not fang else random.randint(
+            int(max_hit * 0.15), max_hit if acc_mult > 1 else int(max_hit * 0.85))
         if dmg and _trophy(p, m):            # +3% on average
             dmg += int(dmg * 0.03 + random.random())
         m["cur"] -= dmg
@@ -220,10 +239,10 @@ def _resolve_player_hit(p, m, acc_mult=1.0, dmg_mult=1.0):
             print("  " + paint(f"Your {VERB[atype]} glances off the "
                                f"{m['name']}. (0)", "grey") + "  " + bar)
         elif max_hit and dmg >= max_hit:
-            print("  " + paint(f"★ MAX HIT! You {VERB[atype]} the {m['name']} "
+            print("  " + paint(f"★ MAX HIT! You {VERB[atype]} {_the(m)} "
                                f"for {dmg}!", "byellow", "bold") + "  " + bar)
         else:
-            print("  " + paint(f"You {VERB[atype]} the {m['name']} for {dmg}!",
+            print("  " + paint(f"You {VERB[atype]} {_the(m)} for {dmg}!",
                                "bgreen") + "  " + bar)
         if dmg > 0 and m.get("recoil"):        # spiky hide bites back (never lethal)
             hurt = min(m["recoil"], p.hp - 1)
@@ -233,7 +252,7 @@ def _resolve_player_hit(p, m, acc_mult=1.0, dmg_mult=1.0):
                                    "orange"))
     else:
         miss = "splash on" if kind == "magic" else "fail to hit"
-        print("  " + paint(f"You {miss} the {m['name']}.", "grey"))
+        print("  " + paint(f"You {miss} {_the(m)}.", "grey"))
     return "won" if m["cur"] <= 0 else None
 
 
@@ -572,7 +591,7 @@ def _resolve_monster_hit(p, m):
             if eff:
                 eff(p, m, dmg)
     else:
-        print("  " + paint(f"You block the {m['name']}.", "grey"))
+        print("  " + paint(f"You block {_the(m)}.", "grey"))
     if p.active_prayers:
         p.prayer_points -= p.prayer_drain()
         if p.prayer_points <= 0:
@@ -588,7 +607,7 @@ def _victory(p, m):
         play_boss_death(m["name"])
     else:
         show_art(ART_VICTORY, "gold", center=True)
-    say(f"You have defeated the {m['name']}!", "bgreen", "bold")
+    say(f"You have defeated {_the(m)}!", "bgreen", "bold")
     p.kills = getattr(p, "kills", 0) + 1
     log = getattr(p, "kill_log", None)
     if log is None:
@@ -602,7 +621,7 @@ def _victory(p, m):
             bs.append(m["name"])
         p.bosses = bs
         if log[m["name"]] == BOSS_AUTO_KILLS:
-            say(f"  You know its ways now: the {m['name']} can be auto-fought"
+            say(f"  You know its ways now: {_the(m)} can be auto-fought"
                 + ("!" if _owns(p, "auto boss") else
                    " once you have the 'auto boss' slayer unlock."),
                 "bmagenta", "bold")
@@ -903,6 +922,8 @@ def combat_action(p, raw):
             return say("You break off and flee the battle!", "byellow")
         else:
             say("You fail to escape!", "grey")
+    elif m.get("toa") and _toa_accept(p, m, raw):
+        pass                                # an answer to a sign takes the turn
     else:
         return say("You're locked in combat! Use: attack, spec, eat, pray, "
                    "or flee.", "bred")

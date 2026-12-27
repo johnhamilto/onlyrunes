@@ -321,7 +321,8 @@ def _regen_energy(p):
     in_desert = ROOMS.get(p.location, {}).get("desert")
     if getattr(p, "combat", None) is None:
         if getattr(p, "spec_energy", 100) < 100:
-            p.spec_energy = min(100, p.spec_energy + 10)
+            p.spec_energy = min(100, p.spec_energy + (
+                20 if p.equipment.get("ring") == "lightbearer" else 10))
         if 0 < p.hp < p.max_hp and not in_desert:
             p.hp += 1
     if in_desert:                                   # the sun is a monster too

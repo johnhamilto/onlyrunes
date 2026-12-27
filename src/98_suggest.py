@@ -52,6 +52,8 @@ _VERB_HELP = {
     "map": "World map", "help": "All commands", "me": "Your character",
     "bestiary": "What you have killed", "agility": "Run a lap",
     "ritual": "Touch the four seals",
+    "raid": "Your Tombs of Amascut raid", "invoke": "Set the raid level",
+    "claim": "Open the sarcophagus", "dial": "Turn the three dials",
     "membership": "Unlock members content, free",
 }
 
@@ -253,6 +255,18 @@ def _command_pool(p, verb):
               or _house_perk(p, "chapel altar")) for b in ("curses", "normal")
              if _q(p, "temple_senntisten") == "complete"
              and b != _prayer_book(p)]
+    if verb == "raid":
+        return [("start", "Begin at the lobby", p.location == "toa_lobby"),
+                ("leave", "End the raid", bool(getattr(p, "raid", None)))]
+    if verb == "invoke":
+        return [("none", "Clear them all", True)] + [
+            (n, f"+{lvl}{' (on)' if n in _toa(p)['inv'] else ''}: {text}", True)
+            for n, (lvl, _g, text) in INVOCATIONS.items()]
+    if verb in ("turn", "fill", "empty", "pour", "press", "accuse"):
+        path, z = _puzzle(p)
+        return [] if not path else [(n, "", True) for n in {
+            "turn": list(z.get("mirrors", [])), "press": [str(n) for n in range(1, 10)],
+            "accuse": list(_BABOONS)}.get(verb, ["small", "big"])]
     if verb == "ritual":
         return []
     if verb == "cast":
