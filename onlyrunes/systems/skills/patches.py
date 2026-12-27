@@ -22,6 +22,7 @@ from onlyrunes.systems.skills.farming import (
     patch_seed,
     patch_state,
     plant_xp,
+    seeds_for,
 )
 from onlyrunes.systems.skills.gardeners import gardener_report
 
@@ -124,14 +125,15 @@ def cmd_harvest(p: Player, arg: str) -> bool | None:
             say(f"The {name} isn't ready — about {left} actions to go.", "byellow")
             continue
         _pick_crop(p, ptype, crop)
+        _say_what_fits(p, ptype)
         harvested = True
     return True if harvested else None
 
 
 @cmd_farm.around
 def _farm_here(inner: Callable[[Player, str], bool | None], p: Player, arg: str) -> bool | None:
-    """One command for a patch: sow it, water it while it grows, and once it is
-    ready pick it and sow again."""
+    """One command for a patch: sow it, water it while it grows, and pick it
+    once it is ready. Sowing again is the next action, so you can choose another seed."""
     want = " ".join(arg.lower().split())
     if not want:
         inner(p, "")
@@ -157,20 +159,22 @@ def _farm_here(inner: Callable[[Player, str], bool | None], p: Player, arg: str)
             f"There's no {ptype} patch here. This place has: " + ", ".join(patches) + ".", "byellow"
         )
         return None
-    if seed and p.lvl("farming") < SEEDS[seed][1]:
-        say(f"You need farming level {SEEDS[seed][1]} to plant {seed}.", "byellow")
-        return None
     return _work_patch(p, ptype, seed)
 
 
 def _work_patch(p: Player, ptype: str, seed: str | None) -> bool | None:
-    """Water what grows here, or pick what is ready and sow the seed."""
+    """Water what grows here, pick what is ready, or sow the seed in an empty patch."""
     crop = p.farm.get(f"{p.location}:{ptype}")
     if crop and not patch_state(p, crop)[0]:
         _water(p, ptype, crop)
         return False
     if crop:
         _pick_crop(p, ptype, crop)
+        _say_what_fits(p, ptype)
+        return True
+    if seed and p.lvl("farming") < SEEDS[seed][1]:
+        say(f"You need farming level {SEEDS[seed][1]} to plant {seed}.", "byellow")
+        return None
     if seed and p.take(seed):
         p.farm[f"{p.location}:{ptype}"] = {"seed": seed, "at": p.actions}
         say(
@@ -179,9 +183,6 @@ def _work_patch(p: Player, ptype: str, seed: str | None) -> bool | None:
         )
         p.gain_xp("farming", plant_xp(seed))
         return True
-    if crop:
-        say("You have no more seeds for it.", "grey")
-        return True
     say(
         f"You have no {seed or ptype + ' seeds you can plant'}. Seeds come from "
         "the shop in Falador Park, the Draynor stall, bird's nests, monsters "
@@ -189,6 +190,16 @@ def _work_patch(p: Player, ptype: str, seed: str | None) -> bool | None:
         "byellow",
     )
     return None
+
+
+def _say_what_fits(p: Player, ptype: str) -> None:
+    """After a harvest: the seeds you hold for the empty patch, best first."""
+    held = seeds_for(p, ptype, p.inventory)
+    if held:
+        choices = ", ".join(f"'farm {crop_name(seed)}'" for seed in held[:5])
+        say(f"The {ptype} patch is empty. You can plant: {choices}.", "grey")
+    else:
+        say(f"The {ptype} patch is empty, and you have no more seeds for it.", "grey")
 
 
 def _water(p: Player, ptype: str, crop: Crop) -> None:

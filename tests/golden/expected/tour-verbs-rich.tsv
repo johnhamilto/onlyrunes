@@ -31,10 +31,10 @@ type achievement 	f6c53ff88b7e	e3b0c44298fc	e3b0c44298fc
 type achievement r	cff7665a7158	e3b0c44298fc	e3b0c44298fc
 type achievement an	4466c193c771	e3b0c44298fc	e3b0c44298fc
 type achievement ra 3	70c7fa668fba	e3b0c44298fc	e3b0c44298fc
-achievement	c57a9911ba95	2b56439e805b	ed8e122ee34a
-achievements	c57a9911ba95	2b56439e805b	b9d76a42e861
-accuse	016055342499	cbf875a5e176	30b2830b189c
-achievement	c57a9911ba95	2b56439e805b	e361296980b9
+achievement	c57a9911ba95	f0ac0d8d7cab	ed8e122ee34a
+achievements	c57a9911ba95	f0ac0d8d7cab	b9d76a42e861
+accuse	016055342499	6696eb731ea4	30b2830b189c
+achievement	c57a9911ba95	f0ac0d8d7cab	e361296980b9
 type ac	5334f13639e7	e3b0c44298fc	e3b0c44298fc
 type achievement	b3592ca14a34	e3b0c44298fc	e3b0c44298fc
 type achievement 	f6c53ff88b7e	e3b0c44298fc	e3b0c44298fc
@@ -51,19 +51,19 @@ type achievement 	f6c53ff88b7e	e3b0c44298fc	e3b0c44298fc
 type achievement r	cff7665a7158	e3b0c44298fc	e3b0c44298fc
 type achievement an	4466c193c771	e3b0c44298fc	e3b0c44298fc
 type achievement ra 3	70c7fa668fba	e3b0c44298fc	e3b0c44298fc
-achievement	c57a9911ba95	efcc701cd483	fc9654a9908f
-achievements	c57a9911ba95	efcc701cd483	d9ddbd02b3a5
-achievement	c57a9911ba95	efcc701cd483	451efa66f934
-accuse	016055342499	6bc229c49272	6ef87c7f7182
+achievement	c57a9911ba95	fb1572b46733	fc9654a9908f
+achievements	c57a9911ba95	fb1572b46733	d9ddbd02b3a5
+achievement	c57a9911ba95	fb1572b46733	451efa66f934
+accuse	016055342499	3de3923081c6	6ef87c7f7182
 type ac	5334f13639e7	e3b0c44298fc	e3b0c44298fc
 type achievements	c3acf2571f81	e3b0c44298fc	e3b0c44298fc
 type achievements 	9837b4efad57	e3b0c44298fc	e3b0c44298fc
 type achievements r	b63485f2de81	e3b0c44298fc	e3b0c44298fc
 type achievements an	d00b7172ede9	e3b0c44298fc	e3b0c44298fc
 type achievements ra 3	0850fa90991e	e3b0c44298fc	e3b0c44298fc
-achievements	c57a9911ba95	efcc701cd483	929357046586
-achievement	c57a9911ba95	efcc701cd483	b952b7883142
-accuse	016055342499	6bc229c49272	f65a756c3b2b
+achievements	c57a9911ba95	fb1572b46733	929357046586
+achievement	c57a9911ba95	fb1572b46733	b952b7883142
+accuse	016055342499	3de3923081c6	f65a756c3b2b
 type ac	5334f13639e7	e3b0c44298fc	e3b0c44298fc
 type achievements	c3acf2571f81	e3b0c44298fc	e3b0c44298fc
 type achievements 	9837b4efad57	e3b0c44298fc	e3b0c44298fc
@@ -132,10 +132,10 @@ type alch 	acacf60ab9ce	e3b0c44298fc	e3b0c44298fc
 type alch r	a6a9a47f257f	e3b0c44298fc	e3b0c44298fc
 type alch an	4503db69e7c6	e3b0c44298fc	e3b0c44298fc
 type alch ra 3	a7dfdd5d734a	e3b0c44298fc	e3b0c44298fc
-alch	7af8e055987d	6bc229c49272	293450820951
-alch grimy lantadyme	3e37bf15f48a	6bc229c49272	75a936399869
-alch blonde wig	3e37bf15f48a	6bc229c49272	694675b92b85
-alch ranarr weed 3	3e37bf15f48a	6bc229c49272	d2cad9571e78
+alch	7af8e055987d	3de3923081c6	293450820951
+alch grimy lantadyme	3e37bf15f48a	3de3923081c6	75a936399869
+alch blonde wig	3e37bf15f48a	3de3923081c6	694675b92b85
+alch ranarr weed 3	3e37bf15f48a	3de3923081c6	d2cad9571e78
 type at	6f2f797495aa	e3b0c44298fc	e3b0c44298fc
 type attack	194040371605	e3b0c44298fc	e3b0c44298fc
 type attack 	05cde9806a5b	e3b0c44298fc	e3b0c44298fc
@@ -216,10 +216,10 @@ type autocast 	72ef27742722	e3b0c44298fc	e3b0c44298fc
 type autocast r	12c1115a87d8	e3b0c44298fc	e3b0c44298fc
 type autocast an	e0331a117aba	e3b0c44298fc	e3b0c44298fc
 type autocast ra 3	c53c19cf3df6	e3b0c44298fc	e3b0c44298fc
-autocast	ab219e39e853	9bafcdec9cf3	aa058dddb69b
-autocast fire strike	e1374ea0584e	2ec5e9f7afd1	f996e03a893c
-autocast	10f7df14a4f9	9bafcdec9cf3	72396e518c98
-autocast water bolt	21c48ddeaaec	2ec5e9f7afd1	6e010aa9e3df
+autocast	ab219e39e853	0fa1ed140a9a	aa058dddb69b
+autocast fire strike	e1374ea0584e	0b5cd71c8403	f996e03a893c
+autocast	10f7df14a4f9	0fa1ed140a9a	72396e518c98
+autocast water bolt	21c48ddeaaec	0b5cd71c8403	6e010aa9e3df
 type au	3344f4701ad9	e3b0c44298fc	e3b0c44298fc
 type autoeat	a8fe45539bac	e3b0c44298fc	e3b0c44298fc
 type autoeat 	382067a7bf59	e3b0c44298fc	e3b0c44298fc
@@ -236,10 +236,10 @@ type autoeat 	382067a7bf59	e3b0c44298fc	e3b0c44298fc
 type autoeat r	0b117fcde298	e3b0c44298fc	e3b0c44298fc
 type autoeat an	e4db8ff1c2f7	e3b0c44298fc	e3b0c44298fc
 type autoeat ra 3	baa01c0e2b00	e3b0c44298fc	e3b0c44298fc
-autoeat	2c24803f74ce	2ec5e9f7afd1	d7219f60650c
-autoeat off	2c24803f74ce	2ec5e9f7afd1	cd75ff96c64c
-auto	f7832b73e31d	2ec5e9f7afd1	995ff7340559
-autoeat	d53239d15589	2ec5e9f7afd1	8084e9031161
+autoeat	2c24803f74ce	0b5cd71c8403	d7219f60650c
+autoeat off	2c24803f74ce	0b5cd71c8403	cd75ff96c64c
+auto	f7832b73e31d	0b5cd71c8403	995ff7340559
+autoeat	d53239d15589	0b5cd71c8403	8084e9031161
 type au	3344f4701ad9	e3b0c44298fc	e3b0c44298fc
 type autoeat	a8fe45539bac	e3b0c44298fc	e3b0c44298fc
 type autoeat 	382067a7bf59	e3b0c44298fc	e3b0c44298fc
@@ -276,10 +276,10 @@ type automap 	5babc711b55b	e3b0c44298fc	e3b0c44298fc
 type automap r	be12c52c78e2	e3b0c44298fc	e3b0c44298fc
 type automap an	9c003797a214	e3b0c44298fc	e3b0c44298fc
 type automap ra 3	9c089473d506	e3b0c44298fc	e3b0c44298fc
-automap	6786b68a8d14	b8702fb2ba9f	ec633f976174
-automap full	c37891b2eca9	b8702fb2ba9f	de73690f1bbe
-automap	8a51a492802c	b8702fb2ba9f	e23cd48f798c
-automap compass	39f3b4727bbf	b8702fb2ba9f	7a013d1c8234
+automap	6786b68a8d14	41e608ea2b4b	ec633f976174
+automap full	c37891b2eca9	41e608ea2b4b	de73690f1bbe
+automap	8a51a492802c	41e608ea2b4b	e23cd48f798c
+automap compass	39f3b4727bbf	41e608ea2b4b	7a013d1c8234
 type av	0be5bf26e380	e3b0c44298fc	e3b0c44298fc
 type ava	05f35e6d993e	e3b0c44298fc	e3b0c44298fc
 type ava 	d6c20cd95632	e3b0c44298fc	e3b0c44298fc
@@ -316,9 +316,9 @@ type bank 	37a613d26e19	e3b0c44298fc	e3b0c44298fc
 type bank r	36275270bfb0	e3b0c44298fc	e3b0c44298fc
 type bank an	b369b55fd2ba	e3b0c44298fc	e3b0c44298fc
 type bank ra 3	fa2a95f9b9eb	e3b0c44298fc	e3b0c44298fc
-bank	2dab93e42923	2ec5e9f7afd1	8a4887ef4333
-bathe	736d7db930a5	2ec5e9f7afd1	1019d66ccd1f
-bank	2dab93e42923	2ec5e9f7afd1	dc38bb3f3b93
+bank	2dab93e42923	0b5cd71c8403	8a4887ef4333
+bathe	736d7db930a5	0b5cd71c8403	1019d66ccd1f
+bank	2dab93e42923	0b5cd71c8403	dc38bb3f3b93
 type ba	409ef526a4ec	e3b0c44298fc	e3b0c44298fc
 type bank	18d882750607	e3b0c44298fc	e3b0c44298fc
 type bank 	ad2c3200230f	e3b0c44298fc	e3b0c44298fc
@@ -343,9 +343,9 @@ type bathe 	ac72b33b3d4f	e3b0c44298fc	e3b0c44298fc
 type bathe r	2f4cfc75154c	e3b0c44298fc	e3b0c44298fc
 type bathe an	f1b18b75a807	e3b0c44298fc	e3b0c44298fc
 type bathe ra 3	23b07ac5b76f	e3b0c44298fc	e3b0c44298fc
-bathe	736d7db930a5	dae07bbcaa71	d539cc4bf1e4
-bathe	736d7db930a5	dae07bbcaa71	21148641d877
-bank	2dab93e42923	dc995e2bc03b	62db552ebce7
+bathe	736d7db930a5	41140b8b0760	d539cc4bf1e4
+bathe	736d7db930a5	41140b8b0760	21148641d877
+bank	2dab93e42923	c2a09098047d	62db552ebce7
 type ba	409ef526a4ec	e3b0c44298fc	e3b0c44298fc
 type bathe	9eb01a9b3e8f	e3b0c44298fc	e3b0c44298fc
 type bathe 	ac72b33b3d4f	e3b0c44298fc	e3b0c44298fc
@@ -410,8 +410,8 @@ type bless 	5ca6e882287c	e3b0c44298fc	e3b0c44298fc
 type bless r	77fda0396898	e3b0c44298fc	e3b0c44298fc
 type bless an	1b7c50d76e25	e3b0c44298fc	e3b0c44298fc
 type bless ra 3	12af4fdcacbb	e3b0c44298fc	e3b0c44298fc
-bless	6f3b007769fa	ffefcd4ae70f	51d33dab1a52
-bless	6f3b007769fa	ffefcd4ae70f	8bafdb3772bc
+bless	6f3b007769fa	79645892097c	51d33dab1a52
+bless	6f3b007769fa	79645892097c	8bafdb3772bc
 type bo	d10b66dd3226	e3b0c44298fc	e3b0c44298fc
 type bonfire	9065863363a3	e3b0c44298fc	e3b0c44298fc
 type bonfire 	5665417d4c04	e3b0c44298fc	e3b0c44298fc
@@ -438,10 +438,10 @@ type bonfire 	5665417d4c04	e3b0c44298fc	e3b0c44298fc
 type bonfire r	5bba553dbf82	e3b0c44298fc	e3b0c44298fc
 type bonfire an	15a3895a81b2	e3b0c44298fc	e3b0c44298fc
 type bonfire ra 3	ec493c3e1647	e3b0c44298fc	e3b0c44298fc
-bonfire	e721e0f801d5	87fa99121e1d	5fb4903df41a
-bonfire mahogany logs	44c674e1a4e0	87fa99121e1d	f726c7e03876
-bonfire maple logs	c0595e740210	c4ea1d9714a7	836a72c84e4f
-bonfire mahogany logs	44c674e1a4e0	b89aa0236e3c	b5fbb892610c
+bonfire	e721e0f801d5	088f07c4bfa2	5fb4903df41a
+bonfire mahogany logs	44c674e1a4e0	088f07c4bfa2	f726c7e03876
+bonfire maple logs	c0595e740210	6966029bda70	836a72c84e4f
+bonfire mahogany logs	44c674e1a4e0	4b085bd49238	b5fbb892610c
 type br	a2543aaaf7cf	e3b0c44298fc	e3b0c44298fc
 type brew	a8415586b12f	e3b0c44298fc	e3b0c44298fc
 type brew 	79e6dbc716e1	e3b0c44298fc	e3b0c44298fc
@@ -468,10 +468,10 @@ type brew 	79e6dbc716e1	e3b0c44298fc	e3b0c44298fc
 type brew r	177518e7ac72	e3b0c44298fc	e3b0c44298fc
 type brew an	8e4448ef93aa	e3b0c44298fc	e3b0c44298fc
 type brew ra 3	32c41b6bed49	e3b0c44298fc	e3b0c44298fc
-brew	7b2b80bc52f2	adc3a9697b3a	9a6cc1f860d0
-brew energy potion	85655ed0b5ba	adc3a9697b3a	cc19f05175b4
-brew attack potion	0a9a8e9432e9	adc3a9697b3a	67105f3ffcc6
-brew defence potion	bff8132a21c4	adc3a9697b3a	aa00ef48e864
+brew	7b2b80bc52f2	b2b13bf87857	9a6cc1f860d0
+brew energy potion	85655ed0b5ba	b2b13bf87857	cc19f05175b4
+brew attack potion	0a9a8e9432e9	b2b13bf87857	67105f3ffcc6
+brew defence potion	bff8132a21c4	b2b13bf87857	aa00ef48e864
 type bu	5fb7d63dea1f	e3b0c44298fc	e3b0c44298fc
 type bug	b8e763a3bbe0	e3b0c44298fc	e3b0c44298fc
 type bug 	681dfd0e1466	e3b0c44298fc	e3b0c44298fc
@@ -738,10 +738,10 @@ type character 	4a80b1b1b3e2	e3b0c44298fc	e3b0c44298fc
 type character r	2f13ff6e09ad	e3b0c44298fc	e3b0c44298fc
 type character an	9a8fe6aaaa3c	e3b0c44298fc	e3b0c44298fc
 type character ra 3	dd96312e0601	e3b0c44298fc	e3b0c44298fc
-character	4905cace3be2	40eb37da8b84	ee2a5704fb86
-check	ae95e7c2a170	40eb37da8b84	1264ef317303
-chop	82d46cc02e70	5c827c33b024	9ecbe5409044
-challenge	b89fa0f38df5	5c827c33b024	1eea238e7354
+character	4905cace3be2	dc42b284ad9b	ee2a5704fb86
+check	ae95e7c2a170	dc42b284ad9b	1264ef317303
+chop	82d46cc02e70	d37ecc17fbaf	9ecbe5409044
+challenge	b89fa0f38df5	d37ecc17fbaf	1eea238e7354
 type ch	5bb5b0d82294	e3b0c44298fc	e3b0c44298fc
 type check	63074975b6fd	e3b0c44298fc	e3b0c44298fc
 type check 	4ee87801ae83	e3b0c44298fc	e3b0c44298fc
@@ -798,10 +798,10 @@ type checktraps 	4800d17c1051	e3b0c44298fc	e3b0c44298fc
 type checktraps r	e38fb1c3ce82	e3b0c44298fc	e3b0c44298fc
 type checktraps an	4b649d58b843	e3b0c44298fc	e3b0c44298fc
 type checktraps ra 3	bbb172570f8a	e3b0c44298fc	e3b0c44298fc
-checktraps	ae95e7c2a170	40eb37da8b84	2f0a1ba70248
-chop	82d46cc02e70	5c827c33b024	a53d58527928
-challenge	b89fa0f38df5	5c827c33b024	14e47f8422f1
-check	ae95e7c2a170	dacba29c66fd	f355ddeeb673
+checktraps	ae95e7c2a170	dc42b284ad9b	2f0a1ba70248
+chop	82d46cc02e70	d37ecc17fbaf	a53d58527928
+challenge	b89fa0f38df5	d37ecc17fbaf	14e47f8422f1
+check	ae95e7c2a170	c44b3ac05a4f	f355ddeeb673
 type ch	5bb5b0d82294	e3b0c44298fc	e3b0c44298fc
 type chop	117fbd65833c	e3b0c44298fc	e3b0c44298fc
 type chop 	7c577f48ae0d	e3b0c44298fc	e3b0c44298fc
@@ -898,10 +898,10 @@ type clog 	7a5cbfef5957	e3b0c44298fc	e3b0c44298fc
 type clog r	7d5ecfcace08	e3b0c44298fc	e3b0c44298fc
 type clog an	4d0aef745e7d	e3b0c44298fc	e3b0c44298fc
 type clog ra 3	3b7bc815e010	e3b0c44298fc	e3b0c44298fc
-clog	8b2a6aa08b79	dacba29c66fd	17ed62c234df
-clog grotesque guardians	dc0e14726c93	dacba29c66fd	63af95d15187
-clog cave horror	52595892bfd7	dacba29c66fd	1f746b6e4875
-clog gargoyle	34f4ebdc34b9	dacba29c66fd	8abbf66580cf
+clog	8b2a6aa08b79	c44b3ac05a4f	17ed62c234df
+clog grotesque guardians	dc0e14726c93	c44b3ac05a4f	63af95d15187
+clog cave horror	52595892bfd7	c44b3ac05a4f	1f746b6e4875
+clog gargoyle	34f4ebdc34b9	c44b3ac05a4f	8abbf66580cf
 type cl	66d6e0c9bdea	e3b0c44298fc	e3b0c44298fc
 type clog	f7ec775c27e9	e3b0c44298fc	e3b0c44298fc
 type clog 	7a5cbfef5957	e3b0c44298fc	e3b0c44298fc
@@ -928,10 +928,10 @@ type collect 	019542ee1c7e	e3b0c44298fc	e3b0c44298fc
 type collect r	c2a173dff1c4	e3b0c44298fc	e3b0c44298fc
 type collect an	bbf943fee90f	e3b0c44298fc	e3b0c44298fc
 type collect ra 3	e75c8dfe9a97	e3b0c44298fc	e3b0c44298fc
-collect	e32463ca4a5c	87fa99121e1d	5b8808f758fc
-commands	2482d153dc26	c3ca487d03b3	f3eff9fa0be4
-contract	58253a4f6cd8	c3ca487d03b3	7bb485a2c2e6
-cook	2f986f5e73b2	87fa99121e1d	7bab09de7de9
+collect	e32463ca4a5c	088f07c4bfa2	5b8808f758fc
+commands	2482d153dc26	bd577738d545	f3eff9fa0be4
+contract	58253a4f6cd8	bd577738d545	7bb485a2c2e6
+cook	2f986f5e73b2	088f07c4bfa2	7bab09de7de9
 type co	25c059a074b3	e3b0c44298fc	e3b0c44298fc
 type collect	14edd1100a3e	e3b0c44298fc	e3b0c44298fc
 type collect 	019542ee1c7e	e3b0c44298fc	e3b0c44298fc
@@ -1018,10 +1018,10 @@ type contract 	f55e406fe20a	e3b0c44298fc	e3b0c44298fc
 type contract r	ac50a80c56a9	e3b0c44298fc	e3b0c44298fc
 type contract an	c2fa50bc95ff	e3b0c44298fc	e3b0c44298fc
 type contract ra 3	12d6bb44c22e	e3b0c44298fc	e3b0c44298fc
-contract	58253a4f6cd8	dacba29c66fd	4fa4f7c5cc86
-contract buy carpenter's outfit	6628314f6bdc	b796785b06a9	a0dbaed7e642
-contract buy carpenter's outfit	6628314f6bdc	b796785b06a9	15073c8d47ca
-contract new novice	c932eee659e9	b796785b06a9	bf722e3f478a
+contract	58253a4f6cd8	c44b3ac05a4f	4fa4f7c5cc86
+contract buy carpenter's outfit	6628314f6bdc	1abfc2edadab	a0dbaed7e642
+contract buy carpenter's outfit	6628314f6bdc	1abfc2edadab	15073c8d47ca
+contract new novice	c932eee659e9	1abfc2edadab	bf722e3f478a
 type co	25c059a074b3	e3b0c44298fc	e3b0c44298fc
 type contract	7400e6bdd029	e3b0c44298fc	e3b0c44298fc
 type contract 	f55e406fe20a	e3b0c44298fc	e3b0c44298fc
@@ -1048,10 +1048,10 @@ type contracts 	1b9b4df40e0c	e3b0c44298fc	e3b0c44298fc
 type contracts r	2234464e6e9e	e3b0c44298fc	e3b0c44298fc
 type contracts an	3ef6b967d4b3	e3b0c44298fc	e3b0c44298fc
 type contracts ra 3	eb1b7a94c0c2	e3b0c44298fc	e3b0c44298fc
-contracts	58253a4f6cd8	dacba29c66fd	6acf6c3452a5
-contracts new novice	c932eee659e9	b796785b06a9	f20fc66b1d36
-contracts go	70daf5b6a0fe	b796785b06a9	ec91ca995de2
-contracts new adept	c932eee659e9	b796785b06a9	c82513934363
+contracts	58253a4f6cd8	c44b3ac05a4f	6acf6c3452a5
+contracts new novice	c932eee659e9	1abfc2edadab	f20fc66b1d36
+contracts go	70daf5b6a0fe	1abfc2edadab	ec91ca995de2
+contracts new adept	c932eee659e9	1abfc2edadab	c82513934363
 type co	25c059a074b3	e3b0c44298fc	e3b0c44298fc
 type contracts	6296f983e7b7	e3b0c44298fc	e3b0c44298fc
 type contracts 	477bc7e89eb5	e3b0c44298fc	e3b0c44298fc
@@ -1138,20 +1138,20 @@ type craft 	6cad23fc9824	e3b0c44298fc	e3b0c44298fc
 type craft r	9afe4164cedd	e3b0c44298fc	e3b0c44298fc
 type craft an	20df285dbfce	e3b0c44298fc	e3b0c44298fc
 type craft ra 3	232cf2d5c4a0	e3b0c44298fc	e3b0c44298fc
-craft	887ba00f8205	87fa99121e1d	2b3e0d3f8c34
-craft red d'hide body	ad5d6f222ee1	ffc3d38c2bf7	7d02d730111a
-craft red d'hide body	ab255c12551e	c0bb9cc9e05d	c22b9e3fa7ed
-craft green d'hide vambraces 3	e5b33705fb61	c0bb9cc9e05d	65f09fd39564
+craft	887ba00f8205	088f07c4bfa2	2b3e0d3f8c34
+craft red d'hide body	ad5d6f222ee1	869081b2b008	7d02d730111a
+craft red d'hide body	ab255c12551e	4ab03e262b5a	c22b9e3fa7ed
+craft green d'hide vambraces 3	e5b33705fb61	4ab03e262b5a	65f09fd39564
 type cr	f72e1751ff5c	e3b0c44298fc	e3b0c44298fc
 type craft	0b6840d1ab78	e3b0c44298fc	e3b0c44298fc
 type craft 	02e25a5c66f1	e3b0c44298fc	e3b0c44298fc
 type craft r	9b0004522ef2	e3b0c44298fc	e3b0c44298fc
 type craft an	20df285dbfce	e3b0c44298fc	e3b0c44298fc
 type craft ra 3	2bd897f67005	e3b0c44298fc	e3b0c44298fc
-craft	887ba00f8205	b796785b06a9	2e480ffb7e17
-craft green d'hide body	95905712c6cb	b796785b06a9	a36c5bb2108c
-craft red d'hide chaps	bd617367a168	684a955705de	63ec3600a5e0
-craft	887ba00f8205	0958e07bba04	67bf81327863
+craft	887ba00f8205	1abfc2edadab	2e480ffb7e17
+craft green d'hide body	95905712c6cb	1abfc2edadab	a36c5bb2108c
+craft red d'hide chaps	bd617367a168	ef06016a7716	63ec3600a5e0
+craft	887ba00f8205	461c24d93e23	67bf81327863
 type cr	f72e1751ff5c	e3b0c44298fc	e3b0c44298fc
 type craft	368dc896ef20	e3b0c44298fc	e3b0c44298fc
 type craft 	6cad23fc9824	e3b0c44298fc	e3b0c44298fc
@@ -1168,10 +1168,10 @@ type craftrune 	f4f1ccbd59ea	e3b0c44298fc	e3b0c44298fc
 type craftrune r	be928de1895a	e3b0c44298fc	e3b0c44298fc
 type craftrune an	ccc1bd2a6e2b	e3b0c44298fc	e3b0c44298fc
 type craftrune ra 3	241dee7cf92c	e3b0c44298fc	e3b0c44298fc
-craftrune	4fd395ee41a8	b796785b06a9	4dc4ed4614d0
-craftrune fire	4fd395ee41a8	b796785b06a9	d7f8ef063465
-craftrune law	4fd395ee41a8	b796785b06a9	46da00fab924
-craftrune death	4fd395ee41a8	b796785b06a9	91d53cceb7a6
+craftrune	4fd395ee41a8	1abfc2edadab	4dc4ed4614d0
+craftrune fire	4fd395ee41a8	1abfc2edadab	d7f8ef063465
+craftrune law	4fd395ee41a8	1abfc2edadab	46da00fab924
+craftrune death	4fd395ee41a8	1abfc2edadab	91d53cceb7a6
 type cr	f72e1751ff5c	e3b0c44298fc	e3b0c44298fc
 type craftrune	4ddd92a985e6	e3b0c44298fc	e3b0c44298fc
 type craftrune 	31469bed77c1	e3b0c44298fc	e3b0c44298fc
@@ -1206,10 +1206,10 @@ type cut 	e843632b694d	e3b0c44298fc	e3b0c44298fc
 type cut r	a41e95ec3790	e3b0c44298fc	e3b0c44298fc
 type cut an	760aac82903c	e3b0c44298fc	e3b0c44298fc
 type cut ra 3	76cc47b1edc4	e3b0c44298fc	e3b0c44298fc
-cut	82d46cc02e70	b796785b06a9	7c273abe98f7
-cut ruby	70708114fc30	b796785b06a9	f33305c82806
-cut emerald 3	79bdb19569f6	b796785b06a9	ecd7c6889318
-cut ruby	70708114fc30	b796785b06a9	1fa431bcba54
+cut	82d46cc02e70	1abfc2edadab	7c273abe98f7
+cut ruby	70708114fc30	1abfc2edadab	f33305c82806
+cut emerald 3	79bdb19569f6	1abfc2edadab	ecd7c6889318
+cut ruby	70708114fc30	1abfc2edadab	1fa431bcba54
 type cu	c9f1a26cd6f2	e3b0c44298fc	e3b0c44298fc
 type cut	edf5a945ef35	e3b0c44298fc	e3b0c44298fc
 type cut 	e843632b694d	e3b0c44298fc	e3b0c44298fc
@@ -1236,7 +1236,7 @@ type d 	bfdd4b955f20	e3b0c44298fc	e3b0c44298fc
 type d r	914fe09b241f	e3b0c44298fc	e3b0c44298fc
 type d an	e8e4ccb96208	e3b0c44298fc	e3b0c44298fc
 type d ra 3	61f060aefcdd	e3b0c44298fc	e3b0c44298fc
-d	57be341ecb8c	87fa99121e1d	18db37f07af6
+d	57be341ecb8c	088f07c4bfa2	18db37f07af6
 deposit	ea1335b80322	8b5e43704389	2ac2ce675fec
 drink	b8a5bf7661b6	5cdb0f0019f2	0b9bde951b84
 duel	6bb6caf1590e	5cdb0f0019f2	20cbbce5b2f7
@@ -1366,20 +1366,20 @@ type dig 	3dac33661160	e3b0c44298fc	e3b0c44298fc
 type dig r	305763cf6f53	e3b0c44298fc	e3b0c44298fc
 type dig an	be1e986399b4	e3b0c44298fc	e3b0c44298fc
 type dig ra 3	c899b88db5bd	e3b0c44298fc	e3b0c44298fc
-dig	174f24e8a9e4	b796785b06a9	cbd63e1fec85
-dial	427b7ec7b099	b796785b06a9	09205610c6fe
-diary	c57a9911ba95	dacba29c66fd	1079fc6e5a91
-dig	174f24e8a9e4	b796785b06a9	56ca1ca9907b
+dig	174f24e8a9e4	1abfc2edadab	cbd63e1fec85
+dial	427b7ec7b099	1abfc2edadab	09205610c6fe
+diary	c57a9911ba95	c44b3ac05a4f	1079fc6e5a91
+dig	174f24e8a9e4	1abfc2edadab	56ca1ca9907b
 type di	024c447429ee	e3b0c44298fc	e3b0c44298fc
 type discard	faf13fdf83ea	e3b0c44298fc	e3b0c44298fc
 type discard 	bd923f489cdd	e3b0c44298fc	e3b0c44298fc
 type discard r	06c1970647bc	e3b0c44298fc	e3b0c44298fc
 type discard an	c181cb5cc1dc	e3b0c44298fc	e3b0c44298fc
 type discard ra 3	687737c92506	e3b0c44298fc	e3b0c44298fc
-discard	e36cd5ee1503	b796785b06a9	66cacfa86bbf
-discard berserker helm	2c521b78264b	eb32eb40c47e	bd5ac8053a60
-discard blessed spirit shield	83c11331fcc8	7d79b672855a	1749328bed9d
-discard raw anglerfish 3	f38e71e0e0ba	02d156c94117	d349bf4e420e
+discard	e36cd5ee1503	1abfc2edadab	66cacfa86bbf
+discard berserker helm	2c521b78264b	4d1d1e89a77b	bd5ac8053a60
+discard blessed spirit shield	83c11331fcc8	a31206d31c7d	1749328bed9d
+discard raw anglerfish 3	f38e71e0e0ba	04bf5b8e811f	d349bf4e420e
 type di	024c447429ee	e3b0c44298fc	e3b0c44298fc
 type discard	faf13fdf83ea	e3b0c44298fc	e3b0c44298fc
 type discard 	bd923f489cdd	e3b0c44298fc	e3b0c44298fc
@@ -1406,10 +1406,10 @@ type drink 	7eddfa789716	e3b0c44298fc	e3b0c44298fc
 type drink r	8cf05ca4534c	e3b0c44298fc	e3b0c44298fc
 type drink an	94ae56245390	e3b0c44298fc	e3b0c44298fc
 type drink ra 3	01c0c14d3d74	e3b0c44298fc	e3b0c44298fc
-drink	c927da5d7cf0	137e15829a28	429e9d21d2ca
-drink antifire	c927da5d7cf0	ac652419e99e	48ec81acedbf
-drink superantipoison	8f82edc2faf1	8703d5d76a7f	2f367ec08ab7
-drink prayer potion	71e71e2175f3	137f1ed8f11b	fae39ba0f8e3
+drink	c927da5d7cf0	d1b271ee74de	429e9d21d2ca
+drink antifire	c927da5d7cf0	9c351e45b834	48ec81acedbf
+drink superantipoison	8f82edc2faf1	a8c6fe8853eb	2f367ec08ab7
+drink prayer potion	71e71e2175f3	bf97e8c1d1bd	fae39ba0f8e3
 type dr	f3a4eeff3781	e3b0c44298fc	e3b0c44298fc
 type drink	0dce70d0d9cd	e3b0c44298fc	e3b0c44298fc
 type drink 	7eddfa789716	e3b0c44298fc	e3b0c44298fc
@@ -1476,10 +1476,10 @@ type duel 	13a2f656715f	e3b0c44298fc	e3b0c44298fc
 type duel r	bae1c6022c8c	e3b0c44298fc	e3b0c44298fc
 type duel an	6893af32bc19	e3b0c44298fc	e3b0c44298fc
 type duel ra 3	79c9959abba0	e3b0c44298fc	e3b0c44298fc
-duel	6bb6caf1590e	b796785b06a9	d9157af87ea5
-dungeon	f147c3507e5d	dacba29c66fd	ece7dc22cf81
-duel	6bb6caf1590e	b796785b06a9	da7579554efa
-dummy	a340ea2adc86	b796785b06a9	5d07ab2aa73e
+duel	6bb6caf1590e	1abfc2edadab	d9157af87ea5
+dungeon	f147c3507e5d	c44b3ac05a4f	ece7dc22cf81
+duel	6bb6caf1590e	1abfc2edadab	da7579554efa
+dummy	a340ea2adc86	1abfc2edadab	5d07ab2aa73e
 type du	69492366c4f5	e3b0c44298fc	e3b0c44298fc
 type duel	332fd393aa08	e3b0c44298fc	e3b0c44298fc
 type duel 	13a2f656715f	e3b0c44298fc	e3b0c44298fc
@@ -1516,10 +1516,10 @@ type dummy 	1ba69eab7328	e3b0c44298fc	e3b0c44298fc
 type dummy r	d91b92a908c3	e3b0c44298fc	e3b0c44298fc
 type dummy an	3a80a5740a61	e3b0c44298fc	e3b0c44298fc
 type dummy ra 3	f49dc9a85c6d	e3b0c44298fc	e3b0c44298fc
-dummy	a340ea2adc86	b796785b06a9	2b2bc7db8f27
-dummy vorkath	ac62ffc3d738	b796785b06a9	048d19275713
-duel	6bb6caf1590e	b796785b06a9	a37af45b0681
-dummy zulrah	ac62ffc3d738	b796785b06a9	7beb192d2440
+dummy	a340ea2adc86	1abfc2edadab	2b2bc7db8f27
+dummy vorkath	ac62ffc3d738	1abfc2edadab	048d19275713
+duel	6bb6caf1590e	1abfc2edadab	a37af45b0681
+dummy zulrah	ac62ffc3d738	1abfc2edadab	7beb192d2440
 type du	69492366c4f5	e3b0c44298fc	e3b0c44298fc
 type dungeon	2719825c45f7	e3b0c44298fc	e3b0c44298fc
 type dungeon 	f73a05c10b67	e3b0c44298fc	e3b0c44298fc
@@ -1556,10 +1556,10 @@ type e 	a1ad7d619e83	e3b0c44298fc	e3b0c44298fc
 type e r	f9cee1c2d07e	e3b0c44298fc	e3b0c44298fc
 type e an	7e086844e3ac	e3b0c44298fc	e3b0c44298fc
 type e ra 3	291793a3f24f	e3b0c44298fc	e3b0c44298fc
-e	57be341ecb8c	b796785b06a9	8aac4df1fddf
-examine	b10c025a497d	b796785b06a9	22644af81203
-empty	016055342499	b796785b06a9	bbe42a9491c3
-empty	016055342499	b796785b06a9	9de49ce4abfd
+e	57be341ecb8c	1abfc2edadab	8aac4df1fddf
+examine	b10c025a497d	1abfc2edadab	22644af81203
+empty	016055342499	1abfc2edadab	bbe42a9491c3
+empty	016055342499	1abfc2edadab	9de49ce4abfd
 type e	3e36c2dcf4a2	e3b0c44298fc	e3b0c44298fc
 type e	3e36c2dcf4a2	e3b0c44298fc	e3b0c44298fc
 type e 	a1ad7d619e83	e3b0c44298fc	e3b0c44298fc
@@ -1632,8 +1632,8 @@ type empty 	db79ec650027	e3b0c44298fc	e3b0c44298fc
 type empty r	a4ec92306045	e3b0c44298fc	e3b0c44298fc
 type empty an	e1b63b36dac2	e3b0c44298fc	e3b0c44298fc
 type empty ra 3	147fea43fa57	e3b0c44298fc	e3b0c44298fc
-empty	016055342499	b796785b06a9	c348de12794e
-empty	016055342499	b796785b06a9	b03beb089d9c
+empty	016055342499	1abfc2edadab	c348de12794e
+empty	016055342499	1abfc2edadab	b03beb089d9c
 type en	33a03a383727	e3b0c44298fc	e3b0c44298fc
 type enchant	414cacdeb4e3	e3b0c44298fc	e3b0c44298fc
 type enchant 	5eeb1eb8fc12	e3b0c44298fc	e3b0c44298fc
@@ -1747,10 +1747,10 @@ type examine 	4ab4b634f0c5	e3b0c44298fc	e3b0c44298fc
 type examine r	e13bc87789ae	e3b0c44298fc	e3b0c44298fc
 type examine an	b636778ba681	e3b0c44298fc	e3b0c44298fc
 type examine ra 3	17b9d1c2b9a4	e3b0c44298fc	e3b0c44298fc
-examine	b10c025a497d	87fa99121e1d	4851ae627e01
-examine ava's attractor	4820ef73db8b	c3ca487d03b3	857d3f7d4fc3
-examine superantipoison	21c927983018	c3ca487d03b3	b2d54337d871
-examine burnt lobster	dcd87798cb23	c3ca487d03b3	5cc57b28a2ad
+examine	b10c025a497d	088f07c4bfa2	4851ae627e01
+examine ava's attractor	4820ef73db8b	bd577738d545	857d3f7d4fc3
+examine superantipoison	21c927983018	bd577738d545	b2d54337d871
+examine burnt lobster	dcd87798cb23	bd577738d545	5cc57b28a2ad
 type ex	75bc9c44169b	e3b0c44298fc	e3b0c44298fc
 type exchange	a1b31a17829c	e3b0c44298fc	e3b0c44298fc
 type exchange 	666b5c523a09	e3b0c44298fc	e3b0c44298fc
@@ -1777,10 +1777,10 @@ type exchange 	666b5c523a09	e3b0c44298fc	e3b0c44298fc
 type exchange r	ff78f78079f3	e3b0c44298fc	e3b0c44298fc
 type exchange an	c3bde7a3c98c	e3b0c44298fc	e3b0c44298fc
 type exchange ra 3	6d8dbab08049	e3b0c44298fc	e3b0c44298fc
-exchange	7d40cc7746ca	b796785b06a9	5950ae3066a3
-examine	b10c025a497d	b796785b06a9	dea52c4ad3d8
-exits	5f0aaafbeabd	dacba29c66fd	07768b4976d8
-exchange	7d40cc7746ca	b796785b06a9	2b40c372ec3d
+exchange	7d40cc7746ca	1abfc2edadab	5950ae3066a3
+examine	b10c025a497d	1abfc2edadab	dea52c4ad3d8
+exits	5f0aaafbeabd	c44b3ac05a4f	07768b4976d8
+exchange	7d40cc7746ca	1abfc2edadab	2b40c372ec3d
 type ex	75bc9c44169b	e3b0c44298fc	e3b0c44298fc
 type exits	1cba7514597e	e3b0c44298fc	e3b0c44298fc
 type exits 	67f3239a03f2	e3b0c44298fc	e3b0c44298fc
@@ -1797,10 +1797,10 @@ type exits 	67f3239a03f2	e3b0c44298fc	e3b0c44298fc
 type exits r	1240cc29d4e3	e3b0c44298fc	e3b0c44298fc
 type exits an	262b12b8df60	e3b0c44298fc	e3b0c44298fc
 type exits ra 3	b7d0df09880e	e3b0c44298fc	e3b0c44298fc
-exits	5f0aaafbeabd	dacba29c66fd	209e80ef4ca3
-examine	b10c025a497d	b796785b06a9	a673d70de7cc
-exchange	7d40cc7746ca	b796785b06a9	f4d9c6ff2dab
-exits	5f0aaafbeabd	dacba29c66fd	7aa6f72de80a
+exits	5f0aaafbeabd	c44b3ac05a4f	209e80ef4ca3
+examine	b10c025a497d	1abfc2edadab	a673d70de7cc
+exchange	7d40cc7746ca	1abfc2edadab	f4d9c6ff2dab
+exits	5f0aaafbeabd	c44b3ac05a4f	7aa6f72de80a
 type ex	75bc9c44169b	e3b0c44298fc	e3b0c44298fc
 type exits	1cba7514597e	e3b0c44298fc	e3b0c44298fc
 type exits 	67f3239a03f2	e3b0c44298fc	e3b0c44298fc
@@ -1865,9 +1865,9 @@ type feast 	eb20463f733c	e3b0c44298fc	e3b0c44298fc
 type feast r	113d6f0a57b8	e3b0c44298fc	e3b0c44298fc
 type feast an	371d46f4c400	e3b0c44298fc	e3b0c44298fc
 type feast ra 3	39923a366762	e3b0c44298fc	e3b0c44298fc
-feast	c27264cc4ff4	87fa99121e1d	6166a71e80ea
-feast	c27264cc4ff4	87fa99121e1d	c3598d45323c
-feedback	ccecc1bfb0b9	c3ca487d03b3	30768ec6de4b
+feast	c27264cc4ff4	088f07c4bfa2	6166a71e80ea
+feast	c27264cc4ff4	088f07c4bfa2	c3598d45323c
+feedback	ccecc1bfb0b9	bd577738d545	30768ec6de4b
 type fe	b55aa8d95124	e3b0c44298fc	e3b0c44298fc
 type feedback	ec8543581935	e3b0c44298fc	e3b0c44298fc
 type feedback 	f8e1b7f22ed9	e3b0c44298fc	e3b0c44298fc
@@ -1971,10 +1971,10 @@ type firemake 	dc1ab1f7b8c9	e3b0c44298fc	e3b0c44298fc
 type firemake r	2f0fd1557cd8	e3b0c44298fc	e3b0c44298fc
 type firemake an	40666b29db9b	e3b0c44298fc	e3b0c44298fc
 type firemake ra 3	77b814e91f59	e3b0c44298fc	e3b0c44298fc
-firemake	f3ada0f065a9	b796785b06a9	d5b5ecf3a596
-fish	eb018f1d8fdc	5c0636eb309a	cf8534af32ae
-firemake willow logs	7ef9bd9d3958	5f533bc4295b	d784e558a5cb
-firemake oak logs	5ed580050d53	0f039224e9c7	9d2d868e98b6
+firemake	f3ada0f065a9	1abfc2edadab	d5b5ecf3a596
+fish	eb018f1d8fdc	1e9ebd7e2842	cf8534af32ae
+firemake willow logs	7ef9bd9d3958	b2c9a11889a9	d784e558a5cb
+firemake oak logs	5ed580050d53	e34888bcd99a	9d2d868e98b6
 type fi	e3e8eff49ed4	e3b0c44298fc	e3b0c44298fc
 type firemake	4955aeb7b38b	e3b0c44298fc	e3b0c44298fc
 type firemake 	dc1ab1f7b8c9	e3b0c44298fc	e3b0c44298fc
@@ -2001,7 +2001,7 @@ type fish 	cc8784bce73e	e3b0c44298fc	e3b0c44298fc
 type fish r	c90912d25d53	e3b0c44298fc	e3b0c44298fc
 type fish an	d9a4300db561	e3b0c44298fc	e3b0c44298fc
 type fish ra 3	d50c1e86ec27	e3b0c44298fc	e3b0c44298fc
-fish	b9451b984572	87fa99121e1d	23e07f73863f
+fish	b9451b984572	088f07c4bfa2	23e07f73863f
 fight	cc82e81dde76	38cdb7da7683	d8893b43eb42
 fish	50989384adb0	38cdb7da7683	9543358493a7
 firemake	50989384adb0	38cdb7da7683	21e9b6c52ac8
@@ -2021,10 +2021,10 @@ type fletch 	413784aede29	e3b0c44298fc	e3b0c44298fc
 type fletch r	dcc8f0c04772	e3b0c44298fc	e3b0c44298fc
 type fletch an	8c53f76a90eb	e3b0c44298fc	e3b0c44298fc
 type fletch ra 3	b228d36acfe7	e3b0c44298fc	e3b0c44298fc
-fletch	3ed9c61ca637	b796785b06a9	ed8f43a8dac4
-fletch willow shortbow (u)	bc9b7cfed1cb	8ea1e1f4087c	d0e4e5e5fc37
-fletch runite bolts	f3a59ea1b35a	c62acb218aa1	19009174428d
-fletch runite bolts	f3a59ea1b35a	c62acb218aa1	99dd9547f173
+fletch	3ed9c61ca637	1abfc2edadab	ed8f43a8dac4
+fletch willow shortbow (u)	bc9b7cfed1cb	922a8326c29f	d0e4e5e5fc37
+fletch runite bolts	f3a59ea1b35a	2845201b4081	19009174428d
+fletch runite bolts	f3a59ea1b35a	2845201b4081	99dd9547f173
 type fl	6c6078da4a59	e3b0c44298fc	e3b0c44298fc
 type fletch	9fbadbc61030	e3b0c44298fc	e3b0c44298fc
 type fletch 	a3cb4fa28ff7	e3b0c44298fc	e3b0c44298fc
@@ -2081,10 +2081,10 @@ type fuse 	596a66f27970	e3b0c44298fc	e3b0c44298fc
 type fuse r	f1b076d6e0e7	e3b0c44298fc	e3b0c44298fc
 type fuse an	f87ef53ed16f	e3b0c44298fc	e3b0c44298fc
 type fuse ra 3	d5024cc72df4	e3b0c44298fc	e3b0c44298fc
-fuse	8916e7951bd1	87fa99121e1d	f47c03058edf
-fuse granite ring with ring of recoil	8916e7951bd1	87fa99121e1d	0309509843c8
-fuse ring of charos with ring of life	8916e7951bd1	87fa99121e1d	2a712026a09a
-fuse granite ring with lightbearer	8916e7951bd1	87fa99121e1d	0a83ce82386b
+fuse	8916e7951bd1	088f07c4bfa2	f47c03058edf
+fuse granite ring with ring of recoil	8916e7951bd1	088f07c4bfa2	0309509843c8
+fuse ring of charos with ring of life	8916e7951bd1	088f07c4bfa2	2a712026a09a
+fuse granite ring with lightbearer	8916e7951bd1	088f07c4bfa2	0a83ce82386b
 type fu	0834b89992a3	e3b0c44298fc	e3b0c44298fc
 type fuse	78deffa7055f	e3b0c44298fc	e3b0c44298fc
 type fuse 	596a66f27970	e3b0c44298fc	e3b0c44298fc
@@ -2157,8 +2157,8 @@ type gardeners 	d7a7939e027e	e3b0c44298fc	e3b0c44298fc
 type gardeners r	e678f552965c	e3b0c44298fc	e3b0c44298fc
 type gardeners an	e0e6151621d8	e3b0c44298fc	e3b0c44298fc
 type gardeners ra 3	26a6071e9e4f	e3b0c44298fc	e3b0c44298fc
-gardeners	da28d8ab7059	c3ca487d03b3	0edaaedd9c59
-gardeners	da28d8ab7059	c3ca487d03b3	e30f5b3ecb54
+gardeners	da28d8ab7059	bd577738d545	0edaaedd9c59
+gardeners	da28d8ab7059	bd577738d545	e30f5b3ecb54
 type ge	e25619d1dc97	e3b0c44298fc	e3b0c44298fc
 type ge	e25619d1dc97	e3b0c44298fc	e3b0c44298fc
 type ge 	a963c0bcafe5	e3b0c44298fc	e3b0c44298fc
@@ -2185,20 +2185,20 @@ type ge 	3233f7853db8	e3b0c44298fc	e3b0c44298fc
 type ge r	303e1b2f5236	e3b0c44298fc	e3b0c44298fc
 type ge an	b6d79cc6ec34	e3b0c44298fc	e3b0c44298fc
 type ge ra 3	e9874ae0a0b8	e3b0c44298fc	e3b0c44298fc
-ge	89b9a3839a7a	5b1320e03a49	49285f113279
-ge sell	0a11d059489e	03e966ed066c	6731c0f50fcf
-ge buy 	0a11d059489e	03e966ed066c	bfd830082aba
-ge buy	0a11d059489e	03e966ed066c	863c4942d8dd
+ge	89b9a3839a7a	4356da972c21	49285f113279
+ge sell	0a11d059489e	560eebc54b27	6731c0f50fcf
+ge buy 	0a11d059489e	560eebc54b27	bfd830082aba
+ge buy	0a11d059489e	560eebc54b27	863c4942d8dd
 type ge	9f8adc4c935b	e3b0c44298fc	e3b0c44298fc
 type gear	7c6fcea8857a	e3b0c44298fc	e3b0c44298fc
 type gear 	26c7ffb0e70b	e3b0c44298fc	e3b0c44298fc
 type gear r	690a5dee7629	e3b0c44298fc	e3b0c44298fc
 type gear an	08b56b8d4011	e3b0c44298fc	e3b0c44298fc
 type gear ra 3	900ded64b322	e3b0c44298fc	e3b0c44298fc
-gear	ec6e50d8518f	03e966ed066c	e72ba2bfe5b8
-gear ranged	3917d008ccf0	a4014d1c2a5e	50a7eb507125
-gear	79cbc70a0167	e8fca8e2b0b0	644c44808c61
-gear melee	5f1812d7738e	646c866d414a	9ddc31196446
+gear	ec6e50d8518f	560eebc54b27	e72ba2bfe5b8
+gear ranged	3917d008ccf0	e0145fc2a6b8	50a7eb507125
+gear	79cbc70a0167	132f223da28e	644c44808c61
+gear melee	5f1812d7738e	33436d6f26e1	9ddc31196446
 type ge	e25619d1dc97	e3b0c44298fc	e3b0c44298fc
 type gear	7c6fcea8857a	e3b0c44298fc	e3b0c44298fc
 type gear 	26c7ffb0e70b	e3b0c44298fc	e3b0c44298fc
@@ -2227,17 +2227,17 @@ type go an	a3b0552f6815	e3b0c44298fc	e3b0c44298fc
 type go ra 3	7b1dadd15fd3	e3b0c44298fc	e3b0c44298fc
 go	2667427e0ec7	fd228a95e207	be052796d3c9
 go castle	10365329e87c	b3e201ac75df	6ad2dbb7eef4
-go park	73f5162d6a1e	43edd07aa879	6b5291f4e75e
-goto	2667427e0ec7	44a7b73c4675	50ca0b19df7e
+go park	73f5162d6a1e	bf77054f2eda	6b5291f4e75e
+goto	2667427e0ec7	f9a2ac01903a	50ca0b19df7e
 type go	3f6c267e0536	e3b0c44298fc	e3b0c44298fc
 type go	3f6c267e0536	e3b0c44298fc	e3b0c44298fc
 type go 	8818443428ff	e3b0c44298fc	e3b0c44298fc
 type go r	201729e185fb	e3b0c44298fc	e3b0c44298fc
 type go an	a3b0552f6815	e3b0c44298fc	e3b0c44298fc
 type go ra 3	7b1dadd15fd3	e3b0c44298fc	e3b0c44298fc
-go	2667427e0ec7	e1d0e265282d	f47f6c252199
-goal	72ac82c2c5e9	8d0d65a3ac5d	40f17577f06d
-goto	2667427e0ec7	e1d0e265282d	99469ddfa80f
+go	2667427e0ec7	fe09f32901b7	f47f6c252199
+goal	72ac82c2c5e9	774eb5478cdd	40f17577f06d
+goto	2667427e0ec7	fe09f32901b7	99469ddfa80f
 go out	14e259194786	4b45df10ed29	ccf24acd7abf
 type go	5d58ca52acd2	e3b0c44298fc	e3b0c44298fc
 type go	5d58ca52acd2	e3b0c44298fc	e3b0c44298fc
@@ -2275,7 +2275,7 @@ type goal 	242ce83f3812	e3b0c44298fc	e3b0c44298fc
 type goal r	84ac50c1ee46	e3b0c44298fc	e3b0c44298fc
 type goal an	12b675361dc9	e3b0c44298fc	e3b0c44298fc
 type goal ra 3	5b13bcc95d79	e3b0c44298fc	e3b0c44298fc
-goal	72ac82c2c5e9	0ae13a5a5fc6	04d7467a6c72
+goal	72ac82c2c5e9	37e677ed3d3f	04d7467a6c72
 go yanille	9dbfe99007c3	bb8af460b551	eddfb98a3687
 goals	72ac82c2c5e9	bb8af460b551	cf073b27d886
 go gnome	84ff6427d2f8	cea0fcd57f3b	8de49b7a44be
@@ -2285,7 +2285,7 @@ type goals 	11fcbffc286c	e3b0c44298fc	e3b0c44298fc
 type goals r	98590baca7f5	e3b0c44298fc	e3b0c44298fc
 type goals an	ab6a2e707108	e3b0c44298fc	e3b0c44298fc
 type goals ra 3	e670142ef8e9	e3b0c44298fc	e3b0c44298fc
-goals	72ac82c2c5e9	0ae13a5a5fc6	78620ee845d6
+goals	72ac82c2c5e9	37e677ed3d3f	78620ee845d6
 go pass	4572e99856da	b7c4058b6feb	7c8f2f08a89f
 go yanille	df27478ef383	83cca055a775	3f0ff826faab
 go falls	37a9cc29819a	a1109e4bcbf7	c0897b7609ff
@@ -2317,7 +2317,7 @@ type goto an	6eb8758c3d41	e3b0c44298fc	e3b0c44298fc
 type goto ra 3	c1cb42fff8a5	e3b0c44298fc	e3b0c44298fc
 goto	2667427e0ec7	c73823de4f8b	c68071328494
 goto bandos' stronghold	10730aed8bb9	17937b0c9dc9	74ec7c23b692
-goto canifis	06838edb7be9	3ece33f8d1ba	77a1bc5de547
+goto canifis	06838edb7be9	ff697ea94c73	77a1bc5de547
 goto blood altar	aa28fe3011ce	fba86d6ac226	cad64464a566
 type go	13ae1488abbd	e3b0c44298fc	e3b0c44298fc
 type goto	7a4df2c9bcc7	e3b0c44298fc	e3b0c44298fc
@@ -2355,10 +2355,10 @@ type grace 	00abe4e3b8d8	e3b0c44298fc	e3b0c44298fc
 type grace r	4e6952fa5e05	e3b0c44298fc	e3b0c44298fc
 type grace an	e5e54153266d	e3b0c44298fc	e3b0c44298fc
 type grace ra 3	648e701f40a9	e3b0c44298fc	e3b0c44298fc
-grace	bfa56850e096	e1d0e265282d	5edbd48623ad
-grace top	bfa56850e096	e1d0e265282d	35a03202186f
-grace	bfa56850e096	e1d0e265282d	c5dbd17b44e2
-grace legs	bfa56850e096	e1d0e265282d	a78acf7399c9
+grace	bfa56850e096	fe09f32901b7	5edbd48623ad
+grace top	bfa56850e096	fe09f32901b7	35a03202186f
+grace	bfa56850e096	fe09f32901b7	c5dbd17b44e2
+grace legs	bfa56850e096	fe09f32901b7	a78acf7399c9
 type gr	60f77dae1865	e3b0c44298fc	e3b0c44298fc
 type grace	1a948cc37147	e3b0c44298fc	e3b0c44298fc
 type grace 	00abe4e3b8d8	e3b0c44298fc	e3b0c44298fc
@@ -2392,8 +2392,8 @@ type guide 	3918f493e265	e3b0c44298fc	e3b0c44298fc
 type guide r	00a3b41dc8dd	e3b0c44298fc	e3b0c44298fc
 type guide an	887713339083	e3b0c44298fc	e3b0c44298fc
 type guide ra 3	d08777299353	e3b0c44298fc	e3b0c44298fc
-guide	f67cc7ee535f	0ae13a5a5fc6	f3c67201b77c
-guide	f67cc7ee535f	0ae13a5a5fc6	d4eb44c7fb19
+guide	f67cc7ee535f	37e677ed3d3f	f3c67201b77c
+guide	f67cc7ee535f	37e677ed3d3f	d4eb44c7fb19
 type ha	2699e7008911	e3b0c44298fc	e3b0c44298fc
 type harvest	8b0f8b05227c	e3b0c44298fc	e3b0c44298fc
 type harvest 	271e29a4d38f	e3b0c44298fc	e3b0c44298fc
@@ -2466,9 +2466,9 @@ type hint 	1af1139bb94e	e3b0c44298fc	e3b0c44298fc
 type hint r	18a180b5c096	e3b0c44298fc	e3b0c44298fc
 type hint an	d02ca3e0969b	e3b0c44298fc	e3b0c44298fc
 type hint ra 3	7fdc1c97382f	e3b0c44298fc	e3b0c44298fc
-hint	72ac82c2c5e9	0ae13a5a5fc6	6da93beacde1
-hire	6e1f93853c29	0ae13a5a5fc6	348ddc154377
-hint	72ac82c2c5e9	0ae13a5a5fc6	0738675248d3
+hint	72ac82c2c5e9	37e677ed3d3f	6da93beacde1
+hire	6e1f93853c29	37e677ed3d3f	348ddc154377
+hint	72ac82c2c5e9	37e677ed3d3f	0738675248d3
 type hi	e10c1a355506	e3b0c44298fc	e3b0c44298fc
 type hire	78138f8decc0	e3b0c44298fc	e3b0c44298fc
 type hire 	8a3a9c668590	e3b0c44298fc	e3b0c44298fc
@@ -2484,10 +2484,10 @@ type hire 	517f83fb1a03	e3b0c44298fc	e3b0c44298fc
 type hire r	401e041554eb	e3b0c44298fc	e3b0c44298fc
 type hire an	e2003376ac28	e3b0c44298fc	e3b0c44298fc
 type hire ra 3	5f0333fc2bb1	e3b0c44298fc	e3b0c44298fc
-hire	56804a227b62	8d0d65a3ac5d	f16a253f48a3
-hire gardener	3ada78311dcb	c0c1e5af3a46	0aa48091b68e
-hint	72ac82c2c5e9	c0c1e5af3a46	456feb4622dc
-hire gardener	ef510dcbd2e3	7143bad31916	42b5695a1fa2
+hire	56804a227b62	774eb5478cdd	f16a253f48a3
+hire gardener	3ada78311dcb	a018f7f52fe6	0aa48091b68e
+hint	72ac82c2c5e9	a018f7f52fe6	456feb4622dc
+hire gardener	ef510dcbd2e3	2a32ec2640dc	42b5695a1fa2
 type hi	e10c1a355506	e3b0c44298fc	e3b0c44298fc
 type hire	78138f8decc0	e3b0c44298fc	e3b0c44298fc
 type hire 	8a3a9c668590	e3b0c44298fc	e3b0c44298fc
@@ -2503,24 +2503,24 @@ type home 	e5dbc5a37f35	e3b0c44298fc	e3b0c44298fc
 type home r	2c2720435ece	e3b0c44298fc	e3b0c44298fc
 type home an	af313af9347e	e3b0c44298fc	e3b0c44298fc
 type home ra 3	2a0f3ff9a1ce	e3b0c44298fc	e3b0c44298fc
-home	813205561833	770e914d507e	1faa3ef562f9
-home	f442988537d3	3f7e497e0a85	7ffe0041cf09
+home	813205561833	1bc859f48b53	1faa3ef562f9
+home	f442988537d3	eea5a1a940a9	7ffe0041cf09
 type ho	702efedf3ae3	e3b0c44298fc	e3b0c44298fc
 type home	c36e1bd7df6e	e3b0c44298fc	e3b0c44298fc
 type home 	e5dbc5a37f35	e3b0c44298fc	e3b0c44298fc
 type home r	2c2720435ece	e3b0c44298fc	e3b0c44298fc
 type home an	af313af9347e	e3b0c44298fc	e3b0c44298fc
 type home ra 3	2a0f3ff9a1ce	e3b0c44298fc	e3b0c44298fc
-home	813205561833	770e914d507e	af531dc5cfb2
-home	f442988537d3	3f7e497e0a85	7118e3833103
+home	813205561833	1bc859f48b53	af531dc5cfb2
+home	f442988537d3	eea5a1a940a9	7118e3833103
 type ho	702efedf3ae3	e3b0c44298fc	e3b0c44298fc
 type home	c36e1bd7df6e	e3b0c44298fc	e3b0c44298fc
 type home 	e5dbc5a37f35	e3b0c44298fc	e3b0c44298fc
 type home r	2c2720435ece	e3b0c44298fc	e3b0c44298fc
 type home an	af313af9347e	e3b0c44298fc	e3b0c44298fc
 type home ra 3	2a0f3ff9a1ce	e3b0c44298fc	e3b0c44298fc
-home	813205561833	770e914d507e	0e785928aa18
-home	f442988537d3	3f7e497e0a85	392509b653f9
+home	813205561833	1bc859f48b53	0e785928aa18
+home	f442988537d3	eea5a1a940a9	392509b653f9
 type i	6406d0424f04	e3b0c44298fc	e3b0c44298fc
 type i	6406d0424f04	e3b0c44298fc	e3b0c44298fc
 type i 	355b586e46f0	e3b0c44298fc	e3b0c44298fc
@@ -2581,10 +2581,10 @@ type inspect 	f7ad0a84798f	e3b0c44298fc	e3b0c44298fc
 type inspect r	fcfe1931eccc	e3b0c44298fc	e3b0c44298fc
 type inspect an	e4135ff0d669	e3b0c44298fc	e3b0c44298fc
 type inspect ra 3	9c0a96579f97	e3b0c44298fc	e3b0c44298fc
-inspect	b10c025a497d	3f7e497e0a85	d89037d25580
-inspect rune med helm	fda8aa977973	770e914d507e	b8bc992c8896
-inspect raw dark crab	e2758348d45d	770e914d507e	5e4f3a94de1b
-inspect harralander seed	94659ba5308a	770e914d507e	3f7f4f5055af
+inspect	b10c025a497d	eea5a1a940a9	d89037d25580
+inspect rune med helm	fda8aa977973	1bc859f48b53	b8bc992c8896
+inspect raw dark crab	e2758348d45d	1bc859f48b53	5e4f3a94de1b
+inspect harralander seed	94659ba5308a	1bc859f48b53	3f7f4f5055af
 type in	28f3c29bceb9	e3b0c44298fc	e3b0c44298fc
 type inspect	96b8b13cb4ed	e3b0c44298fc	e3b0c44298fc
 type inspect 	f7ad0a84798f	e3b0c44298fc	e3b0c44298fc
@@ -2631,10 +2631,10 @@ type intro 	cf7592f54776	e3b0c44298fc	e3b0c44298fc
 type intro r	1e1a1ba00be5	e3b0c44298fc	e3b0c44298fc
 type intro an	0d73f9cacd4f	e3b0c44298fc	e3b0c44298fc
 type intro ra 3	ef2a072ba6b2	e3b0c44298fc	e3b0c44298fc
-intro	f67cc7ee535f	770e914d507e	684359cccc46
-inspect	b10c025a497d	3f7e497e0a85	d8ef592b1ced
-invoke	a10c9b8f689b	3f7e497e0a85	3a4b3e66fc3c
-inventory	5d3fc8dd8aa2	770e914d507e	d4d451ba29cf
+intro	f67cc7ee535f	1bc859f48b53	684359cccc46
+inspect	b10c025a497d	eea5a1a940a9	d8ef592b1ced
+invoke	a10c9b8f689b	eea5a1a940a9	3a4b3e66fc3c
+inventory	5d3fc8dd8aa2	1bc859f48b53	d4d451ba29cf
 type in	28f3c29bceb9	e3b0c44298fc	e3b0c44298fc
 type inv	e50131468ec8	e3b0c44298fc	e3b0c44298fc
 type inv 	4ed68ec91276	e3b0c44298fc	e3b0c44298fc
@@ -2777,8 +2777,8 @@ type journal 	26e50d9a5b27	e3b0c44298fc	e3b0c44298fc
 type journal r	eb2ce941dcdf	e3b0c44298fc	e3b0c44298fc
 type journal an	2c62059a0891	e3b0c44298fc	e3b0c44298fc
 type journal ra 3	90ce4df9ecff	e3b0c44298fc	e3b0c44298fc
-journal	93a0ddfbb1a5	770e914d507e	5fa96cd74b5c
-journal	93a0ddfbb1a5	770e914d507e	df5280372e34
+journal	93a0ddfbb1a5	1bc859f48b53	5fa96cd74b5c
+journal	93a0ddfbb1a5	1bc859f48b53	df5280372e34
 type ki	cc3d04efcc77	e3b0c44298fc	e3b0c44298fc
 type kill	173d372906de	e3b0c44298fc	e3b0c44298fc
 type kill 	3b43986ba45c	e3b0c44298fc	e3b0c44298fc
@@ -2875,9 +2875,9 @@ type kingdom 	1a574d37d032	e3b0c44298fc	e3b0c44298fc
 type kingdom r	a17548291c47	e3b0c44298fc	e3b0c44298fc
 type kingdom an	55fc5586a59e	e3b0c44298fc	e3b0c44298fc
 type kingdom ra 3	a2aaa046db62	e3b0c44298fc	e3b0c44298fc
-kingdom	6ea1adfd925b	ca40d4ec1081	4f70b2251390
-kingdom	6ea1adfd925b	ca40d4ec1081	f4015bec8376
-killlog	80d65f7aacb0	ca40d4ec1081	5caa0d595645
+kingdom	6ea1adfd925b	60e19eb7d68e	4f70b2251390
+kingdom	6ea1adfd925b	60e19eb7d68e	f4015bec8376
+killlog	80d65f7aacb0	60e19eb7d68e	5caa0d595645
 kill	d7c044b1c674	fbce0d8b9d57	7ee6210bbf52
 type ki	cc3d04efcc77	e3b0c44298fc	e3b0c44298fc
 type kingdom	8d102a1b700a	e3b0c44298fc	e3b0c44298fc
@@ -2935,8 +2935,8 @@ type lap 	7da473719e76	e3b0c44298fc	e3b0c44298fc
 type lap r	6c7f0577f5e4	e3b0c44298fc	e3b0c44298fc
 type lap an	e6a83ff568be	e3b0c44298fc	e3b0c44298fc
 type lap ra 3	3e0c61319f9c	e3b0c44298fc	e3b0c44298fc
-lap	dd9935df7f4d	ca40d4ec1081	4ad66b195604
-lap	3802d33037be	ca40d4ec1081	9cd60dd84739
+lap	dd9935df7f4d	60e19eb7d68e	4ad66b195604
+lap	3802d33037be	60e19eb7d68e	9cd60dd84739
 type la	75ecd6cec8f7	e3b0c44298fc	e3b0c44298fc
 type lap	b6115f130adc	e3b0c44298fc	e3b0c44298fc
 type lap 	b0d2f881715c	e3b0c44298fc	e3b0c44298fc
@@ -3019,10 +3019,10 @@ type log 	a7af20977424	e3b0c44298fc	e3b0c44298fc
 type log r	8bafc908ad25	e3b0c44298fc	e3b0c44298fc
 type log an	ebb9b4e9ed7e	e3b0c44298fc	e3b0c44298fc
 type log ra 3	8213134d1280	e3b0c44298fc	e3b0c44298fc
-log	8b2a6aa08b79	424559c743bc	f1b9daa828e7
-log commander zilyana	2ca9077dcc11	424559c743bc	e0ecde05898a
-log greater demon	38984181b8d4	424559c743bc	d22555351aca
-load	5d83dcb05b69	424559c743bc	f69ac526f8a9
+log	8b2a6aa08b79	9fc3f4583ff3	f1b9daa828e7
+log commander zilyana	2ca9077dcc11	9fc3f4583ff3	e0ecde05898a
+log greater demon	38984181b8d4	9fc3f4583ff3	d22555351aca
+load	5d83dcb05b69	9fc3f4583ff3	f69ac526f8a9
 type lo	081f8c57fdbd	e3b0c44298fc	e3b0c44298fc
 type log	9dfc6f6ea755	e3b0c44298fc	e3b0c44298fc
 type log 	a7af20977424	e3b0c44298fc	e3b0c44298fc
@@ -3119,10 +3119,10 @@ type loot 	4f250653eadc	e3b0c44298fc	e3b0c44298fc
 type loot r	0a01f0e6742c	e3b0c44298fc	e3b0c44298fc
 type loot an	472b77694d22	e3b0c44298fc	e3b0c44298fc
 type loot ra 3	1044f45c48e5	e3b0c44298fc	e3b0c44298fc
-loot	002c0618ad56	dae12a7b9e37	611de09a7615
-lookup	18975f4c8aab	dae12a7b9e37	d400674dbcb3
-load	5d83dcb05b69	579a2601a0bb	98a75b56ddd6
-loot	002c0618ad56	dae12a7b9e37	3de7e2382034
+loot	002c0618ad56	732cd76ac662	611de09a7615
+lookup	18975f4c8aab	732cd76ac662	d400674dbcb3
+load	5d83dcb05b69	9bcaae3f42da	98a75b56ddd6
+loot	002c0618ad56	732cd76ac662	3de7e2382034
 type lo	081f8c57fdbd	e3b0c44298fc	e3b0c44298fc
 type loot	7df9d0bad1e0	e3b0c44298fc	e3b0c44298fc
 type loot 	4f250653eadc	e3b0c44298fc	e3b0c44298fc
@@ -3284,30 +3284,30 @@ type mine 	8a71c3f4f629	e3b0c44298fc	e3b0c44298fc
 type mine r	6cddc8e7c643	e3b0c44298fc	e3b0c44298fc
 type mine an	80001e307333	e3b0c44298fc	e3b0c44298fc
 type mine ra 3	2dad3d5c3a2e	e3b0c44298fc	e3b0c44298fc
-mine	a2fdf4af892a	81ac222b6b93	a50cc756ca39
-mill	ac9c602d0423	81ac222b6b93	bbd89ca74dc5
-mix	7b2b80bc52f2	81ac222b6b93	6c59da4a261d
-mine	a2fdf4af892a	81ac222b6b93	34db225db706
+mine	a2fdf4af892a	00ea72b8f5ec	a50cc756ca39
+mill	ac9c602d0423	00ea72b8f5ec	bbd89ca74dc5
+mix	7b2b80bc52f2	00ea72b8f5ec	6c59da4a261d
+mine	a2fdf4af892a	00ea72b8f5ec	34db225db706
 type mi	1faac467052b	e3b0c44298fc	e3b0c44298fc
 type mine	d7079c793f38	e3b0c44298fc	e3b0c44298fc
 type mine 	8a71c3f4f629	e3b0c44298fc	e3b0c44298fc
 type mine r	6cddc8e7c643	e3b0c44298fc	e3b0c44298fc
 type mine an	80001e307333	e3b0c44298fc	e3b0c44298fc
 type mine ra 3	2dad3d5c3a2e	e3b0c44298fc	e3b0c44298fc
-mine	a2fdf4af892a	dae12a7b9e37	d94ed910a086
-milk	b1fc92908858	579a2601a0bb	2b7679e1ae47
-mine	a2fdf4af892a	dae12a7b9e37	0ad62a57443f
-mix	7b2b80bc52f2	dae12a7b9e37	08344e4493a9
+mine	a2fdf4af892a	732cd76ac662	d94ed910a086
+milk	b1fc92908858	9bcaae3f42da	2b7679e1ae47
+mine	a2fdf4af892a	732cd76ac662	0ad62a57443f
+mix	7b2b80bc52f2	732cd76ac662	08344e4493a9
 type mi	1faac467052b	e3b0c44298fc	e3b0c44298fc
 type mix	1c7994a2dd20	e3b0c44298fc	e3b0c44298fc
 type mix 	9b6450a7f047	e3b0c44298fc	e3b0c44298fc
 type mix r	d05bc9273e09	e3b0c44298fc	e3b0c44298fc
 type mix an	d9aef5216ebd	e3b0c44298fc	e3b0c44298fc
 type mix ra 3	8cd844163a2c	e3b0c44298fc	e3b0c44298fc
-mix	7b2b80bc52f2	dae12a7b9e37	f5def703a3f9
-mix strength potion	da8ca9cc0560	dae12a7b9e37	4441cf61678b
-mix ranging potion	65b6c7926991	dae12a7b9e37	2537e1785a49
-mix super antifire	d175aed2e9f7	dae12a7b9e37	be743e0df389
+mix	7b2b80bc52f2	732cd76ac662	f5def703a3f9
+mix strength potion	da8ca9cc0560	732cd76ac662	4441cf61678b
+mix ranging potion	65b6c7926991	732cd76ac662	2537e1785a49
+mix super antifire	d175aed2e9f7	732cd76ac662	be743e0df389
 type mi	1faac467052b	e3b0c44298fc	e3b0c44298fc
 type mix	1c7994a2dd20	e3b0c44298fc	e3b0c44298fc
 type mix 	9b6450a7f047	e3b0c44298fc	e3b0c44298fc
@@ -3439,9 +3439,9 @@ type next 	44945268a635	e3b0c44298fc	e3b0c44298fc
 type next r	284dca97f5ba	e3b0c44298fc	e3b0c44298fc
 type next an	4b32388b5c77	e3b0c44298fc	e3b0c44298fc
 type next ra 3	abc52c43cc7a	e3b0c44298fc	e3b0c44298fc
-next	7b6683f92d1e	81ac222b6b93	825146b96d60
-next	7b6683f92d1e	81ac222b6b93	b7ffb10f50f6
-nests	f2ce4c82741b	e8886867c0cb	47b0359caa56
+next	7b6683f92d1e	00ea72b8f5ec	825146b96d60
+next	7b6683f92d1e	00ea72b8f5ec	b7ffb10f50f6
+nests	f2ce4c82741b	a8275ca2bdbb	47b0359caa56
 type ou	cdbdc3e30f13	e3b0c44298fc	e3b0c44298fc
 type outfit	733b09f75301	e3b0c44298fc	e3b0c44298fc
 type outfit 	a8356448aa77	e3b0c44298fc	e3b0c44298fc
@@ -4267,10 +4267,10 @@ type search 	07bcbc602d4a	e3b0c44298fc	e3b0c44298fc
 type search r	39dafa0cb3a1	e3b0c44298fc	e3b0c44298fc
 type search an	a778f04f0250	e3b0c44298fc	e3b0c44298fc
 type search ra 3	f1032a51ec86	e3b0c44298fc	e3b0c44298fc
-search	d13bfb370ad3	c9317e4ede18	92f907498526
-search	d13bfb370ad3	c9317e4ede18	2b0c2cac9a12
-settrap	af1a21aa772b	ff301a2fa76d	12141d9c3f3e
-servant	e66ba6144e23	ff301a2fa76d	5b6220d0713a
+search	d13bfb370ad3	7f50d18182a0	92f907498526
+search	d13bfb370ad3	7f50d18182a0	2b0c2cac9a12
+settrap	af1a21aa772b	b0084fa92d35	12141d9c3f3e
+servant	e66ba6144e23	b0084fa92d35	5b6220d0713a
 type se	e5b1254450c9	e3b0c44298fc	e3b0c44298fc
 type search	0f2f999cac6f	e3b0c44298fc	e3b0c44298fc
 type search 	07bcbc602d4a	e3b0c44298fc	e3b0c44298fc
@@ -4431,9 +4431,9 @@ type skillcape 	d26bd233f418	e3b0c44298fc	e3b0c44298fc
 type skillcape r	d36a7da66e34	e3b0c44298fc	e3b0c44298fc
 type skillcape an	f249ca1320d2	e3b0c44298fc	e3b0c44298fc
 type skillcape ra 3	54fb783ea0df	e3b0c44298fc	e3b0c44298fc
-skillcape	7ca575339f60	ff301a2fa76d	c56f926b8929
-skillcape	7ca575339f60	ff301a2fa76d	adec16c835a8
-skills	41c916dc6810	c9317e4ede18	fd21b2a0e5e4
+skillcape	7ca575339f60	b0084fa92d35	c56f926b8929
+skillcape	7ca575339f60	b0084fa92d35	adec16c835a8
+skills	41c916dc6810	7f50d18182a0	fd21b2a0e5e4
 type sk	65bad0a19142	e3b0c44298fc	e3b0c44298fc
 type skillcape	d261bf66720d	e3b0c44298fc	e3b0c44298fc
 type skillcape 	d26bd233f418	e3b0c44298fc	e3b0c44298fc
@@ -4677,10 +4677,10 @@ type spec 	56656231e418	e3b0c44298fc	e3b0c44298fc
 type spec r	a66ee895aa08	e3b0c44298fc	e3b0c44298fc
 type spec an	04bf6f5f764b	e3b0c44298fc	e3b0c44298fc
 type spec ra 3	8a0d976cecb9	e3b0c44298fc	e3b0c44298fc
-spec	480e2e486091	ff301a2fa76d	13d67bab9cd2
-special	480e2e486091	ff301a2fa76d	5cb45a0e3eec
-spin	5a6b13137861	ff301a2fa76d	155e88e0f8a9
-spec	480e2e486091	ff301a2fa76d	8aebc256cad5
+spec	480e2e486091	b0084fa92d35	13d67bab9cd2
+special	480e2e486091	b0084fa92d35	5cb45a0e3eec
+spin	5a6b13137861	b0084fa92d35	155e88e0f8a9
+spec	480e2e486091	b0084fa92d35	8aebc256cad5
 type sp	3ef5fcaed3bc	e3b0c44298fc	e3b0c44298fc
 type spec	157dfab14c98	e3b0c44298fc	e3b0c44298fc
 type spec 	56656231e418	e3b0c44298fc	e3b0c44298fc
@@ -4717,10 +4717,10 @@ type special 	5694a804091b	e3b0c44298fc	e3b0c44298fc
 type special r	191c50aa674b	e3b0c44298fc	e3b0c44298fc
 type special an	64ca99b70221	e3b0c44298fc	e3b0c44298fc
 type special ra 3	c9f210c69ecb	e3b0c44298fc	e3b0c44298fc
-special	480e2e486091	ff301a2fa76d	cbf9ebb391ca
-spells	55293865c6a1	c9317e4ede18	7017289dd86d
-spec	480e2e486091	ff301a2fa76d	f25ac779374d
-spin	5a6b13137861	ff301a2fa76d	403c178d2a8a
+special	480e2e486091	b0084fa92d35	cbf9ebb391ca
+spells	55293865c6a1	7f50d18182a0	7017289dd86d
+spec	480e2e486091	b0084fa92d35	f25ac779374d
+spin	5a6b13137861	b0084fa92d35	403c178d2a8a
 type sp	3ef5fcaed3bc	e3b0c44298fc	e3b0c44298fc
 type spellbook	13ce912426d7	e3b0c44298fc	e3b0c44298fc
 type spellbook 	32f0790c7759	e3b0c44298fc	e3b0c44298fc
@@ -4927,10 +4927,10 @@ type store 	d7b1fbc9e3d5	e3b0c44298fc	e3b0c44298fc
 type store r	43cbd98a179a	e3b0c44298fc	e3b0c44298fc
 type store an	5b7f917da409	e3b0c44298fc	e3b0c44298fc
 type store ra 3	0f63cf2059b9	e3b0c44298fc	e3b0c44298fc
-store	3edc159fe837	ff301a2fa76d	c4e5d110119b
-stop	a55a01671a7f	c9317e4ede18	49353a8c3b2c
-string	f12cc4c02c8f	ff301a2fa76d	5aabe975678f
-stats	531c3385db4a	c9317e4ede18	eed1b66b7065
+store	3edc159fe837	b0084fa92d35	c4e5d110119b
+stop	a55a01671a7f	7f50d18182a0	49353a8c3b2c
+string	f12cc4c02c8f	b0084fa92d35	5aabe975678f
+stats	531c3385db4a	7f50d18182a0	eed1b66b7065
 type st	7ff2769216e8	e3b0c44298fc	e3b0c44298fc
 type string	32ee5db84a42	e3b0c44298fc	e3b0c44298fc
 type string 	2a1d7e824e79	e3b0c44298fc	e3b0c44298fc
@@ -5007,10 +5007,10 @@ type talk 	3efc7f0430e9	e3b0c44298fc	e3b0c44298fc
 type talk r	4fa34d75e944	e3b0c44298fc	e3b0c44298fc
 type talk an	0fb4f176f9f7	e3b0c44298fc	e3b0c44298fc
 type talk ra 3	cfe82013676b	e3b0c44298fc	e3b0c44298fc
-talk	9ba53e5c715d	b3a8821d86ec	458edbd2c6fc
-talk	9ba53e5c715d	b3a8821d86ec	36e2e7bb935b
-task	4fa28696c207	4d865c141bd1	5023a00b4aed
-tan	91ad028d6355	b3a8821d86ec	c5b3af391581
+talk	9ba53e5c715d	53379006787d	458edbd2c6fc
+talk	9ba53e5c715d	53379006787d	36e2e7bb935b
+task	4fa28696c207	51fb4c4d8da8	5023a00b4aed
+tan	91ad028d6355	53379006787d	c5b3af391581
 type ta	a06e24ba13ef	e3b0c44298fc	e3b0c44298fc
 type talk	ced67554d0c0	e3b0c44298fc	e3b0c44298fc
 type talk 	3efc7f0430e9	e3b0c44298fc	e3b0c44298fc
@@ -5242,9 +5242,9 @@ type travel r	c787649f6043	e3b0c44298fc	e3b0c44298fc
 type travel an	60347db34ba8	e3b0c44298fc	e3b0c44298fc
 type travel ra 3	1b658f322afc	e3b0c44298fc	e3b0c44298fc
 travel	0c692a407d5b	f961f6999d6a	097c69768761
-travel canifis	18fd6f1dfd81	e0c017c193d1	94ed8efc22e7
-travel al kharid	20fab9c105d1	e0c017c193d1	cbee96a3b7e1
-travel rellekka	e7f991d503dc	5541c6a5fda4	d0b4cb2311ea
+travel canifis	18fd6f1dfd81	d9e51f6ad1a5	94ed8efc22e7
+travel al kharid	20fab9c105d1	d9e51f6ad1a5	cbee96a3b7e1
+travel rellekka	e7f991d503dc	501a1f8f07dc	d0b4cb2311ea
 type tr	8cd5ea606e94	e3b0c44298fc	e3b0c44298fc
 type travel	780f0e054e7f	e3b0c44298fc	e3b0c44298fc
 type travel 	f1d92bf0a93a	e3b0c44298fc	e3b0c44298fc
@@ -5261,9 +5261,9 @@ type turn 	64eb16d6b223	e3b0c44298fc	e3b0c44298fc
 type turn r	b375f17c36c7	e3b0c44298fc	e3b0c44298fc
 type turn an	35dfb6d5645a	e3b0c44298fc	e3b0c44298fc
 type turn ra 3	e1d904d43492	e3b0c44298fc	e3b0c44298fc
-turn	016055342499	a07b0b57d9a9	b0abb4b4f4bb
-tutorial	f67cc7ee535f	244354743708	fdb2f63284a9
-turn	016055342499	a07b0b57d9a9	3be9d6eba049
+turn	016055342499	5de1456c377a	b0abb4b4f4bb
+tutorial	f67cc7ee535f	87af8c23549e	fdb2f63284a9
+turn	016055342499	5de1456c377a	3be9d6eba049
 type tu	640bde3663b7	e3b0c44298fc	e3b0c44298fc
 type turn	60c6b3feacab	e3b0c44298fc	e3b0c44298fc
 type turn 	64eb16d6b223	e3b0c44298fc	e3b0c44298fc
@@ -5385,10 +5385,10 @@ type unfuse 	83660ab0900c	e3b0c44298fc	e3b0c44298fc
 type unfuse r	ea44b81cbba2	e3b0c44298fc	e3b0c44298fc
 type unfuse an	3731cf786162	e3b0c44298fc	e3b0c44298fc
 type unfuse ra 3	afda8164799f	e3b0c44298fc	e3b0c44298fc
-unfuse	8916e7951bd1	a07b0b57d9a9	72aad2c95537
-unrack	b02dbae4d2cd	a07b0b57d9a9	50913fea4e87
-unequip	7894580c939c	a07b0b57d9a9	3bf3b0e48613
-unfuse	8916e7951bd1	a07b0b57d9a9	cd77ef8de525
+unfuse	8916e7951bd1	5de1456c377a	72aad2c95537
+unrack	b02dbae4d2cd	5de1456c377a	50913fea4e87
+unequip	7894580c939c	5de1456c377a	3bf3b0e48613
+unfuse	8916e7951bd1	5de1456c377a	cd77ef8de525
 type un	b8c38af2ef78	e3b0c44298fc	e3b0c44298fc
 type unfuse	33b19474891b	e3b0c44298fc	e3b0c44298fc
 type unfuse 	83660ab0900c	e3b0c44298fc	e3b0c44298fc
@@ -5557,7 +5557,7 @@ type walk an	856a33681b4a	e3b0c44298fc	e3b0c44298fc
 type walk ra 3	bfc04988bae1	e3b0c44298fc	e3b0c44298fc
 walk	2667427e0ec7	ba38e632a15b	d06c514464cc
 walk catherby	deaa417394f5	e15052e0b26e	d7e6231dd967
-walk canifis	e7f9690b2d19	e0c017c193d1	76f3c3af0430
+walk canifis	e7f9690b2d19	d9e51f6ad1a5	76f3c3af0430
 walk grand exchange	c3b8592a41e2	4910b07c3104	e38cbe0ffe72
 type wa	0a8f9caaa87b	e3b0c44298fc	e3b0c44298fc
 type walk	dfe58e48d326	e3b0c44298fc	e3b0c44298fc
@@ -5578,7 +5578,7 @@ type walk ra 3	bfc04988bae1	e3b0c44298fc	e3b0c44298fc
 walk	2667427e0ec7	4e855920e5a2	e0534fec796b
 walk bandos' stronghold	10730aed8bb9	7fcf519f4390	659cd1fa7add
 walk furnace	bd26eaa76836	aacd63ef6f58	8a9e1dc761b7
-walk ardougne	26fa67631b94	6d2e3769122c	cdc1d40f6f29
+walk ardougne	26fa67631b94	0a719b69d37b	cdc1d40f6f29
 type wa	0a8f9caaa87b	e3b0c44298fc	e3b0c44298fc
 type water	875efc2d3ba2	e3b0c44298fc	e3b0c44298fc
 type water 	52545c38fe40	e3b0c44298fc	e3b0c44298fc
@@ -5792,10 +5792,10 @@ type wyson 	cc24a332353a	e3b0c44298fc	e3b0c44298fc
 type wyson r	f39e753a60e9	e3b0c44298fc	e3b0c44298fc
 type wyson an	93ad7e8cb617	e3b0c44298fc	e3b0c44298fc
 type wyson ra 3	c25dff7e38f7	e3b0c44298fc	e3b0c44298fc
-wyson	c778c52639fa	8c15ed914348	d679bb8eca45
-wyson all	c778c52639fa	8c15ed914348	f1eb259eb0b4
-wyson all	c778c52639fa	8c15ed914348	50b97d9a8684
-wyson	c778c52639fa	8c15ed914348	28dc5908e22f
+wyson	c778c52639fa	277ba3733927	d679bb8eca45
+wyson all	c778c52639fa	277ba3733927	f1eb259eb0b4
+wyson all	c778c52639fa	277ba3733927	50b97d9a8684
+wyson	c778c52639fa	277ba3733927	28dc5908e22f
 type wy	93b42a7d76bf	e3b0c44298fc	e3b0c44298fc
 type wyson	856d8c299845	e3b0c44298fc	e3b0c44298fc
 type wyson 	cc24a332353a	e3b0c44298fc	e3b0c44298fc

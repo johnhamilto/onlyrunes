@@ -117,14 +117,19 @@ def crop_xp(seed: str, qty: float) -> float:
     return SEEDS[seed][6] * (1 if SEEDS[seed][0] == "tree" else qty)
 
 
-def best_seed(p: Player, ptype: str, store: dict[str, int]) -> str | None:
-    """The highest-level seed of this kind in a store that the player can plant."""
+def seeds_for(p: Player, ptype: str, store: dict[str, int]) -> list[str]:
+    """The seeds in a store that the player can plant in this kind of patch, best first."""
     own = [
         s
         for s in SEEDS
         if store.get(s, 0) > 0 and SEEDS[s][0] == ptype and p.lvl("farming") >= SEEDS[s][1]
     ]
-    return max(own, key=lambda s: SEEDS[s][1], default=None)
+    return sorted(own, key=lambda s: -SEEDS[s][1])
+
+
+def best_seed(p: Player, ptype: str, store: dict[str, int]) -> str | None:
+    """The highest-level seed of this kind in a store that the player can plant."""
+    return next(iter(seeds_for(p, ptype, store)), None)
 
 
 def patch_seed(p: Player, ptype: str) -> str | None:

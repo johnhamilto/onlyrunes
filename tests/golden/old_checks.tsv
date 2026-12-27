@@ -362,7 +362,7 @@ test_dragon_slayer.py	143	journal shows qp	content/test_dragon_slayer.py	test_th
 test_dragon_slayer.py	144	journal lists Dragon Slayer	content/test_dragon_slayer.py	test_the_stage_is_saved_and_in_the_journal	journal lists dragon slayer
 test_farm2.py	34	plants	systems/test_patches.py	test_one_command_does_the_whole_patch	plants
 test_farm2.py	38	65 actions take about 33	systems/test_patches.py	test_one_command_does_the_whole_patch	65 actions take about 33
-test_farm2.py	39	picked and sown again in one action	systems/test_patches.py	test_one_command_does_the_whole_patch	picked and sown again in one action
+test_farm2.py	39	picked and sown again in one action	systems/test_patches.py	test_one_command_does_the_whole_patch	sown again in the next action
 test_farm2.py	40	watering is not a failure	systems/test_patches.py	test_one_command_does_the_whole_patch	watering is not a failure
 test_farm2.py	42	another crop's name still waters what grows	systems/test_patches.py	test_one_command_does_the_whole_patch	another crop s name still waters what grows
 test_farm2.py	45	last seed gone: picks, then says so	systems/test_patches.py	test_one_command_does_the_whole_patch	last seed gone picks then says so

@@ -24,7 +24,9 @@ def test_one_command_does_the_whole_patch():
         t, o = send(p, "farm ranarr")
         n += 1
     assert 32 <= n <= 34, f"65 actions take about 33: {n}"
-    assert not p.has("ranarr seed") and p.farm, f"picked and sown again in one action: {t}"
+    assert p.has("ranarr seed") and not p.farm, f"picked, and not sown again yet: {t}"
+    send(p, "farm ranarr")
+    assert not p.has("ranarr seed") and p.farm, "sown again in the next action"
     assert not o["failed"], "watering is not a failure"
     t, _o = send(p, "farm guam")
     assert "water the ranarr" in t, f"another crop's name still waters what grows: {t}"
@@ -42,6 +44,20 @@ def test_one_command_does_the_whole_patch():
         "no patch fails"
     )
     assert not send(p, "farm")[1]["failed"], "bare farm lists"
+
+
+def test_another_seed_can_follow_a_harvest():
+    p = player("varrock_square", 70, yew_seed=1, maple_seed=2, magic_seed=1)
+    send(p, "farm maple")
+    p.farm["varrock_square:tree"]["at"] = -9999
+    t, o = send(p, "farm yew")  # any tree's name picks what is ready
+    assert p.has("maple logs") and p.has("yew seed") and not p.farm and not o["failed"], t
+    assert "'farm yew', 'farm maple'" in t and "magic" not in t, f"what you could plant: {t}"
+    offered = [b["cmd"] for e in json.loads(web_room_actions(p)) for b in e["actions"]]
+    assert {"farm yew", "farm maple"} <= set(offered), f"a button for each: {offered}"
+    send(p, "farm yew")
+    assert p.farm["varrock_square:tree"]["seed"] == "yew seed"
+    assert send(player("varrock_square", 70, magic_seed=1), "farm magic")[1]["failed"], "level 75"
 
 
 def test_a_run_ends_with_the_seeds():

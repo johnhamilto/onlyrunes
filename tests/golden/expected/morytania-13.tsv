@@ -1,160 +1,160 @@
-bank	1820712b129e	034da1eabf32	08c3d27f7550
-settrap barb-tailed kebbit	af1a21aa772b	df3cf782d641	e9c1b0bb94b4
-patches onion	ae6a6ba285be	df3cf782d641	ad2b396e1310
-spec	ea77a34fa2a9	df3cf782d641	d0ad7ae864a4
-fight werewolf	43ce2d21a69a	64acb97d70e1	b6e61c844c1d
-spells chaos auto 2	39192beb883a	64acb97d70e1	d560e388ec58
-pray	6c106fa6ec8d	64acb97d70e1	c03f14bd3804
-drink energy potion	eab26b2c88bc	7b15234ad252	45c97cc12f62
-flee	334a01794318	7b15234ad252	f5bec4ce17dd
-tutorial	50989384adb0	7b15234ad252	c290f31603fd
-examine werewolf	355dae614a82	7b15234ad252	839b1e61e3fb
-goto Canifis	50989384adb0	7b15234ad252	1ccb7e8a0472
-drink energy potion	eab26b2c88bc	449086e3fb7f	a93afd9dfbfa
-attack	a00bace8abb5	47600e317623	23a293c87a45
-spec	55dc5fa04162	1d3ad23417ec	9a895a117e35
-enchant ruby ring	50989384adb0	1d3ad23417ec	b742d10f217b
-contracts fix	50989384adb0	1d3ad23417ec	c2cb1a9acd94
-examine werewolf	355dae614a82	1d3ad23417ec	f9fd9c79fbac
-eat ambrosia	4451e97af094	1d00dd38f58f	7233248c1ed8
-worship big bones auto 2	50989384adb0	1d3ad23417ec	6556b498b9da
-eat ambrosia	4451e97af094	1d00dd38f58f	409ec0fe11d7
-pray	6c106fa6ec8d	1d3ad23417ec	1ee566625c67
-goals	72ac82c2c5e9	1d3ad23417ec	0ac07759c5b3
-attack	13252d909a31	ac741a305ddc	ee1614368196
-examine werewolf	355dae614a82	ac741a305ddc	a39d1195f779
-plunder	50989384adb0	ac741a305ddc	257e4a3619b6
-eat ambrosia	4451e97af094	a68257e91cfc	6cdbb49ba597
-goto ge	50989384adb0	ac741a305ddc	c43ab72055b1
-enchant diamond amulet	50989384adb0	ac741a305ddc	6b3ce8a90273
-eat ambrosia	4451e97af094	a68257e91cfc	3c6ded9252b5
-attack	94577fba93d4	9192e5635eb3	2c6530b28b93
-pray	6c106fa6ec8d	9192e5635eb3	7b6efd96c4f0
-pickpocket man	50989384adb0	9192e5635eb3	c6ce034f8622
-pray incredible reflexes auto 2	a01829736cf7	ab4332ce4019	50d2247e4a09
-auto gear off auto 2	50989384adb0	9192e5635eb3	9842492baa46
-drink energy potion	eab26b2c88bc	71215168eb62	8cddc9880e74
-drop grimy irit	50989384adb0	71215168eb62	f3d2c730a7f9
-drink energy potion	eab26b2c88bc	c001ffa73474	ec71773c72f0
-goto range	50989384adb0	c001ffa73474	c0eb4fc2a7e3
-log kraken auto 2	50989384adb0	c001ffa73474	e418daafaf34
-pray	6c106fa6ec8d	c001ffa73474	531d24fce943
-drink energy potion	8156d572e62a	d222cfa6486b	1c4d91b71ef4
-pray	6c106fa6ec8d	d222cfa6486b	1760afe2e0d7
-discard chef's hat auto 2	50989384adb0	d222cfa6486b	f85c95e39044
-pray	6c106fa6ec8d	d222cfa6486b	533326da80d0
-automap off 3	50989384adb0	d222cfa6486b	a66bf5847c9d
-spec	55dc5fa04162	bdd78b2eb87f	44b6a3f3fa4c
-drop harpoon auto 2	50989384adb0	bdd78b2eb87f	c6525561a25d
-flee	334a01794318	bdd78b2eb87f	2a2d43ac6a82
-attack	6eee89b4f0c3	c5f69b38c4a2	ce3857b42568
-e	50989384adb0	a8259fe11f5a	b6aa7b6e7d02
-flee	334a01794318	c5f69b38c4a2	fcb59c1e5e99
-spec	d7a7008707ed	c5f69b38c4a2	e7dee00bd144
-goto furnace	50989384adb0	c5f69b38c4a2	5abfd96b1e7c
-attack	a00bace8abb5	ed1f8667a4a5	14924231c659
-eat ambrosia	3cfa01f7b21c	b879658cb57c	af749c141391
-pray	6c106fa6ec8d	b879658cb57c	da0953dd141a
-attack	815662fc1b73	3b04010b94b4	4fb4a8c49b88
-u	50989384adb0	10432307a583	308a03cd67e7
-flee	334a01794318	3b04010b94b4	59612fa8d7bf
-grace legs 3	50989384adb0	3b04010b94b4	6241137bb5d6
-saw logs 3	50989384adb0	3b04010b94b4	b12e2b17ea29
-spec	d7a7008707ed	3b04010b94b4	7cfbb99713f1
-flee	334a01794318	3b04010b94b4	b431b4d13495
-eat ambrosia	4451e97af094	10432307a583	c905b1012cac
-drink energy potion	eab26b2c88bc	0f10942d3fd4	612b980aa254
-examine werewolf	355dae614a82	0f10942d3fd4	91152317671b
-drink energy potion	eab26b2c88bc	a6f0acf7a230	7bef0fb56a17
-attack	6eee89b4f0c3	186a5b33d16d	aeab1d13fc32
-fish	50989384adb0	186a5b33d16d	e632bfd5de0b
-attack	8fb5a8501214	186a5b33d16d	76ff35258ccb
-examine werewolf	355dae614a82	186a5b33d16d	f20e046a0e30
-eat ambrosia	4451e97af094	719d25eda707	748eee6189ac
-fight werewolf all	50989384adb0	186a5b33d16d	57aa2c4f8666
-attack	8316a3cc56c9	073133da5544	2aca9035ca6d
-fight werewolf auto 5	a9d3f3204a0f	a0cfef9b94f7	9fe94ab76916
-button	18975f4c8aab	afaeb827c595	8ce930acc9f2
-autoeat on all	3a1948a5129a	a232e9fb1faf	8a3e4a86cdbe
-bank	6d5e0436a525	b34d73b7ed8a	ae84cc32654d
-examine werewolf	b87b46391db7	ab40b775678d	3f4a4644f795
-hire	5b8d97356b25	eace80508e29	218e9058e680
-d	57be341ecb8c	c9e22759df40	a2d9888ecd09
-examine werewolf	b87b46391db7	a5a296203b4d	feacfc12c124
-hire	5b8d97356b25	c72cae1b9f03	a6011db35006
-	ea8fa2fd8134	a3829f5af3a4	4171cc3a05b7
-pickpocket man	fefa897cd0d5	038e6b70e824	eff7cf25f383
-fight werewolf	7c232cb28b97	4dcda806caf7	86758b104988
-e	50989384adb0	9924f93654d1	5e9c25ada730
-automap compass 3	50989384adb0	4dcda806caf7	ad2f2114bae3
-attack	6dc4a24cd6fc	9f1dc4f9941b	a50091dcdf37
-drink energy potion	eab26b2c88bc	c56bc7c2e31c	da8512c28eb2
-pray	8dc1da06e63f	c56bc7c2e31c	b90bc10327c6
-spec	fe36d28dd5a8	05c8db2b21ee	37cb3fbf86e2
-drink energy potion	eab26b2c88bc	67dfdf5f8c66	661793669d13
-stats slayer	2c4ea2157604	67dfdf5f8c66	6cb039cd0dda
-examine werewolf	b87b46391db7	67dfdf5f8c66	ca9adcb9e550
-flee	3901515c4cea	f847c8d67877	1098aa51d016
-pet off all	6e37d9237f8b	39765ed4d08c	8d354eaad257
-bank	6d5e0436a525	66369d2f3cfa	abdb1eb05311
-deposit all	c2a0c51e31ee	18527479aee9	5012f8b6984d
-s	52d6cfe20b5a	cfe489b91c75	b3b1e6091aff
-string maple longbow all	43660b57d371	c9166751dce4	a8c04c100de0
-attack ghast auto 2	126530666b94	948a663e055d	1ca414d15057
-examine ghast	22569a92e960	3fd8aa25ffbb	3a7533d08b47
-fight ghast auto 5	12ec96dcce0c	3a69c830ce33	fc83294535b4
-empty	016055342499	a2a7fe2b96bb	babce450aa3b
-stop	a55a01671a7f	731396d90f72	8a8da0d28f56
-examine ghast	85b8a21ae335	fc9a4bc55c9f	cdbd705cabed
-look	52d6cfe20b5a	cca4909582ce	95dd934cd62f
-examine ghast	85b8a21ae335	a6f02f31afe8	bed12b30475a
-press	016055342499	3b01dca8e355	8ee53d4f38a3
-fight ghast auto 5	1fb6021d275a	63eb149f8b8b	5d62fe69cdf4
-fight ghast auto 5	db59d3462c9a	9d9aefb21c53	e0b9e367cb79
-pick mort myre fungus	3983c24d4cee	32631bca9540	1d53dfc6e416
-shop	3edc159fe837	cf1c131078e7	8b49d26b7c77
-withdraw bronze dagger auto 2	808c0c3fe76c	348124b41031	7ac0b5d89896
-contracts new expert all	c932eee659e9	4eaff6a491bc	09420509c02d
-pick mort myre fungus	63d442b657d3	6e9d5507954d	bf8c0c3e67eb
-contracts new adept 3	c932eee659e9	b5f1bc060032	0f38bbde875e
-fight ghast	46ea806555ab	b115edea5085	7fee4b4431ca
-pickpocket	50989384adb0	b115edea5085	749375a1248f
-spec	bf3469f20ada	f014c83cfd5a	2cf80efa7e64
-i mort myre fungus auto 2	30cb25e0f4bd	f014c83cfd5a	48673f147c89
-flee	3901515c4cea	c215d8707563	89d6ecd27050
-fight ghast auto 5	723048667e07	da7805dd89d3	5d058c9691c3
-pick mort myre fungus	84e7acc1eb3e	cd111a40b7d0	852d9ab2ed75
-fight ghast auto all	34faf4fff2bf	de128c3896db	57a177d09ad0
-shear	da08261e8d37	d49f173e37c2	064e70ace1bc
-nests	def2a1b53f9b	e5421bb22e3f	153dd824731e
-pick mort myre fungus	f7db48f3cd7d	30adf2439773	bd9193b7a24f
-character	68e4675e35b8	3a34596b26ce	831f15982909
-fight ghast	46ea806555ab	f5f31b296f3e	e723ba2481dd
-loadout melee all	3a8356030e6a	f5f31b296f3e	afefe601337f
-flee	9e146ad98a77	f5f31b296f3e	0f826362c255
-pray	8dc1da06e63f	f5f31b296f3e	4b0ba2f34b78
-pray	8dc1da06e63f	f5f31b296f3e	d65e87470f71
-flee	3901515c4cea	126ca9b80c1c	7bf9463b3b53
-gardeners	da28d8ab7059	6ffd38428bae	5730590c3aa0
-fight ghast auto all	315e8ffdbbca	fed01d0d5a4f	79c9b845c9a0
-pick mort myre fungus	5b1cbc7e69b1	de8467881dba	ed80fde59a46
-fight ghast auto all	7f103defdda6	3bc3d236a13c	53fd115cd822
-fight ghast	65e21c9014ce	07d3ff9f7c9c	3d3ea40fe4ae
-goto range	50989384adb0	07d3ff9f7c9c	aef29803b4f7
-w	50989384adb0	52bbbc7a6a7a	87eb873b6859
-pray	8dc1da06e63f	07d3ff9f7c9c	7e65a1a5563e
-bury superior dragon bones	50989384adb0	07d3ff9f7c9c	cbcb95838bf1
-pray	8dc1da06e63f	07d3ff9f7c9c	cc6e8218eeba
-attack	16238112c722	fd8510871a85	85a8ab1b8aed
-examine ghast	f3609cdadb48	fd8510871a85	7736e6b98340
-pray	8dc1da06e63f	fd8510871a85	f36233d102e1
-pray	8dc1da06e63f	fd8510871a85	c8494502329e
-flee	9e146ad98a77	fd8510871a85	d231eb1155ab
-examine adamant sword auto 2	8b76cf166f11	fd8510871a85	3c6762296d90
-spec	c01f50ee1e19	20b215320bfd	efc2849b526b
-goto range	50989384adb0	20b215320bfd	578645af7e47
-goto ge	50989384adb0	20b215320bfd	565dc757fcbd
-attack	3281db4dc963	5c5d3009259b	b983e16d6bbc
-pray	8dc1da06e63f	5c5d3009259b	5efe2058af02
-spec	d7a7008707ed	5c5d3009259b	747d5de11c91
-examine ghast	f3609cdadb48	5c5d3009259b	2e86642c9ee5
+agility	6e42e9189da7	ece015a23e70	46a2097b80d3
+settrap barb-tailed kebbit	af1a21aa772b	e6cc054779cf	4f647a795a29
+patches onion	ae6a6ba285be	e6cc054779cf	f45e154db4bf
+spec	ea77a34fa2a9	e6cc054779cf	67f7f720f814
+fight werewolf	43ce2d21a69a	64acb97d70e1	a5fc4d03b31a
+spells chaos auto 2	39192beb883a	64acb97d70e1	c43a21da54d2
+pray	6c106fa6ec8d	64acb97d70e1	44aa0120c37d
+drink energy potion	eab26b2c88bc	7b15234ad252	124e1169fe32
+flee	334a01794318	7b15234ad252	89fb88230926
+tutorial	50989384adb0	7b15234ad252	301379f8aff7
+examine werewolf	355dae614a82	7b15234ad252	033d15e7adac
+goto Canifis	50989384adb0	7b15234ad252	527c97b86640
+drink energy potion	eab26b2c88bc	449086e3fb7f	d72a10eff8ba
+attack	5f261e73e572	2a741d97c481	b2db3e94d90b
+spec	ce3dee62f888	ac741a305ddc	fa041bfff7ca
+enchant ruby ring	50989384adb0	ac741a305ddc	9026acc66825
+contracts fix	50989384adb0	ac741a305ddc	e123fc862445
+examine werewolf	355dae614a82	ac741a305ddc	d4c98581de2f
+eat ambrosia	4451e97af094	a68257e91cfc	da74f54e041a
+worship big bones auto 2	50989384adb0	ac741a305ddc	3a019ee8f686
+eat ambrosia	4451e97af094	a68257e91cfc	823440452dc5
+pray	6c106fa6ec8d	ac741a305ddc	636f2db9c6ca
+goals	72ac82c2c5e9	ac741a305ddc	3ecff43b8606
+attack	fe8581810f07	4b0b874baf5c	bccfba508a98
+examine werewolf	355dae614a82	4b0b874baf5c	ab7abba68357
+plunder	50989384adb0	4b0b874baf5c	01c91adcaf5e
+eat ambrosia	4451e97af094	192cc59dfd09	ce964c6f61a2
+goto ge	50989384adb0	4b0b874baf5c	5a61aad369f7
+enchant diamond amulet	50989384adb0	4b0b874baf5c	8db7b305e781
+eat ambrosia	4451e97af094	192cc59dfd09	f9496326e8d2
+attack	5f261e73e572	03e016dce5ae	f13684dc4dc1
+pray	6c106fa6ec8d	03e016dce5ae	2c1bca6652ee
+pickpocket man	50989384adb0	03e016dce5ae	b2b0733841b3
+pray incredible reflexes auto 2	a01829736cf7	8bafad55b8d7	f102433250d5
+auto gear off auto 2	50989384adb0	03e016dce5ae	5d326c06fed0
+drink energy potion	eab26b2c88bc	b064fd7f071b	08d31b5c9e60
+drop grimy irit	50989384adb0	b064fd7f071b	6f18e5ef590b
+drink energy potion	8156d572e62a	318892ff1662	da61bc1f0bd2
+goto range	50989384adb0	318892ff1662	78ce446ae058
+log kraken auto 2	50989384adb0	318892ff1662	4f00120f01f6
+pray	6c106fa6ec8d	318892ff1662	995ba6773a7e
+drink energy potion	eab26b2c88bc	016804e7de76	fae6209b788b
+pray	6c106fa6ec8d	016804e7de76	fb29d17b23dd
+discard chef's hat auto 2	50989384adb0	016804e7de76	c1e8872bb295
+pray	6c106fa6ec8d	016804e7de76	fe6334f94d96
+automap off 3	50989384adb0	016804e7de76	bfb6eaa2e233
+spec	7a0f5e1abafe	5575e1a720f6	0f05fe4d7821
+drop harpoon auto 2	50989384adb0	5575e1a720f6	0b2d05006e09
+flee	334a01794318	5575e1a720f6	67f39c031cc9
+attack	8fb5a8501214	5575e1a720f6	49bf60752048
+e	50989384adb0	75e787ac55ba	249aea32d00a
+flee	334a01794318	5575e1a720f6	4763019c53e7
+spec	d7a7008707ed	5575e1a720f6	47b0da7b44c6
+goto furnace	50989384adb0	5575e1a720f6	1834ebc6b387
+attack	8fb5a8501214	5575e1a720f6	4fadfea46a12
+eat ambrosia	3cfa01f7b21c	c20305aa5d8c	c309f3d1626c
+pray	6c106fa6ec8d	c20305aa5d8c	4cddebedd025
+attack	815662fc1b73	97afa8fd0018	7faa5a38af6b
+u	50989384adb0	3f9e34b7e3d1	839252a45147
+flee	334a01794318	97afa8fd0018	24120b3e4118
+grace legs 3	50989384adb0	97afa8fd0018	4dbfb0c9b47c
+saw logs 3	50989384adb0	97afa8fd0018	1445959f461c
+spec	d7a7008707ed	97afa8fd0018	9ba8dd30d300
+flee	334a01794318	97afa8fd0018	0a64b09b7ecc
+eat ambrosia	4451e97af094	3f9e34b7e3d1	d4ce42c180f9
+drink energy potion	eab26b2c88bc	88baf529c8d9	e9c8d5327601
+examine werewolf	355dae614a82	88baf529c8d9	a53daf521fb3
+drink energy potion	eab26b2c88bc	acf07bac7d80	752d7c0109da
+attack	4cf6d42c55e6	d7bdbb5dcaf2	9cf0af2332cc
+fish	b9451b984572	0cf38fd1b0c6	26ef3810d7ae
+fight werewolf auto 5	d7f5e60d76b0	5ae7575a3892	9e191c58d0ac
+farm kwuarm all	1173a4f94fd4	1da72448002e	4974da74fe57
+upgrades trophy hall 3	124cb2454b54	1dfad0823e29	c42b59e7b87f
+eat bread 3	25be9a63f58b	55ceef20dc8a	1186b1aaaaba
+map	80ae9cb26ae0	316cd129c6af	612670b4287f
+rule	6ea1adfd925b	1832483e872f	64e7d9774982
+pickpocket man	45a51bb69d57	673e3440cf0c	63d9897d6f7b
+farm kwuarm all	32ea23dd2ca4	6dc13ad3a525	56876e05f21d
+bank	e6721a901865	e31ca019dc65	6033f5b832b7
+examine werewolf	b87b46391db7	9a59eb1348c9	10d4e000364f
+hire	5b8d97356b25	158c29685d8b	2ed6be52bb1b
+d	57be341ecb8c	b3ec756e2e2a	862d79ec077d
+examine werewolf	b87b46391db7	0182c15a82b8	c54e0d411a9f
+hire	5b8d97356b25	ebb68792b951	aa8763727f13
+	ea8fa2fd8134	75f4717fbd4e	045d18ab06b0
+pickpocket man	094b35abe82a	9713b43d2b55	7425dd6ae95e
+fight werewolf	7c232cb28b97	652d471b0736	b4bd5c40bdf1
+e	50989384adb0	e7da94445f1f	252483a87265
+automap compass 3	50989384adb0	b2113d83ca5a	c92ad1ea9536
+attack	729e765ac56c	0415bd6633d3	17e11f13f5e4
+drink energy potion	191b048f9ac5	8126ebb5a8f7	e4e8b343751c
+pray	9866bc1392d8	92f1004e6673	856672fe1578
+spec	d741e6a7fb8a	176b83284a2f	754abf9c38da
+drink energy potion	eab26b2c88bc	c51eea5c02b1	bd018302f5fb
+stats slayer	f6595f7126d7	e89649e0e14c	f528fc874eda
+examine werewolf	b87b46391db7	88d69cb72dfd	dad5dfef2882
+flee	3901515c4cea	7e96b87764ec	f528d686f2db
+pet off all	6e37d9237f8b	93e2d0460fb2	1c3a6dad25dd
+bank	6d5e0436a525	8a8bbf85c27c	5b9b1a403140
+deposit all	c81fa96efefe	e46193e3894d	87a095a900da
+s	d1a506ce83fc	0b1fe54c072d	5360c2e2bfbe
+string maple longbow all	43660b57d371	b46305ef56c3	958120001251
+attack ghast auto 2	5d62814a9bfe	980353476c74	bc7fa4c791a1
+examine ghast	22569a92e960	ca870f0f1616	d7c517291c3b
+fight ghast auto 5	12ec96dcce0c	3d55f1f3b3c5	a0830dd1efb0
+empty	016055342499	49e87c80c628	34a677796cdf
+stop	a55a01671a7f	bb6a9bb5273e	72c35bffd7b7
+examine ghast	85b8a21ae335	acce099175e9	18e28a75e4f3
+look	52d6cfe20b5a	5a91561950c5	e592b8684e38
+examine ghast	85b8a21ae335	8080a7a376c9	228bc4b1a86a
+press	016055342499	6e657ab6690d	efa79c40253e
+fight ghast auto 5	1fb6021d275a	85d9c6c98d07	e7c381ede4a8
+fight ghast auto 5	db59d3462c9a	07e441b5e24f	85134980d52a
+pick mort myre fungus	3983c24d4cee	fef80b429dd4	61420a5d4f4e
+shop	3edc159fe837	97cc1849d8f0	a97a40d9e6ab
+withdraw bronze dagger auto 2	808c0c3fe76c	8858c8729d73	d85b99f50303
+contracts new expert all	c932eee659e9	6878a5f3db8f	2b67a36435c0
+pick mort myre fungus	63d442b657d3	1eee3ace811d	c5a101a8445b
+contracts new adept 3	c932eee659e9	a0d88d633f86	fdf0c255248d
+fight ghast	46ea806555ab	ac1a6c6aa3ac	ec25b8d03b3d
+pickpocket	50989384adb0	ac1a6c6aa3ac	e2b0f650c27b
+spec	bf3469f20ada	4e38b1f17558	e015c6c1910c
+i mort myre fungus auto 2	30cb25e0f4bd	4e38b1f17558	160e16b193eb
+flee	3901515c4cea	a8ef624f48dd	d2efcd3352d5
+fight ghast auto 5	723048667e07	1d0d1d79586f	7714be249a55
+pick mort myre fungus	84e7acc1eb3e	4c291d7cfe14	033277417845
+fight ghast auto all	34faf4fff2bf	93eef2644b7f	fea266119bd2
+shear	da08261e8d37	5aed12eff3fd	3290f95bef9b
+nests	def2a1b53f9b	fef1c5d8455e	8b8c49addf88
+pick mort myre fungus	f7db48f3cd7d	fc70603e6531	c4439edce4a5
+character	5ed9a6bc9274	6fe8ce2e05cf	0738bbe13db1
+fight ghast	46ea806555ab	8fbd74bf87f2	be282c4f42a8
+loadout melee all	3a8356030e6a	8fbd74bf87f2	9ccb39f43ff1
+flee	9e146ad98a77	8fbd74bf87f2	6693f6d2ea86
+pray	9866bc1392d8	8fbd74bf87f2	517c02014d49
+pray	9866bc1392d8	8fbd74bf87f2	a4715d14402d
+flee	3901515c4cea	5677f502c940	b199eaa8e754
+gardeners	da28d8ab7059	51cc50df48c9	53d521888b0f
+fight ghast auto all	315e8ffdbbca	042d7edb6726	34f919f943cc
+pick mort myre fungus	5b1cbc7e69b1	51e39566b1f5	958122c69deb
+fight ghast auto all	7f103defdda6	cdf342fbafc0	9b00cf62ca7b
+fight ghast	65e21c9014ce	f24c7a7473f9	c389822b5fbf
+goto range	50989384adb0	f24c7a7473f9	39e7ad63a236
+w	50989384adb0	0d862cf1a841	3dfcd9c762f1
+pray	9866bc1392d8	f24c7a7473f9	55d6c9e45df9
+bury superior dragon bones	50989384adb0	f24c7a7473f9	2faed87b74da
+pray	9866bc1392d8	f24c7a7473f9	5c40d347729d
+attack	16238112c722	82da9aa82881	96946cc855ed
+examine ghast	f3609cdadb48	82da9aa82881	eeeb4cdb7ab2
+pray	9866bc1392d8	82da9aa82881	945cbdc2138c
+pray	9866bc1392d8	82da9aa82881	8924af03497d
+flee	9e146ad98a77	82da9aa82881	9e5c4cc4ebed
+examine adamant sword auto 2	8b76cf166f11	82da9aa82881	7a023389519a
+spec	c01f50ee1e19	50ca02d01883	1f1bca6cebf6
+goto range	50989384adb0	50ca02d01883	e86a1f2bb6fe
+goto ge	50989384adb0	50ca02d01883	a63698603977
+attack	3281db4dc963	d0e9baf140c0	2ed91a135424
+pray	9866bc1392d8	d0e9baf140c0	c8da7103911d
+spec	d7a7008707ed	d0e9baf140c0	1a746a75e74d
+examine ghast	f3609cdadb48	d0e9baf140c0	d75addba7d12

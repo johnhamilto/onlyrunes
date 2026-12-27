@@ -8,7 +8,7 @@ from onlyrunes.content.asgarnia.wyson import MOLE_PARTS
 from onlyrunes.core.buttons import Button, Group, room_buttons
 from onlyrunes.core.player import Player
 from onlyrunes.systems.house.upgrades import room_view
-from onlyrunes.systems.skills.farming import SEEDS, crop_name, patch_seed, patch_state
+from onlyrunes.systems.skills.farming import SEEDS, crop_name, patch_seed, patch_state, seeds_for
 from onlyrunes.systems.skills.gardeners import GARDENERS
 
 _ANIMALS: dict[str, list[tuple[str, str, str, tuple[str, ...]]]] = {
@@ -56,7 +56,8 @@ def _plants(p: Player) -> Iterator[Group]:
 def _patch(p: Player, kind: str) -> Group:
     crop, seed = p.farm.get(f"{p.location}:{kind}"), patch_seed(p, kind)
     farm = f"farm {crop_name(seed)}" if seed else f"farm {kind}"
-    name, note, buttons = f"{kind} patch", "empty", ["farm"]
+    name, note = f"{kind} patch", "empty"
+    buttons: list[Button] = ["farm"]
     if crop:
         ready, left = patch_state(p, crop)
         grown = crop_name(crop["seed"])
@@ -64,7 +65,8 @@ def _patch(p: Player, kind: str) -> Group:
         verb = "pick" if ready else "water"
         return Group(name, "thing", [(f"{verb} {grown}", farm), f"{farm} all"], note)
     if seed:
-        return Group(name, "thing", [(f"plant {crop_name(seed)}", farm), f"{farm} all"], note)
+        held = [crop_name(one) for one in seeds_for(p, kind, p.inventory)]
+        buttons = [*((f"plant {one}", f"farm {one}") for one in held), f"{farm} all"]
     return Group(name, "thing", [*buttons], note)
 
 
