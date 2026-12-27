@@ -1980,8 +1980,6 @@ for _name, _m in MONSTERS.items():
     if _name in _BOSSES:
         _m["boss"] = True
 
-# How many of each rank you may auto-fight in one go. Bosses: none.
-RANK_CAP = {"easy": 30, "medium": 20, "hard": 10, "elite": 5, "boss": 5}
 BOSS_AUTO_KILLS = 10      # kills of one boss that unlock auto-fighting it
 RANK_COLOR = {"easy": "bgreen", "medium": "byellow", "hard": "orange",
               "elite": "bred", "boss": "bmagenta"}
@@ -3932,12 +3930,14 @@ def cmd_pickpocket(p, arg):
         say(f"You slip a hand into the {target}'s pocket and lift {coins} coins.",
             "bgreen")
         p.gain_xp("thieving", xp)
+        return True
     else:
         p.hp = max(0, p.hp - dmg)
         say(f"The {target} catches you! You're stunned for {dmg} damage. "
             f"(HP: {max(p.hp,0)}/{p.max_hp})", "bred")
         if p.hp <= 0:
             _handle_death(p)
+        return False
 
 
 def cmd_agility(p, arg):
@@ -3956,6 +3956,7 @@ def cmd_agility(p, arg):
     if random.random() < clamp(0.6 + p.lvl("agility") * 0.01, 0.6, 0.97):
         say("You vault the obstacles and complete a clean lap!", "bgreen")
         p.gain_xp("agility", xp)
+        return True
     else:
         p.hp = max(0, p.hp - dmg)
         say(f"You slip and take {dmg} damage, but pick yourself up. "
@@ -3963,6 +3964,7 @@ def cmd_agility(p, arg):
         p.gain_xp("agility", xp // 2)
         if p.hp <= 0:
             _handle_death(p)
+        return True          # a lap, even if a poor one
 
 
 # ===========================================================================
@@ -5065,14 +5067,14 @@ def cmd_craftrune(p, _a):
     if p.lvl("runecrafting") < req:
         say(f"You need runecrafting level {req}.")
         return
-    n = p.count("rune essence")
-    p.take("rune essence", n)
+    p.take("rune essence")
     mult = 1 + min(2, max(0, (p.lvl("runecrafting") - req) // 11))
-    p.add(rune, n * mult)
-    say(f"You bind the essence into {n * mult}x {rune}."
+    p.add(rune, mult)
+    say(f"You bind the essence into {mult}x {rune}."
         + (f" (Your mastery draws x{mult} runes from each essence!)"
            if mult > 1 else ""))
-    p.gain_xp("runecrafting", xp * n)
+    p.gain_xp("runecrafting", xp)
+    return True
 
 
 # --- eating, magic utility ------------------------------------------------
@@ -5601,9 +5603,9 @@ def _start_auto(p, target, count, barrows=False):
     p.auto = {"target": target, "count": count, "done": 0,
               "xp": {}, "loot": {}, "barrows": barrows}
     name = "Barrows brothers" if barrows else target
-    banner(f"Auto-fight: {name} \u00d7{count}", color="gold", line_color="brown")
+    banner(f"Auto-fight: {name}" + (f" \u00d7{count}" if count else ""), color="gold", line_color="brown")
     print("  " + paint(f"rank: {rank}", RANK_COLOR.get(rank, "white"))
-          + paint("   (the game fights for you \u2014 type anything to break "
+          + paint("   (the game fights for you \u2014 'stop' breaks it "
                   "off)", "grey"))
     if WEB:
         _auto_step(p)          # first kill now; the browser paces the rest
@@ -5612,16 +5614,38 @@ def _start_auto(p, target, count, barrows=False):
         while getattr(p, "auto", None):
             _auto_step(p)
             if getattr(p, "auto", None) and sys.stdout.isatty():
-                time.sleep(0.6)
+                time.sleep(REPEAT_SECONDS)
+            elif count is None and p.auto and p.auto["done"] >= 1000:
+                _auto_finish(p, "stopped")      # nobody is there to stop it
     except KeyboardInterrupt:
         p.auto = None
         say("\n  You break off the auto-fight.", "byellow")
 
 
+def _eat_up(p):
+    """Between actions: eat from the pack until well again."""
+    ate = {}
+    while p.hp < p.max_hp * 0.7:
+        food = next(iter(_foods(p)), None)
+        if not food:
+            break
+        p.take(food)
+        p.hp = max(p.hp, min(p.max_hp, p.hp + ITEMS[food]["heal"]))
+        ate[food] = ate.get(food, 0) + 1
+    if ate:
+        menu = ", ".join(f"{n}x {f}" for f, n in ate.items())
+        print("  " + paint(f"(You pause to eat {menu} — "
+                           f"hp {p.hp}/{p.max_hp}.)", "lime"))
+
+
 def _auto_step(p):
-    """One autopilot kill. Clears p.auto when the run ends."""
+    """One autopilot kill, or one action of a repeated skilling command.
+    Clears p.auto when the run ends."""
     a = getattr(p, "auto", None)
     if not a:
+        return
+    if a.get("repeat"):
+        _repeat_step(p)
         return
     target, count = a["target"], a["count"]
     if a.get("barrows"):
@@ -5635,19 +5659,7 @@ def _auto_step(p):
         _auto_finish(p, "stopped")
         return
     if p.hp <= p.max_hp * 0.4:
-        # eat from the pack like a real grinder; retreat only when it's empty
-        ate = {}
-        while p.hp < p.max_hp * 0.7:
-            food = next(iter(_foods(p)), None)
-            if not food:
-                break
-            p.take(food)
-            p.hp = max(p.hp, min(p.max_hp, p.hp + ITEMS[food]["heal"]))
-            ate[food] = ate.get(food, 0) + 1
-        if ate:
-            menu = ", ".join(f"{n}x {f}" for f, n in ate.items())
-            print("  " + paint(f"(You pause to eat {menu} — "
-                               f"hp {p.hp}/{p.max_hp}.)", "lime"))
+        _eat_up(p)      # retreat only when the pack is empty
     if p.hp <= p.max_hp * 0.4 and a["done"] > 0:
         _auto_finish(p, "retreat")
         return
@@ -5689,9 +5701,10 @@ def _auto_step(p):
     loot_str = ", ".join(f"{i} x{v}" for i, v in loot.items()) or "no loot"
     hp_col = "bgreen" if p.hp > p.max_hp * 0.5 else \
         ("byellow" if p.hp > p.max_hp * 0.3 else "bred")
-    print(f"  [{n}/{count}] slew the {target}  "
+    print(f"  [{n}{f'/{count}' if count else ''}] slew the {target}  "
           + paint(f"+{gx} xp", "bcyan") + "  " + paint(loot_str, "byellow")
-          + "  " + paint(f"HP {max(p.hp,0)}/{p.max_hp}", hp_col))
+          + "  " + paint(f"HP {max(p.hp,0)}/{p.max_hp}", hp_col)
+          + (paint(f"  ({count - n:,} left)", "grey") if count else ""))
     if ate:
         left = sum(p.count(f) for f in _foods(p))
         print("       " + paint("ate " + ", ".join(f"{n}x {f}" for f, n in ate.items())
@@ -5705,7 +5718,7 @@ def _auto_step(p):
     if ups:
         print("       " + paint("LEVEL UP: "
               + ", ".join(f"{s} {p.lvl(s)}" for s in ups), "byellow", "bold"))
-    if n >= count:
+    if count and n >= count:
         _auto_finish(p, "done")
     elif ate and not _foods(p):     # this foe needs food, and there is none left
         _auto_finish(p, "nofood")
@@ -5756,8 +5769,9 @@ def cmd_fight(p, arg):
             "'dig auto' fights them all." if ROOMS[p.location].get("barrows")
             else "There's nothing to fight here.")
         return
-    # parse: 'auto'/number/'all' triggers auto mode; rest is the monster name
-    count = 1
+    # 'auto', a number or 'all' starts an auto-fight; the rest is the name.
+    # Without a number it goes on until something stops it (count None).
+    count = None
     auto = False
     words = []
     for t in arg.strip().lower().split():
@@ -5765,10 +5779,9 @@ def cmd_fight(p, arg):
             auto = True
         elif t == "all":
             auto = True
-            count = 999
         elif t.isdigit():
             auto = True
-            count = int(t)
+            count = max(1, int(t))
         else:
             words.append(t)
     if words == ["task"]:               # 'fight task all'
@@ -5777,7 +5790,6 @@ def cmd_fight(p, arg):
             say("You have no slayer task.", "byellow")
             return
         words = [task["monster"]]
-        count = min(count, task["remaining"])
     target = " ".join(words) or monsters[0]
     if target not in monsters:
         # 'fight rex' should find dagannoth rex — unique substring match
@@ -5796,7 +5808,6 @@ def cmd_fight(p, arg):
             "byellow")
         return
 
-    rank = MONSTERS[target].get("rank", "medium")
     if MONSTERS[target].get("boss"):
         why = _boss_auto_block(p, target)
         if auto and why:
@@ -5807,13 +5818,9 @@ def cmd_fight(p, arg):
     if not auto:
         return _start_combat(p, target)       # interactive turn-based
 
-    cap = RANK_CAP.get(rank, 20)
     task = getattr(p, "slayer_task", None)
-    if task and task["monster"] == target and rank != "boss":
-        cap = max(cap, task["remaining"])     # a task can be fought to its end
-    if count > cap:
-        say(f"Auto-fight is capped at {cap} for {rank}-rank monsters.", "grey")
-    count = clamp(count, 1, cap)
+    if count is None and task and task["monster"] == target:
+        count = task["remaining"] or None       # on task: to the end of the task
     _start_auto(p, target, count)
 
 
@@ -6815,7 +6822,7 @@ def cmd_help(_p, _a):
                     "plant <seed>, harvest, farm (your patches), "
                     "saw <logs>, build (your house), home, "
                     "settrap <creature>, check (traps) — "
-                    "add a count or 'all' to repeat: 'mine iron 10', 'cook all'",
+                    "add a count, or 'all' to go on until you stop: 'mine iron 10', 'cook all'",
         "Magic": "cast <spell> (teleports/alchemy), autocast <combat spell>, "
                  "enchant <ring>",
         "Town": "bank, deposit/withdraw <item> [n], shop, buy/sell <item> [n], "
@@ -7241,62 +7248,155 @@ def _backup_nudge(p):
               + paint(" to back it up so you never lose your character.", "grey"))
 
 
-# skilling verbs that accept a count: 'mine iron 10', 'cook all', 'bury 5'
+# Skilling verbs that repeat: 'mine iron 10', 'cook all', 'bury 5'. The run
+# goes on a timer, one action every REPEAT_SECONDS (index.html has its own copy).
 BATCHABLE = {"chop", "cut", "mine", "fish", "cook", "smelt", "smith", "bury",
-             "clean", "tan", "spin", "worship"}
-BATCH_CAP = 28      # one inventory's worth, like a proper JalYt
-
+             "clean", "tan", "spin", "worship", "craftrune", "pickpocket",
+             "thieve", "agility", "lap", "course"}
+INSTANT = {"saw", "tan"}    # paid services without XP: the whole order at once
+REPEAT_SECONDS = 0.4
 
 _ATTEMPT = [False]  # did the last command get as far as trying something?
 
 
 def _split_count(arg):
-    """Split a trailing/leading count (or 'all') off a command argument."""
+    """Split a count, 'all' or 'auto' off an argument: (rest, n). n is None for
+    'all': repeat until something stops it."""
     parts = (arg or "").strip().lower().split()
-    if parts and (parts[-1].isdigit() or parts[-1] == "all"):
-        n = BATCH_CAP if parts[-1] == "all" else \
-            max(1, min(BATCH_CAP, int(parts[-1])))
-        return " ".join(parts[:-1]), n
-    if parts and (parts[0].isdigit() or parts[0] == "all"):
-        n = BATCH_CAP if parts[0] == "all" else \
-            max(1, min(BATCH_CAP, int(parts[0])))
-        return " ".join(parts[1:]), n
-    return (arg or "").strip(), 1
+    auto = [w for w in parts if w == "auto"]
+    parts = [w for w in parts if w != "auto"]
+    for at in (-1, 0):
+        if parts and (parts[at].isdigit() or parts[at] == "all"):
+            w = parts.pop(at)
+            return " ".join(parts), None if w == "all" else max(1, int(w))
+    return " ".join(parts), None if auto else 1
 
 
-def _run_batch(p, handler, arg, n):
-    """Repeat a skilling action up to n times, then print a compact summary.
-    Handlers return True/False (action happened) or None (blocked — stop)."""
+def _quietly(p, handler, arg):
+    """One action without its chatter: (result, what it used, what it made)."""
     global _QUIET
-    inv0 = dict(p.inventory)
-    sk0 = dict(p.skills)
-    done = 0
-    for i in range(n):
-        _QUIET = True
-        try:
-            r = handler(p, arg)
-        finally:
-            _QUIET = False
-        if r is None:               # blocked (no materials/tool/level)
-            handler(p, arg)         # replay once, loudly, to say why
-            break
-        done += 1
-        if i < n - 1:               # each batched action moves the world
-            _regen_energy(p)        # (dispatch ticks once more at the end)
-    if not done:
-        return
-    _ATTEMPT[0] = True
+    before = dict(p.inventory)
+    _QUIET = True
+    try:
+        r = handler(p, arg)
+    finally:
+        _QUIET = False
+    return (r, *_changes(p, before))
+
+
+def _changes(p, before):
+    used = {i: q - p.count(i) for i, q in before.items() if p.count(i) < q}
+    made = {i: q - before.get(i, 0) for i, q in p.inventory.items()
+            if q > before.get(i, 0)}
+    return used, made
+
+
+def _tally(p, used, made, planned=None):
+    """'9 left, 214 held': actions until the materials or the planned number
+    run out, and how many of the product you own. '' when neither applies."""
+    left = [p.count(i) // q for i, q in used.items()]
+    if planned is not None:
+        left.append(planned)
+    out = [f"{min(left):,} left"] if left else []
+    item = next((i for i in made if i != "coins"), next(iter(made), None))
+    if item:
+        banked = p.bank.get(item, 0)
+        out.append(f"{p.count(item):,} held"
+                   + (f" + {banked:,} banked" if banked else ""))
+    return ", ".join(out)
+
+
+def _summary(p, done, inv0, sk0):
     parts = []
     for item in sorted(set(p.inventory) | set(inv0)):
         d = p.inventory.get(item, 0) - inv0.get(item, 0)
         if d:
-            parts.append(f"{'+' if d > 0 else ''}{d} {item}")
+            parts.append(f"{'+' if d > 0 else ''}{d:,} {item}")
     for s in SKILLS:
         d = p.skills[s] - sk0.get(s, 0)
         if d:
             parts.append(f"+{int(d):,} {s} xp")
-    say(f"({done} action{'s' if done != 1 else ''})  "
+    say(f"({done:,} action{'s' if done != 1 else ''})  "
         + ("  ".join(parts) if parts else "nothing to show for it"), "bcyan")
+
+
+def _run_instant(p, handler, arg, n):
+    """A service that fills the whole order at once."""
+    inv0, sk0, done = dict(p.inventory), dict(p.skills), 0
+    while n is None or done < n:
+        if _quietly(p, handler, arg)[0] is None:
+            handler(p, arg)         # again, aloud, to say why it stopped
+            break
+        done += 1
+    if done:
+        _ATTEMPT[0] = True
+        _summary(p, done, inv0, sk0)
+
+
+def _start_repeat(p, verb, arg, n):
+    p.auto = {"repeat": verb, "arg": arg, "count": n, "done": 0, "tries": 0,
+              "used": {}, "hurt": False, "room": p.location,
+              "inv": dict(p.inventory), "xp": dict(p.skills)}
+    if WEB:
+        _auto_step(p)               # the first now; the browser paces the rest
+        return
+    live = sys.stdout.isatty()
+    try:
+        while getattr(p, "auto", None):
+            _auto_step(p)
+            if getattr(p, "auto", None):
+                _regen_energy(p)
+                if live:
+                    time.sleep(REPEAT_SECONDS)
+                elif n is None and p.auto["tries"] >= 1000:
+                    _repeat_finish(p)       # nobody is there to stop it
+    except KeyboardInterrupt:
+        _repeat_finish(p)
+
+
+def _repeat_finish(p, why=""):
+    a, p.auto = p.auto, None
+    if a["tries"]:
+        _summary(p, a["done"] or a["tries"], a["inv"], a["xp"])
+    if why:
+        say(why, "byellow")
+
+
+def _repeat_step(p):
+    """One action of a repeated skilling command. An action counts when it
+    worked or used something up, so 'chop magic 10' ends with ten logs."""
+    a = p.auto
+    handler, arg = HANDLERS[a["repeat"]], a["arg"]
+    if a["hurt"] and p.hp <= p.max_hp * 0.4:
+        _eat_up(p)
+        if p.hp <= p.max_hp * 0.4:
+            _repeat_finish(p, "You stop: badly hurt, and out of food.")
+            return
+    hp, xp = p.hp, sum(p.skills.values())
+    r, used, made = _quietly(p, handler, arg)
+    if r is None:                   # blocked: no materials, tool or level
+        _repeat_finish(p)
+        handler(p, arg)             # again, aloud, to say why
+        return
+    _ATTEMPT[0] = True
+    a["tries"] += 1
+    a["used"] = used or a["used"]
+    if r or used:
+        a["done"] += 1
+    planned = None if a["count"] is None else a["count"] - a["done"]
+    gained = sum(p.skills.values()) - xp
+    got = [f"+{q:,} {i}" for i, q in made.items()]
+    if gained:
+        got.append(f"+{int(gained):,} xp")
+    if p.hp < hp:
+        a["hurt"] = True
+        got.append(f"-{hp - p.hp} hp ({p.hp}/{p.max_hp})")
+    tally = _tally(p, a["used"], made, planned)
+    print("  " + paint("  ".join(got) or "no luck", "bcyan" if gained else "grey")
+          + (paint(f"  ({tally})", "grey") if tally else ""))
+    if planned == 0 or p.location != a["room"] \
+            or getattr(p, "combat", None) is not None:
+        _repeat_finish(p)
 
 
 def dispatch(player, raw):
@@ -7309,9 +7409,19 @@ def dispatch(player, raw):
         player.seen = set()
     player.seen.add(player.location)
     if getattr(player, "auto", None) is not None:
+        if not raw or " ".join(raw.lower().split()) == player.auto.get("cmd"):
+            _auto_step(player)          # Enter or the same again: hurry it along
+            _regen_energy(player)
+            _check_achievements(player)
+            return True
+        if player.auto.get("repeat"):
+            _repeat_finish(player)
+            if raw.lower() == "stop":
+                return True
+    if getattr(player, "auto", None) is not None:
         player.auto = None
         say("(You break off the auto-fight.)", "byellow")
-        if raw.lower() == "stop" or not raw:    # Enter/stop: just stand down
+        if raw.lower() == "stop":       # just stand down
             return True
     # interactive combat captures every command (Enter = attack); quit still works
     if getattr(player, "combat", None) is not None:
@@ -7349,10 +7459,20 @@ def dispatch(player, raw):
         if handler:
             if verb in BATCHABLE:
                 barg, n = _split_count(arg)
-                if n > 1:
-                    _run_batch(player, handler, barg, n)
-                elif handler(player, barg) is False:
-                    _ATTEMPT[0] = True          # tried, but out of luck
+                if n == 1:
+                    before = dict(player.inventory)
+                    done = handler(player, barg)
+                    if done is False:
+                        _ATTEMPT[0] = True      # tried, but out of luck
+                    if done is not None and (verb != "build" or any(
+                            barg in f for f in FURNITURE)):
+                        tally = _tally(player, *_changes(player, before))
+                        if tally:
+                            print("  " + paint(f"({tally})", "grey"))
+                elif verb in INSTANT:
+                    _run_instant(player, handler, barg, n)
+                else:
+                    _start_repeat(player, verb, barg, n)
             else:
                 handler(player, arg)
         else:
@@ -7361,6 +7481,8 @@ def dispatch(player, raw):
                 n=1, cutoff=0.65)
             hint = f" Did you mean '{close[0]}'?" if close else ""
             say(f"You don't know how to do that.{hint} Type 'help'.")
+    if getattr(player, "auto", None) is not None:
+        player.auto["cmd"] = " ".join(raw.lower().split())
     # acting (anything but travelling) slowly restores run energy
     if verb not in ("travel", "rest"):
         _regen_energy(player)
@@ -7471,7 +7593,7 @@ def _next_goal(p):
                 "'fight goblin auto' handles a few at once.")
     if max(p.lvl(s) for s in ("woodcutting", "mining", "fishing")) < 15:
         return ("Pick up a trade: chop trees, mine rocks or fish — and "
-                "batch the work ('mine copper 10', 'fish all').")
+                "repeat the work ('mine copper 10', 'fish all').")
     if len(done) < 3:
         return ("Work your quest journal — 'quests' shows where every story "
                 "starts and what to do next.")
@@ -7649,10 +7771,11 @@ def web_command(player, line):
 
 
 def web_autostep(player):
-    """One autopilot kill, browser-paced. Same shape as web_command."""
+    """One autopilot kill or repeated action, browser-paced. Same shape as web_command."""
     buf = io.StringIO()
     with contextlib.redirect_stdout(buf):
         _auto_step(player)
+        _regen_energy(player)
         _check_achievements(player)
     return json.dumps({"text": buf.getvalue(), "alive": True,
                        "auto": getattr(player, "auto", None) is not None})
@@ -7763,21 +7886,24 @@ def web_room_actions(player):
         boss = MONSTERS[m].get("boss")      # bosses: auto after enough kills
         out.append({"name": m, "kind": "monster", "actions": [
             {"label": "Attack", "cmd": f"fight {m}"}]
-            + ([{"label": "Auto ×5", "cmd": f"fight {m} 5"}]
+            + ([{"label": "Auto ×5", "cmd": f"fight {m} auto 5"}]
                if not boss or not _boss_auto_block(player, m) else [])
-            + ([{"label": "Auto all", "cmd": f"fight {m} all"}]
-               if not boss else [])
+            + ([{"label": "Auto all", "cmd": f"fight {m} auto all"}]
+               if not boss or not _boss_auto_block(player, m) else [])
             + [{"label": "Examine", "cmd": f"examine {m}"}]})
     for t in r.get("trees", []):
         label = "tree" if t == "tree" else f"{t} tree"
         out.append({"name": label, "kind": "tree",
-                    "actions": [{"label": "Chop", "cmd": f"chop {t}"}]})
+                    "actions": [{"label": "Chop", "cmd": f"chop {t}"},
+                                {"label": "All", "cmd": f"chop {t} all"}]})
     for rock in r.get("rocks", []):
         out.append({"name": f"{rock} rocks", "kind": "rock",
-                    "actions": [{"label": "Mine", "cmd": f"mine {rock}"}]})
+                    "actions": [{"label": "Mine", "cmd": f"mine {rock}"},
+                                {"label": "All", "cmd": f"mine {rock} all"}]})
     if r.get("fish_tools"):
         out.append({"name": "fishing spot", "kind": "fish",
-                    "actions": [{"label": "Fish", "cmd": "fish"}]})
+                    "actions": [{"label": "Fish", "cmd": "fish"},
+                                {"label": "All", "cmd": "fish all"}]})
     npc = r.get("npc")
     if npc:
         keys = npc if isinstance(npc, list) else [npc]
@@ -7889,7 +8015,7 @@ def _carpentry_actions(p):
                and all(p.has(i, q) for i, q in mats.items())]
         out = [{"name": "your house", "kind": "service", "actions":
                 [{"label": "Plans", "cmd": "build"}]
-                + ([{"label": f"Build {max(can)[1]} ×{BATCH_CAP}",
+                + ([{"label": f"Build {max(can)[1]}s",
                      "cmd": f"build {max(can)[1]} all"}] if can else [])}] + _home_actions(p)
     elif p.location in CARPENTERS:
         job = _carpentry(p)["job"]
@@ -14580,7 +14706,7 @@ def _home_actions(p):
     if _has_upgrade(p, "servant") and any(p.has(l) for l in _SAW):
         acts.append(("servant", "Saw logs", "servant"))
     if _has_upgrade(p, "rune altar") and p.has("rune essence"):
-        acts.append(("rune altar", "Craft", "craftrune"))
+        acts.append(("rune altar", "Craft", "craftrune all"))
     out = [{"name": n, "kind": "service", "actions": [{"label": l, "cmd": c}]}
            for n, l, c in acts]
     if _has_upgrade(p, "boss portals"):
@@ -17042,7 +17168,7 @@ def _quest_on_kill(p, target):                      # noqa: F811 (wraps prior)
 
 SLAYER_UNLOCKS = {
     "auto boss": (60, "auto-fight any boss you have beaten "
-                      f"{BOSS_AUTO_KILLS} times, up to {RANK_CAP['boss']} in a row"),
+                      f"{BOSS_AUTO_KILLS} times"),
     "auto prayer": (60, "auto-fights use the right protection prayer"),
     "slayer ring": (75, "'task go' teleports to your task, 'task new' gets "
                         "one from anywhere"),
@@ -17757,7 +17883,7 @@ def _lookup_skills():
            for un, (bow, lv, xp) in FLETCH_STRING.items()])
     altars = {r["altar"]: r["name"] for r in ROOMS.values() if r.get("altar")}
     add("runecrafting", [
-        "XP is per essence. One craftrune uses all the essence you carry.",
+        "XP is per essence. 'craftrune all' uses them one at a time.",
         "Mine essence at " + where("rocks", "rune essence") + "."],
         [(lv, n, xp, altars.get(n.replace(" rune", ""), ""))
          for n, (lv, xp) in RUNECRAFT.items()])
@@ -18390,9 +18516,6 @@ def _suggest(p, text):
                             for a, b, k in spans]
         if not exact and hint:
             hint = f"{one[0]}: {hint}"
-        if (everything and qty and base_verb in BATCHABLE
-                and (qty == "all" or int(qty) > BATCH_CAP)):
-            hint += f". Up to {BATCH_CAP} at a time"
     elif not hits and obj in ITEMS and base_verb in (
             "ge sell", "sell", "drop", "deposit", "equip", "eat", "drink"):
         hint = f"You don't have any {obj}" if not p.count(obj) \

@@ -76,9 +76,10 @@ p.location = "al_kharid_square"
 out = run(a.cmd_go, p, "altar")
 check("fire altar reachable", p.location == "fire_altar", out)
 p.add("rune essence", 10)
-out = run(a.cmd_craftrune, p, "")
+out = run(a.dispatch, p, "craftrune all")
+check("all the essence went", not p.has("rune essence"), out)
 check("fire runes crafted", p.count("fire rune") >= 10, out)
-check("mastery multiplier fired", "x3" in out or "x2" in out, out)
+check("mastery multiplier fired", p.count("fire rune") >= 20, out)
 for room, rune in [("mind_altar", "mind rune"), ("water_altar", "water rune"),
                    ("earth_altar", "earth rune"), ("body_altar", "body rune")]:
     p.location = room

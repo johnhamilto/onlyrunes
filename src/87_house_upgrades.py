@@ -560,7 +560,7 @@ def _home_actions(p):
     if _has_upgrade(p, "servant") and any(p.has(l) for l in _SAW):
         acts.append(("servant", "Saw logs", "servant"))
     if _has_upgrade(p, "rune altar") and p.has("rune essence"):
-        acts.append(("rune altar", "Craft", "craftrune"))
+        acts.append(("rune altar", "Craft", "craftrune all"))
     out = [{"name": n, "kind": "service", "actions": [{"label": l, "cmd": c}]}
            for n, l, c in acts]
     if _has_upgrade(p, "boss portals"):

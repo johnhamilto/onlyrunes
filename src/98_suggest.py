@@ -585,9 +585,6 @@ def _suggest(p, text):
                             for a, b, k in spans]
         if not exact and hint:
             hint = f"{one[0]}: {hint}"
-        if (everything and qty and base_verb in BATCHABLE
-                and (qty == "all" or int(qty) > BATCH_CAP)):
-            hint += f". Up to {BATCH_CAP} at a time"
     elif not hits and obj in ITEMS and base_verb in (
             "ge sell", "sell", "drop", "deposit", "equip", "eat", "drink"):
         hint = f"You don't have any {obj}" if not p.count(obj) \

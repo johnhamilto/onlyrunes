@@ -2,7 +2,7 @@
 
 > **Unofficial fork** of [OnlyRunes/onlyrunes](https://github.com/OnlyRunes/onlyrunes).
 > It adds a touch layout, a Look Up panel (items, monsters, skill training), and
-> batch smithing (`smith bronze dagger all`), `ge sell <item> all`,
+> repeating actions on a timer (`chop magic all`, `fight cow auto 10`), `ge sell <item> all`,
 > inventory filters (`inventory bar`), and a command box with coloring, suggestions
 > and a preview. Several commands can run in one line (`travel brimhaven; talk duradel`)
 > and be saved as your own buttons. Slayer points buy auto-fight upgrades

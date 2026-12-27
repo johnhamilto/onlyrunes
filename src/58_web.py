@@ -63,7 +63,7 @@ def _next_goal(p):
                 "'fight goblin auto' handles a few at once.")
     if max(p.lvl(s) for s in ("woodcutting", "mining", "fishing")) < 15:
         return ("Pick up a trade: chop trees, mine rocks or fish — and "
-                "batch the work ('mine copper 10', 'fish all').")
+                "repeat the work ('mine copper 10', 'fish all').")
     if len(done) < 3:
         return ("Work your quest journal — 'quests' shows where every story "
                 "starts and what to do next.")
@@ -241,10 +241,11 @@ def web_command(player, line):
 
 
 def web_autostep(player):
-    """One autopilot kill, browser-paced. Same shape as web_command."""
+    """One autopilot kill or repeated action, browser-paced. Same shape as web_command."""
     buf = io.StringIO()
     with contextlib.redirect_stdout(buf):
         _auto_step(player)
+        _regen_energy(player)
         _check_achievements(player)
     return json.dumps({"text": buf.getvalue(), "alive": True,
                        "auto": getattr(player, "auto", None) is not None})
@@ -355,21 +356,24 @@ def web_room_actions(player):
         boss = MONSTERS[m].get("boss")      # bosses: auto after enough kills
         out.append({"name": m, "kind": "monster", "actions": [
             {"label": "Attack", "cmd": f"fight {m}"}]
-            + ([{"label": "Auto ×5", "cmd": f"fight {m} 5"}]
+            + ([{"label": "Auto ×5", "cmd": f"fight {m} auto 5"}]
                if not boss or not _boss_auto_block(player, m) else [])
-            + ([{"label": "Auto all", "cmd": f"fight {m} all"}]
-               if not boss else [])
+            + ([{"label": "Auto all", "cmd": f"fight {m} auto all"}]
+               if not boss or not _boss_auto_block(player, m) else [])
             + [{"label": "Examine", "cmd": f"examine {m}"}]})
     for t in r.get("trees", []):
         label = "tree" if t == "tree" else f"{t} tree"
         out.append({"name": label, "kind": "tree",
-                    "actions": [{"label": "Chop", "cmd": f"chop {t}"}]})
+                    "actions": [{"label": "Chop", "cmd": f"chop {t}"},
+                                {"label": "All", "cmd": f"chop {t} all"}]})
     for rock in r.get("rocks", []):
         out.append({"name": f"{rock} rocks", "kind": "rock",
-                    "actions": [{"label": "Mine", "cmd": f"mine {rock}"}]})
+                    "actions": [{"label": "Mine", "cmd": f"mine {rock}"},
+                                {"label": "All", "cmd": f"mine {rock} all"}]})
     if r.get("fish_tools"):
         out.append({"name": "fishing spot", "kind": "fish",
-                    "actions": [{"label": "Fish", "cmd": "fish"}]})
+                    "actions": [{"label": "Fish", "cmd": "fish"},
+                                {"label": "All", "cmd": "fish all"}]})
     npc = r.get("npc")
     if npc:
         keys = npc if isinstance(npc, list) else [npc]
@@ -481,7 +485,7 @@ def _carpentry_actions(p):
                and all(p.has(i, q) for i, q in mats.items())]
         out = [{"name": "your house", "kind": "service", "actions":
                 [{"label": "Plans", "cmd": "build"}]
-                + ([{"label": f"Build {max(can)[1]} ×{BATCH_CAP}",
+                + ([{"label": f"Build {max(can)[1]}s",
                      "cmd": f"build {max(can)[1]} all"}] if can else [])}] + _home_actions(p)
     elif p.location in CARPENTERS:
         job = _carpentry(p)["job"]

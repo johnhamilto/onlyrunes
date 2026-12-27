@@ -28,7 +28,12 @@ def player(room, level=99, **inv):
 
 
 def run(p, cmd):
-    return a.strip_ansi(json.loads(a.web_command(p, cmd))["text"])
+    out = json.loads(a.web_command(p, cmd))
+    text = out["text"]
+    while out["auto"]:
+        out = json.loads(a.web_autostep(p))
+        text += out["text"]
+    return a.strip_ansi(text)
 
 
 for cmd in ("smith bronze dagger all", "smith all bronze dagger"):
@@ -213,11 +218,11 @@ p.combat["cur"] = 1
 while p.combat:
     t = json.loads(a.web_command(p, "attack"))["text"]
 check("tenth kill unlocks it", "can be auto-fought!" in t and p.kill_log["giant mole"] == 10, t[-300:])
-check("the button appears", "Auto ×5" in labels(p) and "Auto all" not in labels(p), str(labels(p)))
+check("the button appears", "Auto ×5" in labels(p) and "Auto all" in labels(p), str(labels(p)))
 p.kill_log["giant mole"] = 9
 check("and not before", "Auto ×5" not in labels(p))
-p, t = auto("giant mole", p.location, 99, {"shark": 20}, 99, kills=10)
-check("boss runs stop at five", p.kill_log["giant mole"] == 15 and p.combat is None, str(p.kill_log))
+p, t = auto("giant mole", p.location, 7, {"shark": 60}, 99, kills=10)
+check("boss runs go on for as long as asked", p.kill_log["giant mole"] == 17 and p.combat is None, str(p.kill_log))
 q, t = auto("scorpia", next(r for r in a.ROOMS if "scorpia" in a.ROOMS[r].get("monsters", [])),
             5, {"shark": 40}, 99, kills=10)
 check("no poison left over", not q.poison and not q.frozen)
@@ -345,8 +350,8 @@ t, bad = cmd(p, "dig auto")
 check("dig auto clears the mounds", len(p.barrows) == 6 and "loot" in t, t[-300:])
 check("then the chest opens", "CHEST" in cmd(p, "loot")[0])
 
-# --- a slayer task raises the auto-fight limit ---
-for left, ask, want in ((28, "all", 28), (28, "50", 28), (3, "all", 5), (28, "10", 10)):
+# --- on task, an open-ended auto-fight ends with the task ---
+for left, ask, want in ((28, "auto all", 28), (28, "auto", 28), (28, "auto 50", 50), (28, "10", 10)):
     p = player(where)
     p.members = True
     for s_ in a.SKILLS:
@@ -357,10 +362,10 @@ for left, ask, want in ((28, "all", 28), (28, "50", 28), (3, "all", 5), (28, "10
     p.inventory["shark"] = 50
     p.slayer_task = {"monster": "hellhound", "amount": 30, "remaining": left}
     a.web_command(p, f"fight hellhound {ask}")
-    check(f"limit with {left} left, asking {ask}", p.auto["count"] == want, str(p.auto))
+    check(f"count with {left} left, asking {ask}", p.auto["count"] == want, str(p.auto))
 p.auto, p.slayer_task = None, {"monster": "cow", "amount": 30, "remaining": 30}
 a.web_command(p, "fight hellhound all")
-check("off task the limit is unchanged", p.auto["count"] == 5)
+check("off task it has no end", p.auto["count"] is None)
 
 # --- exits of two words ---
 p = player("ancient_prison")

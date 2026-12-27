@@ -256,7 +256,7 @@ def _lookup_skills():
            for un, (bow, lv, xp) in FLETCH_STRING.items()])
     altars = {r["altar"]: r["name"] for r in ROOMS.values() if r.get("altar")}
     add("runecrafting", [
-        "XP is per essence. One craftrune uses all the essence you carry.",
+        "XP is per essence. 'craftrune all' uses them one at a time.",
         "Mine essence at " + where("rocks", "rune essence") + "."],
         [(lv, n, xp, altars.get(n.replace(" rune", ""), ""))
          for n, (lv, xp) in RUNECRAFT.items()])

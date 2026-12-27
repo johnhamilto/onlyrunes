@@ -1257,7 +1257,7 @@
       };
       died = false;
       for (let i = 0; i < steps.length; i++) {
-        while (chain === me && (animating || autoRunning)) await pause(40);
+        while (chain === me && (animating || (i && autoRunning))) await pause(40);
         if (chain !== me) return steps.length;
         if (mode !== "play") { chain = null; return steps.length; }
         if (died) return stop("Stopped: you died.", i);
@@ -1486,7 +1486,7 @@
       inp.click();
     };
 
-    // ---- auto-fight autopilot: the game plays a kill every beat ----
+    // ---- auto-fights and repeated skilling: one kill or action every beat ----
     let autoTimer = null;
     let autoRunning = false;
     const ensureStopChip = (on) => {
@@ -1499,7 +1499,7 @@
         chip.className = "btn";
         chip.style.cssText = "background:#4a2326;border-color:#8a3a3e;" +
           "color:#ffd9b6;font-weight:600;margin-bottom:6px;";
-        chip.textContent = "⏹ Stop auto-fight";
+        chip.textContent = "⏹ Stop";
         chip.dataset.cmd = "stop";
         bar.prepend(chip);
       } else if (!on && chip) {
@@ -1528,7 +1528,7 @@
           if (r.auto) scheduleAuto();
           else { ensureStopChip(false); prompt(); }
         });
-      }, 700);
+      }, 400);                          // REPEAT_SECONDS in src/56_dispatch.py
     };
 
     const handleLine = (line) => {

@@ -26,7 +26,14 @@ def player(room, lvl=1, **inv):
 
 def cmd(p, line):
     r = json.loads(a.web_command(p, line))
-    return a.strip_ansi(r["text"]), r.get("failed")
+    text, failed = r["text"], r.get("failed")
+    for _ in range(28):             # 'all' goes on: a pack's worth will do
+        if r["auto"]:
+            r = json.loads(a.web_autostep(p))
+            text += r["text"]
+    if r["auto"]:
+        text += json.loads(a.web_command(p, "stop"))["text"]
+    return a.strip_ansi(text), failed
 
 
 # --- every level can reach the next one ---

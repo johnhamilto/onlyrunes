@@ -6,7 +6,7 @@
 
 SLAYER_UNLOCKS = {
     "auto boss": (60, "auto-fight any boss you have beaten "
-                      f"{BOSS_AUTO_KILLS} times, up to {RANK_CAP['boss']} in a row"),
+                      f"{BOSS_AUTO_KILLS} times"),
     "auto prayer": (60, "auto-fights use the right protection prayer"),
     "slayer ring": (75, "'task go' teleports to your task, 'task new' gets "
                         "one from anywhere"),

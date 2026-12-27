@@ -234,12 +234,14 @@ def cmd_pickpocket(p, arg):
         say(f"You slip a hand into the {target}'s pocket and lift {coins} coins.",
             "bgreen")
         p.gain_xp("thieving", xp)
+        return True
     else:
         p.hp = max(0, p.hp - dmg)
         say(f"The {target} catches you! You're stunned for {dmg} damage. "
             f"(HP: {max(p.hp,0)}/{p.max_hp})", "bred")
         if p.hp <= 0:
             _handle_death(p)
+        return False
 
 
 def cmd_agility(p, arg):
@@ -258,6 +260,7 @@ def cmd_agility(p, arg):
     if random.random() < clamp(0.6 + p.lvl("agility") * 0.01, 0.6, 0.97):
         say("You vault the obstacles and complete a clean lap!", "bgreen")
         p.gain_xp("agility", xp)
+        return True
     else:
         p.hp = max(0, p.hp - dmg)
         say(f"You slip and take {dmg} damage, but pick yourself up. "
@@ -265,6 +268,7 @@ def cmd_agility(p, arg):
         p.gain_xp("agility", xp // 2)
         if p.hp <= 0:
             _handle_death(p)
+        return True          # a lap, even if a poor one
 
 
 # ===========================================================================
@@ -1367,14 +1371,14 @@ def cmd_craftrune(p, _a):
     if p.lvl("runecrafting") < req:
         say(f"You need runecrafting level {req}.")
         return
-    n = p.count("rune essence")
-    p.take("rune essence", n)
+    p.take("rune essence")
     mult = 1 + min(2, max(0, (p.lvl("runecrafting") - req) // 11))
-    p.add(rune, n * mult)
-    say(f"You bind the essence into {n * mult}x {rune}."
+    p.add(rune, mult)
+    say(f"You bind the essence into {mult}x {rune}."
         + (f" (Your mastery draws x{mult} runes from each essence!)"
            if mult > 1 else ""))
-    p.gain_xp("runecrafting", xp * n)
+    p.gain_xp("runecrafting", xp)
+    return True
 
 
 # --- eating, magic utility ------------------------------------------------
@@ -1903,9 +1907,9 @@ def _start_auto(p, target, count, barrows=False):
     p.auto = {"target": target, "count": count, "done": 0,
               "xp": {}, "loot": {}, "barrows": barrows}
     name = "Barrows brothers" if barrows else target
-    banner(f"Auto-fight: {name} \u00d7{count}", color="gold", line_color="brown")
+    banner(f"Auto-fight: {name}" + (f" \u00d7{count}" if count else ""), color="gold", line_color="brown")
     print("  " + paint(f"rank: {rank}", RANK_COLOR.get(rank, "white"))
-          + paint("   (the game fights for you \u2014 type anything to break "
+          + paint("   (the game fights for you \u2014 'stop' breaks it "
                   "off)", "grey"))
     if WEB:
         _auto_step(p)          # first kill now; the browser paces the rest
@@ -1914,16 +1918,38 @@ def _start_auto(p, target, count, barrows=False):
         while getattr(p, "auto", None):
             _auto_step(p)
             if getattr(p, "auto", None) and sys.stdout.isatty():
-                time.sleep(0.6)
+                time.sleep(REPEAT_SECONDS)
+            elif count is None and p.auto and p.auto["done"] >= 1000:
+                _auto_finish(p, "stopped")      # nobody is there to stop it
     except KeyboardInterrupt:
         p.auto = None
         say("\n  You break off the auto-fight.", "byellow")
 
 
+def _eat_up(p):
+    """Between actions: eat from the pack until well again."""
+    ate = {}
+    while p.hp < p.max_hp * 0.7:
+        food = next(iter(_foods(p)), None)
+        if not food:
+            break
+        p.take(food)
+        p.hp = max(p.hp, min(p.max_hp, p.hp + ITEMS[food]["heal"]))
+        ate[food] = ate.get(food, 0) + 1
+    if ate:
+        menu = ", ".join(f"{n}x {f}" for f, n in ate.items())
+        print("  " + paint(f"(You pause to eat {menu} — "
+                           f"hp {p.hp}/{p.max_hp}.)", "lime"))
+
+
 def _auto_step(p):
-    """One autopilot kill. Clears p.auto when the run ends."""
+    """One autopilot kill, or one action of a repeated skilling command.
+    Clears p.auto when the run ends."""
     a = getattr(p, "auto", None)
     if not a:
+        return
+    if a.get("repeat"):
+        _repeat_step(p)
         return
     target, count = a["target"], a["count"]
     if a.get("barrows"):
@@ -1937,19 +1963,7 @@ def _auto_step(p):
         _auto_finish(p, "stopped")
         return
     if p.hp <= p.max_hp * 0.4:
-        # eat from the pack like a real grinder; retreat only when it's empty
-        ate = {}
-        while p.hp < p.max_hp * 0.7:
-            food = next(iter(_foods(p)), None)
-            if not food:
-                break
-            p.take(food)
-            p.hp = max(p.hp, min(p.max_hp, p.hp + ITEMS[food]["heal"]))
-            ate[food] = ate.get(food, 0) + 1
-        if ate:
-            menu = ", ".join(f"{n}x {f}" for f, n in ate.items())
-            print("  " + paint(f"(You pause to eat {menu} — "
-                               f"hp {p.hp}/{p.max_hp}.)", "lime"))
+        _eat_up(p)      # retreat only when the pack is empty
     if p.hp <= p.max_hp * 0.4 and a["done"] > 0:
         _auto_finish(p, "retreat")
         return
@@ -1991,9 +2005,10 @@ def _auto_step(p):
     loot_str = ", ".join(f"{i} x{v}" for i, v in loot.items()) or "no loot"
     hp_col = "bgreen" if p.hp > p.max_hp * 0.5 else \
         ("byellow" if p.hp > p.max_hp * 0.3 else "bred")
-    print(f"  [{n}/{count}] slew the {target}  "
+    print(f"  [{n}{f'/{count}' if count else ''}] slew the {target}  "
           + paint(f"+{gx} xp", "bcyan") + "  " + paint(loot_str, "byellow")
-          + "  " + paint(f"HP {max(p.hp,0)}/{p.max_hp}", hp_col))
+          + "  " + paint(f"HP {max(p.hp,0)}/{p.max_hp}", hp_col)
+          + (paint(f"  ({count - n:,} left)", "grey") if count else ""))
     if ate:
         left = sum(p.count(f) for f in _foods(p))
         print("       " + paint("ate " + ", ".join(f"{n}x {f}" for f, n in ate.items())
@@ -2007,7 +2022,7 @@ def _auto_step(p):
     if ups:
         print("       " + paint("LEVEL UP: "
               + ", ".join(f"{s} {p.lvl(s)}" for s in ups), "byellow", "bold"))
-    if n >= count:
+    if count and n >= count:
         _auto_finish(p, "done")
     elif ate and not _foods(p):     # this foe needs food, and there is none left
         _auto_finish(p, "nofood")
@@ -2058,8 +2073,9 @@ def cmd_fight(p, arg):
             "'dig auto' fights them all." if ROOMS[p.location].get("barrows")
             else "There's nothing to fight here.")
         return
-    # parse: 'auto'/number/'all' triggers auto mode; rest is the monster name
-    count = 1
+    # 'auto', a number or 'all' starts an auto-fight; the rest is the name.
+    # Without a number it goes on until something stops it (count None).
+    count = None
     auto = False
     words = []
     for t in arg.strip().lower().split():
@@ -2067,10 +2083,9 @@ def cmd_fight(p, arg):
             auto = True
         elif t == "all":
             auto = True
-            count = 999
         elif t.isdigit():
             auto = True
-            count = int(t)
+            count = max(1, int(t))
         else:
             words.append(t)
     if words == ["task"]:               # 'fight task all'
@@ -2079,7 +2094,6 @@ def cmd_fight(p, arg):
             say("You have no slayer task.", "byellow")
             return
         words = [task["monster"]]
-        count = min(count, task["remaining"])
     target = " ".join(words) or monsters[0]
     if target not in monsters:
         # 'fight rex' should find dagannoth rex — unique substring match
@@ -2098,7 +2112,6 @@ def cmd_fight(p, arg):
             "byellow")
         return
 
-    rank = MONSTERS[target].get("rank", "medium")
     if MONSTERS[target].get("boss"):
         why = _boss_auto_block(p, target)
         if auto and why:
@@ -2109,13 +2122,9 @@ def cmd_fight(p, arg):
     if not auto:
         return _start_combat(p, target)       # interactive turn-based
 
-    cap = RANK_CAP.get(rank, 20)
     task = getattr(p, "slayer_task", None)
-    if task and task["monster"] == target and rank != "boss":
-        cap = max(cap, task["remaining"])     # a task can be fought to its end
-    if count > cap:
-        say(f"Auto-fight is capped at {cap} for {rank}-rank monsters.", "grey")
-    count = clamp(count, 1, cap)
+    if count is None and task and task["monster"] == target:
+        count = task["remaining"] or None       # on task: to the end of the task
     _start_auto(p, target, count)
 
 
