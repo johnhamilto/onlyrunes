@@ -139,6 +139,22 @@ def test_a_new_player_wins_a_fight_by_tapping_words(phone: Screen) -> None:
     assert not phone.errors
 
 
+def test_both_healths_show_during_a_fight(phone: Screen) -> None:
+    page = phone.page
+    assert not page.locator("#fight").is_visible(), "only in a fight"
+    phone.type("fight cow")
+    assert page.inner_text("#fight .foe").split() == ["Cow", "8/8"], page.inner_text("#fight .foe")
+    you = phone.ask("window.__onlyrunes.state.player.hp")
+    assert page.inner_text("#fight .you b").split("/")[0] == str(you)
+    strip, row = (page.locator(s).bounding_box() for s in ("#fight", "#row"))
+    assert strip and row and abs(strip["y"] + strip["height"] - row["y"]) < 2, "beside the commands"
+    phone.fits()
+    for _ in range(30):
+        if phone.ask("window.__onlyrunes.state.inCombat"):
+            phone.type("flee")
+    assert not page.locator("#fight").is_visible(), "gone with the fight"
+
+
 def test_holding_a_word_repeats_it_and_every_finger_counts(phone: Screen) -> None:
     phone.type("fight cow")
     phone.ask("""() => {

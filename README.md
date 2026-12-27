@@ -83,7 +83,7 @@ has what a line can carry besides colour; in a terminal each of these prints pla
 A command in quotes, such as `'goto bank'`, can be tapped without any of these. What a place
 offers is a `Group` from `@room_buttons`. `onlyrunes/web/room.py` links it to the first of its
 `words` in the room's description, or names it after the description, so nothing is out of
-reach. The row above the command line shows exits and the first command of each group, the
+reach. In a fight, a strip above the row shows both healths. The row above the command line shows exits and the first command of each group, the
 commands of a word that was tapped, the moves of a fight, or completions while you type.
 
 There are two layouts, both in `page/css/page.css`: one column, and from 900 pixels a second

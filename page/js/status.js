@@ -11,16 +11,31 @@ const count = (label, now, most) => {
   if (label) e.append(" " + label);
   return e;
 };
-// hp and prayer always; the rest only while it matters
+// in a fight, both healths stand right under the newest text
+const fight = byId("fight");
+const side = (name, who, now, most) => {
+  const e = fight.querySelector(name), share = Math.min(1, Math.max(0, now / most));
+  e.children[0].textContent = who;
+  e.children[1].textContent = `${now}/${most}`;
+  e.children[2].style.setProperty("--share", share);
+  e.classList.toggle("low", share <= 1 / 3);
+};
+const drawFight = (st) => {
+  if (state.animating) return;   // or the bars tell of a hit before the story does
+  fight.hidden = !st.enemy;
+  if (!st.enemy) return;
+  side(".you", "You", st.hp, st.max_hp);
+  side(".foe", st.enemy.name, st.enemy.hp, st.enemy.max);
+};
+// hp (unless the fight shows it) and prayer always; the rest only while it matters
 const vitals = (st) => {
-  const all = [count("hp", st.hp, st.max_hp), count("prayer", st.prayer, st.prayer_max)];
+  const all = [...(st.enemy ? [] : [count("hp", st.hp, st.max_hp)]), count("prayer", st.prayer, st.prayer_max)];
   if (st.energy <= 30) all.push(count("energy", st.energy));
   if (st.poison > 0) all.push(element("span", "red", "poisoned"));
   if (st.frozen) all.push(element("span", "red", "frozen"));
   if (st.drain > 0) all.push(element("span", "red", `stats -${st.drain}`));
   return all;
 };
-const foe = (st) => [element("span", "where", st.enemy.name), count("", st.enemy.hp, st.enemy.max)];
 // the place at the top right shows the map
 const where = (place) => { const e = element("span", "where"); e.append(linkTo(place, "go", "map")); return e; };
 const joined = (parts) => parts.flatMap((e, i) => i ? [", ", e] : [e]);
@@ -33,7 +48,6 @@ const drawNotes = (st) => {
   const d = JSON.parse(state.game.web_panel(state.player)), out = [];
   const add = (title, ...body) => { if (body.length) out.push(element("h3", "", title), ...body); };
   out.push(...blocks(d.map), paragraph(...joined(vitals(st)), "."));
-  if (st.enemy) out.push(paragraph("Fighting ", foe(st)[0], " ", foe(st)[1]));
   const goal = element("p"); addWords(goal, d.goal); add("Next", goal);
   if (d.task) add("Slayer task", paragraph(`${d.task.remaining} of ${d.task.amount} `, linkTo(d.task.monster, "npc", "task")));
   add("Farm", ...d.patches.map((x) => paragraph(`${x.crop}, ${x.place}: `, when(x))));
@@ -49,7 +63,8 @@ onRefresh((st) => {
   if (!st) return;
   state.place = st.location;
   inPlace(st.location);
-  const line = [...vitals(st), ...(st.enemy ? foe(st) : [where(st.location)])];
+  const line = [...vitals(st), where(st.location)];
   byId("status").replaceChildren(...line);
+  drawFight(st);
   if (wide.matches && playing()) drawNotes(st);
 });
