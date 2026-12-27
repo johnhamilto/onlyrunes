@@ -1,4 +1,4 @@
-"""Runecraft."""
+"""Runecrafting at an altar, or at the one in your house."""
 
 from __future__ import annotations
 
@@ -11,11 +11,11 @@ from onlyrunes.systems.house.upgrades import room_view
 
 @command("craftrune", repeats=True)
 @extensible
-def cmd_craftrune(p: Player, _a: str) -> bool | None:
+def cmd_craftrune(p: Player, arg: str) -> bool | None:
     r = room_view(p)
     altar = r.get("altar")
     if house_perk(p, "rune altar"):  # any rune you know; best by default
-        want = (_a or "").strip().lower()
+        want = arg.strip().lower()
         known = [x for x in RUNECRAFT if p.lvl("runecrafting") >= RUNECRAFT[x][0] and want in x]
         if not known:
             say(

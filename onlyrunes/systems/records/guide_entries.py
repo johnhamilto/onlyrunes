@@ -76,6 +76,10 @@ def _rooms_with(test: Callable[[Room], object], most: int = 4) -> str:
     return ", ".join(names[:most]) + (" and more" if len(names) > most else "")
 
 
+def _rooms_selling(shop: str) -> str:
+    return _rooms_with(lambda r: r.get("shop") == shop)
+
+
 def _odds(chance: float) -> str:
     if chance >= 1:
         return "always"
@@ -110,7 +114,7 @@ def _guide_recipes(guide: ItemGuide) -> None:
 @guide_rows.listen(order=10)
 def _guide_shops_and_drops(guide: ItemGuide) -> None:
     for key, stock in SHOPS.items():
-        where = _rooms_with(lambda r, shop=key: r.get("shop") == shop)
+        where = _rooms_selling(key)
         for i, cost in stock.items():
             if where:
                 guide.put(i, "get", f"shop: {where}, {cost:,} coins")
@@ -176,9 +180,9 @@ def _guide_stalls_and_traps(guide: ItemGuide) -> None:
             guide.put(
                 i, "get", f"'steal {stall}', thieving {lvl}: " + _rooms_listing("stalls", stall)
             )
-    for prey, (trap, lvl, _t, _x, loot) in HUNT.items():
+    for prey, (trap, lvl, _t, _xp, caught) in HUNT.items():
         guide.put(trap, "use", f"'settrap {prey}', hunter {lvl}")
-        for i in loot:
+        for i in caught:
             guide.put(i, "get", f"'settrap {prey}', hunter {lvl}")
     for i, _w in NEST_LOOT:
         guide.put(i, "get", "bird's nests, a rare find while chopping trees")

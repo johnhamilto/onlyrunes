@@ -1,4 +1,4 @@
-"""Firemaking."""
+"""Firemaking: lighting logs to cook on, and bonfires that raise your hitpoints."""
 
 from __future__ import annotations
 

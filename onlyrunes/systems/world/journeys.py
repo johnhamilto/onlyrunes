@@ -23,6 +23,8 @@ RUN_SECONDS = 0.25
 WALK_SECONDS = 1.0
 REST_PER_BEAT = 10
 
+Run = dict[str, Any]  # what p.auto holds: a journey ("path" or "hub", "left"...) or a rest
+
 
 def _road_length(start: str, end: str) -> int:
     """Rooms between two places by the shortest road, locked or not."""
@@ -52,19 +54,18 @@ def arrive(p: Player, room: str) -> None:
     maybe_ambush(p)
 
 
-def steady_run(p: Player, job: dict[str, Any]) -> None:
+def steady_run(p: Player, job: Run) -> None:
     """Start something that goes at its own pace: Enter does not hurry it."""
     p.auto = dict(job, steady=True)
     play_run(p)
 
 
 def start_journey(p: Player, path: list[str] | None = None, hub: str | None = None) -> None:
-    left = len(path) if path else _road_length(p.location, hub)
-    end = hub
-    if path:
-        end = p.location
-        for d in path:
-            end = ROOMS[end]["exits"][d]
+    """Set off along these exits, or to this city by road."""
+    end = hub or p.location
+    for d in path or []:
+        end = ROOMS[end]["exits"][d]
+    left = len(path) if path else _road_length(p.location, end)
     if left > 1:
         runs = can_run(p)
         say(
@@ -80,20 +81,23 @@ def start_journey(p: Player, path: list[str] | None = None, hub: str | None = No
     )
 
 
-def _journey_step(p: Player) -> None:
-    a = p.auto
+def _journey_step(p: Player, a: Run) -> None:
     ran = can_run(p)
     if ran:
         p.run_energy = max(0, p.run_energy - step_energy(p))
     a["left"] -= 1
-    if a["hub"]:
-        if a["left"] > 0:
-            _journey_line(p, a, ran, "")
-            return
+    if not a["hub"]:
+        _walk_one_room(p, a, ran)
+    elif a["left"] > 0:
+        _journey_line(p, a, ran, "")
+    else:
         p.auto = None
         leave_runs(p)
         arrive(p, a["hub"])
-        return
+
+
+def _walk_one_room(p: Player, a: Run, ran: bool) -> None:
+    """Take the next exit. What it prints is only shown if something came of it."""
     d = a["path"].pop(0)
     before, coins = p.location, p.count("coins")
     buf = io.StringIO()
@@ -119,7 +123,7 @@ def _journey_step(p: Player) -> None:
         cmd_look(p, "")
 
 
-def _journey_line(p: Player, a: dict[str, Any], ran: bool, where: str) -> None:
+def _journey_line(p: Player, a: Run, ran: bool, where: str) -> None:
     if session.web or sys.stdout.isatty():
         print(
             "  "
@@ -139,11 +143,15 @@ def _rest_step(p: Player) -> None:
 
 
 def _steady_step(p: Player) -> None:
-    (_journey_step if p.auto.get("journey") else _rest_step)(p)
+    a = p.auto or {}
+    if a.get("journey"):
+        _journey_step(p, a)
+    else:
+        _rest_step(p)
 
 
 def _steady_stop(p: Player) -> None:
-    a, p.auto = p.auto, None
+    a, p.auto = p.auto or {}, None
     if a.get("journey") and a["hub"]:
         say(f"You turn back. You are still in {ROOMS[p.location]['name']}.", "byellow")
     elif a.get("journey"):
@@ -153,7 +161,7 @@ def _steady_stop(p: Player) -> None:
 
 
 def _steady_beat(p: Player) -> float:
-    if not p.auto.get("journey"):
+    if not (p.auto or {}).get("journey"):
         return REPEAT_SECONDS
     return RUN_SECONDS if can_run(p) else WALK_SECONDS
 

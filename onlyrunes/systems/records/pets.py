@@ -50,8 +50,8 @@ def cmd_pet(p: Player, arg: str) -> None:
 
 
 @cmd_look.around
-def _look_with_pet(inner: Callable[[Player, str], None], p: Player, arg: str) -> None:
-    inner(p, arg)
+def _look_with_pet(inner: Callable[[Player, str], None], p: Player, _a: str) -> None:
+    inner(p, _a)
     pet = p.pet
     if pet:
         say(f"  {pet[0].upper() + pet[1:]} is with you.", "grey")

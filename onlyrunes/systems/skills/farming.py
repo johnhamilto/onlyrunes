@@ -1,4 +1,4 @@
-"""Farming  (the 21st skill — crops grow on the action clock while you play)."""
+"""Farming: seeds, how long crops take, and the list of your patches."""
 
 from __future__ import annotations
 
@@ -12,8 +12,11 @@ from onlyrunes.core.term import banner, paint, say
 # 'plant <seed>' at a patch, adventure elsewhere, come back and 'harvest'.
 # 'farm' shows every patch you own, anywhere in the world.
 
+Crop = dict[str, Any]  # {"seed": seed, "at": the action it was planted on}
+
 # seed -> (patch type, level, actions to grow, product, min, max, xp/harvest)
-SEEDS = {
+Seed = tuple[str, int, int, str, int, int, float]
+SEEDS: dict[str, Seed] = {
     "potato seed": ("allotment", 1, 30, "potato", 3, 6, 9),
     "onion seed": ("allotment", 5, 35, "onion", 3, 6, 11),
     "cabbage seed": ("allotment", 7, 40, "cabbage", 3, 6, 12),
@@ -26,7 +29,7 @@ SEEDS = {
 }
 
 
-def patch_state(p: Player, crop: dict[str, Any]) -> tuple[bool, int]:
+def patch_state(p: Player, crop: Crop) -> tuple[bool, int]:
     """(ready?, actions left) for a planted crop."""
     grow = SEEDS[crop["seed"]][2]
     elapsed = p.actions - crop["at"]
@@ -34,6 +37,7 @@ def patch_state(p: Player, crop: dict[str, Any]) -> tuple[bool, int]:
 
 
 def farm_gate(p: Player) -> bool:
+    """May this player farm? Says why not."""
     if not p.members:
         say("Farming is a members skill. Type 'membership' to unlock it.", "bmagenta")
         return False
@@ -42,9 +46,9 @@ def farm_gate(p: Player) -> bool:
 
 @command("farm", "patches", repeats=("farm",))
 @extensible
-def cmd_farm(p: Player, _a: str) -> None:
+def cmd_farm(p: Player, arg: str) -> bool | None:
     if not farm_gate(p):
-        return
+        return None
     banner("Your Patches", color="green", line_color="green")
     farm = p.farm
     if not farm:
@@ -56,7 +60,7 @@ def cmd_farm(p: Player, _a: str) -> None:
             "seed stall, the Falador Park shop, or drops.",
             "grey",
         )
-        return
+        return None
     for pid, crop in sorted(farm.items()):
         room, ptype = pid.split(":")
         ready, left = patch_state(p, crop)
@@ -74,11 +78,12 @@ def cmd_farm(p: Player, _a: str) -> None:
             + state
         )
     say(f"  Lifetime crops harvested: {p.crops}", "grey")
+    return None
 
 
-# Seeds nobody sells. A tree's last number is the XP for the whole tree, where
+# seed -> (its row in SEEDS, value). Nobody sells these. A tree's last number is the XP for the whole tree, where
 # a crop's is per item picked. Levels and XP are Old School's.
-NEW_SEEDS = {
+NEW_SEEDS: dict[str, tuple[Seed, int]] = {
     "irit seed": (("herb", 44, 65, "grimy irit", 3, 5, 48.5), 60),
     "kwuarm seed": (("herb", 56, 65, "grimy kwuarm", 3, 5, 78), 200),
     "cadantine seed": (("herb", 67, 70, "grimy cadantine", 3, 5, 120), 300),
@@ -126,7 +131,8 @@ def patch_seed(p: Player, ptype: str) -> str | None:
     """What 'farm <patch>' would sow: the crop in it again, or the best held."""
     crop = p.farm.get(f"{p.location}:{ptype}")
     if crop and p.has(crop["seed"]):
-        return crop["seed"]
+        seed: str = crop["seed"]
+        return seed
     return best_seed(p, ptype, p.inventory)
 
 

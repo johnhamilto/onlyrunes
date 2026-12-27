@@ -1,4 +1,4 @@
-"""Cooking."""
+"""Cooking raw food on a range or a fire."""
 
 from __future__ import annotations
 

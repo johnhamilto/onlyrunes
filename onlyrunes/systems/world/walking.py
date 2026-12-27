@@ -1,19 +1,18 @@
-"""Walking."""
+"""Walking: 'go' takes one exit, 'goto' walks to any place you have found."""
 
 from __future__ import annotations
 
 import difflib
-from collections.abc import Callable
-from typing import Any
+from collections.abc import Callable, Iterable
 
 from onlyrunes.core.hooks import extensible
 from onlyrunes.core.parsing import DIRECTIONS
 from onlyrunes.core.player import Player
 from onlyrunes.core.tables import ROOMS, TRAVEL_HUBS, command
 from onlyrunes.core.term import say
-from onlyrunes.systems.quests.journal import quest_stage
+from onlyrunes.systems.world.doors import pass_doors, pass_toll_gate
 from onlyrunes.systems.world.happenings import ambient, maybe_ambush
-from onlyrunes.systems.world.journeys import start_journey
+from onlyrunes.systems.world.journeys import leave_runs, start_journey
 from onlyrunes.systems.world.look import cmd_look
 from onlyrunes.systems.world.travel import cmd_travel
 
@@ -21,98 +20,24 @@ from onlyrunes.systems.world.travel import cmd_travel
 @command("go")
 @extensible
 def cmd_go(p: Player, arg: str) -> None:
-    r = ROOMS[p.location]
+    exits = ROOMS[p.location]["exits"]
     d = arg.strip().lower()
-    if d not in r["exits"]:
+    if d not in exits:
         d = DIRECTIONS.get(d, d)  # 'go n' means 'go north'
-    if d not in r["exits"]:
+    if d not in exits:
         # a compass direction that simply isn't an exit stays a refusal;
         # anything else may be a place: 'go bank', 'go cow field'
-        if d not in DIRECTIONS.values() and cmd_goto(p, d, quiet_fail=True):
-            return
-        say("You can't go that way.")
+        if d in DIRECTIONS.values() or not cmd_goto(p, d, quiet_fail=True):
+            say("You can't go that way.")
         return
-    dest = r["exits"][d]
-    if ROOMS[dest].get("members") and not p.members:
-        say("A magical barrier blocks the way — that area is members-only.", "bmagenta")
-        say("(Type 'membership' to unlock members content in this tribute game.)", "grey")
+    dest = exits[d]
+    if not pass_doors(p, dest):
         return
-    ql = ROOMS[dest].get("qlock")  # some places are locked behind a quest
-    if ql and quest_stage(p, ql[0]) not in ql[1]:
-        say(ql[2], "byellow")
-        return
-    sl = ROOMS[dest].get("stat_lock")  # guild doors weigh your levels
-    if sl:
-        skills, need, msg = sl
-        have = sum(p.lvl(s) for s in skills)
-        if have < need:
-            say(msg, "byellow")
-            say(f"  ({' + '.join(skills)} = {have}, needs {need}.)", "grey")
-            return
-    gl = ROOMS[dest].get("gear_lock")  # some doors demand a disguise
-    if gl:
-        worn = set(filter(None, p.equipment.values()))
-        # each entry may offer alternatives: "fire cape|infernal cape"
-        if any(not any(alt in worn for alt in i.split("|")) for i in gl[0]):
-            say(gl[1], "byellow")
-            say(
-                "  (You must be wearing: "
-                + ", ".join(i.replace("|", " or ") for i in gl[0])
-                + ".)",
-                "grey",
-            )
-            return
-    kcl = ROOMS[dest].get("kc_lock")  # god doors drink kill count
-    if kcl:
-        god, need = kcl
-        have = p.gwd_kc.get(god, 0)
-        if have < need:
-            say(
-                f"The great door of {god.title()} is sealed. Slay {god}'s "
-                f"followers in this dungeon to earn entry "
-                f"({have}/{need} kill count).",
-                "byellow",
-            )
-            return
-        p.gwd_kc[god] = have - need
-        say(f"The door drinks your kill count (-{need}) and grinds open...", "bmagenta")
-    key = ROOMS[dest].get("key")  # some doors need (and consume) a key
-    if key and p.location != dest:
-        if not p.has(key):
-            say(f"The way is locked. You need a {key} to enter.", "byellow")
-            return
-        p.take(key)
-        say(f"You unlock the door with the {key}.", "bgreen")
-    fee = ROOMS[dest].get("fee")  # some doors charge admission
-    if fee:
-        cost, msg = fee
-        if not p.has("coins", cost):
-            say(msg, "byellow")
-            say(f"  (Entry costs {cost} coins — you can't pay.)", "grey")
-            return
-        p.take("coins", cost)
-        say(f"You pay the {cost} coin entry fee.", "grey")
-    if p.location == "fight_caves" and p.cave_wave:
-        p.cave_wave = 0  # walking out abandons the run
-        say("You leave the Fight Caves — your run is abandoned.", "byellow")
-    if ROOMS[p.location].get("inferno") and p.inferno_wave:
-        p.inferno_wave = 0
-        say("You leave the Inferno — your run is abandoned.", "byellow")
+    leave_runs(p)
     if p.location == "plunder_pyramid" and p.plunder_tier:
-        p.plunder_tier = 0  # daylight resets the pyramid's depths
-    if ROOMS[p.location].get("toll") and dest == "al_kharid_square":
-        if quest_stage(p, "prince_ali") == "complete":  # Prince Ali Rescue reward
-            say(
-                "The gate guards recognise the prince's rescuer and wave you through for free.",
-                "bgreen",
-            )
-        else:
-            toll = ROOMS[p.location]["toll"]
-            if not p.has("coins", toll):
-                say(f"The gate guard demands {toll} coins. You can't afford it.")
-                return
-            p.take("coins", toll)
-            say(f"You pay the {toll} coin toll.")
+        p.plunder_tier = 0  # outside, the pyramid starts again from its first room
+    if not pass_toll_gate(p, dest):
+        return
     p.location = dest
     p.seen.add(dest)
     cmd_look(p, "")
@@ -121,38 +46,21 @@ def cmd_go(p: Player, arg: str) -> None:
 
 
 # --- goto: auto-walk anywhere you've already discovered --------------------
-def bfs_path(p: Player, is_target: Callable[..., Any]) -> list[str] | None:
+def bfs_path(p: Player, is_target: Callable[[str], object]) -> list[str] | None:
     """Shortest walk from here to a target, through discovered rooms only.
     Returns a list of exit directions, or None. You can only auto-walk
-    roads you've walked before — exploring stays a hands-on affair."""
+    roads you've walked before."""
     seen = p.seen | {p.location}
-    if is_target(p.location):
-        return []
-    came = {p.location: None}  # room -> (previous room, direction)
+    paths: dict[str, list[str]] = {p.location: []}  # room -> the way there
     queue = [p.location]
-    i = 0
-    while i < len(queue):
-        cur = queue[i]
-        i += 1
-        for d, nxt in ROOMS[cur]["exits"].items():
-            if nxt in came or nxt not in seen:
-                continue
-            came[nxt] = (cur, d)
-            if is_target(nxt):
-                path = []
-                node = nxt
-                while came[node]:
-                    node, step = came[node]
-                    path.append(step)
-                return path[::-1]
-            queue.append(nxt)
+    for room in queue:
+        if is_target(room):
+            return paths[room]
+        for d, to in ROOMS[room]["exits"].items():
+            if to in seen and to not in paths:
+                paths[to] = [*paths[room], d]
+                queue.append(to)
     return None
-
-
-def _walk_path(p: Player, path: list[str]) -> bool:
-    """Follow a list of exit directions, stopping honestly at trouble."""
-    start_journey(p, path=path)
-    return True
 
 
 # 'goto <service>' finds the nearest discovered room offering it
@@ -171,10 +79,81 @@ GOTO_SERVICES = {
 }
 
 
+def _goto_service(p: Player, want: str) -> None:
+    flag = GOTO_SERVICES[want]
+    path = bfs_path(p, lambda room: ROOMS[room].get(flag))
+    if path is None:
+        say(
+            f"You don't know anywhere around here with a {want}. Explore, or 'travel' to a city.",
+            "grey",
+        )
+    elif not path:
+        say(f"There's a {want} right here.", "grey")
+    else:
+        start_journey(p, path=path)
+
+
+def _place_name(room: str) -> str:
+    name: str = ROOMS[room]["name"]
+    return name.lower()
+
+
+def _places_called(want: str, rooms: Iterable[str]) -> list[str]:
+    """The rooms with this in their name or key."""
+    return [k for k in rooms if want in k.replace("_", " ") or want in _place_name(k)]
+
+
+def _goto_found(p: Player, targets: set[str]) -> None:
+    """Walk to the nearest of these rooms, all of which the player has found before."""
+    if targets == {p.location}:
+        say("You're already there.", "grey")
+        return
+    targets.discard(p.location)
+    path = bfs_path(p, lambda room: room in targets)
+    if path is not None:
+        start_journey(p, path=path)
+        return
+    hub = next((city for city, room in TRAVEL_HUBS.items() if room in targets), None)
+    if hub:  # found, but across the sea
+        say("No walking route that you know — you take the road.", "grey")
+        cmd_travel(p, hub)
+    else:
+        say(
+            "No walking route that you know — 'travel' to a nearby city and walk from there.",
+            "grey",
+        )
+
+
+def _goto_unknown(p: Player, arg: str, seen: set[str], quiet_fail: bool) -> bool:
+    """A place the player has not found: travel if it is a city, else say so."""
+    want = arg.strip().lower().replace("_", " ")
+    hub = want if want in TRAVEL_HUBS else next((c for c in TRAVEL_HUBS if want in c), None)
+    if hub:
+        say(f"You don't know the streets yet — you take the road to {hub.title()} instead.", "grey")
+        cmd_travel(p, hub)
+        return True
+    anywhere = _places_called(want, ROOMS)
+    if anywhere:
+        say(
+            f"You haven't found the way to {ROOMS[anywhere[0]]['name']} "
+            "yet — explore, or 'travel' to a city and walk from there.",
+            "grey",
+        )
+        return True
+    if quiet_fail:
+        return False
+    close = difflib.get_close_matches(want, [_place_name(k) for k in seen], 1, 0.6)
+    hint = f" Did you mean '{close[0]}'?" if close else ""
+    say(f"You don't know a place called '{arg.strip()}'.{hint}", "grey")
+    return True
+
+
 @command("goto", "walk")
-def cmd_goto(p: Player, arg: str, quiet_fail: bool = False) -> bool | None:
+def cmd_goto(p: Player, arg: str, quiet_fail: bool = False) -> bool:
     """Auto-walk to any place you've discovered: 'goto draynor village',
-    'goto bank'. Stops at locked doors and ambushes, like honest feet."""
+    'goto bank'. Stops at locked doors and ambushes.
+
+    With `quiet_fail`, a place that does not exist is only reported, by returning False."""
     want = arg.strip().lower().replace("_", " ")
     if p.combat is not None:
         say("Not while something is trying to kill you!", "bred")
@@ -186,69 +165,13 @@ def cmd_goto(p: Player, arg: str, quiet_fail: bool = False) -> bool | None:
             "grey",
         )
         return True
-    svc = GOTO_SERVICES.get(want)
-    if svc:
-        path = bfs_path(p, lambda room: ROOMS[room].get(svc))
-        if path is None:
-            say(
-                f"You don't know anywhere around here with a {want}. "
-                "Explore, or 'travel' to a city.",
-                "grey",
-            )
-        elif not path:
-            say(f"There's a {want} right here.", "grey")
-        else:
-            _walk_path(p, path)
+    if want in GOTO_SERVICES:
+        _goto_service(p, want)
         return True
     seen = p.seen | {p.location}
-
-    def label(k: str) -> str:
-        return ROOMS[k]["name"].lower()
-
-    hits = [k for k in seen if k.replace("_", " ") == want or label(k) == want]
-    if not hits:
-        hits = [k for k in seen if want in k.replace("_", " ") or want in label(k)]
-    if not hits:
-        # a city you've never walked to? take the road — that's what feet
-        # would do ('goto varrock' on a fresh character just travels)
-        hub = want if want in TRAVEL_HUBS else next((c for c in TRAVEL_HUBS if want in c), None)
-        if hub:
-            say(
-                f"You don't know the streets yet — you take the road to {hub.title()} instead.",
-                "grey",
-            )
-            cmd_travel(p, hub)
-            return True
-        anywhere = [k for k in ROOMS if want in k.replace("_", " ") or want in label(k)]
-        if quiet_fail and not anywhere:
-            return False  # let 'go' print its own refusal
-        if anywhere:
-            say(
-                f"You haven't found the way to {ROOMS[anywhere[0]]['name']} "
-                "yet — explore, or 'travel' to a city and walk from there.",
-                "grey",
-            )
-        else:
-            close = difflib.get_close_matches(want, [label(k) for k in seen], 1, 0.6)
-            hint = f" Did you mean '{close[0]}'?" if close else ""
-            say(f"You don't know a place called '{arg.strip()}'.{hint}", "grey")
-        return True
-    targets = set(hits)
-    if targets == {p.location}:
-        say("You're already there.", "grey")
-        return True
-    targets.discard(p.location)
-    path = bfs_path(p, lambda room: room in targets)
-    if path is None:  # discovered, but across the sea
-        hub = next((c for c, r in TRAVEL_HUBS.items() if r in targets), None)
-        if hub:
-            say("No walking route that you know — you take the road.", "grey")
-            cmd_travel(p, hub)
-        else:
-            say(
-                "No walking route that you know — 'travel' to a nearby city and walk from there.",
-                "grey",
-            )
-        return True
-    _walk_path(p, path)
+    found = [k for k in seen if want in (k.replace("_", " "), _place_name(k))]
+    found = found or _places_called(want, seen)
+    if not found:
+        return _goto_unknown(p, arg, seen, quiet_fail)
+    _goto_found(p, set(found))
     return True

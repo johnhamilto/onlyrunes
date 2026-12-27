@@ -1,4 +1,4 @@
-"""Skillcapes."""
+"""The Wise Old Man, who sells a cape for each skill at level 99."""
 
 from __future__ import annotations
 
@@ -38,7 +38,8 @@ def cmd_skillcape(p: Player, arg: str) -> bool | None:
         return None
     skill = resolve_skill(arg)
     if not skill:
-        return talk_wise_old_man(p)
+        talk_wise_old_man(p)
+        return None
     if p.base_lvl(skill) < 99:
         say(
             f"Wise Old Man: \"Come back when your {skill} is level 99 — it's "

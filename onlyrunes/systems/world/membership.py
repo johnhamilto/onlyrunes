@@ -1,9 +1,8 @@
-"""Membership."""
+"""Membership, which opens the members' areas and skills, and the table of altars."""
 
 from __future__ import annotations
 
 from collections.abc import Callable
-from typing import Any
 
 from onlyrunes.core.player import Player
 from onlyrunes.core.tables import command
@@ -31,4 +30,4 @@ def cmd_membership(p: Player, arg: str) -> None:
     say("(Type 'membership off' to disable members content.)", "grey")
 
 
-ALTARS: dict[str, Callable[..., Any]] = {}  # room -> what else its altar does
+ALTARS: dict[str, Callable[[Player], None]] = {}  # room -> what else its altar does

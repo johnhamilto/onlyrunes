@@ -1,4 +1,4 @@
-"""Skilling expansion  (gems & jewellery, runecrafting altars, yew/magic trees + high fletching, skill capes)."""
+"""Cutting gems, making jewellery at a furnace, and enchanting it."""
 
 from __future__ import annotations
 
@@ -12,7 +12,7 @@ from onlyrunes.systems.house.upgrades import room_view
 # --- Gem cutting (mining rocks can strike gems; cut them with a chisel) -----
 # uncut gem -> (cut gem, crafting level, xp). Order matters: mining strike
 # weights (8/5/2/1) follow this order, common -> rare.
-GEM_CUT = {
+GEM_CUT: dict[str, tuple[str, int, float]] = {
     "uncut sapphire": ("sapphire", 20, 50),
     "uncut emerald": ("emerald", 27, 67),
     "uncut ruby": ("ruby", 34, 85),
@@ -54,7 +54,7 @@ def cmd_cutgem(p: Player, arg: str) -> bool | None:
 
 # --- Jewellery (furnace + gold bar [+ gem] -> rings and amulets) ------------
 # product -> (gem or None, crafting level, xp)
-JEWELLERY = {
+JEWELLERY: dict[str, tuple[str | None, int, float]] = {
     "gold ring": (None, 5, 15),
     "sapphire ring": ("sapphire", 20, 40),
     "emerald ring": ("emerald", 27, 55),
@@ -91,8 +91,8 @@ def craft_jewellery(p: Player, name: str) -> bool | None:
     return True
 
 
-# base ring -> (enchanted ring, magic level, xp, runes)
-ENCHANT = {
+# ring or amulet -> (what it becomes, magic level, xp, runes)
+ENCHANT: dict[str, tuple[str, int, float, dict[str, int]]] = {
     "sapphire ring": ("ring of recoil", 7, 17, {"cosmic rune": 1, "water rune": 1}),
     "emerald ring": ("ring of life", 27, 37, {"cosmic rune": 1, "air rune": 3}),
     "ruby ring": ("ring of forging", 49, 59, {"cosmic rune": 1, "fire rune": 5}),

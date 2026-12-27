@@ -1,4 +1,4 @@
-"""Gathering."""
+"""Woodcutting and mining."""
 
 from __future__ import annotations
 

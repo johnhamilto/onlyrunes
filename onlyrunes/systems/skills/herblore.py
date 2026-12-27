@@ -1,4 +1,4 @@
-"""Herblore."""
+"""Herblore: cleaning herbs and brewing potions."""
 
 from __future__ import annotations
 

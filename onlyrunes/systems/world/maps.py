@@ -1,4 +1,4 @@
-"""Maps."""
+"""Maps: the world map, the compass of exits shown on each move, and teleport destinations."""
 
 from __future__ import annotations
 
@@ -39,7 +39,6 @@ def render_region_map(current_region: str) -> str:
     tok = _REGION_TOKEN.get(current_region)
     if tok and tok in m:
         m = m.replace(tok, paint(tok, "byellow", "bold"), 1)
-    # tint the remaining brackets faintly
     return m
 
 
@@ -48,7 +47,8 @@ def local_compass(p: Player) -> str:
     ex = ROOMS[p.location]["exits"]
 
     def nm(d: str) -> str:
-        return ROOMS[ex[d]]["name"]
+        name: str = ROOMS[ex[d]]["name"]
+        return name
 
     out = []
     if "north" in ex:

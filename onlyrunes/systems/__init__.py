@@ -84,6 +84,7 @@ import onlyrunes.systems.skills.smithing
 import onlyrunes.systems.skills.thieving
 import onlyrunes.systems.skills.tools
 import onlyrunes.systems.world.clock
+import onlyrunes.systems.world.doors
 import onlyrunes.systems.world.energy
 import onlyrunes.systems.world.farmyard
 import onlyrunes.systems.world.happenings

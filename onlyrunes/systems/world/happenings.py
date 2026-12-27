@@ -1,4 +1,4 @@
-"""Happenings."""
+"""What can happen as you enter a room: an ambush, or a line about the region."""
 
 from __future__ import annotations
 
