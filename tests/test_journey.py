@@ -141,6 +141,19 @@ finish(p, run(p, "goto blood altar")[1])
 check("the altar can be walked to", p.location == "blood_altar", p.location)
 check("the guide knows it", "blood altar" in run(p, "examine blood rune")[0].lower())
 
+# --- essence grows with Mining, its XP does not ---
+real, a.random.random = a.random.random, lambda: 0.0
+for lvl, want in ((9, 1), (10, 2), (99, 10)):
+    p = player("essence_mine", lvl)
+    xp = p.skills["mining"]
+    run(p, "mine")
+    check(f"essence at {lvl}", p.count("rune essence") == want
+          and p.skills["mining"] - xp == 25, p.inventory)
+p = player("mining_guild", 99, rune_pickaxe=1)
+run(p, "mine coal")
+check("ore stays at one", p.count("coal") == 1, p.inventory)
+a.random.random = real
+
 # --- a reflex meal takes the turn, by hand and in auto-fights ---
 p = player("cow_field", 60, shark=5)
 hits = []

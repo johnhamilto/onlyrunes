@@ -250,7 +250,8 @@ def _lookup_skills():
     altars = {r["altar"]: r["name"] for r in ROOMS.values() if r.get("altar")}
     add("runecrafting", [
         "XP is per essence. Each 'craftrune' uses up to 28.",
-        "Mine essence at " + where("rocks", "rune essence") + "."],
+        "Mine essence at " + where("rocks", "rune essence") + ". Each swing gives 1, "
+        "plus 1 more for every 10 Mining levels."],
         [(lv, n, xp, altars.get(n.replace(" rune", ""), ""))
          for n, (lv, xp) in RUNECRAFT.items()])
     add("thieving", [members, "Plunder moves up a room each time, as far as "

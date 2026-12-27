@@ -4704,8 +4704,9 @@ def cmd_mine(p, arg):
     if random.random() < gather_chance(eff, req) * ROCK_CHANCE.get(rock, 1):
         if rock == "gem rock":              # Shilo's mine: every strike a gem
             product = random.choices(list(GEM_CUT), weights=[8, 5, 2, 1])[0]
-        p.add(product)
-        say(f"You manage to mine some {product}.")
+        n = p.lvl("mining") // 10 + 1 if rock == "rune essence" else 1
+        p.add(product, n)
+        say(f"You manage to mine {f'{n} ' if n > 1 else 'some '}{product}.")
         p.gain_xp("mining", xp)
         if rock != "rune essence" and random.random() < 0.025:
             gem = random.choices(list(GEM_CUT), weights=[8, 5, 2, 1])[0]
@@ -19895,7 +19896,8 @@ def _lookup_skills():
     altars = {r["altar"]: r["name"] for r in ROOMS.values() if r.get("altar")}
     add("runecrafting", [
         "XP is per essence. Each 'craftrune' uses up to 28.",
-        "Mine essence at " + where("rocks", "rune essence") + "."],
+        "Mine essence at " + where("rocks", "rune essence") + ". Each swing gives 1, "
+        "plus 1 more for every 10 Mining levels."],
         [(lv, n, xp, altars.get(n.replace(" rune", ""), ""))
          for n, (lv, xp) in RUNECRAFT.items()])
     add("thieving", [members, "Plunder moves up a room each time, as far as "
