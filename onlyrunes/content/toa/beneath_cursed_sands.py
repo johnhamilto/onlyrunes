@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 from onlyrunes.content.art.tombs_of_amascut import AKH_ART
-from onlyrunes.content.quests.misthalin import complete_banner
 from onlyrunes.core.player import Player
 from onlyrunes.core.tables import (
     MONSTER_ART,
@@ -14,7 +13,7 @@ from onlyrunes.core.tables import (
     command,
 )
 from onlyrunes.core.term import banner, say
-from onlyrunes.systems.quests.journal import quest_stage
+from onlyrunes.systems.quests.journal import complete_quest, quest_stage
 
 _SANDS_SKILLS = {"agility": 62, "crafting": 55, "firemaking": 55}
 add_mob(
@@ -91,13 +90,13 @@ def cmd_dial(p: Player, arg: str) -> bool | None:
     if code != _DIAL:
         say("The dials click back to zero.", "byellow")
         return None
-    p.quests["beneath_cursed_sands"] = "complete"
-    complete_banner("Beneath Cursed Sands")
-    say(
+    complete_quest(
+        p,
+        "beneath_cursed_sands",
         "The door opens on stairs going down, and a name cut in the wall: AMASCUT. The Tombs "
         "are open to you. ('pyramid')",
         "bgreen",
         "bold",
+        xp={"agility": 10000},
     )
-    p.gain_xp("agility", 10000)
     return True

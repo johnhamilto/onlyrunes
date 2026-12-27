@@ -2,9 +2,10 @@
 
 from __future__ import annotations
 
+from onlyrunes.core.banners import ART_QUEST
 from onlyrunes.core.player import Player
 from onlyrunes.core.tables import ALL_QUESTS, QUEST_HINTS, QUEST_POINTS, QUEST_STARTS, command
-from onlyrunes.core.term import banner, paint
+from onlyrunes.core.term import banner, paint, say, show_art
 
 
 def quest_stage(p: Player, key: str) -> str:
@@ -49,3 +50,22 @@ GUILD_QP = 12  # quest points needed to enter the Champions' Guild
 
 def quest_points(p: Player) -> int:
     return sum(QUEST_POINTS.get(k, 1) for k in ALL_QUESTS if quest_stage(p, k) == "complete")
+
+
+def complete_quest(
+    p: Player,
+    key: str,
+    text: str,
+    *styles: str,
+    xp: dict[str, int] | None = None,
+    items: dict[str, int] | None = None,
+) -> None:
+    """Finish a quest: the scroll, what happened, then the experience and items it gives."""
+    show_art(ART_QUEST, "gold", center=True)
+    banner(f"QUEST COMPLETE: {ALL_QUESTS[key]}", color="byellow", line_color="gold")
+    say(text, *styles)
+    for skill, amount in (xp or {}).items():
+        p.gain_xp(skill, amount)
+    for item, count in (items or {}).items():
+        p.add(item, count)
+    p.quests[key] = "complete"

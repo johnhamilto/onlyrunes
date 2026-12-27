@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-from onlyrunes.content.quests.misthalin import complete_banner
 from onlyrunes.core.player import Player
 from onlyrunes.core.tables import (
     ALL_QUESTS,
@@ -13,7 +12,7 @@ from onlyrunes.core.tables import (
     QUEST_TALK,
 )
 from onlyrunes.core.term import banner, say
-from onlyrunes.systems.quests.journal import quest_stage
+from onlyrunes.systems.quests.journal import complete_quest, quest_stage
 from onlyrunes.systems.quests.searching import searches
 
 
@@ -58,17 +57,16 @@ def _find_glarials_amulet(p: Player) -> bool:
 def _fill_the_chalice(p: Player) -> bool:
     if quest_stage(p, "waterfall_quest") != "amulet":
         return False
-    complete_banner("Waterfall Quest")
-    say(
+    complete_quest(
+        p,
+        "waterfall_quest",
         "Past the sleeping guardians you set Glarial's amulet on the "
         "altar of Baxtorian. The chalice fills with light — and with "
         "understanding. 13,750 attack AND strength xp awarded!",
         "gold",
         "bold",
+        xp={"attack": 13750, "strength": 13750},
     )
-    p.gain_xp("attack", 13750)
-    p.gain_xp("strength", 13750)
-    p.quests["waterfall_quest"] = "complete"
     return True
 
 

@@ -5,12 +5,11 @@ from __future__ import annotations
 from onlyrunes.content.art.lunar_isle import ME_ART
 from onlyrunes.content.bosses.common import add_boss, frames, moveset
 from onlyrunes.content.bosses.effects import fx_bolt, fx_bolt_blue, fx_jaws
-from onlyrunes.core.banners import ART_QUEST
 from onlyrunes.core.player import Player
 from onlyrunes.core.tables import QUEST_SPAWNS, QUEST_TALK, SPELLS
-from onlyrunes.core.term import banner, say, show_art
+from onlyrunes.core.term import banner, say
 from onlyrunes.systems.combat.victory import AFTER_SLAYER, on_kill
-from onlyrunes.systems.quests.journal import quest_stage
+from onlyrunes.systems.quests.journal import complete_quest, quest_stage
 from onlyrunes.systems.world.membership import ALTARS
 
 
@@ -202,17 +201,15 @@ ALTARS["lunar_isle"] = _astral_altar
 @on_kill.listen(order=AFTER_SLAYER)
 def _miscellania_kill(p: Player, target: str) -> None:
     if target == "me" and quest_stage(p, "lunar_diplomacy") == "dream":
-        show_art(ART_QUEST, "gold", center=True)
-        banner("QUEST COMPLETE: Lunar Diplomacy", color="byellow", line_color="gold")
-        say(
+        complete_quest(
+            p,
+            "lunar_diplomacy",
             "Your double smiles your smile, bows your bow, and comes "
             "apart into moonlight. You wake holding a SEAL OF PASSAGE — "
             "and the astral altar's patterns suddenly make sense. "
             "15,000 magic xp awarded. ('pray altar' on Lunar Isle to "
             "take up the lunar spellbook.)",
             "bgreen",
+            xp={"magic": 15000},
+            items={"seal of passage": 1, "astral rune": 30},
         )
-        p.gain_xp("magic", 15000)
-        p.add("seal of passage")
-        p.add("astral rune", 30)
-        p.quests["lunar_diplomacy"] = "complete"

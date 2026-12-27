@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 from onlyrunes.content.quests.misthalin import need_msg
-from onlyrunes.core.banners import ART_QUEST
 from onlyrunes.core.player import Player
 from onlyrunes.core.tables import (
     ALL_QUESTS,
@@ -15,9 +14,9 @@ from onlyrunes.core.tables import (
     SHOPS,
     add_item,
 )
-from onlyrunes.core.term import banner, say, show_art
+from onlyrunes.core.term import banner, say
 from onlyrunes.systems.combat.victory import on_kill
-from onlyrunes.systems.quests.journal import GUILD_QP, quest_points, quest_stage
+from onlyrunes.systems.quests.journal import GUILD_QP, complete_quest, quest_points, quest_stage
 from onlyrunes.systems.quests.searching import searches
 
 # Earn 12 quest points, talk to the Guildmaster at the Champions' Guild, then
@@ -256,17 +255,15 @@ def _dragon_slayer_kill(p: Player, target: str) -> None:
             "bgreen",
         )
     if target == "elvarg" and quest_stage(p, "dragon_slayer") == "sail":
-        show_art(ART_QUEST, "gold", center=True)
-        banner("QUEST COMPLETE: Dragon Slayer", color="byellow", line_color="gold")
-        say(
+        complete_quest(
+            p,
+            "dragon_slayer",
             "Elvarg is slain and Crandor is avenged! Word of your deed spreads "
             "across Gielinor. 18,650 strength and defence xp awarded — and you "
             "have earned the right to wear the RUNE PLATEBODY and GREEN D'HIDE "
-            "BODY. (Oziach sells both.)"
+            "BODY. (Oziach sells both.)",
+            xp={"strength": 18650, "defence": 18650},
         )
-        p.gain_xp("strength", 18650)
-        p.gain_xp("defence", 18650)
-        p.quests["dragon_slayer"] = "complete"
 
 
 QUEST_TALK["dragon_slayer"] = talk_guildmaster

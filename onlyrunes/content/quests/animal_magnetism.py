@@ -5,7 +5,6 @@ from __future__ import annotations
 from collections.abc import Callable, Iterator
 from typing import Any
 
-from onlyrunes.core.banners import ART_QUEST
 from onlyrunes.core.player import Player
 from onlyrunes.core.tables import (
     ALL_QUESTS,
@@ -21,8 +20,8 @@ from onlyrunes.core.tables import (
     command,
     npcs_in,
 )
-from onlyrunes.core.term import banner, paint, say, show_art
-from onlyrunes.systems.quests.journal import quest_stage
+from onlyrunes.core.term import banner, paint, say
+from onlyrunes.systems.quests.journal import complete_quest, quest_stage
 from onlyrunes.systems.records.guide import recipe_source
 from onlyrunes.systems.skills.gathering import cmd_chop
 from onlyrunes.systems.skills.slayer import talk_turael
@@ -145,23 +144,16 @@ def _finish_magnetism(p: Player) -> None:
     p.take("leather")
     if p.has("blessed axe"):
         p.take("blessed axe")
-    p.quests["animal_magnetism"] = "complete"
     gift = "ava's accumulator" if p.base_lvl("ranged") >= 50 else "ava's attractor"
     p.add(gift)
-    show_art(ART_QUEST, "gold", center=True)
-    banner("QUEST COMPLETE: Animal Magnetism", color="byellow", line_color="gold")
-    say(
+    complete_quest(
+        p,
+        "animal_magnetism",
         f"Ava straps the clucking device to your back. You receive {gift}: "
         f"{EFFECT_NOTES[gift]}. 'equip {gift}' wears it.",
         "bgreen",
+        xp={"crafting": 1000, "fletching": 1000, "slayer": 1000, "woodcutting": 2500},
     )
-    for skill, xp in (
-        ("crafting", 1000),
-        ("fletching", 1000),
-        ("slayer", 1000),
-        ("woodcutting", 2500),
-    ):
-        p.gain_xp(skill, xp)
 
 
 def talk_ava(p: Player) -> bool | None:

@@ -2,12 +2,11 @@
 
 from __future__ import annotations
 
-from onlyrunes.core.banners import ART_QUEST
 from onlyrunes.core.player import Player
 from onlyrunes.core.tables import ALL_QUESTS, NPC_NAMES, QUEST_SPAWNS, QUEST_TALK
-from onlyrunes.core.term import banner, say, show_art
+from onlyrunes.core.term import banner, say
 from onlyrunes.systems.combat.victory import on_kill
-from onlyrunes.systems.quests.journal import quest_stage
+from onlyrunes.systems.quests.journal import complete_quest, quest_stage
 from onlyrunes.systems.quests.searching import searches
 from onlyrunes.systems.skills.slayer import talk_slayer_master
 
@@ -57,12 +56,13 @@ def talk_cook(p: Player) -> None:
         else:
             for i in need:
                 p.take(i)
-            show_art(ART_QUEST, "gold", center=True)
-            banner("QUEST COMPLETE: Cook's Assistant", color="byellow", line_color="gold")
-            say('"The cake is saved!" 300 cooking xp and 200 coins.')
-            p.add("coins", 200)
-            p.gain_xp("cooking", 300)
-            p.quests["cooks_assistant"] = "complete"
+            complete_quest(
+                p,
+                "cooks_assistant",
+                '"The cake is saved!" 300 cooking xp and 200 coins.',
+                xp={"cooking": 300},
+                items={"coins": 200},
+            )
     else:
         say('"Thanks again for saving the cake!"')
 
@@ -80,12 +80,13 @@ def talk_farmer(p: Player) -> None:
     elif stage == "started":
         if p.count("ball of wool") >= 6:
             p.take("ball of wool", 6)
-            show_art(ART_QUEST, "gold", center=True)
-            banner("QUEST COMPLETE: Sheep Shearer", color="byellow", line_color="gold")
-            say("Farmer Fred pays you 60 coins and 150 crafting xp.")
-            p.add("coins", 60)
-            p.gain_xp("crafting", 150)
-            p.quests["sheep_shearer"] = "complete"
+            complete_quest(
+                p,
+                "sheep_shearer",
+                "Farmer Fred pays you 60 coins and 150 crafting xp.",
+                xp={"crafting": 150},
+                items={"coins": 60},
+            )
         else:
             say(f'"You\'ve got {p.count("ball of wool")}/6 balls of wool."')
     else:
@@ -109,12 +110,13 @@ def talk_doric(p: Player) -> None:
         else:
             for i, q in need.items():
                 p.take(i, q)
-            show_art(ART_QUEST, "gold", center=True)
-            banner("QUEST COMPLETE: Doric's Quest", color="byellow", line_color="gold")
-            say("Doric gives you 180 mining xp and 200 coins.")
-            p.gain_xp("mining", 180)
-            p.add("coins", 200)
-            p.quests["dorics_quest"] = "complete"
+            complete_quest(
+                p,
+                "dorics_quest",
+                "Doric gives you 180 mining xp and 200 coins.",
+                xp={"mining": 180},
+                items={"coins": 200},
+            )
     else:
         say('Doric: "Use the anvils any time!"')
 
@@ -132,11 +134,12 @@ def talk_romeo(p: Player) -> None:
     elif stage == "started":
         if p.has("message"):
             p.take("message")
-            show_art(ART_QUEST, "gold", center=True)
-            banner("QUEST COMPLETE: Romeo & Juliet", color="byellow", line_color="gold")
-            say("Romeo weeps with joy. 5 quest points... and 150 coins.")
-            p.add("coins", 150)
-            p.quests["romeo_juliet"] = "complete"
+            complete_quest(
+                p,
+                "romeo_juliet",
+                "Romeo weeps with joy. 5 quest points... and 150 coins.",
+                items={"coins": 150},
+            )
         else:
             say('Romeo: "Where is her message?!"')
     else:
@@ -162,23 +165,17 @@ def talk_morgan(p: Player) -> None:
 @on_kill.listen()
 def _draynor_kill(p: Player, target: str) -> None:
     if target == "count draynor" and quest_stage(p, "vampyre_slayer") == "started":
-        show_art(ART_QUEST, "gold", center=True)
-        banner("QUEST COMPLETE: Vampyre Slayer", color="byellow", line_color="gold")
-        say(
+        complete_quest(
+            p,
+            "vampyre_slayer",
             "With the stake through its heart, Count Draynor crumbles to dust! "
-            "4825 attack xp awarded."
+            "4825 attack xp awarded.",
+            xp={"attack": 4825},
         )
-        p.gain_xp("attack", 4825)
-        p.quests["vampyre_slayer"] = "complete"
 
 
 def need_msg(npc: str, missing: list[str]) -> None:
     say(f'{npc}: "You still need: ' + ", ".join(missing) + '."')
-
-
-def complete_banner(title: str) -> None:
-    show_art(ART_QUEST, "gold", center=True)
-    banner(f"QUEST COMPLETE: {title}", color="byellow", line_color="gold")
 
 
 def talk_aereck(p: Player) -> None:
@@ -194,10 +191,12 @@ def talk_aereck(p: Player) -> None:
     elif stage == "started":
         if p.has("ghost's skull"):
             p.take("ghost's skull")
-            complete_banner("The Restless Ghost")
-            say("You return the skull and the ghost fades away in peace. 1125 prayer xp awarded!")
-            p.gain_xp("prayer", 1125)
-            p.quests["restless_ghost"] = "complete"
+            complete_quest(
+                p,
+                "restless_ghost",
+                "You return the skull and the ghost fades away in peace. 1125 prayer xp awarded!",
+                xp={"prayer": 1125},
+            )
         else:
             say(
                 "Father Aereck: \"The skull is in the Varrock sewers — 'search' "
@@ -220,14 +219,13 @@ def talk_sedridor(p: Player) -> None:
     elif stage == "started":
         if p.has("air talisman"):
             p.take("air talisman")
-            complete_banner("Rune Mysteries")
-            say(
+            complete_quest(
+                p,
+                "rune_mysteries",
                 "Sedridor teaches you the basics of runecrafting! "
-                "100 runecrafting and 100 magic xp awarded."
+                "100 runecrafting and 100 magic xp awarded.",
+                xp={"runecrafting": 100, "magic": 100},
             )
-            p.gain_xp("runecrafting", 100)
-            p.gain_xp("magic", 100)
-            p.quests["rune_mysteries"] = "complete"
         else:
             say('Sedridor: "Hmm, where did that talisman go? Come back with it."')
     else:
@@ -251,10 +249,12 @@ def talk_mizgog(p: Player) -> None:
         else:
             for b in beads:
                 p.take(b)
-            complete_banner("Imp Catcher")
-            say("Mizgog cheers and rewards you with 875 magic xp!")
-            p.gain_xp("magic", 875)
-            p.quests["imp_catcher"] = "complete"
+            complete_quest(
+                p,
+                "imp_catcher",
+                "Mizgog cheers and rewards you with 875 magic xp!",
+                xp={"magic": 875},
+            )
     else:
         say('Mizgog: "My beads are safe, thank you!"')
 
@@ -276,10 +276,12 @@ def talk_aggie(p: Player) -> None:
         else:
             for i in need:
                 p.take(i)
-            complete_banner("Witch's Potion")
-            say("Aggie brews a bubbling potion. 325 magic xp awarded!")
-            p.gain_xp("magic", 325)
-            p.quests["witch_potion"] = "complete"
+            complete_quest(
+                p,
+                "witch_potion",
+                "Aggie brews a bubbling potion. 325 magic xp awarded!",
+                xp={"magic": 325},
+            )
     else:
         say('Aggie: "That potion did you good, didn\'t it?"')
 
@@ -302,10 +304,12 @@ def talk_oddenstein(p: Player) -> None:
         else:
             for i in parts:
                 p.take(i)
-            complete_banner("Ernest the Chicken")
-            say("The machine whirs and Ernest is restored! 300 coins awarded.")
-            p.add("coins", 300)
-            p.quests["ernest_chicken"] = "complete"
+            complete_quest(
+                p,
+                "ernest_chicken",
+                "The machine whirs and Ernest is restored! 300 coins awarded.",
+                items={"coins": 300},
+            )
     else:
         say('Oddenstein: "Ernest is most grateful to you!"')
 

@@ -5,7 +5,6 @@ from __future__ import annotations
 from onlyrunes.content.art.monkey_madness import JUNGLE_DEMON_ART
 from onlyrunes.content.bosses.common import add_boss, frames, moveset, tires
 from onlyrunes.content.bosses.effects import fx_hellfire, fx_smash
-from onlyrunes.core.banners import ART_QUEST
 from onlyrunes.core.player import Player
 from onlyrunes.core.tables import (
     ALL_QUESTS,
@@ -22,9 +21,9 @@ from onlyrunes.core.tables import (
     add_item,
     add_mob,
 )
-from onlyrunes.core.term import banner, say, show_art
+from onlyrunes.core.term import banner, say
 from onlyrunes.systems.combat.victory import AFTER_SLAYER, on_kill
-from onlyrunes.systems.quests.journal import quest_stage
+from onlyrunes.systems.quests.journal import complete_quest, quest_stage
 
 # King Narnode's 10th gnome squad vanished over the sea. The trail ends on
 # Ape Atoll — an island of armed monkeys where humans are shot on sight.
@@ -293,16 +292,14 @@ QUEST_SPAWNS.append(
 @on_kill.listen(order=AFTER_SLAYER)
 def _apeatoll_kill(p: Player, target: str) -> None:
     if target == "jungle demon" and quest_stage(p, "monkey_madness") == "demon":
-        show_art(ART_QUEST, "gold", center=True)
-        banner("QUEST COMPLETE: Monkey Madness", color="byellow", line_color="gold")
-        say(
+        complete_quest(
+            p,
+            "monkey_madness",
             "The Jungle Demon collapses into the circle that birthed it, "
             "and somewhere above, monkey drums fall silent. 20,000 attack "
             "and 20,000 strength xp awarded — and Garkor presses a DRAGON "
             'SCIMITAR into your hands: "Gnome-forged. Squad\'s thanks."',
             "bgreen",
+            xp={"attack": 20000, "strength": 20000},
+            items={"dragon scimitar": 1},
         )
-        p.gain_xp("attack", 20000)
-        p.gain_xp("strength", 20000)
-        p.add("dragon scimitar")
-        p.quests["monkey_madness"] = "complete"

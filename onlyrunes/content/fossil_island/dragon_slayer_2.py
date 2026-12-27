@@ -5,7 +5,6 @@ from __future__ import annotations
 from onlyrunes.content.art.dragon_slayer_2 import GALVEK_ART
 from onlyrunes.content.bosses.common import add_boss, bursts, frames, moveset
 from onlyrunes.content.bosses.effects import fx_charge, fx_hellfire, fx_slag
-from onlyrunes.core.banners import ART_QUEST
 from onlyrunes.core.player import Player
 from onlyrunes.core.tables import (
     EFFECT_NOTES,
@@ -16,9 +15,9 @@ from onlyrunes.core.tables import (
     add_item,
     add_mob,
 )
-from onlyrunes.core.term import banner, say, show_art
+from onlyrunes.core.term import banner, say
 from onlyrunes.systems.combat.victory import AFTER_SLAYER, on_kill
-from onlyrunes.systems.quests.journal import quest_stage
+from onlyrunes.systems.quests.journal import complete_quest, quest_stage
 from onlyrunes.systems.skills.crafting import CRAFT_RECIPES
 
 # Sail from Port Phasmatys to Fossil Island, where Dallas Jones digs up the
@@ -320,19 +319,17 @@ def _vorkath_kill(p: Player, target: str) -> None:
             "bold",
         )
     if target == "galvek" and quest_stage(p, "dragon_slayer_2") == "galvek":
-        show_art(ART_QUEST, "gold", center=True)
-        banner("QUEST COMPLETE: Dragon Slayer II", color="byellow", line_color="gold")
-        say(
+        complete_quest(
+            p,
+            "dragon_slayer_2",
             "Galvek sinks beneath the waves at last. Dallas was right — the "
             "Dragonkin ward over Ungael's crater fades, and something old "
             "stirs within. 25,000 attack and 25,000 defence xp awarded, and "
             "Dallas presses the DRAGON HUNTER LANCE into your hands.",
             "bgreen",
+            xp={"attack": 25000, "defence": 25000},
+            items={"dragon hunter lance": 1},
         )
-        p.gain_xp("attack", 25000)
-        p.gain_xp("defence", 25000)
-        p.add("dragon hunter lance")
-        p.quests["dragon_slayer_2"] = "complete"
 
 
 # relic item (quest token)

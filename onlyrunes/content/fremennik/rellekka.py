@@ -2,12 +2,11 @@
 
 from __future__ import annotations
 
-from onlyrunes.content.quests.misthalin import complete_banner
 from onlyrunes.core.player import Player
 from onlyrunes.core.tables import QUEST_TALK
 from onlyrunes.core.term import banner, say
 from onlyrunes.systems.combat.victory import on_kill
-from onlyrunes.systems.quests.journal import quest_stage
+from onlyrunes.systems.quests.journal import complete_quest, quest_stage
 
 _FREM_NAMES = [
     "Skulgrimen",
@@ -54,19 +53,19 @@ def _lay_the_feast(p: Player) -> None:
         )
         return
     p.take("swordfish", 3)
-    complete_banner("The Fremennik Trials")
     name = _frem_name(p)
-    say(
+    skills = ("attack", "strength", "defence", "hitpoints", "fishing", "woodcutting")
+    complete_quest(
+        p,
+        "fremennik_trials",
         f"The feast is laid and the horns are drained. The longhall "
         f"rises as one and roars your Fremennik name: {name.upper()}! "
         "2,812 xp awarded across six skills — and the sail to "
         "WATERBIRTH ISLAND is yours.",
         "gold",
         "bold",
+        xp=dict.fromkeys(skills, 2812),
     )
-    for _s in ("attack", "strength", "defence", "hitpoints", "fishing", "woodcutting"):
-        p.gain_xp(_s, 2812)
-    p.quests["fremennik_trials"] = "complete"
 
 
 def talk_brundt(p: Player) -> None:

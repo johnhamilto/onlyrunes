@@ -4,7 +4,6 @@ from __future__ import annotations
 
 from onlyrunes.content.art.troll_stronghold import DAD_ART
 from onlyrunes.content.bosses.common import add_boss, drains, frames, moveset
-from onlyrunes.content.quests.misthalin import complete_banner
 from onlyrunes.core.player import Player
 from onlyrunes.core.tables import (
     ALL_QUESTS,
@@ -19,7 +18,7 @@ from onlyrunes.core.tables import (
 )
 from onlyrunes.core.term import banner, say
 from onlyrunes.systems.combat.victory import on_kill
-from onlyrunes.systems.quests.journal import quest_stage
+from onlyrunes.systems.quests.journal import complete_quest, quest_stage
 from onlyrunes.systems.world.happenings import REGION_AMBIENT
 from onlyrunes.systems.world.maps import TRAVEL_NAMES
 
@@ -194,17 +193,16 @@ def talk_denulth(p: Player) -> None:
     elif stage in ("started", "dad"):
         say('Denulth: "The stronghold is up the plateau — beat DAD at the gate and find Godric!"')
     elif stage == "freed":
-        complete_banner("Troll Stronghold")
-        say(
+        complete_quest(
+            p,
+            "troll_stronghold",
             "Godric limps into the drill-yard behind you and the garrison "
             'erupts. Denulth: "The Guard owes you a debt." 8,000 '
             "agility and strength xp awarded!",
             "gold",
             "bold",
+            xp={"agility": 8000, "strength": 8000},
         )
-        p.gain_xp("agility", 8000)
-        p.gain_xp("strength", 8000)
-        p.quests["troll_stronghold"] = "complete"
     elif stage == "complete":
         say('Denulth: "Burthorpe sleeps easier with you on the wall, friend."')
 

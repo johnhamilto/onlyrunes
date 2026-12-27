@@ -6,7 +6,6 @@ import random
 from collections.abc import Callable
 from typing import Any
 
-from onlyrunes.core.banners import ART_QUEST
 from onlyrunes.core.player import Player
 from onlyrunes.core.tables import (
     ALL_QUESTS,
@@ -23,8 +22,8 @@ from onlyrunes.core.tables import (
     add_item,
     command,
 )
-from onlyrunes.core.term import banner, paint, say, show_art
-from onlyrunes.systems.quests.journal import quest_stage
+from onlyrunes.core.term import banner, paint, say
+from onlyrunes.systems.quests.journal import complete_quest, quest_stage
 from onlyrunes.systems.records.guide import ItemGuide, guide_rows
 from onlyrunes.systems.skills.jewellery import GEM_CUT
 from onlyrunes.systems.world.farmyard import cmd_collect
@@ -97,20 +96,18 @@ def talk_vargas(p: Player) -> None:
         if p.has("maple logs", 10) and p.has("raw tuna", 10):
             p.take("maple logs", 10)
             p.take("raw tuna", 10)
-            p.quests["throne_of_miscellania"] = "complete"
             p.kingdom = {"coffers": 0, "focus": "wood", "at": p.actions}
-            show_art(ART_QUEST, "gold", center=True)
-            banner("QUEST COMPLETE: Throne of Miscellania", color="byellow", line_color="gold")
-            say(
+            complete_quest(
+                p,
+                "throne_of_miscellania",
                 "The islanders cheer as Vargas names you REGENT OF "
                 "MISCELLANIA. 10,000 woodcutting and 10,000 fishing xp "
                 "awarded. The kingdom now works for you: 'kingdom' to "
                 "rule it — deposit coins, set the focus, and 'collect' "
                 "here for what your subjects gather while you're away.",
                 "bgreen",
+                xp={"woodcutting": 10000, "fishing": 10000},
             )
-            p.gain_xp("woodcutting", 10000)
-            p.gain_xp("fishing", 10000)
         else:
             say(
                 f'King Vargas: "Maple logs {p.count("maple logs")}/10, '

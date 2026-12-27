@@ -7,12 +7,11 @@ import random
 from onlyrunes.content.art.song_of_the_elves import SEREN_ART
 from onlyrunes.content.bosses.common import add_boss, frames, moveset
 from onlyrunes.content.bosses.effects import fx_bolt_blue, fx_slag
-from onlyrunes.core.banners import ART_QUEST
 from onlyrunes.core.player import Player
 from onlyrunes.core.tables import EFFECT_NOTES, QUEST_SPAWNS, QUEST_TALK, Monster, add_item, add_mob
-from onlyrunes.core.term import banner, paint, say, show_art
+from onlyrunes.core.term import banner, paint, say
 from onlyrunes.systems.combat.victory import AFTER_SLAYER, on_kill
-from onlyrunes.systems.quests.journal import quest_stage
+from onlyrunes.systems.quests.journal import complete_quest, quest_stage
 from onlyrunes.systems.skills.crafting import CRAFT_RECIPES
 
 # West of Ardougne a tunnel swallows the light: the Underground Pass opens
@@ -206,19 +205,17 @@ QUEST_SPAWNS.append(
 @on_kill.listen(order=AFTER_SLAYER)
 def _tirannwn_kill(p: Player, target: str) -> None:
     if target == "fragment of seren" and quest_stage(p, "song_of_the_elves") == "seren":
-        show_art(ART_QUEST, "gold", center=True)
-        banner("QUEST COMPLETE: Song of the Elves", color="byellow", line_color="gold")
-        say(
+        complete_quest(
+            p,
+            "song_of_the_elves",
             "The Fragment sighs into a rain of gentle light, and the "
             "gates of Prifddinas swing wide for the first time in an age. "
             "20,000 agility and 20,000 crafting xp awarded — and the "
             "elves press CRYSTAL SHARDS into your hands.",
             "bgreen",
+            xp={"agility": 20000, "crafting": 20000},
+            items={"crystal shard": 20},
         )
-        p.gain_xp("agility", 20000)
-        p.gain_xp("crafting", 20000)
-        p.add("crystal shard", 20)
-        p.quests["song_of_the_elves"] = "complete"
     if target == "zalcano":
         mxp, sxp = 1500, 1000
         p.gain_xp("mining", mxp)

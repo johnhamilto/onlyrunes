@@ -21,7 +21,6 @@ from onlyrunes.content.bosses.effects import (
     fx_slag,
     fx_smash,
 )
-from onlyrunes.core.banners import ART_QUEST
 from onlyrunes.core.player import Player
 from onlyrunes.core.tables import (
     ALL_QUESTS,
@@ -38,9 +37,9 @@ from onlyrunes.core.tables import (
     SHOPS,
     add_item,
 )
-from onlyrunes.core.term import banner, say, show_art
+from onlyrunes.core.term import banner, say
 from onlyrunes.systems.combat.victory import AFTER_SLAYER, on_kill
-from onlyrunes.systems.quests.journal import quest_points, quest_stage
+from onlyrunes.systems.quests.journal import complete_quest, quest_points, quest_stage
 
 # The Duke's centenary banquet goes horribly wrong: the CULINAROMANCER, a
 # chef-mage older than kingdoms, crashes the feast. Gypsy Aris freezes the
@@ -398,17 +397,15 @@ def _rfd_kill(p: Player, target: str) -> None:
             "bold",
         )
     elif target == "culinaromancer" and stage == "culinaromancer":
-        show_art(ART_QUEST, "gold", center=True)
-        banner("QUEST COMPLETE: Recipe for Disaster", color="byellow", line_color="gold")
-        say(
+        complete_quest(
+            p,
+            "recipe_for_disaster",
             "The Culinaromancer comes apart into spilt flour and old "
             "hunger, and time snaps back — the banquet resumes "
             "mid-toast, none the wiser. In his larder chest you find his "
             "masterwork: the BARROWS GLOVES, the finest ever stitched. "
             "25,000 cooking and 15,000 defence xp awarded.",
             "bgreen",
+            xp={"cooking": 25000, "defence": 15000},
+            items={"barrows gloves": 1},
         )
-        p.gain_xp("cooking", 25000)
-        p.gain_xp("defence", 15000)
-        p.add("barrows gloves")
-        p.quests["recipe_for_disaster"] = "complete"

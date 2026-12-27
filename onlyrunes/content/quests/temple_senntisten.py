@@ -5,12 +5,11 @@ from __future__ import annotations
 from collections.abc import Callable
 from typing import Any
 
-from onlyrunes.content.quests.misthalin import complete_banner
 from onlyrunes.core.player import Player
 from onlyrunes.core.tables import BROTHERS, FIRE_LEVELS, ITEMS, QUEST_HINTS, QUEST_TALK, command
 from onlyrunes.core.term import banner, say
 from onlyrunes.systems.combat.victory import AFTER_SLAYER, on_kill
-from onlyrunes.systems.quests.journal import quest_stage
+from onlyrunes.systems.quests.journal import complete_quest, quest_stage
 from onlyrunes.systems.skills.firemaking import cmd_light
 
 
@@ -156,14 +155,14 @@ def cmd_ritual(p: Player, arg: str) -> bool | None:
         return None
     for i in ("barrows icon", "frostenhorn"):
         p.take(i)
-    p.quests["temple_senntisten"] = "complete"
-    complete_banner("The Temple at Senntisten")
-    say(
+    complete_quest(
+        p,
+        "temple_senntisten",
         "The altar opens onto somewhere without light, and something there looks back. "
         "You have learned the ANCIENT CURSES. 'pray curses' here, or at your own chapel "
         "altar, changes to them. 'pray normal' changes back.",
         "bmagenta",
         "bold",
+        xp={"prayer": 10000},
     )
-    p.gain_xp("prayer", 10000)
     return True

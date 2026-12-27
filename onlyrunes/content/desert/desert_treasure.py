@@ -7,7 +7,6 @@ from collections.abc import Callable
 from typing import Any
 
 from onlyrunes.content.bosses.common import add_boss
-from onlyrunes.content.quests.misthalin import complete_banner
 from onlyrunes.core.player import Player
 from onlyrunes.core.tables import (
     ALL_QUESTS,
@@ -26,7 +25,7 @@ from onlyrunes.core.tables import (
 )
 from onlyrunes.core.term import banner, paint, say
 from onlyrunes.systems.combat.victory import on_kill
-from onlyrunes.systems.quests.journal import quest_stage
+from onlyrunes.systems.quests.journal import complete_quest, quest_stage
 from onlyrunes.systems.skills.crafting import CRAFT_RECIPES
 from onlyrunes.systems.world.membership import ALTARS
 
@@ -138,8 +137,13 @@ SPELLS.update(
 def _jaldraocht_altar(p: Player) -> None:
     stage = quest_stage(p, "desert_treasure")
     if stage == "pyramid":
-        complete_banner("Desert Treasure")
-        say(
+        for gem in ("smoke diamond", "shadow diamond", "blood diamond", "ice diamond"):
+            if p.has(gem):
+                p.take(gem)
+        p.spellbook = "ancient"
+        complete_quest(
+            p,
+            "desert_treasure",
             "You set the four diamonds in the altar's carvings. The "
             "pyramid HUMS — and knowledge older than the gods floods "
             "your mind. ANCIENT MAGICKS unlocked: smoke, shadow, blood "
@@ -147,13 +151,8 @@ def _jaldraocht_altar(p: Player) -> None:
             "spellbook any time)",
             "bmagenta",
             "bold",
+            xp={"magic": 20000},
         )
-        for gem in ("smoke diamond", "shadow diamond", "blood diamond", "ice diamond"):
-            if p.has(gem):
-                p.take(gem)
-        p.quests["desert_treasure"] = "complete"
-        p.spellbook = "ancient"
-        p.gain_xp("magic", 20000)
     elif stage == "complete":
         p.spellbook = "ancient" if p.spellbook == "standard" else "standard"
         say(

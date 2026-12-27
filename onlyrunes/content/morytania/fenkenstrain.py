@@ -2,12 +2,11 @@
 
 from __future__ import annotations
 
-from onlyrunes.content.quests.misthalin import complete_banner
 from onlyrunes.core.player import Player
 from onlyrunes.core.tables import EFFECT_NOTES, QUEST_TALK, ROOMS, add_item, command
 from onlyrunes.core.term import banner, say
 from onlyrunes.systems.combat.victory import on_kill
-from onlyrunes.systems.quests.journal import quest_stage
+from onlyrunes.systems.quests.journal import complete_quest, quest_stage
 from onlyrunes.systems.skills.crafting import CRAFT_RECIPES
 
 
@@ -44,18 +43,17 @@ def talk_fenkenstrain(p: Player) -> None:
     elif stage == "creature":
         say("Dr Fenkenstrain (from behind a cabinet): \"CONTAIN IT! 'fight the experiment'!\"")
     elif stage == "loose":
-        complete_banner("Creature of Fenkenstrain")
-        say(
+        complete_quest(
+            p,
+            "fenkenstrain",
             'Dr Fenkenstrain mops his brow: "Science thanks you. Take '
             "this ring — I shan't be needing charm where I'm hiding.\" "
             "4,000 crafting and prayer xp awarded!",
             "gold",
             "bold",
+            xp={"crafting": 4000, "prayer": 4000},
+            items={"ring of charos": 1},
         )
-        p.add("ring of charos")
-        p.gain_xp("crafting", 4000)
-        p.gain_xp("prayer", 4000)
-        p.quests["fenkenstrain"] = "complete"
     elif stage == "complete":
         say(
             'Dr Fenkenstrain: "The experiments outside? Harmless. '
