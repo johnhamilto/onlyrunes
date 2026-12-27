@@ -303,7 +303,8 @@ class Player:
 
     @property
     def max_hp(self):
-        return self.lvl("hitpoints")
+        fire = getattr(self, "bonfire", None)
+        return self.lvl("hitpoints") + (fire["hp"] if fire else 0)
 
     def combat_level(self):
         base = 0.25 * (self.lvl("defence") + self.lvl("hitpoints")

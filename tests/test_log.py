@@ -65,8 +65,8 @@ drop(p, "callisto", "dragon pickaxe")
 check("a shared item fills every page", all(
     a._log_count(p, pages[n]["items"]) == 1 for n in ("callisto", "venenatis", "chaos elemental")))
 check("and is one item in the total", a._log_count(p, a._log_items()) == 2)
-check("a one-item page is complete", "PAGE COMPLETE: kraken" in
-      drop(p, "kraken", "trident of the seas"))
+check("a one-item page is complete", "PAGE COMPLETE: kalphite queen" in
+      drop(p, "kalphite queen", "dragon chainbody"))
 before = p.loot_log.copy()
 p.add("tanzanite fang")
 check("owning is not finding", "tanzanite fang" not in p.log_first and p.loot_log == before)
@@ -132,7 +132,7 @@ p = player()
 for line, want in (("log", "log bosses"), ("clog raids", "theatre of blood"),
                    ("log rex", "dagannoth kings"), ("log missing", "No page is started"),
                    ("log recent", "Nothing yet"), ("log magic fang", "not found yet"),
-                   ("log dragon", "Which one?"), ("me", "0/93 items"),
+                   ("log dragon", "Which one?"), ("me", f"0/{len(a._log_items())} items"),
                    ("examine magic fang", "collection log: not found"),
                    ("examine zulrah", "log zulrah")):
     t, o = run(p, line)

@@ -599,6 +599,7 @@ def _victory(p, m):
                 "bmagenta", "bold")
     _award_combat_xp(p, m["hp"])
     _potions_wear_off(p)
+    _bonfire_burns(p)
     if getattr(p, "blessed", 0) > 0:         # the restoration pool wears off
         p.blessed -= 1
     _roll_drops(p, m)

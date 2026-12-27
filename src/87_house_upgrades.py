@@ -90,7 +90,8 @@ def _room_view(p):
     if _has_upgrade(p, "garden"):
         r["patches"] = ["allotment", "herb"]
     if _has_upgrade(p, "fish pond"):
-        r["fish_tools"] = ["net", "rod", "fly", "cage", "harpoon"]
+        r["fish_tools"] = ["net", "rod", "fly", "cage", "harpoon", "reef", "vessel",
+                           "deep", "dark"]
     if _has_upgrade(p, "vault"):
         r["bank"] = r["ge"] = True
     if _has_upgrade(p, "forge"):

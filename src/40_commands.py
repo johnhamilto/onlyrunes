@@ -989,50 +989,6 @@ def cmd_mine(p, arg):
     return False
 
 
-def cmd_fish(p, arg):
-    r = _room_view(p)
-    tools = r.get("fish_tools", [])
-    if not tools:
-        say("No fishing spot here.")
-        return
-    # choose a tool the player has
-    tool_map = {"net": "net", "rod": "rod", "fly": "fly",
-                "harpoon": "harpoon", "cage": "cage"}
-    usable = [t for t in tools if p.find_tool(tool_map[t])]
-    if not usable:
-        needed = {"net": "small fishing net", "rod": "fishing rod",
-                  "fly": "fly fishing rod", "harpoon": "harpoon",
-                  "cage": "lobster pot"}
-        say("You need: " + " or ".join(needed[t] for t in tools))
-        return
-    want = arg.strip().lower()
-    tool = usable[0]
-    if want:                        # 'fish harpoon' / 'fish lobster' etc.
-        by_tool = next((t for t in usable if want in t), None)
-        by_fish = next((t for t in usable
-                        for prod, _l, _x in FISH[t] if want in prod), None)
-        picked = by_tool or by_fish
-        if not picked:
-            say(f"You can't fish '{want}' here. Spots: "
-                + ", ".join(f"{t} ({', '.join(pr.replace('raw ', '') for pr, _l, _x in FISH[t])})"
-                            for t in usable), "grey")
-            return
-        tool = picked
-    options = [o for o in FISH[tool] if p.lvl("fishing") >= o[1]]
-    if not options:
-        say(f"You need fishing level {FISH[tool][0][1]} to fish here.")
-        return
-    product, req, xp = max(options, key=lambda o: o[1])
-    say("You cast out your line...")
-    if random.random() < gather_chance(p.lvl("fishing"), req):
-        p.add(product)
-        say(f"You catch some {product}.")
-        p.gain_xp("fishing", xp)
-        return True
-    say("You fail to catch anything.")
-    return False
-
-
 # --- processing -----------------------------------------------------------
 def _has_fire(p):
     f = getattr(p, "fire", None)

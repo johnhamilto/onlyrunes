@@ -400,7 +400,7 @@ HANDLERS = {
     "drop": cmd_drop, "discard": cmd_drop,
     "chop": cmd_chop, "cut": cmd_chop,
     "mine": cmd_mine,
-    "fish": cmd_fish,
+    
     "cook": cmd_cook,
     "light": cmd_light, "firemake": cmd_light,
     "bury": cmd_bury,
@@ -499,6 +499,8 @@ def _beat(p):
     a = getattr(p, "auto", None) or {}
     if a.get("steady"):
         return _steady_beat(p)
+    if a.get("repeat") == "fish":
+        return _harpoon_seconds(p, a["arg"])
     kind = a.get("repeat") and _tool_kind(p, a["repeat"], a["arg"])
     if not kind:
         return REPEAT_SECONDS

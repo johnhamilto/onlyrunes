@@ -86,8 +86,10 @@ def _brew_needs(name):
 
 
 def _heal_top(p, food):
-    """How far this food can heal: a brew goes past the maximum."""
-    return p.max_hp + (p.max_hp * 15 // 100 + 2 if food == "saradomin brew" else 0)
+    """How far this food can heal: a brew or an anglerfish goes past the
+    maximum."""
+    return p.max_hp + (p.max_hp * 15 // 100 + 2 if food == "saradomin brew"
+                       else 22 if food == "anglerfish" else 0)
 
 
 def _swallow(p, food):

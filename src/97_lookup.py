@@ -201,15 +201,20 @@ def _lookup_skills():
     add("mining", ["XP is per ore. Better pickaxes mine faster in repeated runs."],
         [(lv, "mine " + t, xp, where("rocks", t))
          for t, (_i, lv, xp) in ROCKS.items()])
-    add("fishing", ["Each spot uses a tool, shown in brackets."],
-        [(lv, f"fish {f.replace('raw ', '')} ({tool})", xp,
+    add("fishing", ["Each fish needs the tool shown in brackets. 'fish <name>' picks one.",
+                    "A dragon harpoon (61) or crystal harpoon (71) catches faster at "
+                    "harpoon spots."],
+        [(lv, f"fish {f.replace('raw ', '')} ({FISH_SPOTS[tool][1]})", xp,
           where("fish_tools", tool))
          for tool, fish in FISH.items() for f, lv, xp in fish])
     add("cooking", ["Use a range or a fire. Burnt food gives no cooked item.",
                     "Ranges: " + where("range", True) + "."],
         [(RAW_TO_COOKED[n][2], "cook " + n, xp, "")
          for n, xp in COOK_XP.items()])
-    add("firemaking", ["Needs a tinderbox."],
+    add("firemaking", ["Needs a tinderbox.",
+                       f"'bonfire <logs>' burns {BONFIRE_LOGS} logs for more maximum hitpoints, "
+                       "up to 5.6%. Your level sets how much, the logs set how many kills: "
+                       + ", ".join(f"{i} {n}" for i, n in BONFIRE_KILLS.items()) + "."],
         [(FIRE_LEVELS.get(n, 1), "light " + n, it["log_fm_xp"], "") for n, it in ITEMS.items()
          if "log_fm_xp" in it])
     rows = [(lv, "smelt " + bar, xp, mats(ores) + (

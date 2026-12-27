@@ -19,7 +19,7 @@ _VERB_HELP = {
     "eat": "Eat food", "drink": "Drink a potion", "pray": "Use a prayer",
     "autoeat": "Eat automatically when badly hurt", "cast": "Cast a spell",
     "chop": "Cut a tree", "mine": "Mine a rock", "fish": "Fish here",
-    "cook": "Cook raw food", "light": "Light a fire", "bury": "Bury bones",
+    "cook": "Cook raw food", "light": "Light a fire", "bonfire": "Burn 5 logs for extra hitpoints", "bury": "Bury bones",
     "smelt": "Turn ore into bars", "smith": "Make metal items from bars",
     "craft": "Make leather and jewellery", "cut": "Cut a gem or a tree",
     "fletch": "Make a bow", "string": "String a bow", "spin": "Spin wool or flax",
@@ -318,6 +318,9 @@ def _command_pool(p, verb):
     if verb == "cook":
         return [(i, *_recipe(p, "cooking", RAW_TO_COOKED[i][2], {i: 1}, xp))
                 for i, xp in COOK_XP.items() if i in RAW_TO_COOKED]
+    if verb == "bonfire":
+        return [(i, *_recipe(p, "firemaking", FIRE_LEVELS.get(i, 1), {i: BONFIRE_LOGS},
+                             BONFIRE_LOGS * ITEMS[i]["log_fm_xp"])) for i in BONFIRE_KILLS]
     if verb == "light":
         return [(i, *_recipe(p, "firemaking", FIRE_LEVELS.get(i, 1), {i: 1}, d["log_fm_xp"]))
                 for i, d in ITEMS.items() if "log_fm_xp" in d]

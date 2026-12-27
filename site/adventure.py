@@ -2577,7 +2577,8 @@ class Player:
 
     @property
     def max_hp(self):
-        return self.lvl("hitpoints")
+        fire = getattr(self, "bonfire", None)
+        return self.lvl("hitpoints") + (fire["hp"] if fire else 0)
 
     def combat_level(self):
         base = 0.25 * (self.lvl("defence") + self.lvl("hitpoints")
@@ -3343,6 +3344,7 @@ def _victory(p, m):
                 "bmagenta", "bold")
     _award_combat_xp(p, m["hp"])
     _potions_wear_off(p)
+    _bonfire_burns(p)
     if getattr(p, "blessed", 0) > 0:         # the restoration pool wears off
         p.blessed -= 1
     _roll_drops(p, m)
@@ -4716,50 +4718,6 @@ def cmd_mine(p, arg):
             say(f"Your pickaxe strikes something hard — an {gem}!", "bcyan")
         return True
     say("You only chip the rock.")
-    return False
-
-
-def cmd_fish(p, arg):
-    r = _room_view(p)
-    tools = r.get("fish_tools", [])
-    if not tools:
-        say("No fishing spot here.")
-        return
-    # choose a tool the player has
-    tool_map = {"net": "net", "rod": "rod", "fly": "fly",
-                "harpoon": "harpoon", "cage": "cage"}
-    usable = [t for t in tools if p.find_tool(tool_map[t])]
-    if not usable:
-        needed = {"net": "small fishing net", "rod": "fishing rod",
-                  "fly": "fly fishing rod", "harpoon": "harpoon",
-                  "cage": "lobster pot"}
-        say("You need: " + " or ".join(needed[t] for t in tools))
-        return
-    want = arg.strip().lower()
-    tool = usable[0]
-    if want:                        # 'fish harpoon' / 'fish lobster' etc.
-        by_tool = next((t for t in usable if want in t), None)
-        by_fish = next((t for t in usable
-                        for prod, _l, _x in FISH[t] if want in prod), None)
-        picked = by_tool or by_fish
-        if not picked:
-            say(f"You can't fish '{want}' here. Spots: "
-                + ", ".join(f"{t} ({', '.join(pr.replace('raw ', '') for pr, _l, _x in FISH[t])})"
-                            for t in usable), "grey")
-            return
-        tool = picked
-    options = [o for o in FISH[tool] if p.lvl("fishing") >= o[1]]
-    if not options:
-        say(f"You need fishing level {FISH[tool][0][1]} to fish here.")
-        return
-    product, req, xp = max(options, key=lambda o: o[1])
-    say("You cast out your line...")
-    if random.random() < gather_chance(p.lvl("fishing"), req):
-        p.add(product)
-        say(f"You catch some {product}.")
-        p.gain_xp("fishing", xp)
-        return True
-    say("You fail to catch anything.")
     return False
 
 
@@ -6758,6 +6716,7 @@ def serialize(p):
             "carpentry": dict(_carpentry(p)),
             "home": copy.deepcopy(_home(p)), "blessed": getattr(p, "blessed", 0),
             "potion_kills": dict(getattr(p, "potion_kills", None) or {}),
+            "bonfire": getattr(p, "bonfire", None),
             "traps": dict(getattr(p, "traps", {})),
             "gwd_kc": dict(getattr(p, "gwd_kc", {})),
             "task_streak": getattr(p, "task_streak", 0),
@@ -6835,6 +6794,7 @@ def deserialize(data):
     p.carpentry = data.get("carpentry")
     p.home, p.blessed = data.get("home"), data.get("blessed", 0)
     p.potion_kills = data.get("potion_kills") or {}
+    p.bonfire = data.get("bonfire")
     p.traps = data.get("traps", {})
     p.gwd_kc = data.get("gwd_kc", {})
     p.task_streak = data.get("task_streak", 0)
@@ -7299,7 +7259,7 @@ HANDLERS = {
     "drop": cmd_drop, "discard": cmd_drop,
     "chop": cmd_chop, "cut": cmd_chop,
     "mine": cmd_mine,
-    "fish": cmd_fish,
+    
     "cook": cmd_cook,
     "light": cmd_light, "firemake": cmd_light,
     "bury": cmd_bury,
@@ -7398,6 +7358,8 @@ def _beat(p):
     a = getattr(p, "auto", None) or {}
     if a.get("steady"):
         return _steady_beat(p)
+    if a.get("repeat") == "fish":
+        return _harpoon_seconds(p, a["arg"])
     kind = a.get("repeat") and _tool_kind(p, a["repeat"], a["arg"])
     if not kind:
         return REPEAT_SECONDS
@@ -12149,8 +12111,10 @@ def _brew_needs(name):
 
 
 def _heal_top(p, food):
-    """How far this food can heal: a brew goes past the maximum."""
-    return p.max_hp + (p.max_hp * 15 // 100 + 2 if food == "saradomin brew" else 0)
+    """How far this food can heal: a brew or an anglerfish goes past the
+    maximum."""
+    return p.max_hp + (p.max_hp * 15 // 100 + 2 if food == "saradomin brew"
+                       else 22 if food == "anglerfish" else 0)
 
 
 def _swallow(p, food):
@@ -14780,6 +14744,7 @@ def _recipes():
     for n, (mat, q, lvl, _x) in CRAFT_RECIPES.items():
         yield (f"craft {n}", n, 1, {mat: q}, f"crafting {lvl}",
                "a needle and thread")
+    yield ("craft crystal harpoon", "crystal harpoon", 1, CRYSTAL_HARPOON, "crafting 76", "")
     yield ("craft trident of the swamp", "trident of the swamp", 1,
            {"magic fang": 1, "trident of the seas": 1}, "crafting 59", "")
     for n, (gem, lvl, _x) in JEWELLERY.items():
@@ -14883,7 +14848,7 @@ def _build_guide():
             + (f"; often from the gem rock: {gem_rock}" if gem_rock else ""))
     for tool, fish in FISH.items():
         for i, lvl, _x in fish:
-            put(i, "get", f"'fish {tool}', fishing {lvl}: "
+            put(i, "get", f"'fish {i.replace('raw ', '')}', fishing {lvl}, {FISH_SPOTS[tool][1]}: "
                 + _rooms_with(lambda r: tool in (r.get("fish_tools") or [])))
     for r in ROOMS.values():
         for i in r.get("pick") or []:
@@ -14960,15 +14925,17 @@ def _build_guide():
         put(row[1], "use", f"{kind} carpentry contracts")
     for i, d in ITEMS.items():
         if "log_fm_xp" in d:
-            put(i, "use", f"'light {i}' for firemaking XP")
+            put(i, "use", f"'light {i}' for firemaking XP; 'bonfire {i}' burns "
+                f"{BONFIRE_LOGS} for extra hitpoints over {BONFIRE_KILLS[i]} kills")
         if "bury" in d:
             put(i, "use", f"'bury {i}' or 'worship {i}' at the Ectofuntus, for "
                 "prayer XP")
         tool = d.get("tool")
         if tool in TOOL_SKILL:
             put(i, "use", TOOL_SKILL[tool])
-        elif tool in FISH:
-            put(i, "use", "fishing: " + ", ".join(f[0] for f in FISH[tool]))
+        elif tool in [k for k, _n in FISH_SPOTS.values()]:
+            put(i, "use", "fishing: " + ", ".join(
+                f[0] for t, fish in FISH.items() if FISH_SPOTS[t][0] == tool for f in fish))
         elif tool in _TOOL_USES:
             put(i, "use", _TOOL_USES[tool])
         if i in AMMO:
@@ -15913,7 +15880,8 @@ def _room_view(p):
     if _has_upgrade(p, "garden"):
         r["patches"] = ["allotment", "herb"]
     if _has_upgrade(p, "fish pond"):
-        r["fish_tools"] = ["net", "rod", "fly", "cage", "harpoon"]
+        r["fish_tools"] = ["net", "rod", "fly", "cage", "harpoon", "reef", "vessel",
+                           "deep", "dark"]
     if _has_upgrade(p, "vault"):
         r["bank"] = r["ge"] = True
     if _has_upgrade(p, "forge"):
@@ -19896,15 +19864,20 @@ def _lookup_skills():
     add("mining", ["XP is per ore. Better pickaxes mine faster in repeated runs."],
         [(lv, "mine " + t, xp, where("rocks", t))
          for t, (_i, lv, xp) in ROCKS.items()])
-    add("fishing", ["Each spot uses a tool, shown in brackets."],
-        [(lv, f"fish {f.replace('raw ', '')} ({tool})", xp,
+    add("fishing", ["Each fish needs the tool shown in brackets. 'fish <name>' picks one.",
+                    "A dragon harpoon (61) or crystal harpoon (71) catches faster at "
+                    "harpoon spots."],
+        [(lv, f"fish {f.replace('raw ', '')} ({FISH_SPOTS[tool][1]})", xp,
           where("fish_tools", tool))
          for tool, fish in FISH.items() for f, lv, xp in fish])
     add("cooking", ["Use a range or a fire. Burnt food gives no cooked item.",
                     "Ranges: " + where("range", True) + "."],
         [(RAW_TO_COOKED[n][2], "cook " + n, xp, "")
          for n, xp in COOK_XP.items()])
-    add("firemaking", ["Needs a tinderbox."],
+    add("firemaking", ["Needs a tinderbox.",
+                       f"'bonfire <logs>' burns {BONFIRE_LOGS} logs for more maximum hitpoints, "
+                       "up to 5.6%. Your level sets how much, the logs set how many kills: "
+                       + ", ".join(f"{i} {n}" for i, n in BONFIRE_KILLS.items()) + "."],
         [(FIRE_LEVELS.get(n, 1), "light " + n, it["log_fm_xp"], "") for n, it in ITEMS.items()
          if "log_fm_xp" in it])
     rows = [(lv, "smelt " + bar, xp, mats(ores) + (
@@ -20021,7 +19994,7 @@ _VERB_HELP = {
     "eat": "Eat food", "drink": "Drink a potion", "pray": "Use a prayer",
     "autoeat": "Eat automatically when badly hurt", "cast": "Cast a spell",
     "chop": "Cut a tree", "mine": "Mine a rock", "fish": "Fish here",
-    "cook": "Cook raw food", "light": "Light a fire", "bury": "Bury bones",
+    "cook": "Cook raw food", "light": "Light a fire", "bonfire": "Burn 5 logs for extra hitpoints", "bury": "Bury bones",
     "smelt": "Turn ore into bars", "smith": "Make metal items from bars",
     "craft": "Make leather and jewellery", "cut": "Cut a gem or a tree",
     "fletch": "Make a bow", "string": "String a bow", "spin": "Spin wool or flax",
@@ -20320,6 +20293,9 @@ def _command_pool(p, verb):
     if verb == "cook":
         return [(i, *_recipe(p, "cooking", RAW_TO_COOKED[i][2], {i: 1}, xp))
                 for i, xp in COOK_XP.items() if i in RAW_TO_COOKED]
+    if verb == "bonfire":
+        return [(i, *_recipe(p, "firemaking", FIRE_LEVELS.get(i, 1), {i: BONFIRE_LOGS},
+                             BONFIRE_LOGS * ITEMS[i]["log_fm_xp"])) for i in BONFIRE_KILLS]
     if verb == "light":
         return [(i, *_recipe(p, "firemaking", FIRE_LEVELS.get(i, 1), {i: 1}, d["log_fm_xp"]))
                 for i, d in ITEMS.items() if "log_fm_xp" in d]
@@ -21074,3 +21050,196 @@ def _add_barrages():
 
 
 _add_barrages()
+
+# ===========================================================================
+#  NEW FISH, BETTER HARPOONS, AND BONFIRES
+# ===========================================================================
+# Levels, XP and healing are Old School's. Bait is left out.
+# spot: (kind of tool, the tool's name)
+FISH_SPOTS = {"net": ("net", "small fishing net"), "rod": ("rod", "fishing rod"),
+              "fly": ("fly", "fly fishing rod"), "harpoon": ("harpoon", "harpoon"),
+              "cage": ("cage", "lobster pot"), "reef": ("net", "small fishing net"),
+              "vessel": ("vessel", "karambwan vessel"), "deep": ("rod", "fishing rod"),
+              "dark": ("cage", "lobster pot")}
+
+
+def _add_fish():
+    for name, spot, lvl, xp, cook, cook_xp, heal, value, room in (
+            ("monkfish", "reef", 62, 120, 62, 150, 16, 220, "fishing_guild"),
+            ("karambwan", "vessel", 65, 50, 30, 190, 18, 260, "tai_bwo_wannai"),
+            ("anglerfish", "deep", 82, 120, 84, 230, 22, 600, "mos_le_harmless"),
+            ("dark crab", "dark", 85, 130, 90, 215, 22, 550, "wilderness_wastes")):
+        add_item("raw " + name, value, members=True)
+        add_item(name, int(value * 1.4), heal=heal, members=True)
+        FISH[spot] = [("raw " + name, lvl, xp)]
+        RAW_TO_COOKED["raw " + name] = (name, "burnt fish", cook)
+        COOK_XP["raw " + name] = cook_xp
+        ROOMS[room]["fish_tools"] = ROOMS[room].get("fish_tools", []) + [spot]
+    EFFECT_NOTES["anglerfish"] = "can take you over your maximum hitpoints"
+
+
+_add_fish()
+add_item("karambwan vessel", 50, members=True, tool="vessel")
+SHOPS["tai_bwo"]["karambwan vessel"] = 50
+ROOMS["fishing_guild"]["desc"] += " Monkfish gather by a reef."
+ROOMS["tai_bwo_wannai"]["desc"] += " Karambwan hide off the shore; the shop has vessels."
+ROOMS["mos_le_harmless"]["desc"] += " Anglerfish live in the deep water off the pier."
+ROOMS["wilderness_wastes"]["desc"] += " Dark crabs pick over a black shore."
+
+
+def _fish_pick(p, want):
+    """(spot, (fish, level, xp)) for 'fish <want>' here, or a refusal as text."""
+    spots = _room_view(p).get("fish_tools", [])
+    if not spots:
+        return "No fishing spot here."
+    usable = [t for t in spots if p.find_tool(FISH_SPOTS[t][0])]
+    if not usable:
+        return "You need: " + " or ".join(dict.fromkeys(FISH_SPOTS[t][1] for t in spots))
+    if want:
+        named = [(t, o) for t in usable for o in FISH[t] if want in o[0]]
+        if named and want not in usable:        # a fish by name
+            spot, fish = min(named, key=lambda n: (n[1][0] != "raw " + want, n[1][1]))
+            if p.lvl("fishing") < fish[1]:
+                return f"You need fishing level {fish[1]} to catch {fish[0]}."
+            return spot, fish
+        by_tool = next((t for t in usable if want in t), None)
+        if not by_tool:
+            return f"You can't fish '{want}' here. Spots: " + ", ".join(
+                f"{t} ({', '.join(o[0].replace('raw ', '') for o in FISH[t])})" for t in usable)
+        usable = [by_tool]
+    able = [(t, o) for t in usable for o in FISH[t] if p.lvl("fishing") >= o[1]]
+    able = [x for x in able if x[0] == able[0][0]]
+    if not able:
+        return f"You need fishing level {FISH[usable[0]][0][1]} to fish here."
+    return max(able, key=lambda x: x[1][1])
+
+
+def cmd_fish(p, arg):                               # noqa: F811 (replaces prior)
+    pick = _fish_pick(p, arg.strip().lower())
+    if isinstance(pick, str):
+        say(pick)
+        return
+    fish, lvl, xp = pick[1]
+    say("You cast out your line...")
+    if random.random() < gather_chance(p.lvl("fishing"), lvl):
+        p.add(fish)
+        say(f"You catch some {fish}.")
+        p.gain_xp("fishing", xp)
+        return True
+    say("You fail to catch anything.")
+    return False
+
+
+HANDLERS["fish"] = cmd_fish
+
+# --- harpoons ------------------------------------------------------------------
+# harpoon: (fishing level, seconds a catch). Old School: 20% and 35% faster.
+HARPOONS = {"dragon harpoon": (61, REPEAT_SECONDS / 1.2),
+            "crystal harpoon": (71, REPEAT_SECONDS / 1.35)}
+add_item("dragon harpoon", 90000, members=True, tool="harpoon")
+add_item("crystal harpoon", 250000, members=True, tool="harpoon")
+EFFECT_NOTES["dragon harpoon"] = "catches 20% faster at harpoon spots, from Fishing 61"
+EFFECT_NOTES["crystal harpoon"] = "catches 35% faster at harpoon spots, from Fishing 71"
+MONSTERS["kraken"]["drops"].append(("dragon harpoon", 1, 1, 0.02))
+MONSTERS["dagannoth supreme"]["drops"].append(("dragon harpoon", 1, 1, 0.01))
+
+
+def _harpoon_seconds(p, arg):
+    pick = _fish_pick(p, arg)
+    if isinstance(pick, str) or pick[0] != "harpoon":
+        return REPEAT_SECONDS
+    return min([s for h, (lvl, s) in HARPOONS.items()
+                if p.has(h) and p.lvl("fishing") >= lvl], default=REPEAT_SECONDS)
+
+
+CRYSTAL_HARPOON = {"dragon harpoon": 1, "crystal shard": 40}
+_craft_rest = cmd_craft
+
+
+def cmd_craft(p, arg):                              # noqa: F811 (wraps prior)
+    if "harpoon" not in arg.lower():
+        return _craft_rest(p, arg)
+    if p.lvl("crafting") < 76:
+        say("You need crafting level 76 to sing a crystal harpoon.", "byellow")
+        return
+    short = [f"{q - p.count(i)} more {i}" for i, q in CRYSTAL_HARPOON.items() if not p.has(i, q)]
+    if short:
+        say("For a crystal harpoon you still need: " + ", ".join(short) + ".", "byellow")
+        return
+    for i, q in CRYSTAL_HARPOON.items():
+        p.take(i, q)
+    p.add("crystal harpoon")
+    say("The shards climb the dragon harpoon and close over it: CRYSTAL HARPOON.",
+        "bcyan", "bold")
+    p.gain_xp("crafting", 1000)
+    return True
+
+
+HANDLERS["craft"] = cmd_craft
+
+# --- bonfires --------------------------------------------------------------------
+# RuneScape's formula: half your Firemaking level, in tenths of a percent, up to
+# 5.6% more hitpoints. The logs decide how many kills it lasts.
+BONFIRE_LOGS = 5
+BONFIRE_KILLS = {"logs": 5, "oak logs": 10, "willow logs": 15, "teak logs": 20,
+                 "maple logs": 30, "mahogany logs": 35, "yew logs": 45, "magic logs": 60}
+
+
+def _bonfire_hp(p):
+    return max(1, math.ceil(p.base_lvl("hitpoints") * min(
+        5.6, math.ceil((p.lvl("firemaking") + 1) / 2) / 10) / 100))
+
+
+def cmd_bonfire(p, arg):
+    fire = getattr(p, "bonfire", None)
+    logs = arg.strip().lower()
+    if not logs:
+        if fire:
+            say(f"Warmed by a bonfire: +{fire['hp']} maximum hitpoints for {fire['left']} "
+                "more kills.", "orange")
+        say(f"'bonfire <logs>' burns {BONFIRE_LOGS} logs for +{_bonfire_hp(p)} maximum "
+            "hitpoints. How many kills it lasts: "
+            + ", ".join(f"{i} {n}" for i, n in BONFIRE_KILLS.items()) + ".", "grey")
+        return
+    if logs not in BONFIRE_KILLS:
+        logs = next((i for i in BONFIRE_KILLS if i.startswith(logs)), logs)
+    if logs not in BONFIRE_KILLS:
+        say("You can't make a bonfire of that.")
+        return
+    if not p.find_tool("tinderbox"):
+        say("You need a tinderbox.")
+        return
+    if p.lvl("firemaking") < FIRE_LEVELS.get(logs, 1):
+        say(f"You need firemaking level {FIRE_LEVELS[logs]} to light {logs}.", "byellow")
+        return
+    if not p.take(logs, BONFIRE_LOGS):
+        say(f"A bonfire takes {BONFIRE_LOGS} {logs}. You have {p.count(logs)}.", "byellow")
+        return
+    p.bonfire = None
+    more = _bonfire_hp(p)
+    p.bonfire = {"hp": more, "left": _bonfire_kills(p, logs)}
+    p.hp = min(p.max_hp, p.hp + more)
+    p.fire = {"room": p.location, "left": 25}
+    say(f"The bonfire warms you through: +{more} maximum hitpoints for "
+        f"{p.bonfire['left']} kills.", "orange", "bold")
+    p.gain_xp("firemaking", BONFIRE_LOGS * ITEMS[logs]["log_fm_xp"]
+              * (1.25 if _house_perk(p, "fire pit") else 1))
+    return True
+
+
+def _bonfire_kills(p, logs):
+    return BONFIRE_KILLS[logs]
+
+
+def _bonfire_burns(p):
+    """Called once per kill."""
+    fire = getattr(p, "bonfire", None)
+    if fire:
+        fire["left"] -= 1
+        if fire["left"] <= 0:
+            p.bonfire = None
+            p.hp = min(p.hp, p.max_hp)
+            print("  " + paint("The warmth of the bonfire is gone.", "grey"))
+
+
+HANDLERS["bonfire"] = cmd_bonfire

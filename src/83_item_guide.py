@@ -119,6 +119,7 @@ def _recipes():
     for n, (mat, q, lvl, _x) in CRAFT_RECIPES.items():
         yield (f"craft {n}", n, 1, {mat: q}, f"crafting {lvl}",
                "a needle and thread")
+    yield ("craft crystal harpoon", "crystal harpoon", 1, CRYSTAL_HARPOON, "crafting 76", "")
     yield ("craft trident of the swamp", "trident of the swamp", 1,
            {"magic fang": 1, "trident of the seas": 1}, "crafting 59", "")
     for n, (gem, lvl, _x) in JEWELLERY.items():
@@ -222,7 +223,7 @@ def _build_guide():
             + (f"; often from the gem rock: {gem_rock}" if gem_rock else ""))
     for tool, fish in FISH.items():
         for i, lvl, _x in fish:
-            put(i, "get", f"'fish {tool}', fishing {lvl}: "
+            put(i, "get", f"'fish {i.replace('raw ', '')}', fishing {lvl}, {FISH_SPOTS[tool][1]}: "
                 + _rooms_with(lambda r: tool in (r.get("fish_tools") or [])))
     for r in ROOMS.values():
         for i in r.get("pick") or []:
@@ -299,15 +300,17 @@ def _build_guide():
         put(row[1], "use", f"{kind} carpentry contracts")
     for i, d in ITEMS.items():
         if "log_fm_xp" in d:
-            put(i, "use", f"'light {i}' for firemaking XP")
+            put(i, "use", f"'light {i}' for firemaking XP; 'bonfire {i}' burns "
+                f"{BONFIRE_LOGS} for extra hitpoints over {BONFIRE_KILLS[i]} kills")
         if "bury" in d:
             put(i, "use", f"'bury {i}' or 'worship {i}' at the Ectofuntus, for "
                 "prayer XP")
         tool = d.get("tool")
         if tool in TOOL_SKILL:
             put(i, "use", TOOL_SKILL[tool])
-        elif tool in FISH:
-            put(i, "use", "fishing: " + ", ".join(f[0] for f in FISH[tool]))
+        elif tool in [k for k, _n in FISH_SPOTS.values()]:
+            put(i, "use", "fishing: " + ", ".join(
+                f[0] for t, fish in FISH.items() if FISH_SPOTS[t][0] == tool for f in fish))
         elif tool in _TOOL_USES:
             put(i, "use", _TOOL_USES[tool])
         if i in AMMO:
