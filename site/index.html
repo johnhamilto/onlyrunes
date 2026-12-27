@@ -174,10 +174,12 @@
   #macros .in { max-width: 720px; margin: 0 auto; padding: 8px 12px 40px; }
   #macros h2 { flex: 1; margin: 0; font-size: 19px; }
   #macros .bar { display: flex; gap: 8px; align-items: center; margin: 0 0 10px; }
-  #macros button, #macros input, #macros textarea { font: inherit; font-size: 16px; color: inherit;
+  #macros button, #macros input, #macros select, #macros textarea { font: inherit; font-size: 16px; color: inherit;
     background: #1a1e27; border: 1px solid #2a2f3a; border-radius: 9px; }
   #macros button { min-height: 44px; padding: 0 13px; cursor: pointer; }
-  #macros input, #macros textarea { width: 100%; padding: 10px 12px; display: block; }
+  #macros .item p.goon { font: 13.5px/1.4 Inter, system-ui, sans-serif; color: #ffdf8a; }
+  #macros select { min-height: 44px; }
+  #macros input, #macros select, #macros textarea { width: 100%; padding: 10px 12px; display: block; }
   #macros textarea { font-family: ui-monospace, Menlo, Consolas, monospace; resize: vertical; }
   #macros label { display: block; margin: 0 0 10px; color: #aeb6c4; font-size: 14px; }
   #macros .go { background: #1f6f3a; border-color: #2c8a4b; }
@@ -945,7 +947,7 @@
         const m = all()[i];
         if (m && mode === "play" && !animating) {
           if (kept && cmdInput.value.trim() === kept) { kept = null; setBox(""); }
-          runSteps(m[1]);
+          runSteps(m[1], m[2] === true);
         }
       };
       const close = () => { root.classList.remove("macros"); pageActions(); toEnd(); drawBox(); };
@@ -958,9 +960,10 @@
         top.append(el("h2", "", "My buttons"), button("New", () => edit(""), "go"), button("Close", close));
         box.append(top);
         if (!m.length) box.append(el("p", "", "A button runs one or more commands in order. For example: travel brimhaven, then talk duradel."));
-        m.forEach(([name, steps], i) => {
+        m.forEach(([name, steps, goOn], i) => {
           const it = el("div", "item"), row = el("div", "bar");
           it.append(el("b", "", name), el("p", "", steps.join("; ")));
+          if (goOn) it.append(el("p", "goon", "Keeps going if a command fails"));
           row.append(button("Run", () => { close(); run(i); }, "go"),
                      button("Edit", () => edit(steps.join("; "), i)));
           if (i) row.append(button("Move up", () => {
@@ -1003,10 +1006,16 @@
           check.textContent = bad ? `"${bad}" may not be a command.` : "";
         };
         cmds.addEventListener("input", look); look();
+        const fails = el("select"); fails.id = "macroFails";
+        for (const [v, t] of [["", "Stop there"], ["go", "Skip it and keep going"]]) {
+          const o = el("option", "", t); o.value = v; fails.append(o);
+        }
+        fails.value = old && old[2] ? "go" : "";
         const save = () => {
           const s = splitSteps(cmds.value);
           if (!s.length) { check.textContent = "Add at least one command."; return; }
           const one = [name.value.trim() || last(), s];
+          if (fails.value) one.push(true);
           if (old) m[at] = one; else m.push(one);
           store(m);
           if (kept === null && splitSteps(cmdInput.value).join(";") === steps.join(";")) setBox("");
@@ -1014,9 +1023,10 @@
         };
         const l1 = el("label", "", "Name"), l2 = el("label", "", "Commands, one per line, run in order"),
               end = el("div", "bar");
-        l1.append(name); l2.append(cmds);
+        const l3 = el("label", "", "If a command fails");
+        l1.append(name); l2.append(cmds); l3.append(fails);
         end.append(button("Save", save, "go"), button("Cancel", () => old ? open() : close()));
-        box.append(top, l2, l1, check, end);
+        box.append(top, l2, l1, l3, check, end);
         panel.replaceChildren(box); show();
       };
       window.addEventListener("keydown", (e) => {
@@ -1221,11 +1231,12 @@
 
     // ---- several commands in a row, for the player's own buttons ----
     // Each step waits for the last one (animations, auto-fights) to finish. The
-    // chain stops if a step fails, a fight starts, you die, or you do anything else.
+    // chain stops if a step fails (unless goOn), a fight starts, you die, or you do
+    // anything else.
     let chain = null;
     const FIGHTING = /^(attack|a|hit|spec|special|eat|drink|pray|flee|run|escape|style|gear|autocast|[1-5])\b/i;
     const splitSteps = (s) => s.split(/[;\n]+/).map(x => x.trim()).filter(Boolean).slice(0, 20);
-    const runSteps = async (steps) => {
+    const runSteps = async (steps, goOn = false) => {
       const me = chain = {};
       const pause = (ms) => new Promise(r => setTimeout(r, ms));
       const stop = (why, at) => {
@@ -1247,7 +1258,7 @@
         refreshUI();
         while (chain === me && animating) await pause(40);
         if (chain !== me) return steps.length;
-        if (lastFailed)
+        if (lastFailed && !goOn)
           return steps.length > 1 ? stop("Stopped at: " + steps[i], i) : i;
       }
       chain = null;

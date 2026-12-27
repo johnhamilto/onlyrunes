@@ -132,6 +132,10 @@ check("buttons are saved",
       json.loads(a.web_macros(a.player_from_json(a.player_to_json(p)))) == want)
 old = json.loads(a.player_to_json(p))
 del old["macros"]
+q = player("cow_field")
+a.web_macros(q, json.dumps([["Go", ["look"], True], ["Stop", ["look"], False]]))
+check("keep-going setting is saved", json.loads(a.web_macros(a.player_from_json(
+    a.player_to_json(q)))) == [["Go", ["look"], True], ["Stop", ["look"]]])
 check("older saves load", a.web_macros(a.player_from_json(json.dumps(old))) == "[]")
 
 

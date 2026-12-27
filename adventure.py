@@ -6583,17 +6583,18 @@ def serialize(p):
 
 
 def clean_macros(raw):
-    """The player's own buttons: [[name, [command, ...]], ...]"""
+    """The player's own buttons: [[name, [command, ...]], ...]
+    A third item, True, means: carry on when a command fails."""
     out = []
     for m in raw if isinstance(raw, list) else []:
-        if not (isinstance(m, (list, tuple)) and len(m) == 2
+        if not (isinstance(m, (list, tuple)) and len(m) in (2, 3)
                 and isinstance(m[1], (list, tuple))):
             continue
         steps = [" ".join(str(c).split())[:120] for c in m[1]]
         steps = [c for c in steps if c][:20]
         if steps:
             out.append([" ".join(str(m[0]).split())[:24] or steps[-1][:24],
-                        steps])
+                        steps] + ([True] if m[2:] and m[2] is True else []))
     return out[:40]
 
 
