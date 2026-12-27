@@ -42,10 +42,15 @@ _NEST_LOOT = [("potato seed", 18), ("onion seed", 14), ("cabbage seed", 12),
               ("emerald ring", 4), ("ranarr seed", 3), ("watermelon seed", 2)]
 
 
+# Every nest leaves its empty nest behind, whoever it came from.
+add_item("bird's nest", 450, members=True, no_ge=True)
+
+
 def _birds_nest(p):
     prize = random.choices([i for i, _ in _NEST_LOOT],
                            weights=[w for _, w in _NEST_LOOT])[0]
     p.add(prize)
+    p.add("bird's nest")
     print("  " + paint(f"\u2726 A bird's nest tumbles from the branches "
                        f"\u2014 inside: {prize}!", "gold", "bold"))
 

@@ -97,7 +97,7 @@ check("no nest yet", a._nests_ready(p) == 0)
 p.actions = 10**5
 check("nests are capped", a._nests_ready(p) == a.NEST_CAP)
 cmd(p, "nests")
-check("and collected once", a._nests_ready(p) == 0)
+check("and collected once", a._nests_ready(p) == 0 and p.count("bird's nest") == a.NEST_CAP)
 p = player(built=["pantry"], shark=1, cooked_shrimp=5)
 cmd(p, "feast")
 top = p.hp

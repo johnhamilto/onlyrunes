@@ -264,6 +264,9 @@ def _build_guide():
     for raw, (_done, burnt, _l) in RAW_TO_COOKED.items():
         put(burnt, "get", "food that burns while you cook")
     for i, text in (
+            ("bird's nest", "chopping trees, a rare find"),
+            ("bird's nest", "Wyson in Falador Park, one for each mole claw or skin"),
+            ("bird's nest", "the bird table at your house"),
             ("egg", "'collect' at Lumbridge Farm"),
             ("wool", "'shear' the sheep at Lumbridge Farm or the cow field"),
             ("fire cape", "win the Fight Caves"),

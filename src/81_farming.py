@@ -326,9 +326,11 @@ def cmd_wyson(p, arg):
         got[s] = got.get(s, 0) + WYSON_NEST[s][1]
     for s, q in got.items():
         p.add(s, q)
+    p.add("bird's nest", used)
     say(f"Wyson takes {used:,} mole part{'s' if used != 1 else ''}. In the nests: "
         + ", ".join(f"{q:,} {s}" for s, q in sorted(
-            got.items(), key=lambda x: -SEEDS[x[0]][1])) + ".", "bgreen")
+            got.items(), key=lambda x: -SEEDS[x[0]][1]))
+        + f". You keep the empty nest{'s' if used != 1 else ''}.", "bgreen")
     return True
 
 

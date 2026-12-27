@@ -11708,10 +11708,15 @@ _NEST_LOOT = [("potato seed", 18), ("onion seed", 14), ("cabbage seed", 12),
               ("emerald ring", 4), ("ranarr seed", 3), ("watermelon seed", 2)]
 
 
+# Every nest leaves its empty nest behind, whoever it came from.
+add_item("bird's nest", 450, members=True, no_ge=True)
+
+
 def _birds_nest(p):
     prize = random.choices([i for i, _ in _NEST_LOOT],
                            weights=[w for _, w in _NEST_LOOT])[0]
     p.add(prize)
+    p.add("bird's nest")
     print("  " + paint(f"\u2726 A bird's nest tumbles from the branches "
                        f"\u2014 inside: {prize}!", "gold", "bold"))
 
@@ -13634,9 +13639,11 @@ def cmd_wyson(p, arg):
         got[s] = got.get(s, 0) + WYSON_NEST[s][1]
     for s, q in got.items():
         p.add(s, q)
+    p.add("bird's nest", used)
     say(f"Wyson takes {used:,} mole part{'s' if used != 1 else ''}. In the nests: "
         + ", ".join(f"{q:,} {s}" for s, q in sorted(
-            got.items(), key=lambda x: -SEEDS[x[0]][1])) + ".", "bgreen")
+            got.items(), key=lambda x: -SEEDS[x[0]][1]))
+        + f". You keep the empty nest{'s' if used != 1 else ''}.", "bgreen")
     return True
 
 
@@ -14482,6 +14489,9 @@ def _build_guide():
     for raw, (_done, burnt, _l) in RAW_TO_COOKED.items():
         put(burnt, "get", "food that burns while you cook")
     for i, text in (
+            ("bird's nest", "chopping trees, a rare find"),
+            ("bird's nest", "Wyson in Falador Park, one for each mole claw or skin"),
+            ("bird's nest", "the bird table at your house"),
             ("egg", "'collect' at Lumbridge Farm"),
             ("wool", "'shear' the sheep at Lumbridge Farm or the cow field"),
             ("fire cape", "win the Fight Caves"),
