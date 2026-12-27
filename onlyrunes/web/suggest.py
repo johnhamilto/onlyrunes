@@ -313,12 +313,12 @@ def _hint(
 def _trade_hint(p: Player, verb: str, item: str, amount: str) -> tuple[str, bool]:
     held = p.count(item)
     n = held if amount == "all" else int(amount)
-    each = {
-        "buy": lambda: SHOPS.get(ROOMS[p.location].get("shop"), {}).get(item, 0),
-        "sell": lambda: max(1, int(ITEMS.get(item, {}).get("value", 1) * 0.4)),
-        "ge sell": lambda: resale(item),
-        "ge buy": lambda: ITEMS[item]["value"],
-    }[verb]()
+    if verb == "buy":
+        each = SHOPS.get(ROOMS[p.location].get("shop", ""), {}).get(item, 0)
+    elif verb == "ge buy":
+        each = ITEMS[item]["value"]
+    else:
+        each = resale(item)
     if verb in ("buy", "ge buy"):
         return f"Costs {each * n:,}. You have {p.coins:,} coins", each * n > p.coins
     if n > held:

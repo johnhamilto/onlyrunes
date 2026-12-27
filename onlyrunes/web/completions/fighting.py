@@ -93,7 +93,7 @@ def _turn(p: Player, verb: str) -> list[Offer]:
     path, z = puzzle(p)
     return (
         []
-        if not path
+        if not path or z is None
         else [
             (n, "", True)
             for n in {

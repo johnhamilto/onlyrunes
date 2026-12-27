@@ -50,6 +50,6 @@ max-complexity = 12
 
 [tool.mypy]
 python_version = "3.12"
-packages = ["onlyrunes.core", "onlyrunes.systems"]
+packages = ["onlyrunes.core", "onlyrunes.systems", "onlyrunes.web"]
 strict = true
 exclude = ["^archive/"]

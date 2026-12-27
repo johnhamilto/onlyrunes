@@ -41,7 +41,8 @@ def _worn(eq: Item) -> list[str]:
     if eq.get("req"):
         lines.append("Needs " + ", ".join(f"{n} {skill}" for skill, n in eq["req"].items()))
     if eq.get("quest"):
-        lines.append("Quest-locked: " + ALL_QUESTS.get(eq["quest"], eq["quest"]))
+        quest: str = eq["quest"]
+        lines.append("Quest-locked: " + ALL_QUESTS.get(quest, quest))
     return lines
 
 

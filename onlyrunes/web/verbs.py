@@ -2,8 +2,11 @@
 
 from __future__ import annotations
 
-from onlyrunes.core.player import house_perk
-from onlyrunes.core.tables import HANDLERS
+from collections.abc import Callable
+from typing import Any
+
+from onlyrunes.core.player import Player, house_perk
+from onlyrunes.core.tables import HANDLERS, Room
 
 # web_suggest() reads the half-typed command and says what each part means.
 # A pool lists what can follow a verb: [(name, note, usable now), ...].
@@ -109,7 +112,8 @@ VERB_HELP = {
     "membership": "Unlock members content, free",
 }
 # commands that need something in the room: (test, what is missing)
-VERB_PLACE = {
+#: verb -> (is it here?, what the place is called)
+VERB_PLACE: dict[str, tuple[Callable[[Player, Room], Any], str]] = {
     "smelt": (lambda p, r: r.get("furnace"), "furnace"),
     "smith": (lambda p, r: r.get("anvil") or house_perk(p, "workbench"), "anvil"),
     "deposit": (lambda p, r: r.get("bank"), "bank"),

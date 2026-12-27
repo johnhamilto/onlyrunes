@@ -31,7 +31,7 @@ def _goto(p: Player, _verb: str) -> list[Offer]:
 def _travel(p: Player, _verb: str) -> list[Offer]:
     out = []
     for n in TRAVEL_NAMES:
-        to = ROOMS.get(TRAVEL_HUBS.get(n.lower()))
+        to = ROOMS.get(TRAVEL_HUBS.get(n.lower(), ""))
         if not to:
             continue
         lock = to.get("qlock")

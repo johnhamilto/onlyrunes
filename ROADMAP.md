@@ -100,7 +100,7 @@ For show only for now. Perks for finished pages or ranks may come later.
 
 ## Rules for every update
 
-- One new numbered file in `src/`, plus tests in `tests/`.
+- One new module in `onlyrunes/content/`, plus tests in `tests/`.
 - Follow Old School RuneScape for names and level requirements. XP here is five
   times higher for most gathering (a normal tree gives 125, not 25).
 - Simulate boss win rates before release, with gear equipped through the game so

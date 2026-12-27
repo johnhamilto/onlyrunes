@@ -21,7 +21,7 @@ def _slayer_rate(pool: list[str], lo: int, hi: int, level: int) -> int:
     kills = (lo + hi) / 2
     hp = sum(MONSTERS[m]["hp"] for m in pool) / len(pool)
     pts = (
-        sum(SLAYER_POINTS.get(MONSTERS[m].get("rank"), 5) for m in pool) / len(pool) * 1.6
+        sum(SLAYER_POINTS.get(MONSTERS[m].get("rank", ""), 5) for m in pool) / len(pool) * 1.6
     )  # streak: x3 5th, x5 10th
     tome = pts / SLAYER_REWARDS["slayer tome"][0] * 2500
     return int(round((hp + tome / kills) * XP_RATE, -1))

@@ -125,12 +125,12 @@ def _fletching() -> Guide:
     return (
         ["Bow strings are spun from flax, which grows at " + where("pick", "flax") + "."],
         [
-            (lv, "fletch " + bow, xp, logs)
+            (lv, "fletch " + bow, float(xp), logs)
             for logs, bows in FLETCH_CUT.items()
             for bow, lv, xp in bows
         ]
         + [
-            (lv, "string " + bow, xp, f"{un} and a bow string")
+            (lv, "string " + bow, float(xp), f"{un} and a bow string")
             for un, (bow, lv, xp) in FLETCH_STRING.items()
         ],
     )

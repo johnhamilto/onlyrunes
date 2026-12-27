@@ -91,7 +91,7 @@ def _harvest(p: Player, _verb: str) -> list[Offer]:
     out = []
     for t in r.get("patches", []):
         crop = p.farm.get(f"{p.location}:{t}")
-        ready = bool(crop) and patch_state(p, crop)[0]
+        ready = crop is not None and patch_state(p, crop)[0]
         out.append((t, "Ready" if ready else "Still growing" if crop else "Nothing planted", ready))
     return out
 

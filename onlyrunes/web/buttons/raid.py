@@ -80,7 +80,7 @@ def _in_the_raid(p: Player) -> Iterator[Group]:
         yield Group("raid", "service", [("Status", "raid"), ("Leave raid", "raid leave")])
     elif p.location == "toa_vault" and p.raid and p.raid["loot"] == "waiting":
         yield Group("sarcophagus", "service", [("Open", "claim")])
-    elif path in _PUZZLES:
+    elif path in _PUZZLES and state:
         yield from _PUZZLES[path](state)
         if toa(p)["clears"] >= TOA_AUTO_CLEARS:
             yield Group("shortcut", "service", [("Solve", "solve")])

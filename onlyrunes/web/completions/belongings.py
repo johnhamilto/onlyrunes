@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from typing import Any
+
 from onlyrunes.core.completions import Offer, completes
 from onlyrunes.core.player import Player
 from onlyrunes.core.tables import EFFECT_NOTES, ITEMS, MONSTERS, SHOPS, SPELLS
@@ -63,7 +65,7 @@ def _withdraw(p: Player, _verb: str) -> list[Offer]:
 @completes("buy")
 def _buy(p: Player, _verb: str) -> list[Offer]:
     r = room_view(p)
-    stock = SHOPS.get(r.get("shop"), {})
+    stock = SHOPS.get(r.get("shop", ""), {})
     return [(i, f"Costs {c:,}", p.coins >= c) for i, c in stock.items()]
 
 
@@ -96,8 +98,10 @@ def _ge_sell(p: Player, _verb: str) -> list[Offer]:
 
 
 @completes("log")
-def _log_(p: Player, _verb: str) -> list[Offer]:
-    done = lambda items: f"{log_count(p, items)}/{len(items)} found"
+def _log(p: Player, _verb: str) -> list[Offer]:
+    def done(items: dict[str, Any] | set[str]) -> str:
+        return f"{log_count(p, items)}/{len(items)} found"
+
     return (
         [
             (
@@ -113,7 +117,7 @@ def _log_(p: Player, _verb: str) -> list[Offer]:
 
 
 @completes("use")
-def _use_(p: Player, _verb: str) -> list[Offer]:
+def _use(p: Player, _verb: str) -> list[Offer]:
     return have(p, p.inventory)
 
 

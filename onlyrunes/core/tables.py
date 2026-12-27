@@ -61,8 +61,14 @@ def add_item(name: str, value: int = 1, **kw: Any) -> None:
 
 
 def add_quest(
-    key: str, title: str, *, npc: str, starts: str, points: int,
-    hints: dict[str, str], talk: Callable[..., Any],
+    key: str,
+    title: str,
+    *,
+    npc: str,
+    starts: str,
+    points: int,
+    hints: dict[str, str],
+    talk: Callable[..., Any],
 ) -> None:
     """Add a quest whose giver is called `npc`; put `key` in a room's "npc" list.
 
