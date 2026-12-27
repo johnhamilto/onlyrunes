@@ -1511,7 +1511,7 @@
       autoRunning = false;
       ensureStopChip(false);
     };
-    const scheduleAuto = () => {
+    const scheduleAuto = (beat) => {
       if (autoTimer) { clearTimeout(autoTimer); autoTimer = null; }
       autoRunning = true;
       ensureStopChip(true);
@@ -1525,10 +1525,10 @@
           persist();
           if (!r.auto) autoRunning = false;
           refreshUI();
-          if (r.auto) scheduleAuto();
+          if (r.auto) scheduleAuto(r.beat);
           else { ensureStopChip(false); prompt(); }
         });
-      }, 400);                          // REPEAT_SECONDS in src/56_dispatch.py
+      }, beat || 400);
     };
 
     const handleLine = (line) => {
@@ -1593,7 +1593,7 @@
         writeWithAnim(res.text, () => {
           persist();
           if (res.alive) {
-            if (res.auto) { scheduleAuto(); }   // autopilot: no prompt yet
+            if (res.auto) { scheduleAuto(res.beat); }   // autopilot: no prompt yet
             else { prompt(); }
           } else {
             w("\r\n\x1b[90m(refresh the page to begin a new adventure)\x1b[0m\r\n");

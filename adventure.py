@@ -4664,7 +4664,7 @@ def cmd_chop(p, arg):
         return
     say(f"You swing your axe at the {tree}...")
     eff = p.lvl("woodcutting")
-    if "dragon axe" in p.inventory or p.equipment.get("weapon") == "dragon axe":
+    if _best_tool(p, "axe") == "dragon axe":
         eff += 3                        # the dragon axe bites deeper
     if random.random() < gather_chance(eff, req):
         p.add(product)
@@ -4702,8 +4702,7 @@ def cmd_mine(p, arg):
         return
     say(f"You swing your pickaxe at the {rock} rock...")
     eff = p.lvl("mining")
-    if "dragon pickaxe" in p.inventory \
-            or p.equipment.get("weapon") == "dragon pickaxe":
+    if _best_tool(p, "pickaxe") == "dragon pickaxe":
         eff += 3                        # the dragon pickaxe bites deeper
     if random.random() < gather_chance(eff, req):
         if rock == "gem rock":              # Shilo's mine: every strike a gem
@@ -7249,7 +7248,7 @@ def _backup_nudge(p):
 
 
 # Skilling verbs that repeat: 'mine iron 10', 'cook all', 'bury 5'. The run
-# goes on a timer, one action every REPEAT_SECONDS (index.html has its own copy).
+# goes on a timer: REPEAT_SECONDS an action, or the speed of your axe or pickaxe.
 BATCHABLE = {"chop", "cut", "mine", "fish", "cook", "smelt", "smith", "bury",
              "clean", "tan", "spin", "worship", "craftrune", "pickpocket",
              "thieve", "agility", "lap", "course"}
@@ -7257,6 +7256,39 @@ INSTANT = {"saw", "tan"}    # paid services without XP: the whole order at once
 REPEAT_SECONDS = 0.4
 
 _ATTEMPT = [False]  # did the last command get as far as trying something?
+
+
+# Seconds per action by tool tier: bronze, iron, steel, (black), mithril,
+# adamant, rune, dragon; and the level that lets you use the tool's full speed.
+TOOL_SECONDS = (0.6, 0.55, 0.5, 0.5, 0.45, 0.4, 0.35, 0.3)
+TOOL_LEVEL = (1, 1, 6, 11, 21, 31, 41, 61)
+TOOL_SKILL = {"axe": "woodcutting", "pickaxe": "mining"}
+
+
+def _best_tool(p, kind):
+    """The fastest axe or pickaxe you carry or wield and have the level for."""
+    own = [i for i in [*p.inventory, p.equipment.get("weapon")]
+           if i and ITEMS.get(i, {}).get("tool") == kind
+           and p.lvl(TOOL_SKILL[kind]) >= TOOL_LEVEL[ITEMS[i]["tier"]]]
+    return max(own, key=lambda i: ITEMS[i]["tier"], default=None)
+
+
+def _tool_kind(p, verb, arg):
+    if verb == "mine":
+        return "pickaxe"
+    if verb in ("chop", "cut") and not (arg and _gem_uncut(arg)):
+        return "axe"
+    return None
+
+
+def _beat(p):
+    """Seconds until the next kill or action of the run in progress."""
+    a = getattr(p, "auto", None) or {}
+    kind = a.get("repeat") and _tool_kind(p, a["repeat"], a["arg"])
+    if not kind:
+        return REPEAT_SECONDS
+    tool = _best_tool(p, kind)      # one that is above your level works as bronze
+    return TOOL_SECONDS[ITEMS[tool]["tier"] if tool else 0]
 
 
 def _split_count(arg):
@@ -7347,7 +7379,7 @@ def _start_repeat(p, verb, arg, n):
             if getattr(p, "auto", None):
                 _regen_energy(p)
                 if live:
-                    time.sleep(REPEAT_SECONDS)
+                    time.sleep(_beat(p))
                 elif n is None and p.auto["tries"] >= 1000:
                     _repeat_finish(p)       # nobody is there to stop it
     except KeyboardInterrupt:
@@ -7379,6 +7411,10 @@ def _repeat_step(p):
         handler(p, arg)             # again, aloud, to say why
         return
     _ATTEMPT[0] = True
+    kind = _tool_kind(p, a["repeat"], arg)
+    if kind and not a["tries"]:
+        print("  " + paint(f"({_best_tool(p, kind) or 'basic tool'}: "
+                           f"{_beat(p):g}s an action)", "grey"))
     a["tries"] += 1
     a["used"] = used or a["used"]
     if r or used:
@@ -7767,7 +7803,7 @@ def web_command(player, line):
         player, line, before, hp, fighting, _ATTEMPT[0], buf.getvalue())
     return json.dumps({"text": buf.getvalue(), "alive": alive,
                        "auto": getattr(player, "auto", None) is not None,
-                       "failed": failed})
+                       "beat": int(_beat(player) * 1000), "failed": failed})
 
 
 def web_autostep(player):
@@ -7778,7 +7814,8 @@ def web_autostep(player):
         _regen_energy(player)
         _check_achievements(player)
     return json.dumps({"text": buf.getvalue(), "alive": True,
-                       "auto": getattr(player, "auto", None) is not None})
+                       "auto": getattr(player, "auto", None) is not None,
+                       "beat": int(_beat(player) * 1000)})
 
 
 def web_status(player):
@@ -14806,6 +14843,15 @@ for _room, _desc in {
 
 if __name__ == "__main__":
     main()
+
+# --- axes and pickaxes say how fast they are ------------------------------------
+for _n, _i in ITEMS.items():
+    if _i.get("tool") in TOOL_SKILL:
+        _t = _i["tier"]
+        EFFECT_NOTES[_n] = (
+            f"{TOOL_SECONDS[_t]:g}s an action in repeated runs, from "
+            f"{TOOL_SKILL[_i['tool']]} level {TOOL_LEVEL[_t]}"
+            + ("; " + EFFECT_NOTES[_n] if _n in EFFECT_NOTES else ""))
 # ===========================================================================
 #  ANIMAL MAGNETISM: Ava's ammo-saving backpacks
 # ===========================================================================
@@ -17829,10 +17875,10 @@ def _lookup_skills():
         "Burying at the Wilderness Chaos Temple gives 1.5 times."],
         [(1, "bury " + n, it["bury"][1], "") for n, it in ITEMS.items()
          if "bury" in it])
-    add("woodcutting", ["XP is per log cut."],
+    add("woodcutting", ["XP is per log cut. Better axes chop faster in repeated runs."],
         [(lv, "chop " + t, xp, where("trees", t))
          for t, (_i, lv, xp) in TREES.items()])
-    add("mining", ["XP is per ore."],
+    add("mining", ["XP is per ore. Better pickaxes mine faster in repeated runs."],
         [(lv, "mine " + t, xp, where("rocks", t))
          for t, (_i, lv, xp) in ROCKS.items()])
     add("fishing", ["Each spot uses a tool, shown in brackets."],

@@ -109,6 +109,18 @@ p = player("air_altar" if "air_altar" in a.ROOMS else next(
     r for r in a.ROOMS if a.ROOMS[r].get("altar")), rune_essence=5)
 check("one essence", "(4 left" in send(p, "craftrune")[0] and p.count("rune essence") == 4)
 
+# --- tool speed: the best one your level allows; a gem is not a tree ---
+for lvl, tools, want in ((1, ["rune_axe"], 600), (40, ["bronze_axe", "adamant_axe", "rune_axe"], 400),
+                         (41, ["bronze_axe", "rune_axe"], 350)):
+    p = player("lumbridge_forest", lvl, **{t: 1 for t in tools})
+    check(f"axe speed at {lvl}", send(p, "chop tree all")[1]["beat"] == want, tools)
+p = player(TREE, 99, rune_axe=1)
+p.equipment["weapon"] = "dragon axe"
+check("a wielded axe counts", send(p, "chop magic all")[1]["beat"] == 300)
+p = player(TREE, 99, dragon_axe=1, chisel=1, uncut_ruby=5)
+check("cutting gems keeps the normal speed", send(p, "cut ruby all")[1]["beat"] == 400)
+check("examine tells the speed", "0.35s" in send(player(TREE, rune_axe=1), "examine rune axe")[0])
+
 # --- terminal: an endless run without a person ends by itself ---
 a.WEB = False
 p = player(TREE, rune_axe=1)

@@ -968,7 +968,7 @@ def cmd_chop(p, arg):
         return
     say(f"You swing your axe at the {tree}...")
     eff = p.lvl("woodcutting")
-    if "dragon axe" in p.inventory or p.equipment.get("weapon") == "dragon axe":
+    if _best_tool(p, "axe") == "dragon axe":
         eff += 3                        # the dragon axe bites deeper
     if random.random() < gather_chance(eff, req):
         p.add(product)
@@ -1006,8 +1006,7 @@ def cmd_mine(p, arg):
         return
     say(f"You swing your pickaxe at the {rock} rock...")
     eff = p.lvl("mining")
-    if "dragon pickaxe" in p.inventory \
-            or p.equipment.get("weapon") == "dragon pickaxe":
+    if _best_tool(p, "pickaxe") == "dragon pickaxe":
         eff += 3                        # the dragon pickaxe bites deeper
     if random.random() < gather_chance(eff, req):
         if rock == "gem rock":              # Shilo's mine: every strike a gem

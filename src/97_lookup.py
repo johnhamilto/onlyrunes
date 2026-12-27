@@ -202,10 +202,10 @@ def _lookup_skills():
         "Burying at the Wilderness Chaos Temple gives 1.5 times."],
         [(1, "bury " + n, it["bury"][1], "") for n, it in ITEMS.items()
          if "bury" in it])
-    add("woodcutting", ["XP is per log cut."],
+    add("woodcutting", ["XP is per log cut. Better axes chop faster in repeated runs."],
         [(lv, "chop " + t, xp, where("trees", t))
          for t, (_i, lv, xp) in TREES.items()])
-    add("mining", ["XP is per ore."],
+    add("mining", ["XP is per ore. Better pickaxes mine faster in repeated runs."],
         [(lv, "mine " + t, xp, where("rocks", t))
          for t, (_i, lv, xp) in ROCKS.items()])
     add("fishing", ["Each spot uses a tool, shown in brackets."],
