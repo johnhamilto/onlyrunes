@@ -114,7 +114,7 @@ run(p, "drink restore")
 check("no turn lost", p.hp == hp and p.combat["cur"] == cur)
 p = player(overload=5, super_combat=5, antifire=5, super_restore=5)
 p.unlocks = ["auto potions"]
-kbd = a._new_monster("king black dragon")
+kbd = a._new_monster(a.Player(), "king black dragon")
 quiet(a._auto_boost, p, kbd)
 check("auto: overload and antifire once", (p.count("overload"), p.count("super combat"),
       p.count("antifire")) == (4, 5, 4), p.inventory)

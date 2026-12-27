@@ -140,7 +140,7 @@ bare = maxed("Bare")
 for it in list(bare.inventory):
     if a.ITEMS.get(it, {}).get("tool") == "pickaxe":
         bare.take(it, bare.count(it))
-m = a._new_monster("zalcano")
+m = a._new_monster(a.Player(), "zalcano")
 m["cur"] = 10 ** 9
 random.seed(4)
 tot_bare = 0
@@ -148,7 +148,7 @@ for _ in range(300):
     with contextlib.redirect_stdout(io.StringIO()):
         a._resolve_player_hit(bare, m)
 tot_bare = 10 ** 9 - m["cur"]
-m2 = a._new_monster("zalcano")
+m2 = a._new_monster(a.Player(), "zalcano")
 m2["cur"] = 10 ** 9
 random.seed(4)
 for _ in range(300):

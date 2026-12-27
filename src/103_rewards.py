@@ -188,7 +188,7 @@ def cmd_grace(p, arg):
 
 QUEST_TALK["grace"] = lambda p: cmd_grace(p, "")
 NPC_NAMES["grace"] = "Grace"
-ROOMS["burthorpe"]["npc"] = _npcs("burthorpe") + ["grace"]
+ROOMS["burthorpe"]["npc"] = npcs_in("burthorpe") + ["grace"]
 ROOMS["burthorpe"]["desc"] += " GRACE sits on a roof, buying marks."
 
 

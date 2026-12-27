@@ -261,7 +261,7 @@ def cmd_gear(p, arg):
         eq = info.get("equip")
         if not eq:
             return None
-        if eq.get("rune_fed") and not all(p.has(r, n) for r, n in SHADOW_RUNES.items()):
+        if eq.get("rune_fed") and not all(p.has(r, n) for r, n in eq["rune_fed"].items()):
             return None
         if info.get("members") and not p.members:
             return None
@@ -422,9 +422,6 @@ def _backup_nudge(p):
 
 # Skilling verbs that repeat: 'mine iron 10', 'cook all', 'bury 5'. The run
 # goes on a timer: REPEAT_SECONDS an action, or the speed of your axe or pickaxe.
-BATCHABLE = {"chop", "cut", "mine", "fish", "cook", "smelt", "smith", "bury",
-             "clean", "tan", "spin", "worship", "alch", "craftrune", "pickpocket",
-             "thieve", "agility", "lap", "course", "brew", "mix"}
 INSTANT = {"saw", "tan"}    # paid services without XP: the whole order at once
 REPEAT_SECONDS = 0.4
 

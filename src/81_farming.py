@@ -157,7 +157,6 @@ def _pick_crop(p, ptype, crop):
     p.gain_xp("farming", _crop_xp(crop["seed"], qty))
 
 
-BATCHABLE.add("farm")
 
 # ===========================================================================
 #  BANK WORKERS
@@ -343,6 +342,14 @@ def cmd_wyson(p, arg):
             got.items(), key=lambda x: -SEEDS[x[0]][1]))
         + f". You keep the empty nest{'s' if used != 1 else ''}.", "bgreen")
     return True
+
+
+@guide_rows.listen(order=40)
+def _guide_wyson(guide):
+    for i in WYSON_NEST:
+        guide.put(i, "get", "Wyson in Falador Park, for mole claws and skins")
+    for i in MOLE_PARTS:
+        guide.put(i, "use", "'wyson all' in Falador Park: a nest of seeds for each")
 
 
 QUEST_TALK["wyson"] = talk_wyson

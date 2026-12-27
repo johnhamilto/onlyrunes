@@ -220,7 +220,7 @@ def cmd_pray(p, arg):
         "bmagenta", "bold")
 
 
-@command("pickpocket", "thieve")
+@command("pickpocket", "thieve", repeats=True)
 def cmd_pickpocket(p, arg):
     if not p.members:
         say("Thieving is a members skill. Type 'membership' to unlock it.",
@@ -256,7 +256,7 @@ def cmd_pickpocket(p, arg):
         return False
 
 
-@command("agility", "lap", "course")
+@command("agility", "lap", "course", repeats=True)
 @extensible
 def cmd_agility(p, arg):
     if not p.members:
@@ -926,7 +926,7 @@ def cmd_autocast(p, arg):
 
 
 # --- gathering ------------------------------------------------------------
-@command("chop", "cut")
+@command("chop", "cut", repeats=True)
 @extensible
 def cmd_chop(p, arg):
     a = arg.strip().lower()
@@ -969,7 +969,7 @@ def cmd_chop(p, arg):
     return False
 
 
-@command("mine")
+@command("mine", repeats=True)
 @extensible
 def cmd_mine(p, arg):
     r = ROOMS[p.location]
@@ -1025,7 +1025,7 @@ def _house_perk(p, furniture):
     return p.location == "your_house" and furniture in p.house
 
 
-@command("cook")
+@command("cook", repeats=True)
 def cmd_cook(p, arg):
     r = ROOMS[p.location]
     if not (r.get("range") or r.get("fire") or _has_fire(p)
@@ -1065,7 +1065,7 @@ def cmd_cook(p, arg):
     return False
 
 
-@command("light", "firemake")
+@command("light", "firemake", repeats=("light",))
 @extensible
 def cmd_light(p, arg):
     if not p.find_tool("tinderbox"):
@@ -1090,7 +1090,7 @@ def cmd_light(p, arg):
     return True
 
 
-@command("bury")
+@command("bury", repeats=True)
 def cmd_bury(p, arg):
     bone = arg.strip().lower() or "bones"
     if bone not in ITEMS or "bury" not in ITEMS[bone]:
@@ -1116,7 +1116,7 @@ def _smelt_needs(p, bar):
             for o, q in SMELT[bar][0].items()}
 
 
-@command("smelt")
+@command("smelt", repeats=True)
 def cmd_smelt(p, arg):
     r = _room_view(p)
     if not r.get("furnace"):
@@ -1156,7 +1156,7 @@ def cmd_smelt(p, arg):
 SMITH_SPECIAL: dict[str, Callable[..., Any]] = {}      # word in the name -> its own recipe
 
 
-@command("smith")
+@command("smith", repeats=True)
 @extensible
 def cmd_smith(p, arg):
     r = ROOMS[p.location]
@@ -1204,7 +1204,7 @@ def cmd_smith(p, arg):
     return True
 
 
-@command("spin")
+@command("spin", repeats=True)
 def cmd_spin(p, arg):
     r = ROOMS[p.location]
     if not r.get("spinning_wheel"):
@@ -1236,7 +1236,7 @@ def cmd_spin(p, arg):
 TAN_HIDES = {"cowhide": ("leather", 1)}
 
 
-@command("tan")
+@command("tan", repeats=True)
 def cmd_tan(p, arg):
     r = ROOMS[p.location]
     if not r.get("tanner"):
@@ -1264,7 +1264,7 @@ CRAFT_RECIPES = {
 }
 
 
-@command("craft")
+@command("craft", repeats=True)
 @extensible
 def cmd_craft(p, arg):
     name = arg.strip().lower()
@@ -1314,7 +1314,7 @@ def cmd_craft(p, arg):
     return True
 
 
-@command("craftrune")
+@command("craftrune", repeats=True)
 @extensible
 def cmd_craftrune(p, _a):
     r = _room_view(p)
@@ -1433,7 +1433,7 @@ def _herblore_gate(p):
     return True
 
 
-@command("clean")
+@command("clean", repeats=True)
 def cmd_clean(p, arg):
     if not _herblore_gate(p):
         return
@@ -1466,7 +1466,7 @@ def cmd_clean(p, arg):
     return True
 
 
-@command("brew", "mix")
+@command("brew", "mix", repeats=True)
 @extensible
 def cmd_brew(p, arg):
     if not _herblore_gate(p):
@@ -1606,7 +1606,7 @@ def cmd_cast(p, arg):
             "item for you.", "byellow")
 
 
-@command("alch")
+@command("alch", repeats=True)
 def cmd_alch(p, arg):
     """'alch <item>': high alchemy if you can cast it, else low. A first word of
     'high' or 'low' picks the spell."""
@@ -2028,7 +2028,7 @@ def _auto_step(p):
     if p.hp <= p.max_hp * 0.4 and a["done"] > 0:
         _auto_finish(p, "retreat")
         return
-    _auto_kit(p, _new_monster(target))
+    _auto_kit(p, _new_monster(p, target))
     task, points = p.slayer_task, p.slayer_points
     p.auto_drank, p.log_news = {}, []
     before_xp = {s: p.skills[s] for s in SKILLS}
@@ -2215,7 +2215,7 @@ def cmd_milk(p, _a):
     say("You milk the cow, filling your bucket.")
 
 
-@command("pick")
+@command("pick", repeats=True)
 def cmd_pick(p, arg):
     picks = ROOMS[p.location].get("pick", [])
     if not picks:

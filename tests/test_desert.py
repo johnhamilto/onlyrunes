@@ -164,7 +164,7 @@ check("yielding forfeits the stake", y.duel is None
       and y.count("coins") == 25 + 300 - 100, str(y.count("coins")))
 
 # --- the Kalphite Queen ---------------------------------------------------------------------
-kq = a._new_monster("kalphite queen")
+kq = a._new_monster(a.Player(), "kalphite queen")
 check("kq flagged two-phase", kq.get("carapace") and kq.get("transform"))
 
 k = a.Player("Slayer")
@@ -180,7 +180,7 @@ k.add("swordfish", 800)
 k.add("waterskin", 80)
 
 # carapace: slash halved vs crush full (measure best hits phase 1)
-kq1 = a._new_monster("kalphite queen")
+kq1 = a._new_monster(a.Player(), "kalphite queen")
 
 
 def best_hit(pl, mon, style_cmd, n=300):

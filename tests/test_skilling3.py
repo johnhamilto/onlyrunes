@@ -89,7 +89,7 @@ check("insufficient points refused", "need 60" in out, out)
 
 # helmet on-task bonus (max-hit comparison over identical seeds)
 run(p.equip_item, "slayer helmet", True)
-m = a._new_monster("cow")
+m = a._new_monster(a.Player(), "cow")
 
 
 def max_hit_sample(task):

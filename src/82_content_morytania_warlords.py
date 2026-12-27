@@ -26,7 +26,7 @@ EFFECT_NOTES["nightmare staff"] = ("dreams given heft: +15% magic damage "
 SHOPS["pirate"] = {"bottle of rum": 30, "harpoon": 5, "bread": 10}
 
 # --- ectofuntus ----------------------------------------------------------------
-@command("worship")
+@command("worship", repeats=True)
 def cmd_worship(p, arg):
     if not ROOMS[p.location].get("ectofuntus"):
         say("There's no Ectofuntus here — the ghosts grind bones at Port "

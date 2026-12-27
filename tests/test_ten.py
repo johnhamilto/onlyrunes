@@ -49,7 +49,7 @@ p = player(water_rune=6, blood_rune=2, death_rune=4)
 p.spellbook = "ancient"
 run(p, "autocast ice barrage")
 p.style = "magic"
-m = a._new_monster("cow")
+m = a._new_monster(a.Player(), "cow")
 m["defence"] = 1
 atk = quiet(a._player_attack, p, m)
 check("ice barrage", p.autocast == "ice barrage" and atk[3] == 30 and not p.inventory, (p.autocast, atk))
@@ -99,7 +99,7 @@ check("it does not stack", p.max_hp == 104)
 p = a.player_from_json(a.player_to_json(p))
 check("saved", p.max_hp == 104 and p.bonfire["left"] == 60)
 p.bonfire["left"] = 1
-quiet(a._victory, p, a._new_monster("cow"))
+quiet(a._victory, p, a._new_monster(a.Player(), "cow"))
 check("it ends after its kills", p.max_hp == 99 and p.hp <= 99 and p.bonfire is None, p.hp)
 check("level", run(player(level=59, tinderbox=1, yew_logs=5), "bonfire yew")[1]["failed"])
 

@@ -31,7 +31,8 @@ import textwrap
 import time
 from dataclasses import dataclass, field
 from functools import partial
-from typing import Any, Callable, Concatenate, Generic, ParamSpec, TypeVar
+from itertools import chain
+from typing import Any, Callable, Concatenate, Generic, Iterable, ParamSpec, TypeVar
 
 P = ParamSpec("P")
 R = TypeVar("R")
@@ -339,16 +340,26 @@ def add_item(name, value=1, **kw):
 HANDLERS: dict[str, Callable[..., Any]] = {}      # verb -> what it does
 
 
-def command(*verbs):
-    """Register a function (player, argument) under each verb."""
+BATCHABLE: set[str] = set()                       # verbs that take a count, or 'all'
+
+
+def command(*verbs, repeats=False):
+    """Register a function (player, argument) under each verb.
+
+    `repeats` lets a count follow the command: True, or the verbs it holds for."""
     def register(fn):
         for verb in verbs:
             if verb in HANDLERS:
                 raise ValueError(f"two commands are called '{verb}'")
             HANDLERS[verb] = fn
+        BATCHABLE.update(verbs if repeats is True else repeats or ())
         return fn
     return register
 
+
+def npcs_in(room):
+    now = ROOMS[room].get("npc") or []
+    return now if isinstance(now, list) else [now]
 # ===========================================================================
 #  TEXT ART
 # ===========================================================================
@@ -3000,8 +3011,9 @@ def _player_attack(p, m):
         wpn = p.equipment.get("weapon")
         powered = ITEMS.get(wpn, {}).get("equip", {}).get("powered") \
             if wpn else None
-        if wpn == "tumeken's shadow":   # it multiplies the magic gear you wear
-            if not _consume_runes(p, SHADOW_RUNES):
+        fed = ITEMS.get(wpn, {}).get("equip", {}).get("rune_fed")
+        if fed:                         # Tumeken's shadow multiplies the magic gear you wear
+            if not _consume_runes(p, fed):
                 say("Tumeken's shadow needs 2 soul runes and 5 chaos runes a cast.")
                 return None
             times = 4 if p.raid else 3
@@ -3059,7 +3071,7 @@ def _the(m):
 
 
 @extensible
-def _new_monster(mname):
+def _new_monster(p, mname):
     m = dict(MONSTERS[mname])
     m["cur"] = m["hp"]
     m["name"] = mname
@@ -3594,7 +3606,7 @@ def _fight_auto(p, mname, ate=None):
     Bosses poison and freeze you here just as they do in a manual fight.
 
     Returns 'won', 'died', 'noattack', 'fled' or 'nofood'."""
-    m = _new_monster(mname)
+    m = _new_monster(p, mname)
     if mname in MONSTER_ART:
         show_art(MONSTER_ART[mname], "bred")
     else:
@@ -3705,7 +3717,7 @@ def _combat_prompt(p):
 
 @extensible
 def _start_combat(p, mname):
-    p.combat = _new_monster(mname)
+    p.combat = _new_monster(p, mname)
     _auto_kit(p, p.combat)
     if p.combat.get("boss"):
         play_boss_intro(mname)
@@ -3740,6 +3752,12 @@ def _end_combat_victory(p):
     _clear_status(p)
     _victory(p, m)
     on_kill(p, m["name"])
+
+
+@extensible
+def takes_answer(p, m, raw):
+    """Is this a reply that the monster is waiting for? Then it takes the turn."""
+    return False
 
 
 def combat_action(p, raw):
@@ -3861,7 +3879,7 @@ def combat_action(p, raw):
             return say("You break off and flee the battle!", "byellow")
         else:
             say("You fail to escape!", "grey")
-    elif m.get("toa") and _toa_accept(p, m, raw):
+    elif takes_answer(p, m, raw):
         pass                                # an answer to a sign takes the turn
     else:
         return say("You're locked in combat! Use: attack, spec, eat, pray, "
@@ -4178,7 +4196,7 @@ def cmd_pray(p, arg):
         "bmagenta", "bold")
 
 
-@command("pickpocket", "thieve")
+@command("pickpocket", "thieve", repeats=True)
 def cmd_pickpocket(p, arg):
     if not p.members:
         say("Thieving is a members skill. Type 'membership' to unlock it.",
@@ -4214,7 +4232,7 @@ def cmd_pickpocket(p, arg):
         return False
 
 
-@command("agility", "lap", "course")
+@command("agility", "lap", "course", repeats=True)
 @extensible
 def cmd_agility(p, arg):
     if not p.members:
@@ -4884,7 +4902,7 @@ def cmd_autocast(p, arg):
 
 
 # --- gathering ------------------------------------------------------------
-@command("chop", "cut")
+@command("chop", "cut", repeats=True)
 @extensible
 def cmd_chop(p, arg):
     a = arg.strip().lower()
@@ -4927,7 +4945,7 @@ def cmd_chop(p, arg):
     return False
 
 
-@command("mine")
+@command("mine", repeats=True)
 @extensible
 def cmd_mine(p, arg):
     r = ROOMS[p.location]
@@ -4983,7 +5001,7 @@ def _house_perk(p, furniture):
     return p.location == "your_house" and furniture in p.house
 
 
-@command("cook")
+@command("cook", repeats=True)
 def cmd_cook(p, arg):
     r = ROOMS[p.location]
     if not (r.get("range") or r.get("fire") or _has_fire(p)
@@ -5023,7 +5041,7 @@ def cmd_cook(p, arg):
     return False
 
 
-@command("light", "firemake")
+@command("light", "firemake", repeats=("light",))
 @extensible
 def cmd_light(p, arg):
     if not p.find_tool("tinderbox"):
@@ -5048,7 +5066,7 @@ def cmd_light(p, arg):
     return True
 
 
-@command("bury")
+@command("bury", repeats=True)
 def cmd_bury(p, arg):
     bone = arg.strip().lower() or "bones"
     if bone not in ITEMS or "bury" not in ITEMS[bone]:
@@ -5074,7 +5092,7 @@ def _smelt_needs(p, bar):
             for o, q in SMELT[bar][0].items()}
 
 
-@command("smelt")
+@command("smelt", repeats=True)
 def cmd_smelt(p, arg):
     r = _room_view(p)
     if not r.get("furnace"):
@@ -5114,7 +5132,7 @@ def cmd_smelt(p, arg):
 SMITH_SPECIAL: dict[str, Callable[..., Any]] = {}      # word in the name -> its own recipe
 
 
-@command("smith")
+@command("smith", repeats=True)
 @extensible
 def cmd_smith(p, arg):
     r = ROOMS[p.location]
@@ -5162,7 +5180,7 @@ def cmd_smith(p, arg):
     return True
 
 
-@command("spin")
+@command("spin", repeats=True)
 def cmd_spin(p, arg):
     r = ROOMS[p.location]
     if not r.get("spinning_wheel"):
@@ -5194,7 +5212,7 @@ def cmd_spin(p, arg):
 TAN_HIDES = {"cowhide": ("leather", 1)}
 
 
-@command("tan")
+@command("tan", repeats=True)
 def cmd_tan(p, arg):
     r = ROOMS[p.location]
     if not r.get("tanner"):
@@ -5222,7 +5240,7 @@ CRAFT_RECIPES = {
 }
 
 
-@command("craft")
+@command("craft", repeats=True)
 @extensible
 def cmd_craft(p, arg):
     name = arg.strip().lower()
@@ -5272,7 +5290,7 @@ def cmd_craft(p, arg):
     return True
 
 
-@command("craftrune")
+@command("craftrune", repeats=True)
 @extensible
 def cmd_craftrune(p, _a):
     r = _room_view(p)
@@ -5391,7 +5409,7 @@ def _herblore_gate(p):
     return True
 
 
-@command("clean")
+@command("clean", repeats=True)
 def cmd_clean(p, arg):
     if not _herblore_gate(p):
         return
@@ -5424,7 +5442,7 @@ def cmd_clean(p, arg):
     return True
 
 
-@command("brew", "mix")
+@command("brew", "mix", repeats=True)
 @extensible
 def cmd_brew(p, arg):
     if not _herblore_gate(p):
@@ -5564,7 +5582,7 @@ def cmd_cast(p, arg):
             "item for you.", "byellow")
 
 
-@command("alch")
+@command("alch", repeats=True)
 def cmd_alch(p, arg):
     """'alch <item>': high alchemy if you can cast it, else low. A first word of
     'high' or 'low' picks the spell."""
@@ -5986,7 +6004,7 @@ def _auto_step(p):
     if p.hp <= p.max_hp * 0.4 and a["done"] > 0:
         _auto_finish(p, "retreat")
         return
-    _auto_kit(p, _new_monster(target))
+    _auto_kit(p, _new_monster(p, target))
     task, points = p.slayer_task, p.slayer_points
     p.auto_drank, p.log_news = {}, []
     before_xp = {s: p.skills[s] for s in SKILLS}
@@ -6173,7 +6191,7 @@ def cmd_milk(p, _a):
     say("You milk the cow, filling your bucket.")
 
 
-@command("pick")
+@command("pick", repeats=True)
 def cmd_pick(p, arg):
     picks = ROOMS[p.location].get("pick", [])
     if not picks:
@@ -7375,7 +7393,7 @@ def cmd_gear(p, arg):
         eq = info.get("equip")
         if not eq:
             return None
-        if eq.get("rune_fed") and not all(p.has(r, n) for r, n in SHADOW_RUNES.items()):
+        if eq.get("rune_fed") and not all(p.has(r, n) for r, n in eq["rune_fed"].items()):
             return None
         if info.get("members") and not p.members:
             return None
@@ -7536,9 +7554,6 @@ def _backup_nudge(p):
 
 # Skilling verbs that repeat: 'mine iron 10', 'cook all', 'bury 5'. The run
 # goes on a timer: REPEAT_SECONDS an action, or the speed of your axe or pickaxe.
-BATCHABLE = {"chop", "cut", "mine", "fish", "cook", "smelt", "smith", "bury",
-             "clean", "tan", "spin", "worship", "alch", "craftrune", "pickpocket",
-             "thieve", "agility", "lap", "course", "brew", "mix"}
 INSTANT = {"saw", "tan"}    # paid services without XP: the whole order at once
 REPEAT_SECONDS = 0.4
 
@@ -8537,6 +8552,470 @@ def player_from_json(text):
 
 
 # ===========================================================================
+#  ITEM GUIDE: where an item comes from, how it is made, what it is for
+# ===========================================================================
+# Shown by 'examine', by 'use <item>' and in the Look Up panel. Everything that
+# has a table is read from it, so new shops, drops and recipes appear by
+# themselves. What only exists in code (quests, one-off recipes) is listed here.
+
+_GUIDE = {}
+
+
+def _quest(key):
+    return "quest: " + ALL_QUESTS.get(key, key)
+
+
+# item: quests that ask for it / hand it out
+_QUEST_NEEDS = {
+    "cooks_assistant": ["egg", "bucket of milk", "pot of flour"],
+    "sheep_shearer": ["ball of wool"],
+    "dorics_quest": ["clay", "copper ore", "iron ore"],
+    "romeo_juliet": ["message"],
+    "vampyre_slayer": ["stake"], "restless_ghost": ["ghost's skull"],
+    "rune_mysteries": ["air talisman"],
+    "imp_catcher": ["red bead", "yellow bead", "black bead", "white bead"],
+    "witch_potion": ["raw rat meat", "bucket of milk", "egg"],
+    "ernest_chicken": ["oil can", "pressure gauge", "rubber tube"],
+    "dragon_slayer": ["melzar's map piece", "lozar's map piece",
+                      "wormbrain's map piece", "steel bar", "hammer",
+                      "anti-dragon shield"],
+    "knights_sword": ["redberry pie", "iron bar", "blurite ore", "knight's sword"],
+    "prince_ali": ["ball of wool", "clay", "bronze bar", "blonde wig", "bronze key"],
+    "black_knights": ["cabbage", "bronze med helm", "iron chainbody"],
+    "waterfall_quest": ["glarial's amulet"],
+    "merlins_crystal": ["bread", "excalibur"],
+    "fremennik_trials": ["swordfish", "maple logs", "ball of wool", "lyre"],
+    "fenkenstrain": ["big bones", "needle", "thread"],
+    "desert_treasure": ["blood diamond", "ice diamond", "smoke diamond",
+                        "shadow diamond"],
+    "animal_magnetism": ["bones", "undead chicken", "iron bar", "bar magnet",
+                         "mithril axe", "holy symbol", "blessed axe",
+                         "undead twigs", "research notes", "leather"],
+    "dragon_slayer_2": ["dragonkin relic"],
+    "monkey_madness": ["monkey bones", "monkey greegree"],
+    "throne_of_miscellania": ["maple logs", "raw tuna"],
+}
+_QUEST_GIVES = {
+    "cooks_assistant": ["bucket", "pot"],
+    "romeo_juliet": ["message"],
+    "vampyre_slayer": ["stake"], "restless_ghost": ["ghost's skull"],
+    "rune_mysteries": ["air talisman"],
+    "ernest_chicken": ["oil can", "pressure gauge", "rubber tube"],
+    "dragon_slayer": ["melzar's map piece", "lozar's map piece",
+                      "wormbrain's map piece", "anti-dragon shield"],
+    "knights_sword": ["knight's sword"], "prince_ali": ["blonde wig", "bronze key"],
+    "waterfall_quest": ["glarial's amulet"], "merlins_crystal": ["excalibur"],
+    "fremennik_trials": ["lyre"], "fenkenstrain": ["ring of charos"],
+    "animal_magnetism": ["undead chicken", "bar magnet", "blessed axe",
+                         "undead twigs", "research notes", "ava's attractor",
+                         "ava's accumulator"],
+    "desert_treasure": ["blood diamond", "ice diamond", "smoke diamond",
+                        "shadow diamond"],
+    "dragon_slayer_2": ["dragonkin relic", "dragon hunter lance"],
+    "song_of_the_elves": ["crystal shard"],
+    "monkey_madness": ["monkey greegree", "dragon scimitar"],
+    "lunar_diplomacy": ["seal of passage", "astral rune", "waterskin"],
+    "recipe_for_disaster": ["cooking gauntlets", "barrows gloves"],
+    "theatre_of_blood": ["scythe of vitur"],
+}
+_TOOL_USES = {
+    "tinderbox": "light logs", "hammer": "smithing and building",
+    "needle": "crafting (keep thread with it)", "chisel": "cut gems",
+    "shears": "shear sheep", "knife": "fletch bows from logs",
+    "spade": "dig at the Barrows", "rock hammer": "finish off gargoyles",
+}
+# Gear or items a monster or a place asks for.
+_OTHER_USES = {
+    "thread": ["crafting: one for each piece you sew"],
+    "bucket of water": ["carry it for the fight with Flambeed"],
+    "waterskin": ["carry some to cross the desert"],
+    "fire cape": ["worn to enter Mor Ul Rek"],
+    "infernal cape": ["worn to enter Mor Ul Rek"],
+    "monkey greegree": ["worn to walk among the monkeys of Marim"],
+}
+
+
+def _rooms_with(test, most=4):
+    names = []
+    for r in ROOMS.values():
+        if test(r) and r["name"] not in names:
+            names.append(r["name"])
+    return ", ".join(names[:most]) + (" and more" if len(names) > most else "")
+
+
+# (command, made, how many, {material: n}, "skill n", where)
+Recipe = tuple[str, str, int, dict[str, int], str, str]
+RECIPE_SOURCES: list[Callable[[], Iterable[Recipe]]] = []
+
+
+def recipe_source(fn):
+    """Add a function that lists recipes to the item guide."""
+    RECIPE_SOURCES.append(fn)
+    return fn
+
+
+@recipe_source
+def _herb_and_food_recipes():
+    for grimy, (leaf, lvl, _x) in HERBS.items():
+        yield f"clean {grimy}", leaf, 1, {grimy: 1}, f"herblore {lvl}", ""
+    for n, r in POTIONS.items():
+        yield (f"brew {n}", n, r.get("makes", 1), _brew_needs(n), f"herblore {r['lvl']}", "")
+    for raw, (done, _burnt, lvl) in RAW_TO_COOKED.items():
+        yield f"cook {raw}", done, 1, {raw: 1}, f"cooking {lvl}", "a range or a fire"
+
+
+@recipe_source
+def _smithing_recipes():
+    anvil = "an anvil"
+    for bar, (ores, lvl, _x) in SMELT.items():
+        yield f"smelt {bar}", bar, 1, ores, f"smithing {lvl}", "a furnace"
+    for metal in SMITH_METAL_LVL:
+        for kind, n in SMITH_BARS.items():
+            if f"{metal} {kind}" in ITEMS:
+                yield (f"smith {metal} {kind}", f"{metal} {kind}", 1,
+                       {f"{metal} bar": n}, f"smithing {_smith_level(metal, kind)}", anvil)
+    yield ("smith godsword", "godsword blade", 1, {"godsword shard": 3}, "smithing 80", anvil)
+    for god in ("bandos", "armadyl", "zamorak", "saradomin"):
+        yield (f"smith {god} godsword", f"{god} godsword", 1,
+               {"godsword blade": 1, f"{god} hilt": 1}, "", anvil)
+
+
+@recipe_source
+def _crafting_recipes():
+    for hide, (made, fee) in TAN_HIDES.items():
+        yield f"tan {hide}", made, 1, {hide: 1, "coins": fee}, "", "a tanner"
+    yield "spin wool", "ball of wool", 1, {"wool": 1}, "", "a spinning wheel"
+    yield "spin flax", "bow string", 1, {"flax": 1}, "", "a spinning wheel"
+    yield "mill", "pot of flour", 1, {"grain": 1, "pot": 1}, "", "the windmill"
+    yield "milk", "bucket of milk", 1, {"bucket": 1}, "", "Lumbridge Farm"
+    for n, (mat, q, lvl, _x) in CRAFT_RECIPES.items():
+        yield f"craft {n}", n, 1, {mat: q}, f"crafting {lvl}", "a needle and thread"
+    yield ("craft crystal harpoon", "crystal harpoon", 1, CRYSTAL_HARPOON, "crafting 76", "")
+    yield ("craft trident of the swamp", "trident of the swamp", 1,
+           {"magic fang": 1, "trident of the seas": 1}, "crafting 59", "")
+
+
+@recipe_source
+def _jewellery_recipes():
+    for n, (gem, lvl, _x) in JEWELLERY.items():
+        yield (f"craft {n}", n, 1, {"gold bar": 1, **({gem: 1} if gem else {})},
+               f"crafting {lvl}", "a furnace")
+    for ring, (made, lvl, _x, runes) in ENCHANT.items():
+        yield f"enchant {ring}", made, 1, {ring: 1, **runes}, f"magic {lvl}", ""
+    for uncut, (gem, lvl, _x) in GEM_CUT.items():
+        yield f"cut {gem}", gem, 1, {uncut: 1}, f"crafting {lvl}", "a chisel"
+
+
+@recipe_source
+def _wood_recipes():
+    for logs, bows in FLETCH_CUT.items():
+        for bow, lvl, _x in bows:
+            yield f"fletch {bow}", bow, 1, {logs: 1}, f"fletching {lvl}", "a knife"
+    for bare, (bow, lvl, _x) in FLETCH_STRING.items():
+        yield f"string {bow}", bow, 1, {bare: 1, "bow string": 1}, f"fletching {lvl}", ""
+    for ammo, (lvl, _bar, n, _x) in FLETCH_AMMO.items():
+        yield (f"fletch {ammo}", ammo, n, _ammo_mats(ammo), f"fletching {lvl}",
+               "your fletching bench")
+    for logs, (plank, fee) in _SAW.items():
+        yield f"saw {logs}", plank, 1, {logs: 1, "coins": fee}, "", "the sawmill"
+
+
+@recipe_source
+def _other_recipes():
+    for rune, (lvl, _x) in RUNECRAFT.items():
+        yield ("craftrune", rune, 1, {"rune essence": 1}, f"runecrafting {lvl}",
+               f"the {rune[:-5]} altar")
+    for seed, (patch, lvl, _px, crop, *_r) in SEEDS.items():
+        yield (f"farm {_crop_name(seed)}", crop, 0, {seed: 1}, f"farming {lvl}",
+               f"{'an' if patch == 'allotment' else 'a'} {patch} patch")
+    yield ("bless spirit shield", "blessed spirit shield", 1,
+           {"spirit shield": 1, "holy elixir": 1}, "prayer 85", "an altar")
+
+
+def all_recipes():
+    return chain.from_iterable(source() for source in RECIPE_SOURCES)
+
+
+def _odds(chance):
+    if chance >= 1:
+        return "always"
+    return f"1 in {max(2, round(1 / chance)):,}" if chance < 0.67 else "often"
+
+
+def _materials(needs):
+    return " + ".join(f"{q:,} {i}" for i, q in needs.items())
+
+
+class ItemGuide:
+    """item -> how to get it, make it and use it, a line for each way."""
+
+    def __init__(self):
+        self.rows = {i: {"get": [], "make": [], "use": []} for i in ITEMS}
+
+    def put(self, item, part, text):
+        if item in self.rows and text not in self.rows[item][part]:
+            self.rows[item][part].append(text)
+
+
+#: Listeners write their rows. The order they are told in is the order shown.
+guide_rows: Event[[ItemGuide]] = Event()
+
+
+@guide_rows.listen(order=0)
+def _guide_recipes(guide):
+    smith = {}
+    for cmd, made, n, needs, skill, where in all_recipes():
+        extra = "; " + ", ".join(x for x in (skill, where) if x) if skill or where else ""
+        some = f" (makes {n})" if n > 1 else " (makes several)" if not n else ""
+        guide.put(made, "make", f"'{cmd}' from {_materials(needs)}{some}{extra}")
+        for m in needs:
+            if m == "coins":
+                continue
+            if cmd.startswith("smith ") and m.endswith(" bar"):
+                smith.setdefault(m, []).append(f"{made.split(' ', 1)[1]} {needs[m]}")
+                continue
+            rest = _materials({i: q for i, q in needs.items() if i != m})
+            guide.put(m, "use", f"{made}: '{cmd}'" + (f" with {rest}" if rest else "") + extra)
+    for bar, kinds in smith.items():
+        guide.put(bar, "use", f"'smith {bar[:-4]} <item>' at an anvil, bars needed: "
+                  + ", ".join(kinds))
+
+
+@guide_rows.listen(order=10)
+def _guide_shops_and_drops(guide):
+    for key, stock in SHOPS.items():
+        where = _rooms_with(lambda r, shop=key: r.get("shop") == shop)
+        for i, cost in stock.items():
+            if where:
+                guide.put(i, "get", f"shop: {where}, {cost:,} coins")
+    homes = {}
+    for r in ROOMS.values():
+        for m in r.get("monsters") or []:
+            homes.setdefault(m, r["name"])
+    drops = {}
+    for m, d in MONSTERS.items():
+        for i, _lo, _hi, chance in d.get("drops") or []:
+            drops.setdefault(i, []).append((-chance, m))
+    for i, by in drops.items():
+        best = sorted(by)
+        guide.put(i, "get", "dropped by " + ", ".join(
+            m + (f" ({homes[m]}, {_odds(-c)})" if m in homes else f" ({_odds(-c)})")
+            for c, m in best[:4])
+            + (f" and {len(best) - 4} more" if len(best) > 4 else ""))
+
+
+def _rooms_listing(key, thing):
+    return _rooms_with(lambda r: thing in (r.get(key) or []))
+
+
+@guide_rows.listen(order=20)
+def _guide_gathering(guide):
+    for t, (i, lvl, _x) in TREES.items():
+        guide.put(i, "get", f"'chop {t}', woodcutting {lvl}: " + _rooms_listing("trees", t))
+    for t, (i, lvl, _x) in ROCKS.items():
+        guide.put(i, "get", f"'mine {t}', mining {lvl}: " + _rooms_listing("rocks", t))
+    gem_rock = _rooms_listing("rocks", "gem rock")
+    for i in GEM_CUT:
+        guide.put(i, "get", "a rare find while mining any ore"
+                  + (f"; often from the gem rock: {gem_rock}" if gem_rock else ""))
+    for tool, fish in FISH.items():
+        for i, lvl, _x in fish:
+            guide.put(i, "get", f"'fish {i.replace('raw ', '')}', fishing {lvl}, "
+                      f"{FISH_SPOTS[tool][1]}: " + _rooms_listing("fish_tools", tool))
+    for r in ROOMS.values():
+        for i in r.get("pick") or []:
+            guide.put(i, "get", f"'pick {i}': {r['name']}")
+        if r.get("key"):
+            guide.put(r["key"], "use", f"opens the way to {r['name']} (used up)")
+
+
+@guide_rows.listen(order=30)
+def _guide_stalls_and_traps(guide):
+    for stall, (lvl, _x, loot) in STALLS.items():
+        for i, _w in loot:
+            guide.put(i, "get", f"'steal {stall}', thieving {lvl}: " + _rooms_listing("stalls", stall))
+    for prey, (trap, lvl, _t, _x, loot) in HUNT.items():
+        guide.put(trap, "use", f"'settrap {prey}', hunter {lvl}")
+        for i in loot:
+            guide.put(i, "get", f"'settrap {prey}', hunter {lvl}")
+    for i, _w in _NEST_LOOT:
+        guide.put(i, "get", "bird's nests, a rare find while chopping trees")
+
+
+@guide_rows.listen(order=50)
+def _guide_rewards(guide):
+    for i, d in SEEDS.items():
+        if d[0] != "tree":
+            guide.put(i, "use", "'deposit seeds' for your gardeners to plant")
+    for i in BARROWS_GEAR:
+        guide.put(i, "get", "the Barrows chest ('loot' after all six brothers)")
+    for i in DEFENDER_ORDER:
+        guide.put(i, "get", "cyclopes in the Warriors' Guild, one tier at a time"
+                  + (", 1 in 100" if i == "dragon defender" else ", 1 in 5"))
+    for i in SLAYER_REWARDS:
+        guide.put(i, "get", f"'slayerbuy {i}' in Edgeville, {SLAYER_REWARDS[i][0]} points")
+
+
+_FOUND = (
+    ("bird's nest", "chopping trees, a rare find"),
+    ("bird's nest", "Wyson in Falador Park, one for each mole claw or skin"),
+    ("bird's nest", "the bird table at your house"),
+    ("egg", "'collect' at Lumbridge Farm"),
+    ("wool", "'shear' the sheep at Lumbridge Farm or the cow field"),
+    ("fire cape", "win the Fight Caves"),
+    ("infernal cape", "win the Inferno"),
+    ("pharaoh's sceptre", "'plunder' the last room in Sophanem, rare"),
+    ("rotten food", "a ghast's touch spoils the food you carry"),
+    ("fused ring", "'fuse <ring> with <ring>' at your ring workbench"),
+    ("death rune", "the Barrows chest"), ("chaos rune", "the Barrows chest"),
+    ("nature rune", "the Barrows chest"))
+
+
+@guide_rows.listen(order=70)
+def _guide_found(guide):
+    for s in SKILLS:
+        guide.put(f"{s} cape", "get", f"'skillcape {s}' in Draynor Village at level 99, "
+                  f"{SKILLCAPE_PRICE:,} coins")
+    for burnt in [row[1] for row in RAW_TO_COOKED.values()]:
+        guide.put(burnt, "get", "food that burns while you cook")
+    for i, text in _FOUND:
+        guide.put(i, "get", text)
+    starter = Player("guide")
+    for i in [*starter.inventory, *filter(None, starter.equipment.values())]:
+        guide.put(i, "get", "you start with it")
+
+
+@guide_rows.listen(order=80)
+def _guide_materials(guide):
+    casts = {}
+    for n, s in SPELLS.items():
+        for rune in s["runes"]:
+            casts.setdefault(rune, []).append(n)
+    for rune, spells in casts.items():
+        guide.put(rune, "use", "spells: " + ", ".join(spells))
+    for needs, title in (({n: row[1] for n, row in FURNITURE.items()}, "furniture"),
+                         ({n: row[2] for n, row in HOUSE_UPGRADES.items()}, "house upgrades")):
+        parts = {}
+        for n, row in needs.items():
+            for i, q in row.items():
+                parts.setdefault(i, []).append(f"{n} {q}")
+        for i, names in parts.items():
+            guide.put(i, "use", f"{title} ('build <name>'): " + ", ".join(names))
+    for kind, row in CONTRACTS.items():
+        guide.put(row[1], "use", f"{kind} carpentry contracts")
+
+
+def _tool_use(tool):
+    if tool in TOOL_SKILL:
+        return TOOL_SKILL[tool]
+    if tool in [k for k, _n in FISH_SPOTS.values()]:
+        return "fishing: " + ", ".join(
+            f[0] for t, fish in FISH.items() if FISH_SPOTS[t][0] == tool for f in fish)
+    return _TOOL_USES.get(tool)
+
+
+@guide_rows.listen(order=90)
+def _guide_item_uses(guide):
+    for i, d in ITEMS.items():
+        if "log_fm_xp" in d:
+            guide.put(i, "use", f"'light {i}' for firemaking XP; 'bonfire {i}' burns "
+                      f"{BONFIRE_LOGS} for extra hitpoints over {BONFIRE_KILLS[i]} kills")
+        if "bury" in d:
+            guide.put(i, "use", f"'bury {i}' or 'worship {i}' at the Ectofuntus, for prayer XP")
+        use = _tool_use(d.get("tool"))
+        if use:
+            guide.put(i, "use", use)
+        if i in AMMO:
+            guide.put(i, "use", "ammunition for "
+                      + ("bows" if AMMO[i][0] == "arrow" else "crossbows"))
+        elif d.get("equip"):
+            guide.put(i, "use", f"'equip {i}'")
+        if i in POTIONS:
+            guide.put(i, "use", f"'drink {i}'")
+        elif d.get("heal"):
+            guide.put(i, "use", f"'eat {i}', heals {d['heal']}")
+
+
+@guide_rows.listen(order=100)
+def _guide_quests_and_pets(guide):
+    for i, uses in _OTHER_USES.items():
+        for u in uses:
+            guide.put(i, "use", u)
+    for table, part in ((_QUEST_NEEDS, "use"), (_QUEST_GIVES, "get")):
+        for q, items in table.items():
+            for i in items:
+                guide.put(i, part, _quest(q))
+    for boss, pet in PETS.items():
+        guide.put(pet, "get", f"{boss}, about 1 in {round(1 / PET_CHANCE)} kills")
+
+
+@guide_rows.listen(order=120)
+def _guide_grace_and_exchange(guide):
+    guide.put("mark of grace", "get", f"one finished rooftop lap in {round(1 / MARK_CHANCE)}")
+    for s, (n, _slot) in GRACE.items():
+        guide.put(f"graceful {s}", "get", f"Grace in Burthorpe, {n} marks of grace")
+    for i, d in ITEMS.items():
+        if i != "coins" and not d.get("no_ge"):
+            guide.put(i, "get", f"Grand Exchange, {d['value']:,} coins, once you have had one")
+
+
+def _item_guide(item):
+    if not _GUIDE:
+        guide = ItemGuide()
+        guide_rows(guide)
+        _GUIDE.update(guide.rows)
+    return _GUIDE.get(item)
+
+
+_GUIDE_TITLES = (("get", "Get it"), ("make", "Make it"), ("use", "Use it"))
+
+
+def _guide_lines(item, only=None, most=8):
+    """['Get it: ...'] for the panel and for 'examine'."""
+    g, out = _item_guide(item), []
+    for part, title in _GUIDE_TITLES:
+        rows = g[part]
+        if only and part != only:
+            continue
+        if part == "use" and not rows:
+            rows = ["nothing but selling it"]
+        for row in rows[:most]:
+            out.append((title, row))
+        if len(rows) > most:
+            out.append((title, f"and {len(rows) - most} more"))
+    return out
+
+
+def _say_guide(item, only=None):
+    last = None
+    for title, row in _guide_lines(item, only):
+        if title != last:
+            say(f"  {title}:", "gold")
+        last = title
+        say(f"   - {row}", "white")
+
+
+@command("use")
+def cmd_use(p, arg):
+    want = arg.strip().lower()
+    if not want:
+        say("Use what? 'use <item>' lists what an item is for.", "grey")
+        return
+    item = want if want in ITEMS else _resolve_named(want, p.inventory)
+    if item is _ASKED:
+        return
+    if not item:
+        item = _resolve_named(want, ITEMS)
+        if item is _ASKED:
+            return
+    if not item:
+        say(f"No such item: {want}.")
+        return
+    say(f"{item} (you have {p.count(item):,})", "bwhite")
+    _say_guide(item, "use")
+
+
+# ===========================================================================
 #  WORLD EXPANSION  (Kandarin route, Karamja, guilds, wilderness, fishing)
 # ===========================================================================
 # --- Catherby fishing food (lobster / tuna / swordfish) -------------------
@@ -8775,7 +9254,7 @@ FLETCH_STRING = {
 }
 
 
-@command("fletch", "string")
+@command("fletch", "string", repeats=True)
 @extensible
 def cmd_fletch(p, arg):
     if not p.members:
@@ -8829,8 +9308,6 @@ def cmd_fletch(p, arg):
     say("You can't fletch that. Type 'fletch' to see options.", "grey")
 
 
-BATCHABLE.add("fletch")     # 'fletch willow shortbow (u) 10' cuts a batch
-BATCHABLE.add("string")     # 'string maple longbow 10' strings a batch
 
 # Sources in Kandarin + supply shops
 TREES["maple"] = ("maple logs", 45, 100)
@@ -9976,7 +10453,6 @@ ROOMS["draynor_village"]["npc"] = ["vampyre_slayer", "witch_potion",
                                    "skillcape"]
 ROOMS["draynor_village"]["desc"] += (" The Wise Old Man watches the street "
                                      "from his doorway.")
-BATCHABLE.add("craft")      # jewellery & leatherwork batch nicely now
 
 
 # ===========================================================================
@@ -10005,7 +10481,7 @@ add_item("ring of forging", 2100, equip={"slot": "ring"})
 add_item("ring of wealth", 3600, equip={"slot": "ring"})
 
 
-@command("enchant")
+@command("enchant", repeats=True)
 def cmd_enchant(p, arg):
     name = arg.strip().lower()
     if not name:
@@ -10040,7 +10516,6 @@ def cmd_enchant(p, arg):
     return True
 
 
-BATCHABLE.add("enchant")
 
 # ring effects live in: _player_recoil (combat), _ring_of_life (combat),
 # cmd_smelt (forging), _roll_drops (wealth)
@@ -10058,7 +10533,7 @@ add_item("cup of tea", 10, heal=3)
 add_item("silk", 60)
 
 
-@command("steal")
+@command("steal", repeats=True)
 def cmd_steal(p, arg):
     if not p.members:
         say("Thieving is a members skill. Type 'membership' to unlock it.",
@@ -10094,8 +10569,6 @@ def cmd_steal(p, arg):
     return False
 
 
-BATCHABLE.add("steal")
-BATCHABLE.add("light")
 
 ROOMS["varrock_square"]["stalls"] = ["tea stall"]
 ROOMS["varrock_square"]["desc"] += " A tea stall steams by the fountain."
@@ -10505,7 +10978,6 @@ ROOMS["seers_village"]["pick"] = ["flax"]
 ROOMS["seers_village"]["desc"] += " A blue flax field ripples south of town."
 ROOMS["falador_east"]["pick"] = ["cabbage"]
 ROOMS["falador_east"]["desc"] += " The famous cabbage patch grows by the wall."
-BATCHABLE.add("pick")
 
 # --- Fishing spots the regions were missing -----------------------------------
 ROOMS["draynor_village"]["fish_tools"] = ["net"]
@@ -10930,7 +11402,7 @@ def cmd_harvest(p, arg):
     return True if harvested else None
 
 
-@command("farm", "patches")
+@command("farm", "patches", repeats=("farm",))
 @extensible
 def cmd_farm(p, _a):
     if not _farm_gate(p):
@@ -11025,7 +11497,7 @@ REGIONS.update({"sawmill": "Varrock", "your_house": "Rimmington"})
 _SAW = {"logs": ("plank", 25), "oak logs": ("oak plank", 60)}
 
 
-@command("saw")
+@command("saw", repeats=True)
 def cmd_saw(p, arg):
     if p.location != "sawmill":
         say("You need the sawmill, north of the Grand Exchange.", "grey")
@@ -11050,7 +11522,7 @@ def cmd_saw(p, arg):
     return True
 
 
-@command("build")
+@command("build", repeats=True)
 @extensible
 def cmd_build(p, arg):
     if not p.members:
@@ -11121,7 +11593,6 @@ def cmd_home(p, _a):
     cmd_look(p, "")
 
 
-BATCHABLE.update({"saw", "build"})
 
 # ===========================================================================
 #  HUNTER  (the 23rd skill — traps spring on the action clock)
@@ -13705,6 +14176,13 @@ def cmd_redeem(p, arg):
     return True
 
 
+@guide_rows.listen(order=60)
+def _guide_tokkul(guide):
+    for i, cost in TOKKUL_SHOP.items():
+        guide.put(i, "get", f"'redeem {i}' in Mor Ul Rek, {cost:,} tokkul")
+        guide.put("tokkul", "use", f"{i}: 'redeem {i}' in Mor Ul Rek, {cost:,}")
+
+
 
 # --- jungle creatures + dragons -----------------------------------------------
 def _tribes_poison(p, m, dmg):
@@ -14153,7 +14631,6 @@ def _pick_crop(p, ptype, crop):
     p.gain_xp("farming", _crop_xp(crop["seed"], qty))
 
 
-BATCHABLE.add("farm")
 
 # ===========================================================================
 #  BANK WORKERS
@@ -14341,6 +14818,14 @@ def cmd_wyson(p, arg):
     return True
 
 
+@guide_rows.listen(order=40)
+def _guide_wyson(guide):
+    for i in WYSON_NEST:
+        guide.put(i, "get", "Wyson in Falador Park, for mole claws and skins")
+    for i in MOLE_PARTS:
+        guide.put(i, "use", "'wyson all' in Falador Park: a nest of seeds for each")
+
+
 QUEST_TALK["wyson"] = talk_wyson
 NPC_NAMES["wyson"] = "Wyson the gardener"
 ROOMS["falador_park"]["npc"] = "wyson"
@@ -14407,7 +14892,7 @@ EFFECT_NOTES["nightmare staff"] = ("dreams given heft: +15% magic damage "
 SHOPS["pirate"] = {"bottle of rum": 30, "harpoon": 5, "bread": 10}
 
 # --- ectofuntus ----------------------------------------------------------------
-@command("worship")
+@command("worship", repeats=True)
 def cmd_worship(p, arg):
     if not ROOMS[p.location].get("ectofuntus"):
         say("There's no Ectofuntus here — the ghosts grind bones at Port "
@@ -14925,408 +15410,6 @@ for _rm in ("wilderness_wastes", "callisto_den", "venenatis_lair",
 
 
 # ===========================================================================
-#  ITEM GUIDE: where an item comes from, how it is made, what it is for
-# ===========================================================================
-# Shown by 'examine', by 'use <item>' and in the Look Up panel. Everything that
-# has a table is read from it, so new shops, drops and recipes appear by
-# themselves. What only exists in code (quests, one-off recipes) is listed here.
-
-_GUIDE = {}
-
-
-def _quest(key):
-    return "quest: " + ALL_QUESTS.get(key, key)
-
-
-# item: quests that ask for it / hand it out
-_QUEST_NEEDS = {
-    "cooks_assistant": ["egg", "bucket of milk", "pot of flour"],
-    "sheep_shearer": ["ball of wool"],
-    "dorics_quest": ["clay", "copper ore", "iron ore"],
-    "romeo_juliet": ["message"],
-    "vampyre_slayer": ["stake"], "restless_ghost": ["ghost's skull"],
-    "rune_mysteries": ["air talisman"],
-    "imp_catcher": ["red bead", "yellow bead", "black bead", "white bead"],
-    "witch_potion": ["raw rat meat", "bucket of milk", "egg"],
-    "ernest_chicken": ["oil can", "pressure gauge", "rubber tube"],
-    "dragon_slayer": ["melzar's map piece", "lozar's map piece",
-                      "wormbrain's map piece", "steel bar", "hammer",
-                      "anti-dragon shield"],
-    "knights_sword": ["redberry pie", "iron bar", "blurite ore", "knight's sword"],
-    "prince_ali": ["ball of wool", "clay", "bronze bar", "blonde wig", "bronze key"],
-    "black_knights": ["cabbage", "bronze med helm", "iron chainbody"],
-    "waterfall_quest": ["glarial's amulet"],
-    "merlins_crystal": ["bread", "excalibur"],
-    "fremennik_trials": ["swordfish", "maple logs", "ball of wool", "lyre"],
-    "fenkenstrain": ["big bones", "needle", "thread"],
-    "desert_treasure": ["blood diamond", "ice diamond", "smoke diamond",
-                        "shadow diamond"],
-    "animal_magnetism": ["bones", "undead chicken", "iron bar", "bar magnet",
-                         "mithril axe", "holy symbol", "blessed axe",
-                         "undead twigs", "research notes", "leather"],
-    "dragon_slayer_2": ["dragonkin relic"],
-    "monkey_madness": ["monkey bones", "monkey greegree"],
-    "throne_of_miscellania": ["maple logs", "raw tuna"],
-}
-_QUEST_GIVES = {
-    "cooks_assistant": ["bucket", "pot"],
-    "romeo_juliet": ["message"],
-    "vampyre_slayer": ["stake"], "restless_ghost": ["ghost's skull"],
-    "rune_mysteries": ["air talisman"],
-    "ernest_chicken": ["oil can", "pressure gauge", "rubber tube"],
-    "dragon_slayer": ["melzar's map piece", "lozar's map piece",
-                      "wormbrain's map piece", "anti-dragon shield"],
-    "knights_sword": ["knight's sword"], "prince_ali": ["blonde wig", "bronze key"],
-    "waterfall_quest": ["glarial's amulet"], "merlins_crystal": ["excalibur"],
-    "fremennik_trials": ["lyre"], "fenkenstrain": ["ring of charos"],
-    "animal_magnetism": ["undead chicken", "bar magnet", "blessed axe",
-                         "undead twigs", "research notes", "ava's attractor",
-                         "ava's accumulator"],
-    "desert_treasure": ["blood diamond", "ice diamond", "smoke diamond",
-                        "shadow diamond"],
-    "dragon_slayer_2": ["dragonkin relic", "dragon hunter lance"],
-    "song_of_the_elves": ["crystal shard"],
-    "monkey_madness": ["monkey greegree", "dragon scimitar"],
-    "lunar_diplomacy": ["seal of passage", "astral rune", "waterskin"],
-    "recipe_for_disaster": ["cooking gauntlets", "barrows gloves"],
-    "theatre_of_blood": ["scythe of vitur"],
-}
-_TOOL_USES = {
-    "tinderbox": "light logs", "hammer": "smithing and building",
-    "needle": "crafting (keep thread with it)", "chisel": "cut gems",
-    "shears": "shear sheep", "knife": "fletch bows from logs",
-    "spade": "dig at the Barrows", "rock hammer": "finish off gargoyles",
-}
-# Gear or items a monster or a place asks for.
-_OTHER_USES = {
-    "thread": ["crafting: one for each piece you sew"],
-    "bucket of water": ["carry it for the fight with Flambeed"],
-    "waterskin": ["carry some to cross the desert"],
-    "fire cape": ["worn to enter Mor Ul Rek"],
-    "infernal cape": ["worn to enter Mor Ul Rek"],
-    "monkey greegree": ["worn to walk among the monkeys of Marim"],
-}
-
-
-def _rooms_with(test, most=4):
-    names = []
-    for r in ROOMS.values():
-        if test(r) and r["name"] not in names:
-            names.append(r["name"])
-    return ", ".join(names[:most]) + (" and more" if len(names) > most else "")
-
-
-def _recipes():
-    """Every recipe: (command, made, how many, {material: n}, 'skill n', where)"""
-    anvil = "an anvil"
-    for grimy, (leaf, lvl, _x) in HERBS.items():
-        yield f"clean {grimy}", leaf, 1, {grimy: 1}, f"herblore {lvl}", ""
-    for n, r in POTIONS.items():
-        yield (f"brew {n}", n, r.get("makes", 1), _brew_needs(n),
-               f"herblore {r['lvl']}", "")
-    for raw, (done, _burnt, lvl) in RAW_TO_COOKED.items():
-        yield f"cook {raw}", done, 1, {raw: 1}, f"cooking {lvl}", "a range or a fire"
-    for bar, (ores, lvl, _x) in SMELT.items():
-        yield f"smelt {bar}", bar, 1, ores, f"smithing {lvl}", "a furnace"
-    for metal, base in SMITH_METAL_LVL.items():
-        for kind, n in SMITH_BARS.items():
-            if f"{metal} {kind}" in ITEMS:
-                yield (f"smith {metal} {kind}", f"{metal} {kind}", 1,
-                       {f"{metal} bar": n}, f"smithing {_smith_level(metal, kind)}", anvil)
-    yield ("smith godsword", "godsword blade", 1, {"godsword shard": 3},
-           "smithing 80", anvil)
-    for god in ("bandos", "armadyl", "zamorak", "saradomin"):
-        yield (f"smith {god} godsword", f"{god} godsword", 1,
-               {"godsword blade": 1, f"{god} hilt": 1}, "", anvil)
-    for hide, (made, fee) in TAN_HIDES.items():
-        yield f"tan {hide}", made, 1, {hide: 1, "coins": fee}, "", "a tanner"
-    yield "spin wool", "ball of wool", 1, {"wool": 1}, "", "a spinning wheel"
-    yield "spin flax", "bow string", 1, {"flax": 1}, "", "a spinning wheel"
-    yield "mill", "pot of flour", 1, {"grain": 1, "pot": 1}, "", "the windmill"
-    yield "milk", "bucket of milk", 1, {"bucket": 1}, "", "Lumbridge Farm"
-    for n, (mat, q, lvl, _x) in CRAFT_RECIPES.items():
-        yield (f"craft {n}", n, 1, {mat: q}, f"crafting {lvl}",
-               "a needle and thread")
-    yield ("craft crystal harpoon", "crystal harpoon", 1, CRYSTAL_HARPOON, "crafting 76", "")
-    yield ("craft trident of the swamp", "trident of the swamp", 1,
-           {"magic fang": 1, "trident of the seas": 1}, "crafting 59", "")
-    for n, (gem, lvl, _x) in JEWELLERY.items():
-        yield (f"craft {n}", n, 1, {"gold bar": 1, **({gem: 1} if gem else {})},
-               f"crafting {lvl}", "a furnace")
-    for ring, (made, lvl, _x, runes) in ENCHANT.items():
-        yield f"enchant {ring}", made, 1, {ring: 1, **runes}, f"magic {lvl}", ""
-    for uncut, (gem, lvl, _x) in GEM_CUT.items():
-        yield f"cut {gem}", gem, 1, {uncut: 1}, f"crafting {lvl}", "a chisel"
-    for logs, bows in FLETCH_CUT.items():
-        for bow, lvl, _x in bows:
-            yield f"fletch {bow}", bow, 1, {logs: 1}, f"fletching {lvl}", "a knife"
-    for bare, (bow, lvl, _x) in FLETCH_STRING.items():
-        yield (f"string {bow}", bow, 1, {bare: 1, "bow string": 1},
-               f"fletching {lvl}", "")
-    for ammo, (lvl, _bar, n, _x) in FLETCH_AMMO.items():
-        yield (f"fletch {ammo}", ammo, n, _ammo_mats(ammo), f"fletching {lvl}",
-               "your fletching bench")
-    for logs, (plank, fee) in _SAW.items():
-        yield f"saw {logs}", plank, 1, {logs: 1, "coins": fee}, "", "the sawmill"
-    for rune, (lvl, _x) in RUNECRAFT.items():
-        yield ("craftrune", rune, 1, {"rune essence": 1}, f"runecrafting {lvl}",
-               f"the {rune[:-5]} altar")
-    for seed, (_patch, lvl, _px, crop, *_r) in SEEDS.items():
-        yield (f"farm {_crop_name(seed)}", crop, 0, {seed: 1}, f"farming {lvl}",
-               f"{'an' if _patch == 'allotment' else 'a'} {_patch} patch")
-    yield ("bless spirit shield", "blessed spirit shield", 1,
-           {"spirit shield": 1, "holy elixir": 1}, "prayer 85", "an altar")
-    for kind, (lvl, arrow, n, old, coins) in AVA_DEVICES.items():
-        mats = {arrow: n} if arrow else {}
-        if kind == "assembler":
-            mats["vorkath's head"] = 1
-        mats[old or "coins"] = 1 if old else coins
-        yield (f"ava {kind}", f"ava's {kind}", 1, mats, f"ranged {lvl}",
-               "Ava in Draynor Manor")
-
-
-def _odds(chance):
-    return "always" if chance >= 1 else f"1 in {max(2, round(1 / chance)):,}" \
-        if chance < 0.67 else "often"
-
-
-def _build_guide():
-    guide = {i: {"get": [], "make": [], "use": []} for i in ITEMS}
-
-    def put(item, part, text):
-        if item in guide and text not in guide[item][part]:
-            guide[item][part].append(text)
-
-    def mats(d):
-        return " + ".join(f"{q:,} {i}" for i, q in d.items())
-
-    smith = {}
-    for cmd, made, n, needs, skill, where in _recipes():
-        extra = ", ".join(x for x in (skill, where) if x)
-        some = f" (makes {n})" if n > 1 else " (makes several)" if not n else ""
-        put(made, "make", f"'{cmd}' from {mats(needs)}{some}"
-            + (f"; {extra}" if extra else ""))
-        for m in needs:
-            if m == "coins":
-                continue
-            if cmd.startswith("smith ") and m.endswith(" bar"):
-                smith.setdefault(m, []).append(f"{made.split(' ', 1)[1]} {needs[m]}")
-                continue
-            rest = mats({i: q for i, q in needs.items() if i != m})
-            put(m, "use", f"{made}: '{cmd}'"
-                + (f" with {rest}" if rest else "") + (f"; {extra}" if extra else ""))
-    for bar, kinds in smith.items():
-        put(bar, "use", f"'smith {bar[:-4]} <item>' at an anvil, bars needed: "
-            + ", ".join(kinds))
-
-    # --- where it comes from ---
-    for key, stock in SHOPS.items():
-        where = _rooms_with(lambda r: r.get("shop") == key)
-        for i, cost in stock.items():
-            if where:
-                put(i, "get", f"shop: {where}, {cost:,} coins")
-    homes = {}
-    for r in ROOMS.values():
-        for m in r.get("monsters") or []:
-            homes.setdefault(m, r["name"])
-    drops = {}
-    for m, d in MONSTERS.items():
-        for i, _lo, _hi, chance in d.get("drops") or []:
-            drops.setdefault(i, []).append((-chance, m))
-    for i, by in drops.items():
-        best = sorted(by)
-        put(i, "get", "dropped by " + ", ".join(
-            m + (f" ({homes[m]}, {_odds(-c)})" if m in homes else f" ({_odds(-c)})")
-            for c, m in best[:4])
-            + (f" and {len(best) - 4} more" if len(best) > 4 else ""))
-    for t, (i, lvl, _x) in TREES.items():
-        put(i, "get", f"'chop {t}', woodcutting {lvl}: "
-            + _rooms_with(lambda r: t in (r.get("trees") or [])))
-    for t, (i, lvl, _x) in ROCKS.items():
-        put(i, "get", f"'mine {t}', mining {lvl}: "
-            + _rooms_with(lambda r: t in (r.get("rocks") or [])))
-    gem_rock = _rooms_with(lambda r: "gem rock" in (r.get("rocks") or []))
-    for i in GEM_CUT:
-        put(i, "get", "a rare find while mining any ore"
-            + (f"; often from the gem rock: {gem_rock}" if gem_rock else ""))
-    for tool, fish in FISH.items():
-        for i, lvl, _x in fish:
-            put(i, "get", f"'fish {i.replace('raw ', '')}', fishing {lvl}, {FISH_SPOTS[tool][1]}: "
-                + _rooms_with(lambda r: tool in (r.get("fish_tools") or [])))
-    for r in ROOMS.values():
-        for i in r.get("pick") or []:
-            put(i, "get", f"'pick {i}': {r['name']}")
-        if r.get("key"):
-            put(r["key"], "use", f"opens the way to {r['name']} (used up)")
-    for stall, (lvl, _x, loot) in STALLS.items():
-        for i, _w in loot:
-            put(i, "get", f"'steal {stall}', thieving {lvl}: "
-                + _rooms_with(lambda r: stall in (r.get("stalls") or [])))
-    for prey, (trap, lvl, _t, _x, loot) in HUNT.items():
-        put(trap, "use", f"'settrap {prey}', hunter {lvl}")
-        for i in loot:
-            put(i, "get", f"'settrap {prey}', hunter {lvl}")
-    for i, _w in _NEST_LOOT:
-        put(i, "get", "bird's nests, a rare find while chopping trees")
-    for i in WYSON_NEST:
-        put(i, "get", "Wyson in Falador Park, for mole claws and skins")
-    for i in MOLE_PARTS:
-        put(i, "use", "'wyson all' in Falador Park: a nest of seeds for each")
-    for i, d in SEEDS.items():
-        if d[0] != "tree":
-            put(i, "use", "'deposit seeds' for your gardeners to plant")
-    for i in BARROWS_GEAR:
-        put(i, "get", "the Barrows chest ('loot' after all six brothers)")
-    for i in DEFENDER_ORDER:
-        put(i, "get", "cyclopes in the Warriors' Guild, one tier at a time"
-            + (", 1 in 100" if i == "dragon defender" else ", 1 in 5"))
-    for i in SLAYER_REWARDS:
-        put(i, "get", f"'slayerbuy {i}' in Edgeville, {SLAYER_REWARDS[i][0]} points")
-    for i, cost in TOKKUL_SHOP.items():
-        put(i, "get", f"'redeem {i}' in Mor Ul Rek, {cost:,} tokkul")
-        put("tokkul", "use", f"{i}: 'redeem {i}' in Mor Ul Rek, {cost:,}")
-    for job, i in _KINGDOM_YIELD.items():
-        put(i, "get", f"your kingdom of Miscellania ('kingdom focus {job}')")
-    for s in SKILLS:
-        put(f"{s} cape", "get", f"'skillcape {s}' in Draynor Village at level 99, "
-            f"{SKILLCAPE_PRICE:,} coins")
-    for raw, (_done, burnt, _l) in RAW_TO_COOKED.items():
-        put(burnt, "get", "food that burns while you cook")
-    for i, text in (
-            ("bird's nest", "chopping trees, a rare find"),
-            ("bird's nest", "Wyson in Falador Park, one for each mole claw or skin"),
-            ("bird's nest", "the bird table at your house"),
-            ("egg", "'collect' at Lumbridge Farm"),
-            ("wool", "'shear' the sheep at Lumbridge Farm or the cow field"),
-            ("fire cape", "win the Fight Caves"),
-            ("infernal cape", "win the Inferno"),
-            ("pharaoh's sceptre", "'plunder' the last room in Sophanem, rare"),
-            ("rotten food", "a ghast's touch spoils the food you carry"),
-            ("fused ring", "'fuse <ring> with <ring>' at your ring workbench"),
-            ("death rune", "the Barrows chest"), ("chaos rune", "the Barrows chest"),
-            ("nature rune", "the Barrows chest")):
-        put(i, "get", text)
-    p0 = Player("guide")                        # the starting kit
-    for i in [*p0.inventory, *filter(None, p0.equipment.values())]:
-        put(i, "get", "you start with it")
-
-    # --- what it is for ---
-    casts = {}
-    for n, s in SPELLS.items():
-        for rune in s["runes"]:
-            casts.setdefault(rune, []).append(n)
-    for rune, spells in casts.items():
-        put(rune, "use", "spells: " + ", ".join(spells))
-    for table, title in ((FURNITURE, "furniture"), (HOUSE_UPGRADES, "house upgrades")):
-        parts = {}
-        for n, row in table.items():
-            for i, q in (row[1] if table is FURNITURE else row[2]).items():
-                parts.setdefault(i, []).append(f"{n} {q}")
-        for i, names in parts.items():
-            put(i, "use", f"{title} ('build <name>'): " + ", ".join(names))
-    for kind, row in CONTRACTS.items():
-        put(row[1], "use", f"{kind} carpentry contracts")
-    for i, d in ITEMS.items():
-        if "log_fm_xp" in d:
-            put(i, "use", f"'light {i}' for firemaking XP; 'bonfire {i}' burns "
-                f"{BONFIRE_LOGS} for extra hitpoints over {BONFIRE_KILLS[i]} kills")
-        if "bury" in d:
-            put(i, "use", f"'bury {i}' or 'worship {i}' at the Ectofuntus, for "
-                "prayer XP")
-        tool = d.get("tool")
-        if tool in TOOL_SKILL:
-            put(i, "use", TOOL_SKILL[tool])
-        elif tool in [k for k, _n in FISH_SPOTS.values()]:
-            put(i, "use", "fishing: " + ", ".join(
-                f[0] for t, fish in FISH.items() if FISH_SPOTS[t][0] == tool for f in fish))
-        elif tool in _TOOL_USES:
-            put(i, "use", _TOOL_USES[tool])
-        if i in AMMO:
-            put(i, "use", "ammunition for " + ("bows" if AMMO[i][0] == "arrow"
-                                               else "crossbows"))
-        elif d.get("equip"):
-            put(i, "use", f"'equip {i}'")
-        if i in POTIONS:
-            put(i, "use", f"'drink {i}'")
-        elif d.get("heal"):
-            put(i, "use", f"'eat {i}', heals {d['heal']}")
-    for i, uses in _OTHER_USES.items():
-        for u in uses:
-            put(i, "use", u)
-    for table, part in ((_QUEST_NEEDS, "use"), (_QUEST_GIVES, "get")):
-        for q, items in table.items():
-            for i in items:
-                put(i, part, _quest(q))
-    for boss, pet in PETS.items():
-        put(pet, "get", f"{boss}, about 1 in {round(1 / PET_CHANCE)} kills")
-    for i, w in TOA_UNIQUES.items():
-        put(i, "get", f"the Tombs of Amascut, {w} in 24 of its rare rewards")
-    for i in ("honey locust", "ambrosia"):
-        put(i, "get", "a helpful spirit, between bosses in the Tombs of Amascut")
-    put("mark of grace", "get", f"one finished rooftop lap in {round(1 / MARK_CHANCE)}")
-    for s, (n, _slot) in GRACE.items():
-        put(f"graceful {s}", "get", f"Grace in Burthorpe, {n} marks of grace")
-    for i, d in ITEMS.items():
-        if i != "coins" and not d.get("no_ge"):
-            put(i, "get", f"Grand Exchange, {d['value']:,} coins, once you have had one")
-    return guide
-
-
-def _item_guide(item):
-    if not _GUIDE:
-        _GUIDE.update(_build_guide())
-    return _GUIDE.get(item)
-
-
-_GUIDE_TITLES = (("get", "Get it"), ("make", "Make it"), ("use", "Use it"))
-
-
-def _guide_lines(item, only=None, most=8):
-    """['Get it: ...'] for the panel and for 'examine'."""
-    g, out = _item_guide(item), []
-    for part, title in _GUIDE_TITLES:
-        rows = g[part]
-        if only and part != only:
-            continue
-        if part == "use" and not rows:
-            rows = ["nothing but selling it"]
-        for row in rows[:most]:
-            out.append((title, row))
-        if len(rows) > most:
-            out.append((title, f"and {len(rows) - most} more"))
-    return out
-
-
-def _say_guide(item, only=None):
-    last = None
-    for title, row in _guide_lines(item, only):
-        if title != last:
-            say(f"  {title}:", "gold")
-        last = title
-        say(f"   - {row}", "white")
-
-
-@command("use")
-def cmd_use(p, arg):
-    want = arg.strip().lower()
-    if not want:
-        say("Use what? 'use <item>' lists what an item is for.", "grey")
-        return
-    item = want if want in ITEMS else _resolve_named(want, p.inventory)
-    if item is _ASKED:
-        return
-    if not item:
-        item = _resolve_named(want, ITEMS)
-        if item is _ASKED:
-            return
-    if not item:
-        say(f"No such item: {want}.")
-        return
-    say(f"{item} (you have {p.count(item):,})", "bwhite")
-    _say_guide(item, "use")
-
-
-# ===========================================================================
 #  SLAYER SUPERBOSSES  (Kraken, Cerberus, Thermy, the Sire, the Guardians)
 # ===========================================================================
 # Five lairs open only to master slayers: the Kraken off the Fishing
@@ -15698,7 +15781,7 @@ PLUNDER_TIERS = [(21, 60), (31, 90), (41, 125), (51, 165),
                  (61, 215), (71, 275), (81, 350), (91, 450)]
 
 
-@command("plunder")
+@command("plunder", repeats=True)
 def cmd_plunder(p, arg):
     if p.location != "plunder_pyramid":
         say("The Sophanem pyramid is where the plundering happens.",
@@ -15734,7 +15817,6 @@ def cmd_plunder(p, arg):
     return True
 
 
-BATCHABLE.add("plunder")
 
 # --- ancient magicks -----------------------------------------------------------
 def _anc_ice(p, m, dmg):
@@ -16034,6 +16116,7 @@ def _zulrah_take_turn(p, m):
         form = _ZULRAH_ORDER[(turn // 3) % 3]
         f = _ZULRAH_FORMS[form]
         m["zul_form"] = form
+        m["shows"] = _ZULRAH_FORMS[form]["atype"]
         m["dbonus"] = dict(f["dbonus"])
         m["weakness"] = f["weak"]
         say(f["cry"], {"green": "bgreen", "red": "bred",
@@ -16470,7 +16553,7 @@ def cmd_dummy(p, arg):
     if not name:
         say("'dummy <monster>', for example 'dummy hellhound'.", "grey")
         return
-    m = _new_monster(name)
+    m = _new_monster(p, name)
     chance, top = _hit_odds(p, m)
     if chance is None:
         say(top, "byellow")
@@ -16832,13 +16915,8 @@ QUEST_HINTS["animal_magnetism"] = {
 }
 
 
-def _npcs(room):
-    now = ROOMS[room].get("npc") or []
-    return now if isinstance(now, list) else [now]
-
-
-ROOMS["draynor_manor"]["npc"] = _npcs("draynor_manor") + ["animal_magnetism", "am_witch"]
-ROOMS["port_phasmatys"]["npc"] = _npcs("port_phasmatys") + ["am_malcolm"]
+ROOMS["draynor_manor"]["npc"] = npcs_in("draynor_manor") + ["animal_magnetism", "am_witch"]
+ROOMS["port_phasmatys"]["npc"] = npcs_in("port_phasmatys") + ["am_malcolm"]
 
 _AM_SKILLS = {"slayer": 18, "crafting": 19, "ranged": 30, "woodcutting": 35}
 _AM_QUESTS = ("restless_ghost", "ernest_chicken", "priest_in_peril")
@@ -17070,6 +17148,16 @@ def cmd_ava(p, arg):
         p.add(new)
     say(f"Ava hands you {new}: {EFFECT_NOTES[new]}."
         + (" It goes straight on your back." if worn else ""), "bgreen")
+
+
+@recipe_source
+def _ava_recipes():
+    for kind, (lvl, arrow, n, old, coins) in AVA_DEVICES.items():
+        mats = {arrow: n} if arrow else {}
+        if kind == "assembler":
+            mats["vorkath's head"] = 1
+        mats[old or "coins"] = 1 if old else coins
+        yield (f"ava {kind}", f"ava's {kind}", 1, mats, f"ranged {lvl}", "Ava in Draynor Manor")
 
 
 
@@ -18566,6 +18654,12 @@ def cmd_kingdom(p, arg):
         "wood/fish/mining/herbs", "grey")
 
 
+@guide_rows.listen(order=60)
+def _guide_kingdom(guide):
+    for job, i in _KINGDOM_YIELD.items():
+        guide.put(i, "get", f"your kingdom of Miscellania ('kingdom focus {job}')")
+
+
 
 
 
@@ -19134,6 +19228,7 @@ def _nex_take_turn(p, m):
     phase = _NEX_ORDER[phase_idx]
     if m.get("nex_phase") != phase:
         m["nex_phase"] = phase
+        m["shows"] = "magic" if phase in ("smoke", "shadow") else "ranged"
         color, cry = _NEX_PHASES[phase]
         say(cry, color, "bold")
         animate(_fx((NEX_ART, "grey"), (NEX_ART, color, "bold")),
@@ -19634,10 +19729,8 @@ def _threat(m):
         return None                       # his flail goes through prayer
     if m["name"] in BROTHERS:
         t = BROTHERS[m["name"]]
-    elif m.get("zul_form"):
-        t = _ZULRAH_FORMS[m["zul_form"]]["atype"]
-    elif m.get("nex_phase"):
-        t = "magic" if m["nex_phase"] in ("smoke", "shadow") else "ranged"
+    elif m.get("shows"):                  # a boss that changes how it attacks
+        t = m["shows"]
     elif m.get("threat"):
         t = max(m["threat"], key=m["threat"].get)
     else:
@@ -21466,7 +21559,7 @@ def _fish_pick(p, want):
     return max(able, key=lambda x: x[1][1])
 
 
-@command("fish")
+@command("fish", repeats=True)
 @extensible
 def cmd_fish(p, arg):
     pick = _fish_pick(p, arg.strip().lower())
@@ -21785,7 +21878,7 @@ def cmd_grace(p, arg):
 
 QUEST_TALK["grace"] = lambda p: cmd_grace(p, "")
 NPC_NAMES["grace"] = "Grace"
-ROOMS["burthorpe"]["npc"] = _npcs("burthorpe") + ["grace"]
+ROOMS["burthorpe"]["npc"] = npcs_in("burthorpe") + ["grace"]
 ROOMS["burthorpe"]["desc"] += " GRACE sits on a roof, buying marks."
 
 
@@ -22330,7 +22423,7 @@ def _toa_items():
     fang = {"slot": "weapon", "astab": 105, "aslash": 75, "str": 103, "req": {"attack": 82}}
     add_item("osmumten's fang", 12_000_000, members=True, equip=fang)
     add_item("tumeken's shadow", 20_000_000, members=True, equip={
-        "slot": "weapon", "amagic": 35, "dmagic": 20, "two_handed": True, "powered": 34, "rune_fed": True,
+        "slot": "weapon", "amagic": 35, "dmagic": 20, "two_handed": True, "powered": 34, "rune_fed": {"soul rune": 2, "chaos rune": 5},
         "req": {"magic": 85}})
     for name, value, slot, stats in (
             ("masori mask", 6_000_000, "head", (12, 3, 4, 3, 6, 4, 2)),
@@ -22358,7 +22451,6 @@ EFFECT_NOTES.update({
 SPECIAL_ATTACKS["osmumten's fang"] = {
     "name": "Eviscerate", "cost": 25, "hits": 1, "acc": 1.5, "dmg": 1.0,
     "desc": "+50% accuracy, and damage up to your full max hit"}
-SHADOW_RUNES = {"soul rune": 2, "chaos rune": 5}
 #: weight of each unique in the chest, out of 24
 TOA_UNIQUES = {"osmumten's fang": 7, "lightbearer": 7, "elidinis' ward": 3, "masori mask": 2,
                "masori body": 2, "masori chaps": 2, "tumeken's shadow": 1}
@@ -23098,13 +23190,13 @@ _toa_bosses()
 
 
 @_new_monster.around
-def _toa_new_monster(inner, mname):
-    m = inner(mname)
+def _toa_new_monster(inner, p, mname):
+    m = inner(p, mname)
     if m.get("toa"):
         m["gates"] = list(_TOA_GATES[m["toa"]])
-        lvl = _TOA_NOW[0]
+        lvl = _raid_level(p)
         f = 1 + lvl * 0.002     # gentler than Old School, which adds 2% for every 5 levels
-        path = 1 + 0.05 * _TOA_NOW[1] * (mname != "the wardens")
+        path = 1 + 0.05 * _path_level(p) * (mname != "the wardens")
         m["hp"] = m["cur"] = int(m["hp"] * f)
         m["attack"], m["defence"] = int(m["attack"] * f), int(m["defence"] * f)
         m["max_hit"] = int(m["max_hit"] * min(2.5, f) * path)
@@ -23114,16 +23206,12 @@ def _toa_new_monster(inner, mname):
     return m
 
 
-_TOA_NOW = [0, 0]       # raid level and path level for the monster being made
-
-
-def _toa_set(p):
-    _TOA_NOW[:] = [_raid_level(p), _path_level(p)]
-
-
 # --- the fight around it: answers, buttons, rules --------------------------------------
-def _toa_accept(p, m, raw):
+@takes_answer.around
+def _toa_accept(inner, p, m, raw):
     """In a manual fight: is this one of the answers on offer? Remember it."""
+    if not m.get("toa"):
+        return inner(p, m, raw)
     word = " ".join(raw.lower().split())
     offers = (m.get("tell") or {}).get("choices", []) + (m.get("always") or [])
     if not any(word == c for _l, c in offers):
@@ -23161,18 +23249,6 @@ def _toa_fight_buttons(m):
 
 
 
-@_start_combat.around
-def _toa_start_combat(inner, p, mname):
-    _toa_set(p)
-    return inner(p, mname)
-
-
-
-
-@fight_auto.around
-def _toa_fight_auto(inner, p, mname, ate=None):
-    _toa_set(p)
-    return inner(p, mname, ate)
 
 
 
@@ -23709,6 +23785,14 @@ def cmd_claim(p, arg):
     return True
 
 
+@guide_rows.listen(order=110)
+def _guide_toa(guide):
+    for i, w in TOA_UNIQUES.items():
+        guide.put(i, "get", f"the Tombs of Amascut, {w} in 24 of its rare rewards")
+    for i in ("honey locust", "ambrosia"):
+        guide.put(i, "get", "a helpful spirit, between bosses in the Tombs of Amascut")
+
+
 
 # --- the rooms ------------------------------------------------------------------------
 ROOMS.update({
@@ -23752,7 +23836,7 @@ for _rm in ("jaltevas", "toa_lobby", *TOA_ROOMS):
     REGIONS[_rm] = "AlKharid"
 ROOMS["sophanem"]["exits"]["south"] = "jaltevas"
 ROOMS["sophanem"]["desc"] += " MAISA waits by the south gate, on the road to Jaltevas."
-ROOMS["sophanem"]["npc"] = _npcs("sophanem") + ["beneath_cursed_sands"]
+ROOMS["sophanem"]["npc"] = npcs_in("sophanem") + ["beneath_cursed_sands"]
 for _path, _boss in TOA_PATHS.items():
     QUEST_SPAWNS.append((f"toa_{_path}", _boss, (lambda k: lambda p: bool(
         p.raid) and k in p.raid["solved"] and k not in p.raid["done"])(_path)))

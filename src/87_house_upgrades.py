@@ -354,7 +354,7 @@ def cmd_dummy(p, arg):
     if not name:
         say("'dummy <monster>', for example 'dummy hellhound'.", "grey")
         return
-    m = _new_monster(name)
+    m = _new_monster(p, name)
     chance, top = _hit_odds(p, m)
     if chance is None:
         say(top, "byellow")

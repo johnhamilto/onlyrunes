@@ -94,7 +94,7 @@ check("the next course replaces the last",
 
 # ---- Flambeed's heat: measured with and without water ---------------------------
 dry = maxed("Dry")
-m = a._new_monster("flambeed")
+m = a._new_monster(a.Player(), "flambeed")
 m["cur"] = 10 ** 9
 random.seed(6)
 for _ in range(300):
@@ -103,7 +103,7 @@ for _ in range(300):
 dmg_dry = 10 ** 9 - m["cur"]
 wet = maxed("Wet")
 wet.add("bucket of water")
-m2 = a._new_monster("flambeed")
+m2 = a._new_monster(a.Player(), "flambeed")
 m2["cur"] = 10 ** 9
 random.seed(6)
 for _ in range(300):

@@ -31,7 +31,8 @@ import textwrap
 import time
 from dataclasses import dataclass, field
 from functools import partial
-from typing import Any, Callable, Concatenate, Generic, ParamSpec, TypeVar
+from itertools import chain
+from typing import Any, Callable, Concatenate, Generic, Iterable, ParamSpec, TypeVar
 
 P = ParamSpec("P")
 R = TypeVar("R")

@@ -144,7 +144,7 @@ check("god_slayer achievement", "god_slayer" in a._earned_achievements(allp))
 
 print("=== 4. Kree flying math ===========================================")
 q = fresh_max("melee")
-kree = a._new_monster("kree'arra")
+kree = a._new_monster(a.Player(), "kree'arra")
 
 
 def max_hit_seen(pl, mon, n=400):
@@ -169,7 +169,7 @@ check("flying halves melee vs kree", melee_max <= ranged_max * 0.75,
       f"melee max {melee_max} vs ranged max {ranged_max}")
 print(f"      melee max hit {melee_max} | ranged max hit {ranged_max}")
 # grounded monster unaffected
-g = a._new_monster("hill giant")
+g = a._new_monster(a.Player(), "hill giant")
 grounded = max_hit_seen(q, g)
 check("grounded melee unaffected", grounded > melee_max,
       f"{grounded} vs {melee_max}")
@@ -177,7 +177,7 @@ check("grounded melee unaffected", grounded > melee_max,
 print("=== 5. K'ril prayer punishment rate ================================")
 q = fresh_max()
 run(a.cmd_pray, q, "protect from melee")
-kril = a._new_monster("k'ril tsutsaroth")
+kril = a._new_monster(a.Player(), "k'ril tsutsaroth")
 smashes = 0
 random.seed(6)
 for _ in range(400):
@@ -194,7 +194,7 @@ print("=== 6. Zilyana double-turn cost ====================================")
 q = fresh_max()
 run(a.cmd_pray, q, "protect from melee")
 pp0 = q.prayer_points
-zil = a._new_monster("commander zilyana")
+zil = a._new_monster(a.Player(), "commander zilyana")
 random.seed(7)
 run(a._zilyana_take_turn, q, zil)
 drain = pp0 - q.prayer_points
@@ -229,7 +229,7 @@ run(q.equip_item, "armadyl godsword", True)
 q.add("zamorak godsword")
 run(q.equip_item, "zamorak godsword", True)
 q.spec_energy = 100
-weak = a._new_monster("chicken")
+weak = a._new_monster(a.Player(), "chicken")
 weak["cur"] = 1
 random.seed(3)
 out = run(a._do_special, q, weak)
@@ -238,7 +238,7 @@ check("spec kill skips after-effect", "frozen solid" not in out
 # AGS hits hardest
 q.spec_energy = 100
 run(q.equip_item, "armadyl godsword", True)
-tgt = a._new_monster("hill giant")
+tgt = a._new_monster(a.Player(), "hill giant")
 tgt["hp"] = tgt["cur"] = 9999
 best_ags = 0
 random.seed(8)

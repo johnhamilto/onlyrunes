@@ -16,7 +16,7 @@ def _toa_items():
     fang = {"slot": "weapon", "astab": 105, "aslash": 75, "str": 103, "req": {"attack": 82}}
     add_item("osmumten's fang", 12_000_000, members=True, equip=fang)
     add_item("tumeken's shadow", 20_000_000, members=True, equip={
-        "slot": "weapon", "amagic": 35, "dmagic": 20, "two_handed": True, "powered": 34, "rune_fed": True,
+        "slot": "weapon", "amagic": 35, "dmagic": 20, "two_handed": True, "powered": 34, "rune_fed": {"soul rune": 2, "chaos rune": 5},
         "req": {"magic": 85}})
     for name, value, slot, stats in (
             ("masori mask", 6_000_000, "head", (12, 3, 4, 3, 6, 4, 2)),
@@ -44,7 +44,6 @@ EFFECT_NOTES.update({
 SPECIAL_ATTACKS["osmumten's fang"] = {
     "name": "Eviscerate", "cost": 25, "hits": 1, "acc": 1.5, "dmg": 1.0,
     "desc": "+50% accuracy, and damage up to your full max hit"}
-SHADOW_RUNES = {"soul rune": 2, "chaos rune": 5}
 #: weight of each unique in the chest, out of 24
 TOA_UNIQUES = {"osmumten's fang": 7, "lightbearer": 7, "elidinis' ward": 3, "masori mask": 2,
                "masori body": 2, "masori chaps": 2, "tumeken's shadow": 1}
@@ -784,13 +783,13 @@ _toa_bosses()
 
 
 @_new_monster.around
-def _toa_new_monster(inner, mname):
-    m = inner(mname)
+def _toa_new_monster(inner, p, mname):
+    m = inner(p, mname)
     if m.get("toa"):
         m["gates"] = list(_TOA_GATES[m["toa"]])
-        lvl = _TOA_NOW[0]
+        lvl = _raid_level(p)
         f = 1 + lvl * 0.002     # gentler than Old School, which adds 2% for every 5 levels
-        path = 1 + 0.05 * _TOA_NOW[1] * (mname != "the wardens")
+        path = 1 + 0.05 * _path_level(p) * (mname != "the wardens")
         m["hp"] = m["cur"] = int(m["hp"] * f)
         m["attack"], m["defence"] = int(m["attack"] * f), int(m["defence"] * f)
         m["max_hit"] = int(m["max_hit"] * min(2.5, f) * path)
@@ -800,16 +799,12 @@ def _toa_new_monster(inner, mname):
     return m
 
 
-_TOA_NOW = [0, 0]       # raid level and path level for the monster being made
-
-
-def _toa_set(p):
-    _TOA_NOW[:] = [_raid_level(p), _path_level(p)]
-
-
 # --- the fight around it: answers, buttons, rules --------------------------------------
-def _toa_accept(p, m, raw):
+@takes_answer.around
+def _toa_accept(inner, p, m, raw):
     """In a manual fight: is this one of the answers on offer? Remember it."""
+    if not m.get("toa"):
+        return inner(p, m, raw)
     word = " ".join(raw.lower().split())
     offers = (m.get("tell") or {}).get("choices", []) + (m.get("always") or [])
     if not any(word == c for _l, c in offers):
@@ -847,18 +842,6 @@ def _toa_fight_buttons(m):
 
 
 
-@_start_combat.around
-def _toa_start_combat(inner, p, mname):
-    _toa_set(p)
-    return inner(p, mname)
-
-
-
-
-@fight_auto.around
-def _toa_fight_auto(inner, p, mname, ate=None):
-    _toa_set(p)
-    return inner(p, mname, ate)
 
 
 
@@ -1395,6 +1378,14 @@ def cmd_claim(p, arg):
     return True
 
 
+@guide_rows.listen(order=110)
+def _guide_toa(guide):
+    for i, w in TOA_UNIQUES.items():
+        guide.put(i, "get", f"the Tombs of Amascut, {w} in 24 of its rare rewards")
+    for i in ("honey locust", "ambrosia"):
+        guide.put(i, "get", "a helpful spirit, between bosses in the Tombs of Amascut")
+
+
 
 # --- the rooms ------------------------------------------------------------------------
 ROOMS.update({
@@ -1438,7 +1429,7 @@ for _rm in ("jaltevas", "toa_lobby", *TOA_ROOMS):
     REGIONS[_rm] = "AlKharid"
 ROOMS["sophanem"]["exits"]["south"] = "jaltevas"
 ROOMS["sophanem"]["desc"] += " MAISA waits by the south gate, on the road to Jaltevas."
-ROOMS["sophanem"]["npc"] = _npcs("sophanem") + ["beneath_cursed_sands"]
+ROOMS["sophanem"]["npc"] = npcs_in("sophanem") + ["beneath_cursed_sands"]
 for _path, _boss in TOA_PATHS.items():
     QUEST_SPAWNS.append((f"toa_{_path}", _boss, (lambda k: lambda p: bool(
         p.raid) and k in p.raid["solved"] and k not in p.raid["done"])(_path)))

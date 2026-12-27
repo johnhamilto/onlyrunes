@@ -69,7 +69,7 @@ check("no ambush by ungated horrors", clean)
 p.skills["slayer"] = a._XP_TABLE[90]
 
 # banshee scream vs earmuffs
-b = a._new_monster("banshee")
+b = a._new_monster(a.Player(), "banshee")
 p.stat_drain = {}
 buf = ""
 random.seed(3)
@@ -90,7 +90,7 @@ check("earmuffs block the scream", "SCREAM" not in buf
       and not p.stat_drain)
 
 # basilisk gaze vs mirror shield
-bas = a._new_monster("basilisk")
+bas = a._new_monster(a.Player(), "basilisk")
 p.stat_drain = {}
 buf = ""
 random.seed(4)
@@ -109,7 +109,7 @@ for _ in range(80):
 check("mirror shield reflects the gaze", "gaze" not in buf)
 
 # spectre stench vs slayer helmet
-sp = a._new_monster("aberrant spectre")
+sp = a._new_monster(a.Player(), "aberrant spectre")
 p.stat_drain = {}
 buf = ""
 random.seed(5)
@@ -128,7 +128,7 @@ for _ in range(80):
 check("slayer helm seals out the stench", "stench" not in buf)
 
 # --- gargoyle finisher ---------------------------------------------------------------
-g = a._new_monster("gargoyle")
+g = a._new_monster(a.Player(), "gargoyle")
 g["cur"] = 1
 buf = ""
 random.seed(6)

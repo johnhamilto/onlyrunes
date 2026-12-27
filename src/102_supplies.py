@@ -62,7 +62,7 @@ def _fish_pick(p, want):
     return max(able, key=lambda x: x[1][1])
 
 
-@command("fish")
+@command("fish", repeats=True)
 @extensible
 def cmd_fish(p, arg):
     pick = _fish_pick(p, arg.strip().lower())

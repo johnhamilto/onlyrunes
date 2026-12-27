@@ -106,7 +106,7 @@ q1 = a.Player("Prayerful")
 q1.prayer_points = 40
 random.seed(9)
 buf = ""
-q1.combat = a._new_monster("tz-kih")
+q1.combat = a._new_monster(a.Player(), "tz-kih")
 for _ in range(60):
     buf += run(a._resolve_monster_hit, q1, q1.combat)
     if q1.prayer_points < 40 or q1.hp <= 3:
@@ -117,7 +117,7 @@ check("tz-kih drained prayer", "drains" in buf and q1.prayer_points < 40,
 # yt-mejkot self-heal is also seed-sensitive in the big run — test directly
 q3 = a.Player("Healbait")
 q3.hp = 500  # survive long enough (fake pool; not used for max_hp math)
-mej = a._new_monster("yt-mejkot")
+mej = a._new_monster(a.Player(), "yt-mejkot")
 mej["cur"] = mej["hp"] // 2
 random.seed(13)
 buf = ""
@@ -143,7 +143,7 @@ q2.hp = q2.max_hp
 random.seed(5)
 buf = ""
 run(a._start_combat, q2, "tz-kek")
-q2.combat = a._new_monster("tz-kek")
+q2.combat = a._new_monster(a.Player(), "tz-kek")
 for _ in range(30):
     buf += run(a._resolve_player_hit, q2, q2.combat)
     if q2.combat["cur"] <= 0:

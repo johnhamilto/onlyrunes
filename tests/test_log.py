@@ -36,7 +36,7 @@ def quiet(f, *args):
 
 def drop(p, monster, *items):
     """Kill something that drops exactly these."""
-    m = a._new_monster(monster)
+    m = a._new_monster(a.Player(), monster)
     m["drops"] = [(i, 1, 1, 1.0) for i in items]
     p.combat = None
     return quiet(a._victory, p, m)

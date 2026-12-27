@@ -293,7 +293,7 @@ had = items(p)
 
 def kit(foe):
     with contextlib.redirect_stdout(io.StringIO()):
-        a._auto_kit(p, a._new_monster(foe))
+        a._auto_kit(p, a._new_monster(a.Player(), foe))
 
 
 

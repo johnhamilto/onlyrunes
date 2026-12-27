@@ -66,7 +66,7 @@ check("all four enchants", all(p.has(r) for r in
 
 # --- ring of recoil ------------------------------------------------------------------
 run(p.equip_item, "ring of recoil", True)
-q = a._new_monster("cow")
+q = a._new_monster(a.Player(), "cow")
 q["cur"] = 5
 random.seed(0)
 buf = ""
@@ -84,7 +84,7 @@ run(p.equip_item, "ring of life", True)
 for f in [i for i in list(p.inventory) if "heal" in a.ITEMS.get(i, {})]:
     p.take(f, p.count(f))       # no food left: autoeat can't outrank the ring
 p.location = "wilderness_edge"
-p.combat = a._new_monster("skeleton")
+p.combat = a._new_monster(a.Player(), "skeleton")
 p.hp = max(1, p.max_hp // 10)
 out = run(a.combat_action, p, "attack")
 check("ring of life saves you", p.location == "lumbridge_castle"

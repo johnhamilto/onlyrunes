@@ -137,10 +137,8 @@ def _threat(m):
         return None                       # his flail goes through prayer
     if m["name"] in BROTHERS:
         t = BROTHERS[m["name"]]
-    elif m.get("zul_form"):
-        t = _ZULRAH_FORMS[m["zul_form"]]["atype"]
-    elif m.get("nex_phase"):
-        t = "magic" if m["nex_phase"] in ("smoke", "shadow") else "ranged"
+    elif m.get("shows"):                  # a boss that changes how it attacks
+        t = m["shows"]
     elif m.get("threat"):
         t = max(m["threat"], key=m["threat"].get)
     else:

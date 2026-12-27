@@ -151,7 +151,7 @@ def total_dmg(seed, dragon_flag):
     a.MONSTERS["rune dragon"]["dragon"] = dragon_flag
     tot = 0
     for _ in range(400):
-        m = a._new_monster("rune dragon")
+        m = a._new_monster(a.Player(), "rune dragon")
         m["cur"] = 10 ** 9
         with contextlib.redirect_stdout(io.StringIO()):
             a._resolve_player_hit(db, m)

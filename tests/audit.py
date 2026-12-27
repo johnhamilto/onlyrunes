@@ -193,7 +193,7 @@ for name in list(MONSTERS):
     except Exception as e:
         issue(f"examine '{name}' raised {type(e).__name__}: {e}")
     try:
-        p.combat = a._new_monster(name)
+        p.combat = a._new_monster(a.Player(), name)
         for _ in range(400):
             if p.combat is None or p.hp <= 0:
                 break
@@ -206,7 +206,7 @@ a.enable_beta()
 for style in ("melee", "ranged", "magic"):
     p = a.Player("StyleTest"); p.style = style
     silent(a.cmd_devmax, p, "")          # equips best-in-slot for the style
-    p.combat = a._new_monster("cow")
+    p.combat = a._new_monster(a.Player(), "cow")
     for _ in range(60):
         if p.combat is None: break
         silent(a.combat_action, p, "attack")
@@ -245,7 +245,7 @@ try:
 except Exception as e:
     issue(f"web_command raised {e}")
 # in-combat web_status (enemy bar)
-p.combat = a._new_monster("goblin")
+p.combat = a._new_monster(a.Player(), "goblin")
 try:
     st = json.loads(a.web_status(p))
     if not st.get("enemy"): issue("web_status enemy missing during combat")

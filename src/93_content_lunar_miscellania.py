@@ -148,6 +148,12 @@ def cmd_kingdom(p, arg):
         "wood/fish/mining/herbs", "grey")
 
 
+@guide_rows.listen(order=60)
+def _guide_kingdom(guide):
+    for job, i in _KINGDOM_YIELD.items():
+        guide.put(i, "get", f"your kingdom of Miscellania ('kingdom focus {job}')")
+
+
 
 
 

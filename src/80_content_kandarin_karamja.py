@@ -310,6 +310,13 @@ def cmd_redeem(p, arg):
     return True
 
 
+@guide_rows.listen(order=60)
+def _guide_tokkul(guide):
+    for i, cost in TOKKUL_SHOP.items():
+        guide.put(i, "get", f"'redeem {i}' in Mor Ul Rek, {cost:,} tokkul")
+        guide.put("tokkul", "use", f"{i}: 'redeem {i}' in Mor Ul Rek, {cost:,}")
+
+
 
 # --- jungle creatures + dragons -----------------------------------------------
 def _tribes_poison(p, m, dmg):

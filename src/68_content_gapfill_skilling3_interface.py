@@ -12,7 +12,6 @@ ROOMS["seers_village"]["pick"] = ["flax"]
 ROOMS["seers_village"]["desc"] += " A blue flax field ripples south of town."
 ROOMS["falador_east"]["pick"] = ["cabbage"]
 ROOMS["falador_east"]["desc"] += " The famous cabbage patch grows by the wall."
-BATCHABLE.add("pick")
 
 # --- Fishing spots the regions were missing -----------------------------------
 ROOMS["draynor_village"]["fish_tools"] = ["net"]

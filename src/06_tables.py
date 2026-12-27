@@ -55,13 +55,23 @@ def add_item(name, value=1, **kw):
 HANDLERS: dict[str, Callable[..., Any]] = {}      # verb -> what it does
 
 
-def command(*verbs):
-    """Register a function (player, argument) under each verb."""
+BATCHABLE: set[str] = set()                       # verbs that take a count, or 'all'
+
+
+def command(*verbs, repeats=False):
+    """Register a function (player, argument) under each verb.
+
+    `repeats` lets a count follow the command: True, or the verbs it holds for."""
     def register(fn):
         for verb in verbs:
             if verb in HANDLERS:
                 raise ValueError(f"two commands are called '{verb}'")
             HANDLERS[verb] = fn
+        BATCHABLE.update(verbs if repeats is True else repeats or ())
         return fn
     return register
 
+
+def npcs_in(room):
+    now = ROOMS[room].get("npc") or []
+    return now if isinstance(now, list) else [now]

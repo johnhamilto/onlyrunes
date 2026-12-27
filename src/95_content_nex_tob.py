@@ -69,6 +69,7 @@ def _nex_take_turn(p, m):
     phase = _NEX_ORDER[phase_idx]
     if m.get("nex_phase") != phase:
         m["nex_phase"] = phase
+        m["shows"] = "magic" if phase in ("smoke", "shadow") else "ranged"
         color, cry = _NEX_PHASES[phase]
         say(cry, color, "bold")
         animate(_fx((NEX_ART, "grey"), (NEX_ART, color, "bold")),

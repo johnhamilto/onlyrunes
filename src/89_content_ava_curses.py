@@ -45,13 +45,8 @@ QUEST_HINTS["animal_magnetism"] = {
 }
 
 
-def _npcs(room):
-    now = ROOMS[room].get("npc") or []
-    return now if isinstance(now, list) else [now]
-
-
-ROOMS["draynor_manor"]["npc"] = _npcs("draynor_manor") + ["animal_magnetism", "am_witch"]
-ROOMS["port_phasmatys"]["npc"] = _npcs("port_phasmatys") + ["am_malcolm"]
+ROOMS["draynor_manor"]["npc"] = npcs_in("draynor_manor") + ["animal_magnetism", "am_witch"]
+ROOMS["port_phasmatys"]["npc"] = npcs_in("port_phasmatys") + ["am_malcolm"]
 
 _AM_SKILLS = {"slayer": 18, "crafting": 19, "ranged": 30, "woodcutting": 35}
 _AM_QUESTS = ("restless_ghost", "ernest_chicken", "priest_in_peril")
@@ -283,6 +278,16 @@ def cmd_ava(p, arg):
         p.add(new)
     say(f"Ava hands you {new}: {EFFECT_NOTES[new]}."
         + (" It goes straight on your back." if worn else ""), "bgreen")
+
+
+@recipe_source
+def _ava_recipes():
+    for kind, (lvl, arrow, n, old, coins) in AVA_DEVICES.items():
+        mats = {arrow: n} if arrow else {}
+        if kind == "assembler":
+            mats["vorkath's head"] = 1
+        mats[old or "coins"] = 1 if old else coins
+        yield (f"ava {kind}", f"ava's {kind}", 1, mats, f"ranged {lvl}", "Ava in Draynor Manor")
 
 
 

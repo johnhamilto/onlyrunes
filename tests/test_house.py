@@ -118,7 +118,7 @@ cmd(p, "bathe")
 check("pool: 25% slower", abs(p.prayer_drain() - base * .75) < 1e-9)
 with contextlib.redirect_stdout(io.StringIO()):
     for _ in range(10):
-        a._victory(p, a._new_monster("cow"))
+        a._victory(p, a._new_monster(a.Player(), "cow"))
 check("for ten kills", p.blessed == 0 and p.prayer_drain() == base)
 p = player(built=["hall of mastery"])
 x = p.skills["cooking"]
@@ -139,7 +139,7 @@ p = player(built=["training dummies"], rune_arrow=5)
 p.style = "ranged"
 p.equipment.update({"weapon": "magic shortbow", "ammo": "rune arrow"})
 was = a.player_to_json(p)
-chance, top = a._hit_odds(p, a._new_monster("cow"))
+chance, top = a._hit_odds(p, a._new_monster(a.Player(), "cow"))
 check("dummies use nothing up", a.player_to_json(p) == was and 0 < chance <= 1 and top > 0)
 p.equipment["weapon"] = None
 check("dummies explain an empty hand", cmd(p, "dummy cow")[1])

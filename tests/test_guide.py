@@ -28,7 +28,7 @@ PLACES = {"clean": None, "brew": None, "craft": None, "enchant": None, "cut": No
           "saw": "sawmill", "bless": room("prayer_altar"), "ava": "draynor_manor"}
 # --- the guide's own command, with only what it lists, makes the item ---
 tried = 0
-for cmd, made, n, needs, _skill, where in a._recipes():
+for cmd, made, n, needs, _skill, where in a.all_recipes():
     verb = cmd.split()[0]
     if verb == "farm":
         continue                        # grows over time: test_farming covers it

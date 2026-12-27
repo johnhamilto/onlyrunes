@@ -74,7 +74,7 @@ check("canifis open post-quest", p.location == "canifis", out)
 run(a.cmd_go, p, "south")
 settle(p)
 check("mort myre reachable", p.location == "mort_myre")
-q = a._new_monster("ghast")
+q = a._new_monster(a.Player(), "ghast")
 buf = ""
 random.seed(4)
 sw0 = p.count("swordfish")
@@ -143,7 +143,7 @@ p.add("dharok's greataxe"); p.add("dharok's platebody")
 run(p.equip_item, "dharok's greataxe", True)
 run(p.equip_item, "dharok's platebody", True)
 check("dharok set detected", a._barrows_set(p) == "dharok")
-m = a._new_monster("cow")
+m = a._new_monster(a.Player(), "cow")
 p.hp = 1                                   # max dharok rage
 random.seed(0)
 hits = []
@@ -165,7 +165,7 @@ run(p.equip_item, "verac's brassard", True)
 check("verac set detected", a._barrows_set(p) == "verac")
 buf = ""
 random.seed(1)
-tough = a._new_monster("tztok-jad")        # def 100 — misses will happen
+tough = a._new_monster(a.Player(), "tztok-jad")        # def 100 — misses will happen
 for _ in range(300):
     buf += run(a._resolve_player_hit, p, tough)
     if "pierces its guard" in buf:
@@ -178,7 +178,7 @@ run(p.equip_item, "guthan's platebody", True)
 p.hp = 20
 buf = ""
 random.seed(2)
-g = a._new_monster("hill giant")
+g = a._new_monster(a.Player(), "hill giant")
 for _ in range(300):
     g["cur"] = g["hp"]
     buf += run(a._resolve_player_hit, p, g)
@@ -191,7 +191,7 @@ run(p.equip_item, "torag's hammers", True)
 run(p.equip_item, "torag's platebody", True)
 buf = ""
 random.seed(3)
-t = a._new_monster("hill giant")
+t = a._new_monster(a.Player(), "hill giant")
 for _ in range(400):
     t["cur"] = t["hp"]
     buf += run(a._resolve_player_hit, p, t)
@@ -204,7 +204,7 @@ check("stunned monster misses turn", "misses its turn" in buf, buf)
 # ===== brother mechanics spot-check: verac hits through prayer ==================
 p.hp = p.max_hp
 run(a.cmd_pray, p, "protect from melee")
-v = a._new_monster("verac the defiled")
+v = a._new_monster(a.Player(), "verac the defiled")
 buf = ""
 random.seed(5)
 for _ in range(120):
@@ -218,7 +218,7 @@ for _ in range(120):
 check("verac strikes through prayer", "THROUGH your prayer" in buf, buf[-200:])
 
 # dharok's rage: his max grows as he's wounded
-d = a._new_monster("dharok the wretched")
+d = a._new_monster(a.Player(), "dharok the wretched")
 d["cur"] = 1
 p.active_prayers = []
 big = 0

@@ -15,7 +15,7 @@ PLUNDER_TIERS = [(21, 60), (31, 90), (41, 125), (51, 165),
                  (61, 215), (71, 275), (81, 350), (91, 450)]
 
 
-@command("plunder")
+@command("plunder", repeats=True)
 def cmd_plunder(p, arg):
     if p.location != "plunder_pyramid":
         say("The Sophanem pyramid is where the plundering happens.",
@@ -51,7 +51,6 @@ def cmd_plunder(p, arg):
     return True
 
 
-BATCHABLE.add("plunder")
 
 # --- ancient magicks -----------------------------------------------------------
 def _anc_ice(p, m, dmg):
@@ -351,6 +350,7 @@ def _zulrah_take_turn(p, m):
         form = _ZULRAH_ORDER[(turn // 3) % 3]
         f = _ZULRAH_FORMS[form]
         m["zul_form"] = form
+        m["shows"] = _ZULRAH_FORMS[form]["atype"]
         m["dbonus"] = dict(f["dbonus"])
         m["weakness"] = f["weak"]
         say(f["cry"], {"green": "bgreen", "red": "bred",

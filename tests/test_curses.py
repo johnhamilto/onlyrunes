@@ -51,7 +51,7 @@ check("level 69 has no piety", run(player("lumbridge_castle", 69), "pray piety")
 p.style, p.equipment["weapon"], p.equipment["ammo"] = "ranged", "magic shortbow", "rune arrow"
 p.inventory["rune arrow"] = 99
 p.active_prayers = []
-m = a._new_monster("cow")
+m = a._new_monster(a.Player(), "cow")
 base = a._player_attack(p, m)
 p.active_prayers = ["rigour"]
 boost = a._player_attack(p, m)
@@ -126,7 +126,7 @@ run(p, "pray turmoil")
 check("turmoil ends the leeches", p.active_prayers == ["soul split", "turmoil"], p.active_prayers)
 p.attack_type = "slash"
 p.equipment["weapon"] = "abyssal whip"
-m = a._new_monster("cow")
+m = a._new_monster(a.Player(), "cow")
 m.update(hp=10**6, cur=10**6, defence=100)
 p.hp = 20
 random.seed(1)
@@ -157,7 +157,7 @@ check("and leaves soul split alone", p.active_prayers == ["soul split"])
 
 p = player("lumbridge_castle")
 p.active_prayers, p.hp = ["redemption"], 9
-m = a._new_monster("cow")
+m = a._new_monster(a.Player(), "cow")
 m.update(attack=0, max_hit=1)
 quiet(a._resolve_monster_hit, p, m)
 check("redemption fires once", p.hp >= 32 and p.prayer_points == 0 and not p.active_prayers, p.hp)

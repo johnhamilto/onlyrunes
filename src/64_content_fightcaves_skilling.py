@@ -484,7 +484,6 @@ ROOMS["draynor_village"]["npc"] = ["vampyre_slayer", "witch_potion",
                                    "skillcape"]
 ROOMS["draynor_village"]["desc"] += (" The Wise Old Man watches the street "
                                      "from his doorway.")
-BATCHABLE.add("craft")      # jewellery & leatherwork batch nicely now
 
 
 # ===========================================================================
@@ -513,7 +512,7 @@ add_item("ring of forging", 2100, equip={"slot": "ring"})
 add_item("ring of wealth", 3600, equip={"slot": "ring"})
 
 
-@command("enchant")
+@command("enchant", repeats=True)
 def cmd_enchant(p, arg):
     name = arg.strip().lower()
     if not name:
@@ -548,7 +547,6 @@ def cmd_enchant(p, arg):
     return True
 
 
-BATCHABLE.add("enchant")
 
 # ring effects live in: _player_recoil (combat), _ring_of_life (combat),
 # cmd_smelt (forging), _roll_drops (wealth)
@@ -566,7 +564,7 @@ add_item("cup of tea", 10, heal=3)
 add_item("silk", 60)
 
 
-@command("steal")
+@command("steal", repeats=True)
 def cmd_steal(p, arg):
     if not p.members:
         say("Thieving is a members skill. Type 'membership' to unlock it.",
@@ -602,8 +600,6 @@ def cmd_steal(p, arg):
     return False
 
 
-BATCHABLE.add("steal")
-BATCHABLE.add("light")
 
 ROOMS["varrock_square"]["stalls"] = ["tea stall"]
 ROOMS["varrock_square"]["desc"] += " A tea stall steams by the fountain."

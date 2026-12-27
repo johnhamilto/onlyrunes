@@ -253,7 +253,7 @@ check("and puzzles can be skipped", "het" in p.raid["solved"])
 p = player("cow_field", soul_rune=2, chaos_rune=5)
 p.equipment.update(weapon="tumeken's shadow", amulet="occult necklace")
 p.style = "magic"
-m = a._new_monster("cow")
+m = a._new_monster(a.Player(), "cow")
 bare = a.ITEMS["occult necklace"]["equip"].get("mdmg", 0)
 atk = quiet(a._player_attack, p, m)[0]
 check("the shadow triples magic damage", atk[3] == int(34 * (1 + bare * 3 / 100)) and not p.inventory, (atk, bare))

@@ -85,7 +85,7 @@ r.add("rune arrow", 100)
 run(r.equip_item, "magic shortbow", True)
 run(r.equip_item, "rune arrow", True)
 random.seed(1)
-m = a._new_monster("cow")
+m = a._new_monster(a.Player(), "cow")
 out = run(a._resolve_player_hit, r, m)
 check("2h bow shoots fine", "shoot" in out or "glances" in out
       or "fail" in out, out)

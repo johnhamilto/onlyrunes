@@ -82,7 +82,7 @@ def used(cape, shots=4000):
     p.skills["ranged"] = a._XP_TABLE[80]
     p.equipment.update({"weapon": "magic shortbow", "ammo": "rune arrow", "cape": cape})
     p.inventory["rune arrow"] = shots
-    m = a._new_monster("cow")
+    m = a._new_monster(a.Player(), "cow")
     with contextlib.redirect_stdout(io.StringIO()):
         for _ in range(shots):
             a._player_attack(p, m)

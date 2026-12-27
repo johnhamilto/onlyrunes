@@ -114,7 +114,7 @@ def shoot(weapon, ammo, **inv):
     p.equipment["weapon"], p.equipment["ammo"] = weapon, ammo
     out = io.StringIO()
     with contextlib.redirect_stdout(out):
-        r = a._player_attack(p, a._new_monster("cow"))
+        r = a._player_attack(p, a._new_monster(a.Player(), "cow"))
     return p, r, a.strip_ansi(out.getvalue())
 
 

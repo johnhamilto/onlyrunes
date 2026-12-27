@@ -83,13 +83,13 @@ while p.combat is not None and p.hp > 0 and n < 500:
 check("graardor slain", p.combat is None and p.hp > 0, f"hp={p.hp} n={n}")
 check("graardor in bosses", "general graardor" in p.bosses)
 
-kree = a._new_monster("kree'arra")
+kree = a._new_monster(a.Player(), "kree'arra")
 check("kree flying flag", kree.get("flying") is True)
 
 random.seed(3)
 p.hp = p.max_hp
 run(a.cmd_pray, p, "protect from melee")
-kril = a._new_monster("k'ril tsutsaroth")
+kril = a._new_monster(a.Player(), "k'ril tsutsaroth")
 buf = ""
 for _ in range(80):
     buf += run(a._kril_take_turn, p, kril)
@@ -101,7 +101,7 @@ for _ in range(80):
 check("kril smashes through prayer", "STRAIGHT THROUGH" in buf)
 
 p.active_prayers = []
-zil = a._new_monster("commander zilyana")
+zil = a._new_monster(a.Player(), "commander zilyana")
 buf = run(a._zilyana_take_turn, p, zil)
 check("zilyana attacks twice", "second strike" in buf, buf[-200:])
 
@@ -115,7 +115,7 @@ run(a.cmd_smith, p, "bandos godsword")
 check("bgs assembled", p.has("bandos godsword"))
 run(p.equip_item, "bandos godsword", True)
 p.spec_energy = 100
-g = a._new_monster("hill giant")
+g = a._new_monster(a.Player(), "hill giant")
 g["cur"] = 999
 g["hp"] = 999
 def0 = g["defence"]
@@ -130,7 +130,7 @@ run(a.cmd_smith, p, "godsword")
 run(a.cmd_smith, p, "zamorak godsword")
 run(p.equip_item, "zamorak godsword", True)
 p.spec_energy = 100
-g2 = a._new_monster("hill giant")
+g2 = a._new_monster(a.Player(), "hill giant")
 g2["cur"] = 999
 g2["hp"] = 999
 random.seed(2)
@@ -147,7 +147,7 @@ run(p.equip_item, "saradomin godsword", True)
 p.spec_energy = 100
 p.hp = 30
 p.prayer_points = 5
-g3 = a._new_monster("hill giant")
+g3 = a._new_monster(a.Player(), "hill giant")
 g3["cur"] = 999
 g3["hp"] = 999
 random.seed(4)

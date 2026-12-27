@@ -146,7 +146,7 @@ def cmd_harvest(p, arg):
     return True if harvested else None
 
 
-@command("farm", "patches")
+@command("farm", "patches", repeats=("farm",))
 @extensible
 def cmd_farm(p, _a):
     if not _farm_gate(p):
@@ -241,7 +241,7 @@ REGIONS.update({"sawmill": "Varrock", "your_house": "Rimmington"})
 _SAW = {"logs": ("plank", 25), "oak logs": ("oak plank", 60)}
 
 
-@command("saw")
+@command("saw", repeats=True)
 def cmd_saw(p, arg):
     if p.location != "sawmill":
         say("You need the sawmill, north of the Grand Exchange.", "grey")
@@ -266,7 +266,7 @@ def cmd_saw(p, arg):
     return True
 
 
-@command("build")
+@command("build", repeats=True)
 @extensible
 def cmd_build(p, arg):
     if not p.members:
@@ -337,7 +337,6 @@ def cmd_home(p, _a):
     cmd_look(p, "")
 
 
-BATCHABLE.update({"saw", "build"})
 
 # ===========================================================================
 #  HUNTER  (the 23rd skill — traps spring on the action clock)

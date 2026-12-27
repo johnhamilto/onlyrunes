@@ -69,8 +69,9 @@ def _player_attack(p, m):
         wpn = p.equipment.get("weapon")
         powered = ITEMS.get(wpn, {}).get("equip", {}).get("powered") \
             if wpn else None
-        if wpn == "tumeken's shadow":   # it multiplies the magic gear you wear
-            if not _consume_runes(p, SHADOW_RUNES):
+        fed = ITEMS.get(wpn, {}).get("equip", {}).get("rune_fed")
+        if fed:                         # Tumeken's shadow multiplies the magic gear you wear
+            if not _consume_runes(p, fed):
                 say("Tumeken's shadow needs 2 soul runes and 5 chaos runes a cast.")
                 return None
             times = 4 if p.raid else 3
@@ -128,7 +129,7 @@ def _the(m):
 
 
 @extensible
-def _new_monster(mname):
+def _new_monster(p, mname):
     m = dict(MONSTERS[mname])
     m["cur"] = m["hp"]
     m["name"] = mname
@@ -663,7 +664,7 @@ def _fight_auto(p, mname, ate=None):
     Bosses poison and freeze you here just as they do in a manual fight.
 
     Returns 'won', 'died', 'noattack', 'fled' or 'nofood'."""
-    m = _new_monster(mname)
+    m = _new_monster(p, mname)
     if mname in MONSTER_ART:
         show_art(MONSTER_ART[mname], "bred")
     else:
@@ -774,7 +775,7 @@ def _combat_prompt(p):
 
 @extensible
 def _start_combat(p, mname):
-    p.combat = _new_monster(mname)
+    p.combat = _new_monster(p, mname)
     _auto_kit(p, p.combat)
     if p.combat.get("boss"):
         play_boss_intro(mname)
@@ -809,6 +810,12 @@ def _end_combat_victory(p):
     _clear_status(p)
     _victory(p, m)
     on_kill(p, m["name"])
+
+
+@extensible
+def takes_answer(p, m, raw):
+    """Is this a reply that the monster is waiting for? Then it takes the turn."""
+    return False
 
 
 def combat_action(p, raw):
@@ -930,7 +937,7 @@ def combat_action(p, raw):
             return say("You break off and flee the battle!", "byellow")
         else:
             say("You fail to escape!", "grey")
-    elif m.get("toa") and _toa_accept(p, m, raw):
+    elif takes_answer(p, m, raw):
         pass                                # an answer to a sign takes the turn
     else:
         return say("You're locked in combat! Use: attack, spec, eat, pray, "

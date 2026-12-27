@@ -237,7 +237,7 @@ FLETCH_STRING = {
 }
 
 
-@command("fletch", "string")
+@command("fletch", "string", repeats=True)
 @extensible
 def cmd_fletch(p, arg):
     if not p.members:
@@ -291,8 +291,6 @@ def cmd_fletch(p, arg):
     say("You can't fletch that. Type 'fletch' to see options.", "grey")
 
 
-BATCHABLE.add("fletch")     # 'fletch willow shortbow (u) 10' cuts a batch
-BATCHABLE.add("string")     # 'string maple longbow 10' strings a batch
 
 # Sources in Kandarin + supply shops
 TREES["maple"] = ("maple logs", 45, 100)
