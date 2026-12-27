@@ -318,9 +318,12 @@ class Player:
 
     def prayer_mult(self, kind):
         """Effective-level multiplier for attack/strength/defence from prayers."""
-        boost = 0.0
+        boost = 0.0                     # the best one counts: they do not add up
         for name in self.active_prayers:
-            boost += PRAYERS.get(name, (0, 0, {}, None))[2].get(kind, 0.0)
+            b = PRAYERS.get(name, (0, 0, {}, None))[2].get(kind, 0.0)
+            if b and name.startswith("leech"):
+                b += getattr(self, "leeched", 0)
+            boost = max(boost, b)
         return 1.0 + boost
 
     def prayer_protects(self, style):

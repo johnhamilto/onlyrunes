@@ -163,13 +163,16 @@ def cmd_pray(p, arg):
         else:
             say("You need a prayer altar (e.g. Lumbridge Church) to recharge.")
         return
+    if arg in ("curses", "ancient curses", "normal", "regular"):
+        return _swap_prayer_book(p, "curses" if "curses" in arg else "normal")
     if arg in ("off", "none", "clear"):
         p.active_prayers = []
         say("You close your mind and deactivate all prayers.", "grey")
         return
     # players say 'ranged'; the old gods say 'missiles'
     arg = arg.replace("protect from ranged", "protect from missiles") \
-             .replace("protect from range", "protect from missiles")
+             .replace("protect from range", "protect from missiles") \
+             .replace("deflect ranged", "deflect missiles")
     if not arg:
         banner("Prayer", color="bmagenta", line_color="magenta")
         print("  " + paint(f"Prayer level {p.lvl('prayer')}", "bmagenta")
@@ -180,11 +183,10 @@ def cmd_pray(p, arg):
         say()
         any_avail = False
         for name, (lvl, drain, boost, prot) in PRAYERS.items():
-            if p.lvl("prayer") >= lvl:
+            if p.lvl("prayer") >= lvl and _in_book(p, name):
                 any_avail = True
                 mark = "x" if name in p.active_prayers else " "
-                desc = ", ".join(f"+{int(v*100)}% {k}" for k, v in boost.items()) \
-                    or f"protect from {prot}"
+                desc = _prayer_words(name)
                 print(f"  [{mark}] {name:20} (lvl {lvl:2})  {desc}")
         if not any_avail:
             say("  You haven't unlocked any prayers yet (bury bones to train).",
@@ -199,6 +201,11 @@ def cmd_pray(p, arg):
     if p.lvl("prayer") < lvl:
         say(f"You need prayer level {lvl} to use {arg}.")
         return
+    if not _in_book(p, arg):
+        say(f"{arg.title()} is in your other prayer book. ("
+            + ("'pray normal'" if _prayer_book(p) == "curses" else "'pray curses'")
+            + " at the altar of Senntisten or your chapel altar)", "byellow")
+        return
     if arg in p.active_prayers:
         p.active_prayers.remove(arg)
         say(f"You deactivate {arg}.", "grey")
@@ -206,8 +213,10 @@ def cmd_pray(p, arg):
     if p.prayer_points <= 0:
         say("You have no prayer points left. Recharge at an altar.", "bmagenta")
         return
-    p.active_prayers.append(arg)
-    say(f"You activate {arg}.", "bmagenta", "bold")
+    out = [n for n in p.active_prayers if _prayers_clash(n, arg)]
+    p.active_prayers = [n for n in p.active_prayers if n not in out] + [arg]
+    say(f"You activate {arg}." + (f" ({', '.join(out)} off)" if out else ""),
+        "bmagenta", "bold")
 
 
 def cmd_pickpocket(p, arg):
@@ -1084,6 +1093,9 @@ def cmd_light(p, arg):
     if not p.has(logs):
         say(f"You have no {logs}.")
         return
+    if p.lvl("firemaking") < FIRE_LEVELS.get(logs, 1):
+        say(f"You need firemaking level {FIRE_LEVELS[logs]} to light {logs}.", "byellow")
+        return
     p.take(logs)
     p.fire = {"room": p.location, "left": 25}
     say(f"You light the {logs}. A fire crackles to life — you can 'cook' "
@@ -1326,13 +1338,14 @@ def cmd_craftrune(p, _a):
     if p.lvl("runecrafting") < req:
         say(f"You need runecrafting level {req}.")
         return
-    p.take("rune essence")
+    n = min(28, p.count("rune essence"))        # an inventory at a time
+    p.take("rune essence", n)
     mult = 1 + min(2, max(0, (p.lvl("runecrafting") - req) // 11))
-    p.add(rune, mult)
-    say(f"You bind the essence into {mult}x {rune}."
+    p.add(rune, mult * n)
+    say(f"You bind {n} essence into {mult * n}x {rune}."
         + (f" (Your mastery draws x{mult} runes from each essence!)"
            if mult > 1 else ""))
-    p.gain_xp("runecrafting", xp)
+    p.gain_xp("runecrafting", xp * n)
     return True
 
 

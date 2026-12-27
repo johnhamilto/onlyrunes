@@ -51,8 +51,9 @@ def _player_attack(p, m):
         acc = p.equip_bonus("arange")
         rstr = p.equip_bonus("rstr")
         eff = p.lvl("ranged") + 9
-        att_roll = eff * (acc + 64)
-        max_hit = int(0.5 + eff * (rstr + 64) / 640)
+        att_roll = int(eff * p.prayer_mult("ranged")) * (acc + 64)
+        max_hit = int(0.5 + int(eff * max(p.prayer_mult("ranged"), p.prayer_mult("rstr")))
+                      * (rstr + 64) / 640)
         if not self_ammo:               # the blowpipe feeds itself
             keep = ITEMS.get(p.equipment.get("cape"), {}).get(
                 "equip", {}).get("ammo_save", 0)      # Ava's devices
@@ -68,8 +69,9 @@ def _player_attack(p, m):
         powered = ITEMS.get(wpn, {}).get("equip", {}).get("powered") \
             if wpn else None
         if powered:                     # trident-class: casts its own magic
-            att_roll = (p.lvl("magic") + 9) * (p.equip_bonus("amagic") + 64)
-            max_hit = int(powered * (1 + p.equip_bonus("mdmg") / 100))
+            att_roll = (int(p.lvl("magic") * p.prayer_mult("magic")) + 9) \
+                * (p.equip_bonus("amagic") + 64)
+            max_hit = int(powered * (p.equip_bonus("mdmg") / 100 + p.prayer_mult("mdmg")))
             return ("magic", "magic", att_roll, max_hit)
         spell = SPELLS.get(p.autocast)
         if not spell or spell["type"] != "combat":
@@ -89,9 +91,10 @@ def _player_attack(p, m):
             return None
         p.gain_xp("magic", max(1, spell["xp"] // 2))   # xp per cast, OSRS-style
         _LAST_SPELL[0] = p.autocast
-        att_roll = (p.lvl("magic") + 9) * (p.equip_bonus("amagic") + 64)
+        att_roll = (int(p.lvl("magic") * p.prayer_mult("magic")) + 9) \
+                * (p.equip_bonus("amagic") + 64)
         # magic-damage gear (ahrim's, nightmare staff) raises the spell cap
-        max_hit = int(spell["max"] * (1 + p.equip_bonus("mdmg") / 100))
+        max_hit = int(spell["max"] * (p.equip_bonus("mdmg") / 100 + p.prayer_mult("mdmg")))
         return ("magic", "magic", att_roll, max_hit)
     # melee: accuracy uses the chosen attack type; damage uses strength bonus
     atype = getattr(p, "attack_type", "slash")

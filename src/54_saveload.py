@@ -13,6 +13,7 @@ def serialize(p):
             "train": getattr(p, "train", "shared"),
             "attack_type": getattr(p, "attack_type", "slash"), "autocast": p.autocast,
             "spellbook": getattr(p, "spellbook", "standard"),
+            "prayer_book": getattr(p, "prayer_book", "normal"),
             "quests": p.quests, "members": p.members,
             "prayer_points": p.prayer_points, "equipped_prayers": p.active_prayers,
             "run_energy": p.run_energy, "spec_energy": getattr(p, "spec_energy", 100),
@@ -93,6 +94,7 @@ def deserialize(data):
     p.cave_wave = data.get("cave_wave", 0)
     p.inferno_wave = data.get("inferno_wave", 0)
     p.spellbook = data.get("spellbook", "standard")
+    p.prayer_book = data.get("prayer_book", "normal")
     p.barrows = data.get("barrows", [])
     p.barrows_loots = data.get("barrows_loots", 0)
     p.actions = data.get("actions", 0)

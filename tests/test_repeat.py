@@ -104,10 +104,16 @@ p = player("sawmill", oak_logs=100, coins=10**6)
 t, o = send(p, "saw oak logs all")
 check("sawing is instant and complete", p.count("oak plank") == 100 and not o["auto"], t)
 
-# --- runecrafting takes one essence at a time ---
+# --- runecrafting takes an inventory at a time ---
 p = player("air_altar" if "air_altar" in a.ROOMS else next(
-    r for r in a.ROOMS if a.ROOMS[r].get("altar")), rune_essence=5)
-check("one essence", "(4 left" in send(p, "craftrune")[0] and p.count("rune essence") == 4)
+    r for r in a.ROOMS if a.ROOMS[r].get("altar")), rune_essence=61)
+xp = p.skills["runecrafting"]
+t, _o = send(p, "craftrune")
+check("28 essence, 28 times the XP", p.count("rune essence") == 33
+      and p.skills["runecrafting"] - xp == 28 * 25, t)
+send(p, "craftrune")
+send(p, "craftrune")
+check("the last few still work", p.count("rune essence") == 0)
 
 # --- tool speed: the best one your level allows; a gem is not a tree ---
 for lvl, tools, want in ((1, ["rune_axe"], 600), (40, ["bronze_axe", "adamant_axe", "rune_axe"], 400),

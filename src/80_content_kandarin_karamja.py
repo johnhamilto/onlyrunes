@@ -11,7 +11,7 @@ add_item("raw shark", 300, members=True)
 add_item("shark", 450, heal=20, members=True)
 FISH["harpoon"].append(("raw shark", 76, 110))
 RAW_TO_COOKED["raw shark"] = ("shark", "burnt fish", 80)
-COOK_XP["raw shark"] = 140
+COOK_XP["raw shark"] = 210
 
 # --- excalibur + odds and ends ------------------------------------------------
 add_item("excalibur", 20000, members=True,
@@ -239,9 +239,9 @@ ROOMS["catherby"]["desc"] += (" A woman stands at the water's edge, "
 # the INFERNO burns: eight waves, then TzKal-Zuk, then the infernal cape.
 
 # --- red dragonhide line (ranged tier above green) ---------------------------
-add_item("red dragonhide", 160, members=True)
-add_item("red dragon leather", 200, members=True)
-add_item("red d'hide body", 15000, members=True,
+add_item("red dragonhide", 2600, members=True)
+add_item("red dragon leather", 2800, members=True)
+add_item("red d'hide body", 10500, members=True,
          equip={"amagic": -15, "arange": 20, "dstab": 24, "dslash": 33,
                 "dcrush": 30, "dmagic": 26, "drange": 41, "slot": "body",
                 "req": {"ranged": 60, "defence": 40}})

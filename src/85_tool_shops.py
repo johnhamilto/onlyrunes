@@ -77,3 +77,13 @@ ROOMS["blood_altar"] = dict(name="Blood Altar",
 ROOMS["slepe"]["exits"]["cistern"] = "blood_altar"
 ROOMS["slepe"]["desc"] += " Red-stained steps go down to a cistern ('cistern')."
 REGIONS["blood_altar"] = "Morytania"
+
+# --- cosmic and astral runes ------------------------------------------------------
+RUNECRAFT.update({"cosmic rune": (27, 8), "astral rune": (40, 8.7)})
+ROOMS["cosmic_altar"] = dict(name="Cosmic Altar",
+    desc="A shed door in the swamp, and behind it far too much sky. An altar stands in "
+         "the middle of it. ('craftrune' with rune essence)",
+    exits={"out": "swamp"}, altar="cosmic", members=True)
+ROOMS["swamp"]["exits"]["shed"] = "cosmic_altar"
+ROOMS["swamp"]["desc"] += " A small shed leans among the reeds ('shed')."
+REGIONS["cosmic_altar"] = "Lumbridge"

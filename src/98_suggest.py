@@ -48,6 +48,7 @@ _VERB_HELP = {
     "check": "Check your traps", "rest": "Recover in a city",
     "map": "World map", "help": "All commands", "me": "Your character",
     "bestiary": "What you have killed", "agility": "Run a lap",
+    "ritual": "Touch the four seals",
     "membership": "Unlock members content, free",
 }
 
@@ -229,8 +230,14 @@ def _command_pool(p, verb):
     if verb == "pray":
         altar = bool(r.get("prayer_altar"))
         return [("recharge", "" if altar else "No altar here", altar)] + \
-            [(n, f"Prayer {v[0]}", lv("prayer") >= v[0])
-             for n, v in PRAYERS.items()]
+            [(n, f"Prayer {v[0]}: {_prayer_words(n)}", lv("prayer") >= v[0])
+             for n, v in PRAYERS.items() if _in_book(p, n)] + \
+            [(b, "Change prayer book", p.location == "senntisten"
+              or _house_perk(p, "chapel altar")) for b in ("curses", "normal")
+             if _q(p, "temple_senntisten") == "complete"
+             and b != _prayer_book(p)]
+    if verb == "ritual":
+        return []
     if verb == "cast":
         return _spell_pool(p, False)
     if verb == "autocast":
@@ -297,7 +304,7 @@ def _command_pool(p, verb):
         return [(i, *_recipe(p, "cooking", RAW_TO_COOKED[i][2], {i: 1}, xp))
                 for i, xp in COOK_XP.items() if i in RAW_TO_COOKED]
     if verb == "light":
-        return [(i, *_recipe(p, "firemaking", 1, {i: 1}, d["log_fm_xp"]))
+        return [(i, *_recipe(p, "firemaking", FIRE_LEVELS.get(i, 1), {i: 1}, d["log_fm_xp"]))
                 for i, d in ITEMS.items() if "log_fm_xp" in d]
     if verb in ("bury", "worship"):
         return [(i, *_recipe(p, "prayer", 1, {i: 1}, d["bury"][1]

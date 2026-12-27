@@ -189,7 +189,10 @@ def _lookup_skills():
         rows)
     add("prayer", [
         "The Ectofuntus in Port Phasmatys (worship) gives 2.5 times this XP. "
-        "Burying at the Wilderness Chaos Temple gives 1.5 times."],
+        "Burying at the Wilderness Chaos Temple gives 1.5 times.",
+        "Prayers: " + "; ".join(f"{n} {PRAYERS[n][0]}" for n in _REGULAR) + ".",
+        "Curses, after The Temple at Senntisten: "
+        + "; ".join(f"{n} {v[0]}" for n, v in _CURSES.items()) + "."],
         [(1, "bury " + n, it["bury"][1], "") for n, it in ITEMS.items()
          if "bury" in it])
     add("woodcutting", ["XP is per log cut. Better axes chop faster in repeated runs."],
@@ -206,8 +209,8 @@ def _lookup_skills():
                     "Ranges: " + where("range", True) + "."],
         [(RAW_TO_COOKED[n][2], "cook " + n, xp, "")
          for n, xp in COOK_XP.items()])
-    add("firemaking", ["Needs a tinderbox. No level is needed for any log."],
-        [(1, "light " + n, it["log_fm_xp"], "") for n, it in ITEMS.items()
+    add("firemaking", ["Needs a tinderbox."],
+        [(FIRE_LEVELS.get(n, 1), "light " + n, it["log_fm_xp"], "") for n, it in ITEMS.items()
          if "log_fm_xp" in it])
     rows = [(lv, "smelt " + bar, xp, mats(ores) + (
         ". Half are ruined without a ring of forging" if bar == "iron bar"
@@ -246,7 +249,7 @@ def _lookup_skills():
            for un, (bow, lv, xp) in FLETCH_STRING.items()])
     altars = {r["altar"]: r["name"] for r in ROOMS.values() if r.get("altar")}
     add("runecrafting", [
-        "XP is per essence. 'craftrune all' uses them one at a time.",
+        "XP is per essence. Each 'craftrune' uses up to 28.",
         "Mine essence at " + where("rocks", "rune essence") + "."],
         [(lv, n, xp, altars.get(n.replace(" rune", ""), ""))
          for n, (lv, xp) in RUNECRAFT.items()])

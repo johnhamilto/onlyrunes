@@ -1853,6 +1853,10 @@ SMITH_METAL_LVL = {"bronze": 1, "iron": 15, "steel": 30, "mithril": 50, "adamant
 RUNECRAFT = {"air rune": (1, 5), "mind rune": (2, 5.5), "water rune": (5, 6),
              "earth rune": (9, 6.5), "fire rune": (14, 7), "body rune": (20, 7.5)}
 
+# Firemaking: the level each log needs (Old School's)
+FIRE_LEVELS = {"oak logs": 15, "willow logs": 30, "teak logs": 35, "maple logs": 45,
+               "mahogany logs": 50, "yew logs": 60, "magic logs": 75}
+
 # Prayers: name -> (level, drain_per_round, {boost pct}, protect_style)
 # boosts are fractional bonuses to effective combat levels while active.
 PRAYERS = {
@@ -2588,9 +2592,12 @@ class Player:
 
     def prayer_mult(self, kind):
         """Effective-level multiplier for attack/strength/defence from prayers."""
-        boost = 0.0
+        boost = 0.0                     # the best one counts: they do not add up
         for name in self.active_prayers:
-            boost += PRAYERS.get(name, (0, 0, {}, None))[2].get(kind, 0.0)
+            b = PRAYERS.get(name, (0, 0, {}, None))[2].get(kind, 0.0)
+            if b and name.startswith("leech"):
+                b += getattr(self, "leeched", 0)
+            boost = max(boost, b)
         return 1.0 + boost
 
     def prayer_protects(self, style):
@@ -2786,8 +2793,9 @@ def _player_attack(p, m):
         acc = p.equip_bonus("arange")
         rstr = p.equip_bonus("rstr")
         eff = p.lvl("ranged") + 9
-        att_roll = eff * (acc + 64)
-        max_hit = int(0.5 + eff * (rstr + 64) / 640)
+        att_roll = int(eff * p.prayer_mult("ranged")) * (acc + 64)
+        max_hit = int(0.5 + int(eff * max(p.prayer_mult("ranged"), p.prayer_mult("rstr")))
+                      * (rstr + 64) / 640)
         if not self_ammo:               # the blowpipe feeds itself
             keep = ITEMS.get(p.equipment.get("cape"), {}).get(
                 "equip", {}).get("ammo_save", 0)      # Ava's devices
@@ -2803,8 +2811,9 @@ def _player_attack(p, m):
         powered = ITEMS.get(wpn, {}).get("equip", {}).get("powered") \
             if wpn else None
         if powered:                     # trident-class: casts its own magic
-            att_roll = (p.lvl("magic") + 9) * (p.equip_bonus("amagic") + 64)
-            max_hit = int(powered * (1 + p.equip_bonus("mdmg") / 100))
+            att_roll = (int(p.lvl("magic") * p.prayer_mult("magic")) + 9) \
+                * (p.equip_bonus("amagic") + 64)
+            max_hit = int(powered * (p.equip_bonus("mdmg") / 100 + p.prayer_mult("mdmg")))
             return ("magic", "magic", att_roll, max_hit)
         spell = SPELLS.get(p.autocast)
         if not spell or spell["type"] != "combat":
@@ -2824,9 +2833,10 @@ def _player_attack(p, m):
             return None
         p.gain_xp("magic", max(1, spell["xp"] // 2))   # xp per cast, OSRS-style
         _LAST_SPELL[0] = p.autocast
-        att_roll = (p.lvl("magic") + 9) * (p.equip_bonus("amagic") + 64)
+        att_roll = (int(p.lvl("magic") * p.prayer_mult("magic")) + 9) \
+                * (p.equip_bonus("amagic") + 64)
         # magic-damage gear (ahrim's, nightmare staff) raises the spell cap
-        max_hit = int(spell["max"] * (1 + p.equip_bonus("mdmg") / 100))
+        max_hit = int(spell["max"] * (p.equip_bonus("mdmg") / 100 + p.prayer_mult("mdmg")))
         return ("magic", "magic", att_roll, max_hit)
     # melee: accuracy uses the chosen attack type; damage uses strength bonus
     atype = getattr(p, "attack_type", "slash")
@@ -3881,13 +3891,16 @@ def cmd_pray(p, arg):
         else:
             say("You need a prayer altar (e.g. Lumbridge Church) to recharge.")
         return
+    if arg in ("curses", "ancient curses", "normal", "regular"):
+        return _swap_prayer_book(p, "curses" if "curses" in arg else "normal")
     if arg in ("off", "none", "clear"):
         p.active_prayers = []
         say("You close your mind and deactivate all prayers.", "grey")
         return
     # players say 'ranged'; the old gods say 'missiles'
     arg = arg.replace("protect from ranged", "protect from missiles") \
-             .replace("protect from range", "protect from missiles")
+             .replace("protect from range", "protect from missiles") \
+             .replace("deflect ranged", "deflect missiles")
     if not arg:
         banner("Prayer", color="bmagenta", line_color="magenta")
         print("  " + paint(f"Prayer level {p.lvl('prayer')}", "bmagenta")
@@ -3898,11 +3911,10 @@ def cmd_pray(p, arg):
         say()
         any_avail = False
         for name, (lvl, drain, boost, prot) in PRAYERS.items():
-            if p.lvl("prayer") >= lvl:
+            if p.lvl("prayer") >= lvl and _in_book(p, name):
                 any_avail = True
                 mark = "x" if name in p.active_prayers else " "
-                desc = ", ".join(f"+{int(v*100)}% {k}" for k, v in boost.items()) \
-                    or f"protect from {prot}"
+                desc = _prayer_words(name)
                 print(f"  [{mark}] {name:20} (lvl {lvl:2})  {desc}")
         if not any_avail:
             say("  You haven't unlocked any prayers yet (bury bones to train).",
@@ -3917,6 +3929,11 @@ def cmd_pray(p, arg):
     if p.lvl("prayer") < lvl:
         say(f"You need prayer level {lvl} to use {arg}.")
         return
+    if not _in_book(p, arg):
+        say(f"{arg.title()} is in your other prayer book. ("
+            + ("'pray normal'" if _prayer_book(p) == "curses" else "'pray curses'")
+            + " at the altar of Senntisten or your chapel altar)", "byellow")
+        return
     if arg in p.active_prayers:
         p.active_prayers.remove(arg)
         say(f"You deactivate {arg}.", "grey")
@@ -3924,8 +3941,10 @@ def cmd_pray(p, arg):
     if p.prayer_points <= 0:
         say("You have no prayer points left. Recharge at an altar.", "bmagenta")
         return
-    p.active_prayers.append(arg)
-    say(f"You activate {arg}.", "bmagenta", "bold")
+    out = [n for n in p.active_prayers if _prayers_clash(n, arg)]
+    p.active_prayers = [n for n in p.active_prayers if n not in out] + [arg]
+    say(f"You activate {arg}." + (f" ({', '.join(out)} off)" if out else ""),
+        "bmagenta", "bold")
 
 
 def cmd_pickpocket(p, arg):
@@ -4802,6 +4821,9 @@ def cmd_light(p, arg):
     if not p.has(logs):
         say(f"You have no {logs}.")
         return
+    if p.lvl("firemaking") < FIRE_LEVELS.get(logs, 1):
+        say(f"You need firemaking level {FIRE_LEVELS[logs]} to light {logs}.", "byellow")
+        return
     p.take(logs)
     p.fire = {"room": p.location, "left": 25}
     say(f"You light the {logs}. A fire crackles to life — you can 'cook' "
@@ -5044,13 +5066,14 @@ def cmd_craftrune(p, _a):
     if p.lvl("runecrafting") < req:
         say(f"You need runecrafting level {req}.")
         return
-    p.take("rune essence")
+    n = min(28, p.count("rune essence"))        # an inventory at a time
+    p.take("rune essence", n)
     mult = 1 + min(2, max(0, (p.lvl("runecrafting") - req) // 11))
-    p.add(rune, mult)
-    say(f"You bind the essence into {mult}x {rune}."
+    p.add(rune, mult * n)
+    say(f"You bind {n} essence into {mult * n}x {rune}."
         + (f" (Your mastery draws x{mult} runes from each essence!)"
            if mult > 1 else ""))
-    p.gain_xp("runecrafting", xp)
+    p.gain_xp("runecrafting", xp * n)
     return True
 
 
@@ -6677,6 +6700,7 @@ def serialize(p):
             "train": getattr(p, "train", "shared"),
             "attack_type": getattr(p, "attack_type", "slash"), "autocast": p.autocast,
             "spellbook": getattr(p, "spellbook", "standard"),
+            "prayer_book": getattr(p, "prayer_book", "normal"),
             "quests": p.quests, "members": p.members,
             "prayer_points": p.prayer_points, "equipped_prayers": p.active_prayers,
             "run_energy": p.run_energy, "spec_energy": getattr(p, "spec_energy", 100),
@@ -6757,6 +6781,7 @@ def deserialize(data):
     p.cave_wave = data.get("cave_wave", 0)
     p.inferno_wave = data.get("inferno_wave", 0)
     p.spellbook = data.get("spellbook", "standard")
+    p.prayer_book = data.get("prayer_book", "normal")
     p.barrows = data.get("barrows", [])
     p.barrows_loots = data.get("barrows_loots", 0)
     p.actions = data.get("actions", 0)
@@ -13071,7 +13096,7 @@ add_item("raw shark", 300, members=True)
 add_item("shark", 450, heal=20, members=True)
 FISH["harpoon"].append(("raw shark", 76, 110))
 RAW_TO_COOKED["raw shark"] = ("shark", "burnt fish", 80)
-COOK_XP["raw shark"] = 140
+COOK_XP["raw shark"] = 210
 
 # --- excalibur + odds and ends ------------------------------------------------
 add_item("excalibur", 20000, members=True,
@@ -13299,9 +13324,9 @@ ROOMS["catherby"]["desc"] += (" A woman stands at the water's edge, "
 # the INFERNO burns: eight waves, then TzKal-Zuk, then the infernal cape.
 
 # --- red dragonhide line (ranged tier above green) ---------------------------
-add_item("red dragonhide", 160, members=True)
-add_item("red dragon leather", 200, members=True)
-add_item("red d'hide body", 15000, members=True,
+add_item("red dragonhide", 2600, members=True)
+add_item("red dragon leather", 2800, members=True)
+add_item("red d'hide body", 10500, members=True,
          equip={"amagic": -15, "arange": 20, "dstab": 24, "dslash": 33,
                 "dcrush": 30, "dmagic": 26, "drange": 41, "slot": "body",
                 "req": {"ranged": 60, "defence": 40}})
@@ -15317,6 +15342,16 @@ ROOMS["blood_altar"] = dict(name="Blood Altar",
 ROOMS["slepe"]["exits"]["cistern"] = "blood_altar"
 ROOMS["slepe"]["desc"] += " Red-stained steps go down to a cistern ('cistern')."
 REGIONS["blood_altar"] = "Morytania"
+
+# --- cosmic and astral runes ------------------------------------------------------
+RUNECRAFT.update({"cosmic rune": (27, 8), "astral rune": (40, 8.7)})
+ROOMS["cosmic_altar"] = dict(name="Cosmic Altar",
+    desc="A shed door in the swamp, and behind it far too much sky. An altar stands in "
+         "the middle of it. ('craftrune' with rune essence)",
+    exits={"out": "swamp"}, altar="cosmic", members=True)
+ROOMS["swamp"]["exits"]["shed"] = "cosmic_altar"
+ROOMS["swamp"]["desc"] += " A small shed leans among the reeds ('shed')."
+REGIONS["cosmic_altar"] = "Lumbridge"
 # ===========================================================================
 #  DESERT DEEP  (Sophanem, Pyramid Plunder, Desert Treasure -> ANCIENTS)
 # ===========================================================================
@@ -16703,6 +16738,369 @@ def _ava_actions(p):
     return [{"name": "Ava's workshop", "kind": "gather", "actions": [
         {"label": l, "cmd": c} for l, c in acts]}] if acts else []
 
+# ===========================================================================
+#  PRAYERS ABOVE 43, AND THE ANCIENT CURSES
+# ===========================================================================
+# The regular prayers follow Old School. The curses, and the quest that opens
+# them, come from RuneScape (The Temple at Senntisten), shortened; their levels
+# are RuneScape's, their strength is set for this game.
+# name: (level, drain a round, {boost}, protects against)
+PRAYERS.update({
+    "hawk eye": (26, 0.30, {"ranged": 0.10}, None),
+    "mystic lore": (27, 0.30, {"magic": 0.10, "mdmg": 0.01}, None),
+    "eagle eye": (44, 0.60, {"ranged": 0.15}, None),
+    "mystic might": (45, 0.60, {"magic": 0.15, "mdmg": 0.02}, None),
+    "redemption": (49, 0.30, {}, None),
+    "chivalry": (60, 0.60, {"attack": 0.15, "strength": 0.18, "defence": 0.20}, None),
+    "piety": (70, 1.20, {"attack": 0.20, "strength": 0.23, "defence": 0.25}, None),
+    "rigour": (74, 1.20, {"ranged": 0.20, "rstr": 0.23, "defence": 0.25}, None),
+    "augury": (77, 1.20, {"magic": 0.25, "mdmg": 0.04, "defence": 0.25}, None),
+})
+_REGULAR = sorted(PRAYERS, key=lambda n: PRAYERS[n][0])
+_CURSES = {
+    "sap warrior": (50, 0.30, {}, None),
+    "sap ranger": (52, 0.30, {}, None),
+    "sap mage": (54, 0.30, {}, None),
+    "sap defence": (57, 0.30, {}, None),
+    "deflect magic": (65, 0.80, {}, "magic"),
+    "deflect missiles": (68, 0.80, {}, "ranged"),
+    "deflect melee": (71, 0.80, {}, "melee"),
+    "leech attack": (74, 0.60, {"attack": 0.05}, None),
+    "leech ranged": (76, 0.60, {"ranged": 0.05}, None),
+    "leech magic": (78, 0.60, {"magic": 0.05}, None),
+    "leech defence": (80, 0.60, {"defence": 0.05}, None),
+    "leech strength": (82, 0.60, {"strength": 0.05}, None),
+    "leech energy": (84, 0.60, {}, None),
+    "leech special": (86, 0.60, {}, None),
+    "soul split": (92, 0.80, {}, None),
+    "turmoil": (95, 1.40, {"attack": 0.22, "strength": 0.26, "defence": 0.20}, None),
+    "anguish": (95, 1.40, {"ranged": 0.22, "rstr": 0.26, "defence": 0.20}, None),
+    "torment": (95, 1.40, {"magic": 0.28, "mdmg": 0.06, "defence": 0.20}, None),
+}
+_BOOKS = {**{n: PRAYERS[n] for n in _REGULAR}, **_CURSES}
+PRAYERS.clear()
+PRAYERS.update(_BOOKS)
+# what each one takes from the monster: up to 10%, 1% more every hit you land
+_FOE = {"sap warrior": "melee", "sap ranger": "ranged", "sap mage": "magic",
+        "sap defence": "defence", "leech attack": "attack", "leech ranged": "attack",
+        "leech magic": "attack", "leech defence": "defence",
+        "leech strength": "max_hit", "turmoil": "defence", "anguish": "defence",
+        "torment": "defence"}
+_OVERHEAD = {n for n, v in PRAYERS.items() if v[3]} | {"redemption", "soul split"}
+_BIG = {"turmoil", "anguish", "torment"}
+_PRAYER_WORDS = {
+    "redemption": "below 10% health, heals and uses all your prayer points",
+    "sap warrior": "melee monsters lose up to 10% accuracy",
+    "sap ranger": "ranged monsters lose up to 10% accuracy",
+    "sap mage": "magic monsters lose up to 10% accuracy",
+    "sap defence": "the monster loses up to 10% defence",
+    "leech energy": "each hit gives 1 run energy",
+    "leech special": "each hit gives 2 special energy",
+    "soul split": "heals a quarter of the damage you deal",
+}
+
+
+def _prayer_book(p):
+    return getattr(p, "prayer_book", "normal")
+
+
+def _in_book(p, name):
+    return (name in _CURSES) == (_prayer_book(p) == "curses")
+
+
+def _prayer_words(name):
+    _lvl, _drain, boost, prot = PRAYERS[name]
+    words = [f"+{v * 100:.0f}% " + {"rstr": "ranged damage", "mdmg": "magic damage",
+                                    "ranged": "ranged" if "rstr" in boost else
+                                    "ranged and its damage"}.get(k, k)
+             for k, v in boost.items()]
+    if prot:
+        words.append(f"halves {prot} damage" + (", and sends a tenth of it back"
+                                                if name in _CURSES else ""))
+    if name.startswith("leech") and boost:
+        words.append("grows to +10% as you hit, and takes 10% from the monster")
+    if name in _BIG:
+        words.append("the monster loses up to 10% defence")
+    return ", ".join(words) or _PRAYER_WORDS[name]
+
+
+def _prayers_clash(a, b):
+    """Two prayers that cannot run together: the newer one wins."""
+    kind = lambda n: "big" if n in _BIG else n.split()[0]
+    return (a in _OVERHEAD and b in _OVERHEAD) \
+        or bool(set(PRAYERS[a][2]) & set(PRAYERS[b][2])) \
+        or (kind(a) != kind(b) and {kind(a), kind(b)} <= {"sap", "leech", "big"})
+
+
+def _swap_prayer_book(p, want):
+    if _q(p, "temple_senntisten") != "complete":
+        say("You only know the regular prayers. (Quest: The Temple at Senntisten, "
+            "Ali the Wise in Nardah)", "byellow")
+        return
+    if want == _prayer_book(p):
+        say(f"You are already using {'the curses' if want == 'curses' else 'regular prayers'}.",
+            "grey")
+        return
+    if p.location != "senntisten" and not _house_perk(p, "chapel altar"):
+        say("You can change prayer books at the altar of Senntisten, or at your own "
+            "chapel altar.", "byellow")
+        return
+    p.prayer_book, p.active_prayers = want, []
+    say("You turn to " + ("the ANCIENT CURSES." if want == "curses" else "the regular prayers.")
+        + " ('pray' lists them)", "bmagenta", "bold")
+    return True
+
+
+# --- in a fight ---------------------------------------------------------------
+def _foe_cut(p, m, key):
+    """The share of one of the monster's stats your curses have taken."""
+    on = any(_FOE.get(n) == key for n in p.active_prayers)
+    return min(0.10, 0.01 * m.get("cursed", 0)) if on else 0
+
+
+_hit_plain = _resolve_player_hit
+
+
+def _resolve_player_hit(p, m, acc_mult=1.0, dmg_mult=1.0):  # noqa: F811 (wraps prior)
+    if _prayer_book(p) != "curses" or not p.active_prayers:
+        return _hit_plain(p, m, acc_mult, dmg_mult)
+    p.leeched = min(5, m.get("cursed", 0)) / 100
+    guard, before = m["defence"], m["cur"]
+    m["defence"] = low = int(guard * (1 - _foe_cut(p, m, "defence")))
+    r = _hit_plain(p, m, acc_mult, dmg_mult)
+    if m["defence"] == low:             # a boss that changes form keeps its new one
+        m["defence"] = guard
+    dealt = min(before, before - m["cur"])
+    if dealt > 0:
+        m["cursed"] = m.get("cursed", 0) + 1
+        if "soul split" in p.active_prayers and 0 < p.hp < p.max_hp:
+            heal = min(p.max_hp - p.hp, max(1, dealt // 4))
+            p.hp += heal
+            print("  " + paint(f"Soul Split heals you for {heal}.", "bmagenta"))
+        if "leech energy" in p.active_prayers:
+            p.run_energy = min(100, getattr(p, "run_energy", 100) + 1)
+        if "leech special" in p.active_prayers:
+            p.spec_energy = min(100, getattr(p, "spec_energy", 100) + 2)
+    return r
+
+
+_struck_plain = _resolve_monster_hit
+
+
+def _resolve_monster_hit(p, m):                     # noqa: F811 (wraps prior)
+    if not p.active_prayers:
+        return _struck_plain(p, m)
+    p.leeched = min(5, m.get("cursed", 0)) / 100
+    was, hp, on = (m["attack"], m["max_hit"]), p.hp, list(p.active_prayers)
+    cut = max(_foe_cut(p, m, "attack"), _foe_cut(p, m, _threat(m)))
+    now = (int(was[0] * (1 - cut)), int(was[1] * (1 - _foe_cut(p, m, "max_hit"))))
+    m["attack"], m["max_hit"] = now
+    r = _struck_plain(p, m)
+    if (m["attack"], m["max_hit"]) == now:
+        m["attack"], m["max_hit"] = was
+    lost = hp - p.hp
+    if lost >= 5 and m["cur"] > 1 and any(
+            n in _CURSES and PRAYERS[n][3] == _threat(m) for n in on):
+        back = min(m["cur"] - 1, lost // 5)     # a tenth, before it was halved
+        m["cur"] -= back
+        print("  " + paint(f"Your curse sends {back} back.", "bmagenta"))
+    if "redemption" in p.active_prayers and 0 < p.hp < p.max_hp * 0.10:
+        heal = p.base_lvl("prayer") // 4
+        p.hp = min(p.max_hp, p.hp + heal)
+        p.prayer_points, p.active_prayers = 0, []
+        print("  " + paint(f"Redemption heals you for {heal}. Your prayer is spent.",
+                           "bmagenta", "bold"))
+    return r
+
+
+# ===========================================================================
+#  THE TEMPLE AT SENNTISTEN (2 QP)
+# ===========================================================================
+for _i, _note in {"barrows icon": "taken from the last of the six brothers. It is cold",
+                  "frostenhorn": "a horn of ice that does not melt"}.items():
+    add_item(_i, 1, members=True, no_ge=True)
+    EFFECT_NOTES[_i] = _note
+_add_mob("ice demon", {"abonus": 30, "atktype": ["magic", "crush"], "att": 95, "cb": 98,
+                       "dstab": 45, "dslash": 45, "dcrush": 40, "dmagic": 5, "drange": 45,
+                       "def": 80, "hp": 120, "maxhit": 13, "str": 95, "weak": "magic"},
+         [("coins", 500, 2000, 1.0)], members=True, rank="elite")
+ROOMS.update({
+    "digsite": dict(name="The Digsite",
+        desc="Ropes, trenches and careful labels, east of Varrock. DR NABANIK "
+             "watches one shaft and nothing else ('talk'). It goes down to a buried "
+             "temple ('temple').",
+        exits={"west": "varrock_east_bank", "temple": "senntisten"},
+        npc="ts_nabanik", members=True),
+    "senntisten": dict(name="Temple of Senntisten",
+        desc="A temple under the trenches, older than Varrock. Four seals surround "
+             "an altar that casts no shadow.",
+        exits={"up": "digsite"}, prayer_altar=True, members=True),
+    "ghorrock": dict(name="Ghorrock Fortress",
+        desc="A fortress in the northern ice. A wall of ice fills the gatehouse.",
+        exits={"south": "trollheim"}, members=True),
+})
+ROOMS["senntisten"]["qlock"] = ("temple_senntisten", ("relics", "thawed", "complete"),
+                                "Dr Nabanik steps in front of the shaft. (Quest: The "
+                                "Temple at Senntisten, Ali the Wise in Nardah)")
+ROOMS["varrock_east_bank"]["exits"]["digsite"] = "digsite"
+ROOMS["varrock_east_bank"]["desc"] += " A path leads to an excavation ('digsite')."
+ROOMS["trollheim"]["exits"]["north"] = "ghorrock"
+ROOMS["trollheim"]["desc"] += " A frozen road goes north to Ghorrock."
+REGIONS.update({"digsite": "Varrock", "senntisten": "Varrock", "ghorrock": "Asgarnia"})
+ROOMS["nardah"]["npc"] = "temple_senntisten"
+ROOMS["nardah"]["desc"] += " ALI THE WISE reads in the northern house."
+
+ALL_QUESTS["temple_senntisten"] = "The Temple at Senntisten"
+ALL_QUESTS["dragon_slayer"] = ALL_QUESTS.pop("dragon_slayer")  # keep it last
+QUEST_POINTS["temple_senntisten"] = 2
+QUEST_STARTS["temple_senntisten"] = "Ali the Wise, Nardah"
+NPC_NAMES.update({"temple_senntisten": "Ali the Wise", "ts_nabanik": "Dr Nabanik"})
+QUEST_HINTS["temple_senntisten"] = {
+    "nabanik": "see Dr Nabanik at the Digsite, east of Varrock",
+    "relics": "bring two relics to the temple below the Digsite: an icon from the "
+              "Barrows brothers (defeat all six), and the Frostenhorn from Ghorrock, "
+              "north of Trollheim. Ghorrock's ice needs a very hot fire",
+}
+QUEST_HINTS["temple_senntisten"]["thawed"] = (
+    "take the Barrows icon (defeat all six brothers) and the Frostenhorn (the ice "
+    "demon at Ghorrock has it) to the temple below the Digsite, then 'ritual'")
+_QUEST_NEEDS["temple_senntisten"] = ["barrows icon", "frostenhorn", "yew logs"]
+_QUEST_GIVES["temple_senntisten"] = ["barrows icon", "frostenhorn"]
+QUEST_SPAWNS.append(("ghorrock", "ice demon",
+                     lambda p: _q(p, "temple_senntisten") == "thawed"
+                     and not p.has("frostenhorn")))
+
+
+def talk_ali_wise(p):
+    stage = _q(p, "temple_senntisten")
+    if stage == "not_started":
+        short = (["prayer 50"] if p.base_lvl("prayer") < 50 else []) \
+            + (["Desert Treasure"] if _q(p, "desert_treasure") != "complete" else [])
+        if not getattr(p, "members", False):
+            say("Ali the Wise: \"Members only. ('membership' unlocks it.)\"", "bmagenta")
+        elif short:
+            say("Ali the Wise: \"There is an old faith under this sand. You are not "
+                "ready to hear about it. Come back with: " + ", ".join(short) + ".\"",
+                "bmagenta")
+        else:
+            banner("Quest Start: The Temple at Senntisten", color="purple",
+                   line_color="bmagenta")
+            say("Ali the Wise: \"You opened the black pyramid. Something left it. A man "
+                "calling himself Dr Nabanik has since bought every map of a buried "
+                "temple near Varrock. Ask him what he is digging for.\"")
+            p.quests["temple_senntisten"] = "nabanik"
+        return
+    if stage == "complete":
+        say("Ali the Wise: \"You found out. Did it answer?\"")
+        return
+    say("Ali the Wise: \"Next: " + QUEST_HINTS["temple_senntisten"][stage] + ".\"")
+
+
+def talk_nabanik(p):
+    stage = _q(p, "temple_senntisten")
+    if stage == "not_started":
+        say("Dr Nabanik: \"The excavation is closed. Good day.\"")
+    elif stage == "nabanik":
+        say("Dr Nabanik: \"You know me already. You set four diamonds in my prison. I "
+            "am AZZANADRA. My god is far away, and this temple can reach him, but its "
+            "altar needs two relics. An icon, split between the six Barrows brothers. "
+            "And the Frostenhorn, behind the ice of Ghorrock.\"")
+        p.quests["temple_senntisten"] = "relics"
+        say("  (Next: " + QUEST_HINTS["temple_senntisten"]["relics"] + ".)", "grey")
+    elif stage == "complete":
+        say("Azzanadra: \"He heard us. Use what he gave you.\"")
+    else:
+        say("Azzanadra: \"Still missing: " + (", ".join(
+            i for i in ("barrows icon", "frostenhorn") if not p.has(i))
+            or "nothing. Go down and begin the ritual ('ritual')") + ".\"")
+
+
+QUEST_TALK.update({"temple_senntisten": talk_ali_wise, "ts_nabanik": talk_nabanik})
+
+_quest_kill_plain = _quest_on_kill
+
+
+def _quest_on_kill(p, target):                      # noqa: F811 (wraps prior)
+    _quest_kill_plain(p, target)
+    if _q(p, "temple_senntisten") not in ("relics", "thawed"):
+        return
+    if target == "ice demon" and not p.has("frostenhorn"):
+        p.add("frostenhorn")
+        say("The demon breaks apart. The FROSTENHORN lies in the pieces.", "bcyan", "bold")
+    if target in BROTHERS and not p.has("barrows icon") \
+            and len(set(p.barrows) | {target}) == len(BROTHERS):
+        p.add("barrows icon")
+        say("With all six down, six splinters join in your hand: the BARROWS ICON.",
+            "bmagenta", "bold")
+
+
+_light_plain = cmd_light
+
+
+def cmd_light(p, arg):                              # noqa: F811 (wraps prior)
+    logs = arg.strip().lower() or "logs"
+    if p.location != "ghorrock" or _q(p, "temple_senntisten") != "relics" \
+            or "log_fm_xp" not in ITEMS.get(logs, {}):
+        return _light_plain(p, arg)
+    if FIRE_LEVELS.get(logs, 1) < 60:
+        say(f"The ice drinks the heat of the {logs}. Only yew or magic logs burn hot "
+            "enough.", "byellow")
+        return
+    if p.count(logs) < 5:
+        say(f"You need a bigger fire: 5 {logs}. You have {p.count(logs)}.", "byellow")
+        return
+    if not _light_plain(p, logs):
+        return
+    p.take(logs, 4)
+    p.gain_xp("firemaking", 4 * ITEMS[logs]["log_fm_xp"])
+    p.quests["temple_senntisten"] = "thawed"
+    say("The fire roars and the wall of ice comes down. Something behind it was "
+        "waiting: an ICE DEMON. ('fight ice demon')", "bcyan", "bold")
+    return True
+
+
+HANDLERS["light"] = cmd_light
+
+_SEALS = ("shadow", "blood", "ice", "smoke")
+
+
+def cmd_ritual(p, arg):
+    if p.location != "senntisten":
+        say("There is no ritual to perform here.", "grey")
+        return
+    if _q(p, "temple_senntisten") == "complete":
+        say("The seals are open. ('pray curses' and 'pray normal' change your prayer "
+            "book here)", "grey")
+        return
+    short = [i for i in ("barrows icon", "frostenhorn") if not p.has(i)]
+    if short:
+        say("The altar needs two relics. Still missing: " + ", ".join(short) + ".", "byellow")
+        return
+    order = arg.lower().replace(",", " ").split()
+    if not order:
+        banner("The four seals", color="purple", line_color="bmagenta")
+        say("  Touch the seals of blood, ice, shadow and smoke, each once.")
+        say("  Blood follows directly after shadow.")
+        say("  Ice is neither first nor last.")
+        say("  Smoke is not first.")
+        say("  'ritual blood ice shadow smoke' touches them in that order.", "grey")
+        return
+    if tuple(order) != _SEALS:
+        say("The seals go dark. That is not the order.", "byellow")
+        return
+    for i in ("barrows icon", "frostenhorn"):
+        p.take(i)
+    p.quests["temple_senntisten"] = "complete"
+    _complete_banner("The Temple at Senntisten")
+    say("The altar opens onto somewhere without light, and something there looks back. "
+        "You have learned the ANCIENT CURSES. 'pray curses' here, or at your own chapel "
+        "altar, changes to them. 'pray normal' changes back.", "bmagenta", "bold")
+    p.gain_xp("prayer", 10000)
+    return True
+
+
+HANDLERS["ritual"] = cmd_ritual
+
 
 # ===========================================================================
 #  FOSSIL ISLAND, DRAGON SLAYER II & VORKATH  (the undead dragon of Ungael)
@@ -17864,9 +18262,9 @@ ROOMS.update({
              "the ONEIROMANCER studies you with eyes full of sleep "
              "('talk'). Their bank vault hums, their store sells starlit "
              "runes, and the ASTRAL ALTAR glows at the isle's heart "
-             "('pray altar').",
+             "('pray altar', or 'craftrune' with rune essence).",
         exits={"sail": "rellekka", "dream": "dream_world"},
-        bank=True, shop="moonclan", prayer_altar=True,
+        bank=True, shop="moonclan", prayer_altar=True, altar="astral",
         npc="lunar_diplomacy", members=True),
     "dream_world": dict(name="The Dream World",
         desc="A shifting nowhere of moonlit water and doorways that open "
@@ -18908,8 +19306,12 @@ def _auto_pray(p, m):
             or not _worth_it(p, m):
         return
     want = next((n for n, (lvl, _d, _b, prot) in PRAYERS.items()
-                 if prot and prot == _threat(m) and p.lvl("prayer") >= lvl), None)
-    keep = [n for n in p.active_prayers if not PRAYERS[n][3]]
+                 if prot and prot == _threat(m) and p.lvl("prayer") >= lvl
+                 and _in_book(p, n)), None)
+    if "soul split" in p.active_prayers:    # your choice over a deflect curse
+        return
+    keep = [n for n in p.active_prayers if n not in _OVERHEAD or not want]
+    keep = [n for n in keep if not PRAYERS[n][3]]
     p.active_prayers = keep + ([want] if want else [])
 
 
@@ -19432,7 +19834,10 @@ def _lookup_skills():
         rows)
     add("prayer", [
         "The Ectofuntus in Port Phasmatys (worship) gives 2.5 times this XP. "
-        "Burying at the Wilderness Chaos Temple gives 1.5 times."],
+        "Burying at the Wilderness Chaos Temple gives 1.5 times.",
+        "Prayers: " + "; ".join(f"{n} {PRAYERS[n][0]}" for n in _REGULAR) + ".",
+        "Curses, after The Temple at Senntisten: "
+        + "; ".join(f"{n} {v[0]}" for n, v in _CURSES.items()) + "."],
         [(1, "bury " + n, it["bury"][1], "") for n, it in ITEMS.items()
          if "bury" in it])
     add("woodcutting", ["XP is per log cut. Better axes chop faster in repeated runs."],
@@ -19449,8 +19854,8 @@ def _lookup_skills():
                     "Ranges: " + where("range", True) + "."],
         [(RAW_TO_COOKED[n][2], "cook " + n, xp, "")
          for n, xp in COOK_XP.items()])
-    add("firemaking", ["Needs a tinderbox. No level is needed for any log."],
-        [(1, "light " + n, it["log_fm_xp"], "") for n, it in ITEMS.items()
+    add("firemaking", ["Needs a tinderbox."],
+        [(FIRE_LEVELS.get(n, 1), "light " + n, it["log_fm_xp"], "") for n, it in ITEMS.items()
          if "log_fm_xp" in it])
     rows = [(lv, "smelt " + bar, xp, mats(ores) + (
         ". Half are ruined without a ring of forging" if bar == "iron bar"
@@ -19489,7 +19894,7 @@ def _lookup_skills():
            for un, (bow, lv, xp) in FLETCH_STRING.items()])
     altars = {r["altar"]: r["name"] for r in ROOMS.values() if r.get("altar")}
     add("runecrafting", [
-        "XP is per essence. 'craftrune all' uses them one at a time.",
+        "XP is per essence. Each 'craftrune' uses up to 28.",
         "Mine essence at " + where("rocks", "rune essence") + "."],
         [(lv, n, xp, altars.get(n.replace(" rune", ""), ""))
          for n, (lv, xp) in RUNECRAFT.items()])
@@ -19594,6 +19999,7 @@ _VERB_HELP = {
     "check": "Check your traps", "rest": "Recover in a city",
     "map": "World map", "help": "All commands", "me": "Your character",
     "bestiary": "What you have killed", "agility": "Run a lap",
+    "ritual": "Touch the four seals",
     "membership": "Unlock members content, free",
 }
 
@@ -19775,8 +20181,14 @@ def _command_pool(p, verb):
     if verb == "pray":
         altar = bool(r.get("prayer_altar"))
         return [("recharge", "" if altar else "No altar here", altar)] + \
-            [(n, f"Prayer {v[0]}", lv("prayer") >= v[0])
-             for n, v in PRAYERS.items()]
+            [(n, f"Prayer {v[0]}: {_prayer_words(n)}", lv("prayer") >= v[0])
+             for n, v in PRAYERS.items() if _in_book(p, n)] + \
+            [(b, "Change prayer book", p.location == "senntisten"
+              or _house_perk(p, "chapel altar")) for b in ("curses", "normal")
+             if _q(p, "temple_senntisten") == "complete"
+             and b != _prayer_book(p)]
+    if verb == "ritual":
+        return []
     if verb == "cast":
         return _spell_pool(p, False)
     if verb == "autocast":
@@ -19843,7 +20255,7 @@ def _command_pool(p, verb):
         return [(i, *_recipe(p, "cooking", RAW_TO_COOKED[i][2], {i: 1}, xp))
                 for i, xp in COOK_XP.items() if i in RAW_TO_COOKED]
     if verb == "light":
-        return [(i, *_recipe(p, "firemaking", 1, {i: 1}, d["log_fm_xp"]))
+        return [(i, *_recipe(p, "firemaking", FIRE_LEVELS.get(i, 1), {i: 1}, d["log_fm_xp"]))
                 for i, d in ITEMS.items() if "log_fm_xp" in d]
     if verb in ("bury", "worship"):
         return [(i, *_recipe(p, "prayer", 1, {i: 1}, d["bury"][1]

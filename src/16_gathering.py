@@ -40,6 +40,10 @@ SMITH_METAL_LVL = {"bronze": 1, "iron": 15, "steel": 30, "mithril": 50, "adamant
 RUNECRAFT = {"air rune": (1, 5), "mind rune": (2, 5.5), "water rune": (5, 6),
              "earth rune": (9, 6.5), "fire rune": (14, 7), "body rune": (20, 7.5)}
 
+# Firemaking: the level each log needs (Old School's)
+FIRE_LEVELS = {"oak logs": 15, "willow logs": 30, "teak logs": 35, "maple logs": 45,
+               "mahogany logs": 50, "yew logs": 60, "magic logs": 75}
+
 # Prayers: name -> (level, drain_per_round, {boost pct}, protect_style)
 # boosts are fractional bonuses to effective combat levels while active.
 PRAYERS = {

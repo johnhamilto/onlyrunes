@@ -23,6 +23,7 @@ stop early, and supplies that help with Nex and the raid.
 | Herblore | 96, overload | Done: eleven higher potions, December 2026 |
 | Farming | 85, torstol | Done: trees, gardeners, and seeds for every herb |
 | Agility | 90, Ardougne rooftop | Done: nine rooftops, and journeys that take time |
+| Prayer | 95, Turmoil, Anguish and Torment | Done: prayers to 77, and curses through The Temple at Senntisten |
 | Runecrafting | 77, blood runes | Done: Blood Altar below Slepe |
 | Construction | Trainable to 99 since December 2026 | Done: twenty house upgrades that need other skills |
 

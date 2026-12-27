@@ -190,9 +190,9 @@ ROOMS.update({
              "the ONEIROMANCER studies you with eyes full of sleep "
              "('talk'). Their bank vault hums, their store sells starlit "
              "runes, and the ASTRAL ALTAR glows at the isle's heart "
-             "('pray altar').",
+             "('pray altar', or 'craftrune' with rune essence).",
         exits={"sail": "rellekka", "dream": "dream_world"},
-        bank=True, shop="moonclan", prayer_altar=True,
+        bank=True, shop="moonclan", prayer_altar=True, altar="astral",
         npc="lunar_diplomacy", members=True),
     "dream_world": dict(name="The Dream World",
         desc="A shifting nowhere of moonlit water and doorways that open "

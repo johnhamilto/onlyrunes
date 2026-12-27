@@ -153,8 +153,12 @@ def _auto_pray(p, m):
             or not _worth_it(p, m):
         return
     want = next((n for n, (lvl, _d, _b, prot) in PRAYERS.items()
-                 if prot and prot == _threat(m) and p.lvl("prayer") >= lvl), None)
-    keep = [n for n in p.active_prayers if not PRAYERS[n][3]]
+                 if prot and prot == _threat(m) and p.lvl("prayer") >= lvl
+                 and _in_book(p, n)), None)
+    if "soul split" in p.active_prayers:    # your choice over a deflect curse
+        return
+    keep = [n for n in p.active_prayers if n not in _OVERHEAD or not want]
+    keep = [n for n in keep if not PRAYERS[n][3]]
     p.active_prayers = keep + ([want] if want else [])
 
 

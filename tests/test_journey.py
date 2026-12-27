@@ -130,11 +130,11 @@ check("not for sale", all("Nobody sells" in run(player("grand_exchange", coins=1
       "ge buy " + i)[0] for i in ("runite ore", "rune bar")))
 
 # --- blood runes ---
-p = player("blood_altar", 77, rune_essence=2)
+p = player("blood_altar", 77, rune_essence=30)
 xp = p.skills["runecrafting"]
 run(p, "craftrune")
-check("blood rune", p.inventory == {"rune essence": 1, "blood rune": 1}
-      and abs(p.skills["runecrafting"] - xp - 119) <= 1, p.inventory)
+check("blood rune", p.inventory == {"rune essence": 2, "blood rune": 28}
+      and abs(p.skills["runecrafting"] - xp - 119 * 28) <= 1, p.inventory)
 check("blood level", run(player("blood_altar", 76, rune_essence=1), "craftrune")[1]["failed"])
 p = player("canifis", 77)
 finish(p, run(p, "goto blood altar")[1])
