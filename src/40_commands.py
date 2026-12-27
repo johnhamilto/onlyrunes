@@ -1830,6 +1830,9 @@ def cmd_ge(p, arg):
             return
     price = ITEMS[item]["value"] * qty
     if action == "buy":
+        if ITEMS[item].get("no_ge"):
+            say(f"Nobody sells {item}. You have to earn it.", "byellow")
+            return
         if not p.has("coins", price):
             say(f"That costs {price:,} coins; you can't afford it. "
                 f"(You have {p.coins:,}.)")

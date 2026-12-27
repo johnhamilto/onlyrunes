@@ -32,9 +32,9 @@ add_item("dragon hunter crossbow", 4200000, members=True, equip={
     "dragon_bane": True, "req": {"ranged": 65}})
 EFFECT_NOTES["dragon hunter crossbow"] = ("a dragonbone crossbow — tears "
                                           "into dragons, +25% draconic")
-add_item("vorkath's head", 1000000, members=True)
+add_item("vorkath's head", 1000000, members=True, no_ge=True)
 EFFECT_NOTES["vorkath's head"] = ("the trophy skull of the undead dragon — "
-                                  "proof you outlasted the spawn")
+                                  "Ava in Draynor Manor would like to see it")
 add_item("jar of decay", 2000000, members=True)
 EFFECT_NOTES["jar of decay"] = "a jar of Ungael's rot — a collector's prize"
 

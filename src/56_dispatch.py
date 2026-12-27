@@ -194,7 +194,8 @@ def _gear_score(eq, style):
     defsum = sum(eq.get(k, 0) for k in ("dstab", "dslash", "dcrush",
                                         "dmagic", "drange"))
     if style == "ranged":
-        return eq.get("arange", 0) * 2 + eq.get("rstr", 0) * 3 + defsum * 0.05
+        return eq.get("arange", 0) * 2 + eq.get("rstr", 0) * 3 + defsum * 0.05 \
+            + eq.get("ammo_save", 0) * 10
     if style == "magic":
         return eq.get("amagic", 0) * 3 + eq.get("mdmg", 0) * 2 + defsum * 0.05
     best_atk = max(eq.get("astab", 0), eq.get("aslash", 0), eq.get("acrush", 0))

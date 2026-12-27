@@ -54,7 +54,11 @@ def _player_attack(p, m):
         att_roll = eff * (acc + 64)
         max_hit = int(0.5 + eff * (rstr + 64) / 640)
         if not self_ammo:               # the blowpipe feeds itself
-            if p.has(ammo):
+            keep = ITEMS.get(p.equipment.get("cape"), {}).get(
+                "equip", {}).get("ammo_save", 0)      # Ava's devices
+            if keep and random.random() < keep:
+                pass
+            elif p.has(ammo):
                 p.take(ammo)  # consume one arrow
             else:
                 p.equipment["ammo"] = None    # that was the last one

@@ -21,6 +21,7 @@ Short list of open requests, newest work first. `ROADMAP.md` has the larger plan
 
 ## Done
 
+- [x] Animal Magnetism quest, with Ava's attractor, accumulator and assembler
 - [x] Construction: repeatable building, contracts, teak and mahogany
 - [x] Ammo: arrows only in bows, bolts only in crossbows, each up to the weapon's level
 - [x] Ammo: dragon bolts stronger than runite bolts; the Zaryte crossbow fires bolts

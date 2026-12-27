@@ -449,7 +449,7 @@ def web_room_actions(player):
         out.append({"name": name, "kind": "gather",
                     "actions": [{"label": lbl, "cmd": cmd} for lbl, cmd in acts]})
     if getattr(player, "members", False):
-        out += _carpentry_actions(player)
+        out += _carpentry_actions(player) + _ava_actions(player)
     # services
     svc = [("bank", "Bank", "bank"), ("shop", "Shop", "shop"),
            ("ge", "Grand Exchange", "ge"), ("range", "Cook", "cook"),
