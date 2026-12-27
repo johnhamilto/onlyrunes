@@ -53,7 +53,8 @@ def _log_pages():
     put("fight caves", "minigames", "tztok-jad", "fire cape", 1)
     put("inferno", "minigames", "tzkal-zuk", "infernal cape", 1)
     for item in DEFENDER_ORDER:
-        put("warriors' guild", "minigames", "cyclops", item, 0.20)
+        put("warriors' guild", "minigames", "cyclops", item,
+            DRAGON_DEFENDER_CHANCE if item == "dragon defender" else 0.20)
     put("pyramid plunder", "minigames", "pyramid plunder", "pharaoh's sceptre", 0.04)
     _LOG_PAGES.update(sorted(pages.items()))
     return _LOG_PAGES
@@ -170,7 +171,7 @@ def _log_page(p, page):
             miss *= (1 - c) ** _source_kills(p, s)
         best = max(c for _s, c in sources)
         if page == "warriors' guild":
-            note, miss = "1 in 5, one tier at a time", 1.0
+            note, miss = f"1 in {round(1 / best)}, one tier at a time", 1.0
         else:
             note = "sure to drop" if best >= 1 else f"1 in {round(1 / best):,}"
         if len(pg["from"]) > 1:

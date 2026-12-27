@@ -6288,11 +6288,13 @@ def _quest_on_kill(p, target):
         p.quests["fenkenstrain"] = "loose"
         say("The creature slumps, contained at last. The doctor will want "
             "a word.", "bgreen")
-    if target == "cyclops" and random.random() < 0.20:
+    if target == "cyclops":
         found = getattr(p, "log_first", None) or {}
         nxt = next((i for i, d in enumerate(DEFENDER_ORDER) if d not in found),
                    _best_defender(p) + 1)       # in order; none is ever skipped
-        if nxt < len(DEFENDER_ORDER):
+        if nxt < len(DEFENDER_ORDER) and random.random() < (
+                DRAGON_DEFENDER_CHANCE if DEFENDER_ORDER[nxt] == "dragon defender"
+                else 0.20):
             p.add(DEFENDER_ORDER[nxt])
             _log_loot(p, DEFENDER_ORDER[nxt], 1, "cyclops")
             say(f"The cyclops was guarding a {DEFENDER_ORDER[nxt].upper()}!",
@@ -12178,6 +12180,15 @@ for _dn, _da, _ds, _dv in _DEFENDER_TIERS:
              equip={"slot": "shield", "astab": _da, "aslash": _da,
                     "acrush": _da, "dstab": _da, "dslash": _da,
                     "dcrush": _da, "str": _ds})
+# The last one is rarer, asks for Defence 60 and is never for sale.
+DEFENDER_ORDER.append("dragon defender")
+DRAGON_DEFENDER_CHANCE = 0.01
+add_item("dragon defender", 100000, members=True, no_ge=True,
+         equip={"slot": "shield", "astab": 25, "aslash": 24, "acrush": 23,
+                "dstab": 25, "dslash": 24, "dcrush": 23, "str": 6,
+                "req": {"defence": 60}})
+EFFECT_NOTES["dragon defender"] = ("the best defender the guild has: a rare drop "
+                                   "from its cyclopes once you have found the rune one")
 EFFECT_NOTES["rune defender"] = ("an off-hand blade — attack bonuses in the "
                                  "shield slot; guild cyclopes award each "
                                  "tier in order")
@@ -13052,7 +13063,8 @@ def _log_pages():
     put("fight caves", "minigames", "tztok-jad", "fire cape", 1)
     put("inferno", "minigames", "tzkal-zuk", "infernal cape", 1)
     for item in DEFENDER_ORDER:
-        put("warriors' guild", "minigames", "cyclops", item, 0.20)
+        put("warriors' guild", "minigames", "cyclops", item,
+            DRAGON_DEFENDER_CHANCE if item == "dragon defender" else 0.20)
     put("pyramid plunder", "minigames", "pyramid plunder", "pharaoh's sceptre", 0.04)
     _LOG_PAGES.update(sorted(pages.items()))
     return _LOG_PAGES
@@ -13169,7 +13181,7 @@ def _log_page(p, page):
             miss *= (1 - c) ** _source_kills(p, s)
         best = max(c for _s, c in sources)
         if page == "warriors' guild":
-            note, miss = "1 in 5, one tier at a time", 1.0
+            note, miss = f"1 in {round(1 / best)}, one tier at a time", 1.0
         else:
             note = "sure to drop" if best >= 1 else f"1 in {round(1 / best):,}"
         if len(pg["from"]) > 1:
@@ -14072,7 +14084,8 @@ def _build_guide():
     for i in BARROWS_GEAR:
         put(i, "get", "the Barrows chest ('loot' after all six brothers)")
     for i in DEFENDER_ORDER:
-        put(i, "get", "cyclopes in the Warriors' Guild, one tier at a time")
+        put(i, "get", "cyclopes in the Warriors' Guild, one tier at a time"
+            + (", 1 in 100" if i == "dragon defender" else ", 1 in 5"))
     for i in SLAYER_REWARDS:
         put(i, "get", f"'slayerbuy {i}' in Edgeville, {SLAYER_REWARDS[i][0]} points")
     for i, cost in TOKKUL_SHOP.items():

@@ -395,11 +395,13 @@ def _quest_on_kill(p, target):
         p.quests["fenkenstrain"] = "loose"
         say("The creature slumps, contained at last. The doctor will want "
             "a word.", "bgreen")
-    if target == "cyclops" and random.random() < 0.20:
+    if target == "cyclops":
         found = getattr(p, "log_first", None) or {}
         nxt = next((i for i, d in enumerate(DEFENDER_ORDER) if d not in found),
                    _best_defender(p) + 1)       # in order; none is ever skipped
-        if nxt < len(DEFENDER_ORDER):
+        if nxt < len(DEFENDER_ORDER) and random.random() < (
+                DRAGON_DEFENDER_CHANCE if DEFENDER_ORDER[nxt] == "dragon defender"
+                else 0.20):
             p.add(DEFENDER_ORDER[nxt])
             _log_loot(p, DEFENDER_ORDER[nxt], 1, "cyclops")
             say(f"The cyclops was guarding a {DEFENDER_ORDER[nxt].upper()}!",

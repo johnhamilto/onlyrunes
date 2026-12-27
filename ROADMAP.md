@@ -70,7 +70,7 @@ dying partway never traps the player.
 
 ## 3. Collection log
 
-**Done.** `log` shows 92 items on 41 pages in four sections: bosses, raids,
+**Done.** `log` shows 93 items on 41 pages in four sections: bosses, raids,
 minigames and monsters. `log <page>`, `log missing` and `log recent` go deeper.
 The save records all loot from kills, so later pages can count it too. New rare
 drops join the log by themselves (rules at the top of

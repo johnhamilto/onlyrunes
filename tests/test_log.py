@@ -96,7 +96,18 @@ p = player()
 p.inventory["rune defender"] = 1
 real, a.random.random = a.random.random, lambda: 0.0
 quiet(a._quest_on_kill, p, "cyclops")
+p2 = player()
+p2.log_first = {d: ["cyclops", 1] for d in a.DEFENDER_ORDER[:-1]}
+a.random.random = lambda: 0.05
+quiet(a._quest_on_kill, p2, "cyclops")
+check("dragon is rarer than the rest", not p2.has("dragon defender"))
+a.random.random = lambda: 0.0
+quiet(a._quest_on_kill, p2, "cyclops")
+check("dragon defender after rune", p2.has("dragon defender")
+      and "dragon defender" in p2.log_first)
 a.random.random = real
+check("dragon defender is not for sale", "Nobody sells" in run(
+    player("grand_exchange"), "ge buy dragon defender")[0])
 check("bronze comes first", list(p.log_first) == ["bronze defender"], p.log_first)
 
 # --- an auto-fight still shows it ---
@@ -120,7 +131,7 @@ p = player()
 for line, want in (("log", "log bosses"), ("clog raids", "theatre of blood"),
                    ("log rex", "dagannoth kings"), ("log missing", "No page is started"),
                    ("log recent", "Nothing yet"), ("log magic fang", "not found yet"),
-                   ("log dragon", "Which one?"), ("me", "0/92 items"),
+                   ("log dragon", "Which one?"), ("me", "0/93 items"),
                    ("examine magic fang", "collection log: not found"),
                    ("examine zulrah", "log zulrah")):
     t, o = run(p, line)

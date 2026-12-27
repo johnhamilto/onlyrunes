@@ -384,6 +384,15 @@ for _dn, _da, _ds, _dv in _DEFENDER_TIERS:
              equip={"slot": "shield", "astab": _da, "aslash": _da,
                     "acrush": _da, "dstab": _da, "dslash": _da,
                     "dcrush": _da, "str": _ds})
+# The last one is rarer, asks for Defence 60 and is never for sale.
+DEFENDER_ORDER.append("dragon defender")
+DRAGON_DEFENDER_CHANCE = 0.01
+add_item("dragon defender", 100000, members=True, no_ge=True,
+         equip={"slot": "shield", "astab": 25, "aslash": 24, "acrush": 23,
+                "dstab": 25, "dslash": 24, "dcrush": 23, "str": 6,
+                "req": {"defence": 60}})
+EFFECT_NOTES["dragon defender"] = ("the best defender the guild has: a rare drop "
+                                   "from its cyclopes once you have found the rune one")
 EFFECT_NOTES["rune defender"] = ("an off-hand blade — attack bonuses in the "
                                  "shield slot; guild cyclopes award each "
                                  "tier in order")

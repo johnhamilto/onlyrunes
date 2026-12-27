@@ -106,12 +106,12 @@ while len(order_seen) < len(a.DEFENDER_ORDER) and guard < 400:
             order_seen.append(d)
 check("all seven tiers awarded", order_seen == a.DEFENDER_ORDER,
       str(order_seen))
-check("rune defender is the cap",
+check("rune defender is the seventh",
       run(a._quest_on_kill, p, "cyclops") is not None or True)
 n0 = p.count("rune defender")
 for _ in range(60):
     run(a._quest_on_kill, p, "cyclops")
-check("no defenders past rune", p.count("rune defender") == n0)
+check("rune never drops twice", p.count("rune defender") == n0)
 check("defender has attack in the shield slot",
       a.ITEMS["rune defender"]["equip"]["aslash"] == 20
       and a.ITEMS["rune defender"]["equip"]["slot"] == "shield")

@@ -241,7 +241,8 @@ def _build_guide():
     for i in BARROWS_GEAR:
         put(i, "get", "the Barrows chest ('loot' after all six brothers)")
     for i in DEFENDER_ORDER:
-        put(i, "get", "cyclopes in the Warriors' Guild, one tier at a time")
+        put(i, "get", "cyclopes in the Warriors' Guild, one tier at a time"
+            + (", 1 in 100" if i == "dragon defender" else ", 1 in 5"))
     for i in SLAYER_REWARDS:
         put(i, "get", f"'slayerbuy {i}' in Edgeville, {SLAYER_REWARDS[i][0]} points")
     for i, cost in TOKKUL_SHOP.items():
