@@ -265,7 +265,7 @@ def cmd_gear(p, arg):
         if q and p.quests.get(q) != "complete":
             return None
         return eq
-    pool = set(p.inventory) | set(filter(None, p.equipment.values()))
+    pool = sorted(set(p.inventory) | set(filter(None, p.equipment.values())))
     best = {}
     for item in pool:
         eq = wearable(item)

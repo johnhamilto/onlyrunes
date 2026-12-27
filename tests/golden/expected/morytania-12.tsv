@@ -1,0 +1,160 @@
+bank	db62d09d0149	28e18e198302	9dbebc49dd82
+hint	c83089d06fb1	28e18e198302	1fcc9e08eaed
+e	6d2925c15ae0	0ca617d203b1	7b8d89022c14
+bank	9563db944445	0ca617d203b1	89a33746e675
+travel barbarian village auto 2	381af4476416	9e3b4b2c138b	520ca9c05853
+rest	2d1ec2844016	0ca617d203b1	520ca9c05853
+rest	2d1ec2844016	0ca617d203b1	520ca9c05853
+settrap grey chinchompa auto 2	af1a21aa772b	9e3b4b2c138b	5d783789d07f
+talk	f35b3001eb7d	0ca617d203b1	d8a807a558b0
+build oak table all	b8700bdccca3	9e3b4b2c138b	8e6b974e5bba
+outfit ranged	c055d25c33f8	4e817ddc735f	8a75569edf3a
+equipment	e3532c9ea954	4e817ddc735f	ce8e3f13e45a
+rest	2d1ec2844016	4e817ddc735f	ce8e3f13e45a
+stop	a55a01671a7f	4e817ddc735f	862ff7062bf0
+	056a479672e8	4e817ddc735f	cf31ae55441c
+talk	f35b3001eb7d	4e817ddc735f	7d4187c60e4e
+rest	2d1ec2844016	4e817ddc735f	7d4187c60e4e
+talk	f35b3001eb7d	4e817ddc735f	1af1cdff8c12
+1	2bd21eb7a4ad	c7e4bec49646	25251a3ef535
+d	57be341ecb8c	c7e4bec49646	cc38b513b2e7
+talk	f35b3001eb7d	4e817ddc735f	e6cf91fb7feb
+talk	f35b3001eb7d	4e817ddc735f	3d291d176b0d
+rest	2d1ec2844016	4e817ddc735f	3d291d176b0d
+fight	b4b742e7429a	c7e4bec49646	6dcc319587c7
+rest	2d1ec2844016	4e817ddc735f	6dcc319587c7
+discard big bones	eea612be4344	4e817ddc735f	69747d1b4633
+talk	f35b3001eb7d	4e817ddc735f	19bc625e5dd6
+rest	2d1ec2844016	4e817ddc735f	19bc625e5dd6
+talk	f35b3001eb7d	4e817ddc735f	6bcfbb91f76f
+goto Port Phasmatys	82e0df652e6a	c7e4bec49646	95bdceae2757
+attack	b4b742e7429a	c7e4bec49646	9af95b025ac6
+rest	2d1ec2844016	4e817ddc735f	9af95b025ac6
+cook raw shrimp	1841daa90af9	c7e4bec49646	16bfaed318bb
+rest	2d1ec2844016	4e817ddc735f	16bfaed318bb
+bank	9563db944445	4e817ddc735f	3510b3b802da
+bank	9563db944445	4e817ddc735f	1199bd21b5ac
+rest	2d1ec2844016	4e817ddc735f	1199bd21b5ac
+build workbench auto 2	b8700bdccca3	c7e4bec49646	a5fbe89237f0
+rest	2d1ec2844016	4e817ddc735f	a5fbe89237f0
+upgrade brewing bench	31cd8435167d	4e817ddc735f	2672876a7769
+travel barbarian village all	ce2398a51ecd	c7e4bec49646	fd5989b03e9d
+xyzzy	2bd21eb7a4ad	c7e4bec49646	d2f2bab3d427
+fight	b4b742e7429a	c7e4bec49646	2aa22b58f151
+rest	2d1ec2844016	4e817ddc735f	2aa22b58f151
+rest	2d1ec2844016	4e817ddc735f	2aa22b58f151
+talk	f35b3001eb7d	4e817ddc735f	6271081c7d26
+rest	2d1ec2844016	4e817ddc735f	6271081c7d26
+quest	27004287a8f8	4e817ddc735f	8293944f0386
+bank	9563db944445	4e817ddc735f	0ebc9c801672
+pets off	d961aa311fec	c7e4bec49646	4b8f4f8643fb
+bank	9563db944445	4e817ddc735f	3a013cf6483e
+talk	f35b3001eb7d	4e817ddc735f	25cfc0675a9a
+smith adamant sword auto 2	32675a2c610c	c7e4bec49646	d5ead87e0553
+talk	f35b3001eb7d	4e817ddc735f	7ffce3e21f09
+attack	b4b742e7429a	c7e4bec49646	6ba011e351a2
+servant	19528712d5c8	c7e4bec49646	89375e9fa9e8
+talk	f35b3001eb7d	4e817ddc735f	29a619b0aa51
+talk	f35b3001eb7d	4e817ddc735f	eae812d89682
+rest	2d1ec2844016	4e817ddc735f	eae812d89682
+rest	2d1ec2844016	4e817ddc735f	eae812d89682
+talk	f35b3001eb7d	4e817ddc735f	b72a6ee87d33
+talk	f35b3001eb7d	4e817ddc735f	623e0dbbb497
+gardener	83fde3053996	4e817ddc735f	ab07d1e220c2
+talk	f35b3001eb7d	4e817ddc735f	491f97055d0f
+look	6d2925c15ae0	4e817ddc735f	2d419a002fe0
+bank	9563db944445	4e817ddc735f	0d8ed90e18dd
+goto shop	519c7715c283	7d3c8c1cee55	bcba049e0145
+fish	c9b87e259344	a873cffc81bc	a2b9caa2f820
+examine pirate	5b9577ce3712	a873cffc81bc	2b7a23388e48
+fight pirate auto 5	dbed6572eea5	1f8c1e52c0bb	8e06b986d178
+intro	c1f05645ad0a	6166e365cfc4	d6d42cdb214a
+fight pirate	6644787a115d	cdd3f3c04ebd	5dc353b32fd1
+drink energy potion	0f6cf6d0930a	cdd3f3c04ebd	c7f1d69d36ef
+flee	3901515c4cea	6166e365cfc4	e500a9b18a8d
+examine pirate	4aba3b13d324	6166e365cfc4	26f047b54ad6
+tan	91ad028d6355	1f3da93c8d51	104afd8b07ff
+pickpocket	38d4ba823c27	1f3da93c8d51	3642fd0190b0
+challenge	b89fa0f38df5	1f3da93c8d51	a32f1b7b9f7d
+shop	7f6280fe34bf	6166e365cfc4	bc217b3bcc7e
+fight pirate	6644787a115d	cdd3f3c04ebd	a12ac8061f36
+solve	50989384adb0	cdd3f3c04ebd	2427812985aa
+pour	50989384adb0	cdd3f3c04ebd	3e61df0053a7
+eat ambrosia	4451e97af094	41778a54b172	14f4763ebfc2
+mount galvek auto 2	50989384adb0	cdd3f3c04ebd	21f9330e77b6
+2	4451e97af094	cdd3f3c04ebd	9d055a2e5440
+s	50989384adb0	41778a54b172	4c4eea9f1384
+milk	50989384adb0	cdd3f3c04ebd	f5c090dedd8a
+drink energy potion	0e74ef35f0fa	c3a5d584b35c	e4fb220249cc
+eat ambrosia	24d2d7911c44	cdd3f3c04ebd	33f5b7bc8751
+drink energy potion	0f6cf6d0930a	cdd3f3c04ebd	7f4364b65faa
+journal	50989384adb0	cdd3f3c04ebd	907318a943ab
+drink energy potion	0f6cf6d0930a	cdd3f3c04ebd	7a9ff326522e
+withdraw bronze platebody all	50989384adb0	cdd3f3c04ebd	cfaf333fad45
+goto ge	50989384adb0	cdd3f3c04ebd	9532a8502e3d
+eat ambrosia	4451e97af094	41778a54b172	3b2fc03ae37b
+flee	fb528fd749c4	cdd3f3c04ebd	d32651c35ded
+home	50989384adb0	cdd3f3c04ebd	275a7ae98132
+attack	38527223294b	bcf6c5a99d26	e392ef5e8d3e
+prayers clarity of thought all	50989384adb0	bcf6c5a99d26	cc845a61dde7
+attack	e5e0ac9ec5d1	ab6fff4cd3e0	e2491a780037
+eat ambrosia	4451e97af094	5034945d2fc0	16331c3d6f24
+duel	50989384adb0	ab6fff4cd3e0	d46ba6ce30e7
+eat ambrosia	4451e97af094	5034945d2fc0	5f6a59ef86fe
+flee	9dbacbcd0ab6	ab6fff4cd3e0	d24978530d61
+achievement	50989384adb0	ab6fff4cd3e0	c1584d9e850f
+examine pirate	4aba3b13d324	ab6fff4cd3e0	687046b42d62
+go sail 3	50989384adb0	ab6fff4cd3e0	7679c48c2084
+pray	0d91fc798751	ab6fff4cd3e0	68ee361f9960
+course	50989384adb0	ab6fff4cd3e0	bbba3e3a9570
+claim	50989384adb0	ab6fff4cd3e0	ba8541a75996
+pray	0d91fc798751	ab6fff4cd3e0	6a623773feb9
+examine pirate	4aba3b13d324	ab6fff4cd3e0	48b1ec581976
+drink energy potion	91d5b5c09d02	ab6fff4cd3e0	3c1eb410ebae
+grace gloves	50989384adb0	ab6fff4cd3e0	77e32b2fcbec
+dungeon	50989384adb0	ab6fff4cd3e0	5612303e9953
+home	50989384adb0	ab6fff4cd3e0	7b406772d346
+examine pirate	4aba3b13d324	ab6fff4cd3e0	3cedd98d08a5
+intro	50989384adb0	ab6fff4cd3e0	3a3b37f94ddc
+auto gear off all	50989384adb0	ab6fff4cd3e0	988996ad5033
+examine pirate	4aba3b13d324	ab6fff4cd3e0	2dcd4bbe4c44
+discard big bones	50989384adb0	ab6fff4cd3e0	c979f1c088a8
+examine pirate	4aba3b13d324	ab6fff4cd3e0	701c2ebe64b1
+examine pirate	4aba3b13d324	ab6fff4cd3e0	e01f7167729b
+lap	50989384adb0	ab6fff4cd3e0	aaca8a4efb43
+l	729596ed1725	ab6fff4cd3e0	54c5185b1368
+pray	0d91fc798751	ab6fff4cd3e0	c7abaa3a17a3
+attack	9f64575477d0	19032f65dcde	229004c599d9
+rest	50989384adb0	19032f65dcde	f8c7b123d78a
+unfuse	50989384adb0	19032f65dcde	93cc18b55cf9
+s	50989384adb0	b9cd83ae5a6c	827da824989f
+feast	50989384adb0	19032f65dcde	8d7d7941278f
+attack	04bf72fe445f	08bb3996fd2b	65af41ed26c5
+eat ambrosia	4451e97af094	51482ce25cfe	796d35eb0731
+style crush	9c5d7f518ddc	a2fedb5bf5c1	248b6a391264
+flee	ccea6a996d47	a2fedb5bf5c1	6a13288f6c22
+upgrade practice beams 3	50989384adb0	a2fedb5bf5c1	8745dc565383
+eat ambrosia	4451e97af094	50e92b4e4e06	24dfb749c615
+xyzzy	50989384adb0	50e92b4e4e06	e74a31551da6
+drink energy potion	989611effcfd	a2fedb5bf5c1	0ff9794e0207
+drink energy potion	989611effcfd	a2fedb5bf5c1	348824b7cc7c
+pray	0d91fc798751	a2fedb5bf5c1	68cd4fd91e8a
+pray	0d91fc798751	a2fedb5bf5c1	29332149be22
+tan	50989384adb0	a2fedb5bf5c1	4234b9cf159e
+eat ambrosia	4451e97af094	50e92b4e4e06	298c404d5f94
+eat ambrosia	4451e97af094	50e92b4e4e06	9779694ee620
+goto range	50989384adb0	a2fedb5bf5c1	8b067b8bbeb6
+examine pirate	4aba3b13d324	a2fedb5bf5c1	0699501cf85e
+sell bandos chestplate	50989384adb0	a2fedb5bf5c1	893158545176
+attack	a50d2da329fc	3ce680a26627	7194427a9bf5
+eat ambrosia	4451e97af094	fdb3972d8fdb	742b7d9e62ea
+goto ge	50989384adb0	3ce680a26627	d3ff9b76bc5c
+shop	50989384adb0	3ce680a26627	597400cd9377
+goto range	50989384adb0	3ce680a26627	442dc8bfa991
+flee	1da80a965453	3ce680a26627	fde8f66e37f1
+farm potato auto 2	50989384adb0	3ce680a26627	6ed14fd03f31
+pray	0d91fc798751	3ce680a26627	0c27f28a0c35
+pray	0d91fc798751	3ce680a26627	a08cbfe159ef
+task new	9eee02db6c79	3ce680a26627	a0c08b58101c
+report	50989384adb0	3ce680a26627	1b217633e550
+grace hood	50989384adb0	3ce680a26627	c3916e404c4f

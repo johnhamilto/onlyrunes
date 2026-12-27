@@ -1,0 +1,160 @@
+check	d975e98e8d60	ae7b4e999bba	2dcc650dcaad
+rest	2d1ec2844016	ae7b4e999bba	2dcc650dcaad
+firemake	f3ada0f065a9	3f5aebb5963e	630a9d352e24
+autoeat on all	3a1948a5129a	3f5aebb5963e	77384522bdba
+duel	584b071bd688	3f5aebb5963e	7d5e58ad6fa9
+1	2bd21eb7a4ad	3f5aebb5963e	225313fcb81e
+spin	9caf8f21e364	3f5aebb5963e	e570e55f887d
+talk Gypsy Aris	e2b659827e51	ae7b4e999bba	694a8a816e4e
+inv small fishing net 3	7b721431c1f4	3f5aebb5963e	87d5f263154a
+goto furnace	0a5bdee8a9a0	3f5aebb5963e	fc9f9327417c
+drop bronze pickaxe 3	84387bcbdd4c	ae7b4e999bba	a55ac2401a09
+talk Gypsy Aris	e2b659827e51	ae7b4e999bba	87ee3620f7e9
+dummy goblin all	ff9887d720f9	3f5aebb5963e	26744ea9db22
+spin	9caf8f21e364	3f5aebb5963e	478f924bba6f
+redeem	7d40cc7746ca	3f5aebb5963e	bcd4aa07468b
+talk Gypsy Aris	e2b659827e51	ae7b4e999bba	f055381df7d9
+translate	13439d50e63d	3f5aebb5963e	cf38cb1d9cf0
+light oak logs auto 2	5ed580050d53	3f5aebb5963e	d3646a4212ff
+cook	2c4c1bdb9a6a	3f5aebb5963e	a09b98c86c1b
+exchange	7d40cc7746ca	3f5aebb5963e	aed889bbdd48
+talk the Cook	194f8b3c49aa	ae7b4e999bba	182933d71252
+talk Gypsy Aris	e2b659827e51	ae7b4e999bba	350ef9e2c91a
+translate	13439d50e63d	3f5aebb5963e	e864639860b1
+spin	9caf8f21e364	3f5aebb5963e	5e05050ec6bf
+harvest	988d91205e11	3f5aebb5963e	ae7786fd0e23
+rule	4e96337466fa	ae7b4e999bba	40fcb0ca4aeb
+rest	2d1ec2844016	ae7b4e999bba	40fcb0ca4aeb
+store	3edc159fe837	3f5aebb5963e	d099a92c463a
+cook	2c4c1bdb9a6a	3f5aebb5963e	8bbf4e670c69
+talk the Cook	4b262c50d4e2	ae7b4e999bba	3b5aa9b894f0
+talk the Cook	4b262c50d4e2	ae7b4e999bba	e017c7687df7
+cook	2c4c1bdb9a6a	3f5aebb5963e	c0a7c6cf15e5
+goto bank	14284498e1ca	3f5aebb5963e	36d6d79efb23
+cook	2c4c1bdb9a6a	3f5aebb5963e	e598d859d30b
+quest	67ef2748faf9	ae7b4e999bba	cf880dfb3a71
+cook	2c4c1bdb9a6a	3f5aebb5963e	f7a44bf820f8
+talk Gypsy Aris	e2b659827e51	ae7b4e999bba	1cf89c399eb6
+mine	a2fdf4af892a	3f5aebb5963e	4247e3cc9a33
+cook	2c4c1bdb9a6a	3f5aebb5963e	4c3abdda0cb3
+talk Gypsy Aris	e2b659827e51	ae7b4e999bba	e9efa3edb6fd
+guide	c1f05645ad0a	ae7b4e999bba	0c51590963bc
+talk Gypsy Aris	e2b659827e51	ae7b4e999bba	86d2be332fab
+goals	c83089d06fb1	ae7b4e999bba	37645ff01601
+e	cde7a7d8888c	70e8dcbfb104	b3eb846ccf91
+plunder	c045b1de809a	5c9abc0d7cbc	7e181eec0f79
+fish	c9b87e259344	70e8dcbfb104	6d3e0f7dea6c
+achievement	3797fd945767	70e8dcbfb104	e0f097c9d56f
+fish all	f5ba1c53320d	5bebbd22000f	1cf154336f13
+exits	4a43cb265be0	70e8dcbfb104	fde4ac47d113
+fish all	922914965358	dfd3f148c5d8	97cf36cdf9b5
+fish	d8a1fa4b250a	2c931c25fb98	b679bfd756ad
+fish all	f5e8a28e852b	59bd65f7674f	c2fa5745c264
+portal	58a8c8128c27	77bbaf8672e4	5d8dc52fce10
+invoke need less help all	a000460c9938	3ba8f2e27703	4a2da924574e
+fish	9aebcf4f45b2	77bbaf8672e4	9f6f1a322ae2
+fish all	487a41928ddc	27daba853ab1	4b8b5fd35475
+fish	704e902a90ec	6bdb742fd8c0	8291049aeba0
+fish	52c83f3d69d8	6bdb742fd8c0	6738344f44a0
+fish all	ee889e578a66	32866f662f4a	339c345236bb
+report	99c69d53afd4	d6e479180874	41ffd13b92ac
+fish	293f2dec0753	d6e479180874	a82d1c291004
+fish	d35fb03885ac	a14be7b514f5	fee42ed8a1b2
+fletch willow longbow (u) all	73841c47679b	8a001391a50e	8596ba0d3b89
+fish all	1c3ee3d1820b	f326e974ebd0	d2674f4bdb69
+fletch maple shortbow (u) auto 2	0e87da16cb10	ef660f332ca0	db58b726eba2
+skills magic auto 2	6b6d49904439	b068f4752b14	f2f80629efe5
+goal	c83089d06fb1	ef660f332ca0	ea2f86d60f9e
+fish all	22dca3461484	42bfc6f9b6af	d73f55a2ebc3
+harvest	907f67aafa31	a1c5ef82240a	c71888a94cc8
+commands	3fae3fbeaf8a	a1c5ef82240a	38136624a43c
+fish all	46ef28fe5457	cc9bd5b036a4	f51ee515edb5
+fish all	09b9a1e8dfa1	cca08a0f210d	66946ce37004
+traps	b058f2e91f8b	e53c7c0e5e93	d6d92ef736e7
+spin	5a6b13137861	3d08479881da	f0df620db8d2
+fish all	56f9125f669b	5c213daea783	0a82f77e5634
+fish	52be6198626a	5f855c88b7a6	e3618d6c0d78
+fish	a63c6e556480	cab49d75f5a1	5131fb36fd9b
+fish all	0d22b0b8c321	a4e396a2d4d2	caed5b56ff63
+eat bread auto 2	02a778fa960d	8e5c876f9617	39b045a275f3
+slayerbuy mirror shield	ad6534b24052	f290ce1f3ea5	cad6f9ed9661
+fish	c9b87e259344	8e5c876f9617	6b6e9bdfd893
+rule	4e96337466fa	8e5c876f9617	722e784db6b4
+fish	c9b87e259344	8e5c876f9617	f71f86111d9a
+journal	67ef2748faf9	8e5c876f9617	0fa128951199
+fish all	48bf924cbaf6	4ae143ea57ee	b0156046a728
+fish	91c3f3f67a1b	b5861620f573	156b4c9e725c
+skillcape	7ca575339f60	96f6c0570470	a9d5186da24d
+fish all	4c865d4f265e	997b41dbc6dd	98a1b14de7d1
+fish	4f1dd08c8b69	8d5862be5706	ce0b82b36460
+fish	e252f5ee37af	8d5862be5706	d64218b8245e
+fish	c9b87e259344	8d5862be5706	c41d76f489ef
+fish all	85f7009e654e	5a41d689c168	019178da1fb3
+invocations pathseeker all	9eeebc82ed37	e356091d2af2	f1fde9f13ee7
+fish	c9b87e259344	e356091d2af2	4737fc4a19b6
+fish	377e44e1fd3b	06d3b2fd4531	c8aea440cdbf
+fish all	a5392e40af9d	928b53917081	d03517c2054d
+unrack	90b2b77e6699	6ec0edff46d4	1522b7fd3340
+fish all	e1e994cb9d7d	0e8003b17596	9ca7124f4742
+fish all	9f96b2158648	9881e8664ae9	daae94ecdd20
+goal	2856ba389a38	c707c6e5cd7e	0a2f1ae4e2ef
+fish	c9b87e259344	c707c6e5cd7e	0a3bf9d9d838
+plunder	c045b1de809a	7f79f73259ae	45e610773035
+search	d13bfb370ad3	c707c6e5cd7e	54f918cbdc30
+sell raw anchovies	3edc159fe837	7f79f73259ae	37c011cd3c20
+bury bones auto 2	42beeccd1397	7f79f73259ae	c2e9db238c7d
+feast	28002ea21ea0	7f79f73259ae	e701a5e689ec
+steal	d3c29b452200	7f79f73259ae	e81bce893b57
+fish all	0bada812339e	40daa1f0c66a	08c0aa1d85b7
+fish all	a129b0c17944	6dfb7ce0cc98	fc8955a2bbd7
+fish	021c8cc16aba	4491a6f4bc0e	73e12e820b51
+fish all	2cdaa4db51d8	d3e242ef89e7	834faf72de24
+fish all	943845ccfb7e	5b9de60a19ea	7aa2f14a6d88
+fish	7353150700bc	52df1cde580d	a7d3926a070f
+fish	77b21293f886	52df1cde580d	c8547dc0d14c
+s	57be341ecb8c	1d0717786755	5773a19c1d77
+upgrade vault auto 2	29ff9fc00bd8	1d0717786755	73a8d8f68811
+equipment	4fa7ba9fab0e	52df1cde580d	bae0f6d97253
+challenge	b89fa0f38df5	1d0717786755	ad7fb1f30d87
+walk kitchen 3	29e4af7013ea	1d0717786755	b3999ccd023a
+n	57be341ecb8c	1d0717786755	6c08e5b1fb42
+fish	af69abbb42be	52df1cde580d	0753ca8182c7
+fish	597b946e4aaa	52df1cde580d	810d89fdcc2a
+remove head	fb34e0a551ad	52df1cde580d	3ab0321ef481
+fish all	ac6f71a26e86	65756792f005	d5e552887f55
+pets off auto 2	a5e8546de7d5	93539bc6c13a	b284ea02181f
+fish all	2586306c0181	78161b794fca	e3451d7cc6e4
+fish	9ee423a590e2	72479d11c91c	017c36f0d0ad
+fish all	0ff223b08465	78161b794fca	dd6a57639fb7
+translate	9f63409064cd	8feec8fb8f60	ca11f7b8af6d
+fish	c06ea79c0f5b	2525712b09ae	70396ad75ea5
+fish	2cb377a6514b	2525712b09ae	8c1e26dea079
+fish	725d9449da41	2525712b09ae	1ca8fc233be8
+goto furnace	0a5bdee8a9a0	d9aecda71249	186367f6e9f1
+goto anvil	0642726beec2	d9aecda71249	e77ab75e036f
+fish	b794c9d0b3b2	2525712b09ae	0b86aef062e3
+fish all	c413b3949182	0d003527b733	af650faf1b87
+goto anvil	0ef902535e44	2525712b09ae	403944f606f6
+fish	127a6a173b8c	95ab7a097c17	9f7335d96d30
+fish	d5da7a8b654a	95ab7a097c17	018e386908d2
+fish all	c064cf699014	32742f6f88cf	cb557cb1279e
+fuse	c4a9be81b4d6	95ab7a097c17	b987b001bda3
+accuse	016055342499	08ef26e0cbfd	327e0a315a58
+dig	174f24e8a9e4	08ef26e0cbfd	a10d032c2999
+enchant emerald ring 3	bdcc2dc1ed3a	08ef26e0cbfd	184f0d5294f8
+goto range	60eeb83cd029	2323945b60e6	5b88b3da39b9
+cook	d665a3aeb3e0	ed0071c9c1bc	9712bde6fe19
+spin	9caf8f21e364	1682eb4f4e0e	b05edbcab1c1
+spin	9caf8f21e364	81ccf791d04e	7237540d50bc
+dial	427b7ec7b099	9bd3cdde9c3f	412b611ad175
+gardener	988d91205e11	7a91cae99ada	34803601ad0d
+spin	9caf8f21e364	22a8f78d66a5	c5cab82ef205
+bank	66da865869c3	eb6f9b9e5c90	84ad2b5c79f1
+talk Gypsy Aris	e2b659827e51	eb6f9b9e5c90	8bdf701b1d72
+spin	9caf8f21e364	fd1cd15fb8e0	6c3bdfaecf27
+spin	9caf8f21e364	fd1cd15fb8e0	f04de7814baa
+harvest	988d91205e11	fd1cd15fb8e0	1e2c461f477b
+talk the Cook	4b262c50d4e2	eb6f9b9e5c90	7863292eb4bf
+talk Gypsy Aris	e2b659827e51	eb6f9b9e5c90	6f4546e70f14
+cook	3ed628bf5ad2	5b9d70fcba75	b0a7275bd437
+cook	fc1b728cb0b0	5b9d70fcba75	88c34f32817e

@@ -1,0 +1,993 @@
+[
+[
+"lumbridge_castle",
+"general_store",
+"lumbridge_forest",
+"lumbridge_farm",
+"windmill",
+"river_lum",
+"swamp",
+"cow_field",
+"al_kharid_gate",
+"al_kharid_square",
+"al_kharid_mine",
+"al_kharid_palace",
+"draynor_path",
+"draynor_village",
+"draynor_manor",
+"varrock_gate",
+"varrock_square",
+"varrock_west_bank",
+"varrock_east_bank",
+"grand_exchange",
+"varrock_palace",
+"essence_mine",
+"barbarian_village",
+"edgeville",
+"edgeville_dungeon",
+"giant_lair",
+"wilderness_edge",
+"falador_east",
+"falador_square",
+"falador_west",
+"dwarven_mine",
+"rimmington",
+"port_sarim",
+"karamja_port",
+"lumbridge_church",
+"varrock_sewers",
+"wizard_tower",
+"stronghold_security",
+"air_altar",
+"members_dungeon",
+"kbd_lair",
+"agility_course",
+"mining_guild",
+"crafting_guild",
+"monastery",
+"deep_wilderness",
+"taverley",
+"taverley_dungeon",
+"white_wolf_mountain",
+"catherby",
+"seers_village",
+"ardougne",
+"brimhaven",
+"karamja_volcano",
+"crandor",
+"elvarg_lair",
+"champions_guild",
+"oziach_hut",
+"melzars_maze",
+"white_knights_castle",
+"mudskipper_point",
+"icy_cavern",
+"draynor_jail",
+"black_knights_fortress",
+"fight_caves",
+"mind_altar",
+"water_altar",
+"earth_altar",
+"fire_altar",
+"body_altar",
+"paterdomus",
+"canifis",
+"mort_myre",
+"barrows_mounds",
+"chaos_temple",
+"falador_park",
+"mole_lair",
+"nature_altar",
+"law_altar",
+"death_altar",
+"wilderness_course",
+"sawmill",
+"your_house",
+"feldip_hills",
+"gwd_entrance",
+"bandos_stronghold",
+"graardor_arena",
+"armadyl_eyrie",
+"kree_arena",
+"zamorak_fortress",
+"kril_arena",
+"saradomin_encampment",
+"zilyana_arena",
+"shantay_pass",
+"desert_road",
+"pollnivneach",
+"nardah",
+"kalphite_hive",
+"kq_lair",
+"duel_arena",
+"slayer_tower_1",
+"slayer_tower_2",
+"slayer_tower_3",
+"rellekka",
+"rock_crab_coast",
+"neitiznot",
+"waterbirth_island",
+"waterbirth_dungeon",
+"dks_lair",
+"burthorpe",
+"warriors_guild",
+"death_plateau",
+"troll_stronghold",
+"trollheim",
+"camelot",
+"baxtorian_falls",
+"waterfall_cave",
+"tree_gnome_stronghold",
+"fishing_guild",
+"yanille",
+"magic_guild",
+"tai_bwo_wannai",
+"shilo_village",
+"brimhaven_dungeon",
+"dragon_forge",
+"mor_ul_rek",
+"the_inferno",
+"port_phasmatys",
+"fenkenstrain_castle",
+"mos_le_harmless",
+"harmless_caves",
+"slepe",
+"nightmare_arena",
+"wilderness_wastes",
+"callisto_den",
+"venenatis_lair",
+"vetion_rift",
+"scorpia_pit",
+"chaos_ele_lair",
+"mage_arena",
+"corp_cave",
+"kraken_cove",
+"cerberus_lair",
+"smoke_dungeon",
+"abyssal_nexus",
+"tower_roof",
+"axe_shop",
+"blood_altar",
+"cosmic_altar",
+"sophanem",
+"plunder_pyramid",
+"jaldraocht",
+"zul_andra",
+"zulrah_shrine",
+"digsite",
+"senntisten",
+"ghorrock",
+"fossil_island",
+"lithkren_vault",
+"ungael_shore",
+"vorkath_crater",
+"underground_pass",
+"isafdar",
+"prifddinas_gates",
+"prifddinas",
+"the_gauntlet",
+"zalcano_chamber",
+"ape_atoll_beach",
+"marim",
+"jungle_demon_lair",
+"miscellania",
+"lunar_isle",
+"dream_world",
+"banquet_hall",
+"ancient_prison",
+"nex_lair",
+"ver_sinhaza",
+"tob_maiden",
+"tob_xarpus",
+"tob_verzik",
+"soul_altar",
+"jaltevas",
+"toa_lobby",
+"toa_nexus",
+"toa_crondis",
+"toa_het",
+"toa_scabaras",
+"toa_apmeken",
+"toa_wardens",
+"toa_vault"
+],
+[
+[
+"lumbridge_forest",
+"goblin"
+],
+[
+"lumbridge_farm",
+"chicken"
+],
+[
+"cow_field",
+"cow"
+],
+[
+"al_kharid_square",
+"scorpion"
+],
+[
+"draynor_manor",
+"skeleton"
+],
+[
+"draynor_manor",
+"zombie"
+],
+[
+"varrock_palace",
+"guard"
+],
+[
+"barbarian_village",
+"barbarian"
+],
+[
+"edgeville_dungeon",
+"hobgoblin"
+],
+[
+"edgeville_dungeon",
+"hill giant"
+],
+[
+"edgeville_dungeon",
+"giant spider"
+],
+[
+"giant_lair",
+"obor"
+],
+[
+"wilderness_edge",
+"dark wizard"
+],
+[
+"wilderness_edge",
+"dark warrior"
+],
+[
+"dwarven_mine",
+"dwarf"
+],
+[
+"varrock_sewers",
+"giant rat"
+],
+[
+"wizard_tower",
+"imp"
+],
+[
+"stronghold_security",
+"minotaur"
+],
+[
+"stronghold_security",
+"flesh crawler"
+],
+[
+"stronghold_security",
+"zombie rat"
+],
+[
+"members_dungeon",
+"moss giant"
+],
+[
+"members_dungeon",
+"ice giant"
+],
+[
+"members_dungeon",
+"lesser demon"
+],
+[
+"members_dungeon",
+"greater demon"
+],
+[
+"kbd_lair",
+"king black dragon"
+],
+[
+"deep_wilderness",
+"green dragon"
+],
+[
+"taverley_dungeon",
+"chaos druid"
+],
+[
+"taverley_dungeon",
+"deadly red spider"
+],
+[
+"taverley_dungeon",
+"hellhound"
+],
+[
+"white_wolf_mountain",
+"white wolf"
+],
+[
+"ardougne",
+"paladin"
+],
+[
+"brimhaven",
+"jogre"
+],
+[
+"elvarg_lair",
+"elvarg"
+],
+[
+"black_knights_fortress",
+"black knight"
+],
+[
+"canifis",
+"werewolf"
+],
+[
+"mort_myre",
+"ghast"
+],
+[
+"mole_lair",
+"giant mole"
+],
+[
+"bandos_stronghold",
+"spiritual warrior"
+],
+[
+"graardor_arena",
+"general graardor"
+],
+[
+"armadyl_eyrie",
+"aviansie"
+],
+[
+"kree_arena",
+"kree'arra"
+],
+[
+"zamorak_fortress",
+"bloodveld"
+],
+[
+"kril_arena",
+"k'ril tsutsaroth"
+],
+[
+"saradomin_encampment",
+"knight of saradomin"
+],
+[
+"zilyana_arena",
+"commander zilyana"
+],
+[
+"desert_road",
+"desert bandit"
+],
+[
+"kalphite_hive",
+"kalphite worker"
+],
+[
+"kalphite_hive",
+"kalphite soldier"
+],
+[
+"kq_lair",
+"kalphite queen"
+],
+[
+"slayer_tower_1",
+"crawling hand"
+],
+[
+"slayer_tower_1",
+"banshee"
+],
+[
+"slayer_tower_2",
+"basilisk"
+],
+[
+"slayer_tower_3",
+"aberrant spectre"
+],
+[
+"slayer_tower_3",
+"gargoyle"
+],
+[
+"slayer_tower_3",
+"abyssal demon"
+],
+[
+"rock_crab_coast",
+"rock crab"
+],
+[
+"neitiznot",
+"yak"
+],
+[
+"waterbirth_island",
+"dagannoth"
+],
+[
+"dks_lair",
+"dagannoth rex"
+],
+[
+"dks_lair",
+"dagannoth prime"
+],
+[
+"dks_lair",
+"dagannoth supreme"
+],
+[
+"warriors_guild",
+"cyclops"
+],
+[
+"death_plateau",
+"mountain troll"
+],
+[
+"death_plateau",
+"thrower troll"
+],
+[
+"troll_stronghold",
+"dad"
+],
+[
+"troll_stronghold",
+"troll general"
+],
+[
+"waterfall_cave",
+"fire giant"
+],
+[
+"tai_bwo_wannai",
+"tribesman"
+],
+[
+"brimhaven_dungeon",
+"red dragon"
+],
+[
+"dragon_forge",
+"bronze dragon"
+],
+[
+"dragon_forge",
+"iron dragon"
+],
+[
+"dragon_forge",
+"steel dragon"
+],
+[
+"fenkenstrain_castle",
+"experiment"
+],
+[
+"mos_le_harmless",
+"pirate"
+],
+[
+"harmless_caves",
+"cave horror"
+],
+[
+"nightmare_arena",
+"the nightmare"
+],
+[
+"callisto_den",
+"callisto"
+],
+[
+"venenatis_lair",
+"venenatis"
+],
+[
+"vetion_rift",
+"vet'ion"
+],
+[
+"scorpia_pit",
+"scorpia"
+],
+[
+"chaos_ele_lair",
+"chaos elemental"
+],
+[
+"mage_arena",
+"kolodion"
+],
+[
+"corp_cave",
+"corporeal beast"
+],
+[
+"kraken_cove",
+"kraken"
+],
+[
+"cerberus_lair",
+"cerberus"
+],
+[
+"smoke_dungeon",
+"smoke devil"
+],
+[
+"smoke_dungeon",
+"thermonuclear smoke devil"
+],
+[
+"abyssal_nexus",
+"abyssal sire"
+],
+[
+"tower_roof",
+"grotesque guardians"
+],
+[
+"zulrah_shrine",
+"zulrah"
+],
+[
+"lithkren_vault",
+"mithril dragon"
+],
+[
+"lithkren_vault",
+"adamant dragon"
+],
+[
+"lithkren_vault",
+"rune dragon"
+],
+[
+"vorkath_crater",
+"vorkath"
+],
+[
+"isafdar",
+"elf warrior"
+],
+[
+"the_gauntlet",
+"crystalline hunllef"
+],
+[
+"zalcano_chamber",
+"zalcano"
+],
+[
+"ape_atoll_beach",
+"monkey"
+],
+[
+"marim",
+"monkey archer"
+],
+[
+"nex_lair",
+"nex"
+],
+[
+"varrock_square",
+"count draynor"
+],
+[
+"varrock_square",
+"thug"
+],
+[
+"varrock_square",
+"man"
+],
+[
+"varrock_square",
+"chicken farmer"
+],
+[
+"varrock_square",
+"tz-kih"
+],
+[
+"varrock_square",
+"tz-kek"
+],
+[
+"varrock_square",
+"tok-xil"
+],
+[
+"varrock_square",
+"yt-mejkot"
+],
+[
+"varrock_square",
+"ket-zek"
+],
+[
+"varrock_square",
+"tztok-jad"
+],
+[
+"varrock_square",
+"temple guardian"
+],
+[
+"varrock_square",
+"ahrim the blighted"
+],
+[
+"varrock_square",
+"dharok the wretched"
+],
+[
+"varrock_square",
+"guthan the infested"
+],
+[
+"varrock_square",
+"karil the tainted"
+],
+[
+"varrock_square",
+"torag the corrupted"
+],
+[
+"varrock_square",
+"verac the defiled"
+],
+[
+"varrock_square",
+"arena duelist"
+],
+[
+"varrock_square",
+"the draugen"
+],
+[
+"varrock_square",
+"jal-nib"
+],
+[
+"varrock_square",
+"jal-mejrah"
+],
+[
+"varrock_square",
+"jal-ak"
+],
+[
+"varrock_square",
+"jal-imkot"
+],
+[
+"varrock_square",
+"jal-xil"
+],
+[
+"varrock_square",
+"jal-zek"
+],
+[
+"varrock_square",
+"jaltok-jad"
+],
+[
+"varrock_square",
+"tzkal-zuk"
+],
+[
+"varrock_square",
+"the experiment"
+],
+[
+"varrock_square",
+"dessous"
+],
+[
+"varrock_square",
+"kamil"
+],
+[
+"varrock_square",
+"fareed"
+],
+[
+"varrock_square",
+"damis"
+],
+[
+"varrock_square",
+"ice demon"
+],
+[
+"varrock_square",
+"galvek"
+],
+[
+"varrock_square",
+"fragment of seren"
+],
+[
+"varrock_square",
+"jungle demon"
+],
+[
+"varrock_square",
+"me"
+],
+[
+"varrock_square",
+"agrith-na-na"
+],
+[
+"varrock_square",
+"flambeed"
+],
+[
+"varrock_square",
+"karamel"
+],
+[
+"varrock_square",
+"culinaromancer"
+],
+[
+"varrock_square",
+"the maiden"
+],
+[
+"varrock_square",
+"xarpus"
+],
+[
+"varrock_square",
+"verzik vitur"
+],
+[
+"toa_scabaras",
+"kephri"
+],
+[
+"toa_het",
+"akkha"
+],
+[
+"toa_apmeken",
+"ba-ba"
+],
+[
+"toa_crondis",
+"zebak"
+],
+[
+"toa_wardens",
+"the wardens"
+],
+[
+"varrock_square",
+"menaphite akh"
+]
+],
+[
+"your_house",
+"varrock_square",
+"lumbridge_castle",
+"al_kharid_mine",
+"draynor_village",
+"falador_square",
+"edgeville",
+"ardougne",
+"prifddinas",
+"burthorpe",
+"toa_lobby",
+"al_kharid_square"
+],
+[
+"lumbridge_castle",
+"lumbridge_farm",
+"al_kharid_palace",
+"draynor_village",
+"draynor_manor",
+"varrock_square",
+"varrock_palace",
+"edgeville",
+"falador_square",
+"port_sarim",
+"lumbridge_church",
+"wizard_tower",
+"taverley",
+"catherby",
+"brimhaven",
+"champions_guild",
+"oziach_hut",
+"white_knights_castle",
+"mudskipper_point",
+"fight_caves",
+"paterdomus",
+"falador_park",
+"nardah",
+"duel_arena",
+"rellekka",
+"burthorpe",
+"troll_stronghold",
+"camelot",
+"baxtorian_falls",
+"tree_gnome_stronghold",
+"port_phasmatys",
+"fenkenstrain_castle",
+"sophanem",
+"digsite",
+"fossil_island",
+"isafdar",
+"ape_atoll_beach",
+"miscellania",
+"lunar_isle",
+"ver_sinhaza"
+],
+{
+"cooks_assistant": {
+"started": []
+},
+"sheep_shearer": {
+"started": []
+},
+"dorics_quest": {
+"started": []
+},
+"romeo_juliet": {
+"started": []
+},
+"vampyre_slayer": {
+"started": []
+},
+"restless_ghost": {
+"started": []
+},
+"rune_mysteries": {
+"started": []
+},
+"imp_catcher": {
+"started": []
+},
+"witch_potion": {
+"started": []
+},
+"ernest_chicken": {
+"started": []
+},
+"knights_sword": {
+"started": [],
+"forge": [],
+"sword": []
+},
+"prince_ali": {
+"started": [],
+"rescue": [],
+"freed": []
+},
+"dragon_slayer": {
+"started": [],
+"maps": [],
+"sail": []
+},
+"black_knights": {
+"infiltrate": [],
+"sabotaged": []
+},
+"priest_in_peril": {
+"started": [],
+"guardian": [],
+"cleansed": []
+},
+"fremennik_trials": {
+"hunt": [],
+"hunted": [],
+"lyre": [],
+"song": [],
+"feast": []
+},
+"troll_stronghold": {
+"started": [],
+"dad": [],
+"freed": []
+},
+"waterfall_quest": {
+"started": [],
+"amulet": []
+},
+"merlins_crystal": {
+"excalibur": [],
+"shatter": []
+},
+"fenkenstrain": {
+"parts": [],
+"creature": [],
+"loose": []
+},
+"desert_treasure": {
+"diamonds": [],
+"pyramid": []
+},
+"animal_magnetism": {
+"chickens": [],
+"magnet": [],
+"axe": [],
+"twigs": [],
+"notes": [],
+"pattern": []
+},
+"temple_senntisten": {
+"nabanik": [],
+"relics": [],
+"thawed": []
+},
+"dragon_slayer_2": {
+"relics": [],
+"galvek": []
+},
+"song_of_the_elves": {
+"seren": []
+},
+"monkey_madness": {
+"squad": [],
+"bones": [],
+"demon": []
+},
+"throne_of_miscellania": {
+"favor": []
+},
+"lunar_diplomacy": {
+"dream": []
+},
+"recipe_for_disaster": {
+"agrith": [],
+"flambeed": [],
+"karamel": [],
+"culinaromancer": []
+},
+"theatre_of_blood": {
+"maiden": [],
+"xarpus": [],
+"verzik": []
+},
+"beneath_cursed_sands": {
+"akh": [],
+"door": []
+}
+},
+{
+"inv": [],
+"level": 0,
+"done": [],
+"solved": [],
+"puzzle": {},
+"deaths": 0,
+"points": 0,
+"loot": null
+}
+]

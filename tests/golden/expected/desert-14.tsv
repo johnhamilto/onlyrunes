@@ -1,0 +1,160 @@
+talk	d7a77a69b88b	45ac169169bc	93583252715d
+exchange	7d40cc7746ca	4d9558d124be	bb06080bab11
+talk	03ecd5604e62	45ac169169bc	0b1ce5b0e2e2
+bank	dfae1cb67da8	45ac169169bc	9e6161221061
+pray recharge	e3a67de88e57	4d9558d124be	aa292dce2154
+pray recharge	e3a67de88e57	4d9558d124be	bb5d3930760f
+bank	dfae1cb67da8	45ac169169bc	d89a5ecf564b
+skills hitpoints 3	748f74a56c49	0f505bb91c72	28eef80ecba3
+travel al kharid	b35139b84ed4	16bf8572dff8	93b60ec4c4e1
+fight scorpion auto all	66cfb9bb4c15	72ad529af8eb	3e449af9a1d4
+inspect adamant axe auto 2	fb9452319d44	d59813ab8c6a	77ee904b6d55
+challenge	b89fa0f38df5	8ff4f06a4a67	9608190a3815
+bank	dfae1cb67da8	02828e83bba0	af1ec140de27
+cook	d7efe70464e9	eff79ec6dcd8	078fe82fdb10
+examine scorpion	17008f4c3b30	e6519ced9001	613c7388db74
+cook	3a51ebbd346f	46054e5634d2	1b56974f25bc
+cook	c57d8b29b331	14b98d0899c8	7eaf2a3125e9
+xyzzy	2bd21eb7a4ad	0a1a47e49fa7	eeea5bf194ca
+fight scorpion	d7c192c397df	e8adcaafe16e	9dd2280c0352
+spec	9ab60ac98ae3	eff79ec6dcd8	d38add9bc0aa
+goto range	f32b2702f917	00e7e1464722	c2aef90ea6eb
+shop	115fc4cd5a87	46054e5634d2	a833a32f3549
+discard adamant dagger	b49d7eb1ff27	14b98d0899c8	b654bcbca349
+fight scorpion auto all	ac606106f26d	667d4fefc415	a36adc3be8d5
+bank	dbf43b2d006b	cd1a2d98e6c2	c5ae71a18ef7
+bank	dfae1cb67da8	870c34cd1be7	e9516951559f
+course	8696963b2847	2ffc73e6a994	e9d54ce0a421
+fight scorpion	5910db025bbe	e23e2c3a4159	687b9cc69a9f
+spec	bf4891c3a7be	e23e2c3a4159	0e60989891fb
+spec	bf4891c3a7be	e23e2c3a4159	ad5403bd273f
+bless	50989384adb0	e23e2c3a4159	9a74accd2811
+nests	50989384adb0	e23e2c3a4159	8ce4f6231cc1
+drink prayer potion	b7e698cbf07c	e23e2c3a4159	f080868bacf2
+commands	05660f87c465	e23e2c3a4159	fbee5c994a2f
+examine scorpion	439d45cbf40f	e23e2c3a4159	ca62a257d641
+attack	7636ef266f3a	cb78174d3898	238715cb0c10
+flee	074bdb46ea9d	cb78174d3898	f464f11a3480
+worn	2d227e7f9d6d	cb78174d3898	08aa47eefe1a
+drink prayer potion	9ae4a184d46a	cb78174d3898	0908eea99af1
+attack	add779810976	c250b53d18f2	f9466c27eccd
+spec	bf4891c3a7be	c250b53d18f2	b0b91c9258d9
+goto furnace	50989384adb0	c250b53d18f2	4b3c29e690eb
+spec	bf4891c3a7be	c250b53d18f2	fb972b368130
+help	05660f87c465	c250b53d18f2	be8c01d0f66e
+exits	50989384adb0	c250b53d18f2	3fb29dff7570
+collect	50989384adb0	c250b53d18f2	192b6eecef39
+journal	50989384adb0	c250b53d18f2	ebe741dc954f
+attack	7567e11feefd	c250b53d18f2	3917419c4d23
+attack	fed4fcc529da	02828e83bba0	3225973b1e77
+bathe	c517f52e25ca	4f492b5defa0	bb3207e16023
+bank	dfae1cb67da8	e6519ced9001	aef2f0b51321
+bank	dfae1cb67da8	46054e5634d2	c0b4d2b1b4bf
+agility	abbc51240ed8	14b98d0899c8	10ee217f9e0b
+fight scorpion auto all	ac606106f26d	667d4fefc415	6b53baccf994
+kills	8231aad1ee8c	cd1a2d98e6c2	a2bd8f64667f
+look	c615e794c72d	870c34cd1be7	fec80bafec00
+exchange	7d40cc7746ca	8ff4f06a4a67	6a5606ab81f1
+tan	d4132ddd1715	d469446d6c5d	6cf7d1325e36
+rest	03cda7fcc1ed	4b15cb793193	bd5aca7a4181
+rest	2d1ec2844016	4b15cb793193	bd5aca7a4181
+equip black cape all	42fd07ab85e9	0a1a47e49fa7	50c4ae9560a5
+fight scorpion auto 5	df6df83d6dc1	a61d57159dac	b1bf9761ab7a
+milk	b1fc92908858	4f492b5defa0	4e2004af39e8
+goto shop	69838af3f595	00e7e1464722	c392ecabdf65
+pickpocket man	02c87d4b89c6	0382c999df51	110e3845afab
+stop	a55a01671a7f	1744d0714d06	acb0507b918e
+report	ca8be8b5aca5	4f4fe6fae911	89b1d5c28e30
+pickpocket man	83caec91e948	4087ba5c0be7	e418dab9d4fb
+pickpocket man	47b4fa823412	0bfce331c360	93a089dc6a90
+tan	d4132ddd1715	43d3166a017f	190a47fe3343
+d	57be341ecb8c	43d3166a017f	dbaa80b79e10
+tan	d4132ddd1715	43d3166a017f	abccac00a453
+special	1dee7417488a	43d3166a017f	13c45b358edc
+n	043e797b3e93	33244d609ae3	714759b0ee23
+mine coal all	aa548946f924	ff8d35e29672	f9f2f22213d7
+inv adamant axe 3	a972d910238f	a6fc1747e2e6	c35969edc15b
+dummy commander zilyana 3	ff9887d720f9	a6fc1747e2e6	ae1c79d03821
+withdraw bronze platebody all	808c0c3fe76c	a6fc1747e2e6	88cc4deb9909
+inv black chainbody	568c50e8049b	33244d609ae3	b49600175dfb
+mine mithril	e5fe8d8427d1	33244d609ae3	5e64fc8c05b6
+mine mithril	1f41e6b9cc99	33244d609ae3	2bbe7624b30f
+mine adamantite	f9830fce699e	33244d609ae3	5adb0fa0f7fa
+goto ge	e6bc9f29fe1f	89d4eb188809	6129ad0248b5
+nests	2bc74df90675	48cf79e550dc	6b0de67e1edb
+w	57be341ecb8c	f5b6cbb870d4	81093d1e91e0
+wield bronze pickaxe all	d32d7ee80556	f5b6cbb870d4	7657629e7252
+stats ranged	d973cdff3270	aa7574b8bd20	836ce73571cf
+chop	82d46cc02e70	f5b6cbb870d4	01ca93b342e8
+bury superior dragon bones	42beeccd1397	f5b6cbb870d4	ebbdb945a6dc
+goto furnace	772f1ceda868	b1e97663b81b	1059c2d1e165
+bank	dfae1cb67da8	de2e19493c40	faae432d07aa
+chop yew all	91a81338ec19	7aa31473fabe	c975174bbf8b
+goto Edgeville	ff4726c58dda	de2e19493c40	5dc82cd9df4b
+talk	24b2a6f463d5	b47cb473cc0e	f3fc2edaad21
+shop	8b0795cc03b9	b47cb473cc0e	3a3727576969
+talk	392c44afb090	b47cb473cc0e	bb6c035e77d6
+look	5b3d2350fd33	b47cb473cc0e	3cb2155ba96c
+talk	392c44afb090	b47cb473cc0e	f4fadcce8500
+slayerbuy	ed484a84627d	b47cb473cc0e	513512cfd7bd
+smelt	e8b1538e53c0	71e9fe298803	2ff0770567ea
+rest	2d1ec2844016	b47cb473cc0e	2ff0770567ea
+stats cooking	35bbd4cf7a20	b47cb473cc0e	863a5355d5f0
+goto anvil	b18771c5027e	e1a52200c844	0af60c777cf1
+shop	88ac4830d556	22efa1f01af9	ce3b9832a254
+bank	dfae1cb67da8	22efa1f01af9	c9e5b266304b
+shop	88ac4830d556	22efa1f01af9	f01bf1926ed5
+smith	386bbc1f2c46	341976598edc	b05aa0434dac
+servant	19528712d5c8	341976598edc	9705095998d3
+gardener	83fde3053996	22efa1f01af9	c9f1109a33ff
+skillcape	7ca575339f60	341976598edc	50f73e84171f
+shop	88ac4830d556	22efa1f01af9	49c898552a99
+smith	386bbc1f2c46	341976598edc	756314a2035c
+look	841e4da89d3b	22efa1f01af9	be5be6e66a62
+shop	88ac4830d556	22efa1f01af9	98f1bc4ce1b0
+smith	386bbc1f2c46	341976598edc	17c5a71e4ec9
+d	57be341ecb8c	341976598edc	f9b4f8dd6464
+bless	6f3b007769fa	341976598edc	09c19ac318db
+membership	844b78058d02	22efa1f01af9	b6d9f8bcc3b5
+bank	dfae1cb67da8	22efa1f01af9	ae523448b4b9
+bank	dfae1cb67da8	22efa1f01af9	70b753b03a1c
+smith	386bbc1f2c46	341976598edc	b7282365f374
+smith	386bbc1f2c46	341976598edc	d13e317dcc09
+2	2bd21eb7a4ad	341976598edc	f7be2b368553
+shop	88ac4830d556	22efa1f01af9	b343aec0b372
+report	ca8be8b5aca5	22efa1f01af9	b9db0e3ca256
+smith	386bbc1f2c46	341976598edc	8bc9eeced78d
+bank	dfae1cb67da8	22efa1f01af9	f9162159371e
+craftrune	f67726da39e5	341976598edc	88befd92c357
+bank	dfae1cb67da8	22efa1f01af9	42f951eb60d4
+style stab	68febfaf44a2	22efa1f01af9	9f370f789568
+smith	386bbc1f2c46	341976598edc	e1a3d2fe6606
+smith	386bbc1f2c46	341976598edc	b8e3307f08d7
+sow potato seed 3	f64b5ec3e862	341976598edc	9c9951620178
+intro	c1f05645ad0a	22efa1f01af9	f867cd3465d7
+mount culinaromancer 3	bcd72018f28e	341976598edc	30ef78ecd867
+bank	dfae1cb67da8	22efa1f01af9	5749cb1f121c
+smith	386bbc1f2c46	341976598edc	c4b48ab367ef
+goto range	4eaa84826d59	88da4be5de10	34adf0d54e76
+e	cde7a7d8888c	dfae0da908a2	6a78d264f842
+fish	8ed6b0658281	d741e0dafdc1	6be497e4351d
+farm guam auto 2	e15bd132d3b6	d3d5c4706126	37dc42bf493a
+buy	3edc159fe837	d3d5c4706126	d428b5e2a20e
+deposit adamant chainbody all	808c0c3fe76c	d3d5c4706126	ccff82840d6d
+fish all	9dba685950e1	6f0c5f33219a	a28f86ea929c
+skillcape	562b9985269e	d741e0dafdc1	2aa19ecf1fdd
+fish all	41e6a2538806	6f0c5f33219a	62ea900a240f
+s	f1993796eb62	d741e0dafdc1	b3014f30b205
+w	c9737f18d2d2	e064145fbb6c	c8b4e6577d05
+goal	e9622d27543f	e064145fbb6c	89b1196d2bc7
+cook	f4c5b58ab6c5	e064145fbb6c	bd51831a38a7
+talk the Cook	172543825c1d	e064145fbb6c	a2c046f43ab9
+talk Gypsy Aris	f89f0ce58f72	e064145fbb6c	79a885660913
+help	3fae3fbeaf8a	e064145fbb6c	c9c51f8b7d9a
+thieve	38d4ba823c27	fcf0b933a096	d46a6366a37b
+talk the Cook	172543825c1d	e064145fbb6c	0aa5af35a0d5
+bank	dfae1cb67da8	e064145fbb6c	920c0913bf48
+rule	4e96337466fa	e064145fbb6c	3e364feb8139
+rest	2d1ec2844016	e064145fbb6c	3e364feb8139
+bank	dfae1cb67da8	e064145fbb6c	f86704e397f2
+milk	b1fc92908858	fcf0b933a096	e22121a9650c

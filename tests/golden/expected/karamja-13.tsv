@@ -1,0 +1,160 @@
+bank	15befaff36a8	42eeea71d828	30381e30617c
+skills ranged	90bb7916cc1d	42eeea71d828	010e37c86526
+pickpocket	38d4ba823c27	329d060d1bcf	8df6047f39a5
+fight jogre auto 5	e02d8f802497	e01d22e9fc91	8ae87be39fdd
+steal	207eec7872f0	253d894cc839	c1f381077fa1
+fight jogre	2206dc9acaef	c41be12dd891	a2c0c9eb0407
+string oak shortbow auto 2	50989384adb0	c41be12dd891	1c236b58096e
+pray	e787ef96c9ba	c41be12dd891	e1a6fb71b7ef
+drink prayer potion	bddf63dceb12	27497261ef3d	a8bdacea6570
+examine jogre	3a71618a9f8d	27497261ef3d	c9099058b382
+upgrades bird table	50989384adb0	27497261ef3d	c4a08274f94f
+bug	50989384adb0	27497261ef3d	401a2a9e3e77
+drink prayer potion	42d8974f6e15	27497261ef3d	5f3c5321579e
+spec	9585823a98d4	a1ae00e789b5	d3ae2c5ec022
+equipment	2d227e7f9d6d	a1ae00e789b5	10c33843eee0
+exchange	50989384adb0	a1ae00e789b5	8dae6e3e631d
+course	50989384adb0	a1ae00e789b5	92d976bb17ab
+attack	2f1ab748f96c	a122a1cb92cd	fa8586a8555a
+flee	8d02f17dc1a3	a122a1cb92cd	c94fa340f3d6
+eat ambrosia	257afca9a402	550f2eb3f6b1	b4592bf8d5d2
+checktraps	50989384adb0	550f2eb3f6b1	db04c7284a04
+talk duradel 3	50989384adb0	550f2eb3f6b1	22033c519f35
+pray	e787ef96c9ba	550f2eb3f6b1	2caa36bf6605
+grace legs	50989384adb0	550f2eb3f6b1	4517d0c5ce81
+flee	3901515c4cea	8de311fe52d5	bc1530d9526b
+prayer mystic lore	a20743d8da5d	3248d760f364	dc82512750c0
+fight scorpion auto 5	bc9350853821	39dfc23396da	13435f6d5639
+worship dragon bones	18d6728e600a	76ca242a04b7	4c1a9af555a6
+pour	016055342499	c365590afde8	c0dce919a844
+drop ava's accumulator	22f1d88f7984	e882e52d93f5	d7424c3b6ffe
+fight jogre auto all	cfb0f63983d3	c85ac484eb4f	7f0cb15e991a
+smelt mithril bar all	884ccb6ca9af	89d816b80852	5f05c8107505
+character	ed2f9219574f	d51e7f47fd0f	aeb5d1a884d1
+profile	ed2f9219574f	40ac90e45ffa	7bd840c291db
+talk	45188b00578e	6c80c22c60db	becad5a6683b
+auto gear off auto 2	e6748d36b27b	6b45842a86a8	e9e17065f006
+fight scorpion auto all	69466fd878c4	547de92d9b2d	82a83f417b4a
+dummy chaos elemental 3	9fe5dc6df5ac	1a9572892f3a	3836f7bc501a
+talk	668f89598903	8c28c7ef74d7	f68c80aa4b4c
+goto ge	0f5914fb6fd1	698ae6ead0a9	2952329f6107
+string maple shortbow auto 2	00252f48f0cd	df1da2a402eb	bd4f98d0b782
+mine iron	40886ef07321	fe6c61826324	d8df87ea3c45
+mine tin all	bbbad3adab1a	7043401eabc8	9e81e39606c3
+mine iron	5cbd21e140f9	bc44874ba0f1	4389ac6be79e
+drop ava's accumulator auto 2	46776f9bb3d2	87826c1bc9f1	a4ddae67ae23
+mine iron	931026e6c707	bc44874ba0f1	66ef1ac5ad67
+automap off 3	b27c1c3ea85e	bc44874ba0f1	f6ae6b180de6
+examine barbarian	6b9d618ebea8	bc44874ba0f1	8346ee47c682
+dummy cerberus 3	ff9887d720f9	87826c1bc9f1	d48d74c24a15
+slayerbuy slayer tome	a1b3fe07ae49	87826c1bc9f1	bd3349e288ab
+mine coal all	aa548946f924	7043401eabc8	bed1658dbcfd
+fight barbarian auto all	5c372a84db46	22fccb6fc6d6	b9b3bf251bb6
+goto furnace	602384e0aea0	c237374c04f1	f66ae8f176e7
+chop yew all	0accd33ddbc9	a3730baad41f	947dc09bf890
+shop	71a4b40553e0	deebfc1d77e2	0d3f42a5b7a5
+chop yew	66bece3ed854	deebfc1d77e2	bc273071cb58
+use ava's accumulator auto 2	eed8d045238a	958bb6d88fe8	4faf5f08dc8b
+farm guam 3	e15bd132d3b6	958bb6d88fe8	f784049b88f5
+hint	efdb5c7d63e7	deebfc1d77e2	d1de520463e9
+upgrade fish pond 3	29ff9fc00bd8	958bb6d88fe8	9d4ab6c88414
+talk	0e00742b8d71	deebfc1d77e2	4f6325720149
+smelt	e8b1538e53c0	958bb6d88fe8	c89de2554f0c
+mount abyssal sire all	bcd72018f28e	958bb6d88fe8	2461b234c27d
+rest	2d1ec2844016	deebfc1d77e2	2461b234c27d
+firemake	f3ada0f065a9	958bb6d88fe8	438cb18a80f2
+bank	f6d19ca7936c	deebfc1d77e2	51f376ffa04f
+chop yew all	edb1a9b81f05	a3730baad41f	5f69117d7480
+rest	3d35d21bb5f2	deebfc1d77e2	5f69117d7480
+wear god cape 3	42ba3ce43e8d	958bb6d88fe8	0cf696ab5c0b
+enchant diamond amulet 3	b986a40b9d05	958bb6d88fe8	82e6920904c1
+mill	ac9c602d0423	958bb6d88fe8	a523853af848
+sell armadyl godsword	c67034a3d0fa	efe8ac4c0e3c	e4e9dacea698
+autoeat on all	3a1948a5129a	5b22ca6e014a	a4081586de1b
+chop yew	4b91ba7bf710	efe8ac4c0e3c	4387133604dd
+chop yew	19005191e5ac	efe8ac4c0e3c	45e223ce32e3
+pray burst of strength	4d0aaf0816dc	efe8ac4c0e3c	1a6a00aaa9fd
+slayerbuy	ed484a84627d	efe8ac4c0e3c	dffa4552b09b
+rest	2d1ec2844016	efe8ac4c0e3c	dffa4552b09b
+	22d3caa094b6	efe8ac4c0e3c	dffa4552b09b
+bank	f6d19ca7936c	efe8ac4c0e3c	b02ac1ba2127
+chop yew	4fc358cc224d	efe8ac4c0e3c	3cbc2eb25adf
+e	57be341ecb8c	5b22ca6e014a	954417c05664
+automap compass 3	110a66d5d934	efe8ac4c0e3c	56d1450b6ef7
+chop yew	868a19dd2566	efe8ac4c0e3c	9603ed8ad38c
+rest	2d1ec2844016	efe8ac4c0e3c	9603ed8ad38c
+talk	0e00742b8d71	efe8ac4c0e3c	13a3b57b0928
+slayerbuy	ed484a84627d	efe8ac4c0e3c	08bae1343efb
+tan red dragonhide auto 2	91ad028d6355	5b22ca6e014a	8bfd74dbed80
+collection recent auto 2	1ce2bd638f01	5b22ca6e014a	9fba88e8ab33
+tan red dragonhide auto 2	91ad028d6355	5b22ca6e014a	99643bc65ce2
+smelt	e8b1538e53c0	5b22ca6e014a	23cbcff93808
+talk	0e00742b8d71	efe8ac4c0e3c	ae81bea42b4f
+slayerbuy	ed484a84627d	efe8ac4c0e3c	7b4c44f6a38c
+wave	7b6683f92d1e	5b22ca6e014a	bcd79aab5ba1
+mill	ac9c602d0423	5b22ca6e014a	dcdae91dcca6
+attack	b4b742e7429a	5b22ca6e014a	0dcd7f87521a
+firemake	f3ada0f065a9	5b22ca6e014a	79f13895467e
+automap full all	110a66d5d934	efe8ac4c0e3c	ae2205c4b5fc
+slayerbuy	ed484a84627d	efe8ac4c0e3c	baa86c2b61ef
+equip climbing boots 3	492808e30cde	5b22ca6e014a	cd610912eeb8
+smelt	e8b1538e53c0	5b22ca6e014a	3bad85724654
+look	5b3d2350fd33	efe8ac4c0e3c	270c146a17ba
+smelt	e8b1538e53c0	5b22ca6e014a	07656ae78799
+rack prayer all	7a0cdb6b6019	5b22ca6e014a	bfc494a675c7
+slayerbuy	ed484a84627d	efe8ac4c0e3c	c056c74d5bd3
+shop	9bb03012ff7e	efe8ac4c0e3c	8e115f414de3
+goto range	9d33af1206d9	02f0f9feea09	c2985e4cc654
+s	2e17a741be0c	18e051a81ed5	ba3dc6c373e6
+mine copper	752c1cdef884	ca0ff39a0d0a	6ab074d97990
+smith mithril scimitar 3	32675a2c610c	d9c80dc2e7a6	2faad85d4e92
+mine clay	f8db6eeaab60	111523a78344	7eb5251b7a30
+turn	016055342499	d9c80dc2e7a6	66bf63c27658
+xyzzy	2bd21eb7a4ad	d9c80dc2e7a6	80095fdcf344
+mine copper all	3fcf9f4e5fa3	a8cb2064baea	a3cdac687c4b
+saw oak logs 3	82e08fbb8ac2	111523a78344	55a1a17e688d
+kills	6f6028c65cc1	111523a78344	b79cbab41c8a
+mine clay	f9d8ee4345bf	111523a78344	b9632b57d80e
+equipment	2d227e7f9d6d	111523a78344	e70c8783e9a2
+mine clay	0023899d9944	111523a78344	ec3d183bf9ca
+mine tin	f71790324684	111523a78344	7e6772bd1166
+slayer	7f143e69a076	d9c80dc2e7a6	eb6aeb5ba9ae
+pet off 3	2805f4974c4a	d9c80dc2e7a6	5873aedc361d
+wield adamant defender all	88f7aee02890	d9c80dc2e7a6	b76259b0a1d4
+style stab all	5757302ce6d1	d9c80dc2e7a6	e1ed9bfe34df
+mine tin all	7297f5586015	a8cb2064baea	2829756c510e
+mine clay all	70395bfb7442	a8cb2064baea	f021cda6a5c3
+diary	2211a2d02cae	111523a78344	e12c51e3daf6
+1	2bd21eb7a4ad	d9c80dc2e7a6	c2f134f641bd
+fight	b4b742e7429a	d9c80dc2e7a6	c82e5fa22bfd
+thieve	38d4ba823c27	d9c80dc2e7a6	8859fa3d50fc
+gear ranged all	fc5ad4059513	d9c80dc2e7a6	7430e68d565a
+mine clay	849fe21488d3	111523a78344	94f7725741d0
+mine clay all	9b37b2aaea79	a8cb2064baea	6f1fa3219901
+bury bones all	f5fdbd3521a3	1ee65ba66891	bc182fd4add9
+gardener	daeedafeb38a	111523a78344	f9509f58d17b
+mine tin	5af9a208cac7	111523a78344	ec4dd52b6d98
+bury superior dragon bones	42beeccd1397	d9c80dc2e7a6	9c4089799e47
+mine tin	832412f8ca89	111523a78344	4a6e2defd369
+mine copper	9b054fde7b3a	111523a78344	59a88e7c354a
+mine clay	b31804f8d8b3	111523a78344	144aee8bead4
+mine clay all	0ebb5f7e6d0d	a8cb2064baea	11a2e815cbd1
+mine tin	c58527697e74	111523a78344	e1ca60746452
+mine clay all	1b4cb0d71c77	a8cb2064baea	14176c6c2414
+mine copper all	676171b18034	a8cb2064baea	6f9dfd553317
+tutorial	c84eb1c49a63	111523a78344	a9b93cc290fa
+feedback	ca8be8b5aca5	111523a78344	2b7dc275cd52
+patches sweetcorn auto 2	e15bd132d3b6	d9c80dc2e7a6	2fac788083b9
+mine copper all	7e46f886a5da	a8cb2064baea	015e44c3d722
+light logs	54b398635dbc	111523a78344	7eece85db623
+dig	174f24e8a9e4	d9c80dc2e7a6	d68f8a81b801
+mine tin all	882b312046a6	a8cb2064baea	d5aeedae6769
+mine tin all	fceb779849c4	a8cb2064baea	49ab7c79696d
+fuse tyrannical ring with gold ring	cdf668ec60fc	111523a78344	5c3a0ef13f75
+hint	efdb5c7d63e7	111523a78344	ffa3001f5a57
+dummy chaos elemental 3	ff9887d720f9	d9c80dc2e7a6	5c30d1dfea74
+mine clay all	f22f32985002	a8cb2064baea	7bf4cf8632c3
+e	5ac30dc75ce3	111523a78344	b59585a79ec1
+mine clay	24fe7198c2fd	111523a78344	17e0211ee97f
+s	57be341ecb8c	d9c80dc2e7a6	d0374f6649e1
+mine tin all	d6740e14a25b	a8cb2064baea	b817abefa2e4

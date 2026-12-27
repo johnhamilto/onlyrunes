@@ -256,3 +256,5 @@ RAW_TO_COOKED["raw rat meat"] = ("cooked rat meat", "burnt meat", 1)
 COOK_XP["raw rat meat"] = 30
 
 
+
+add_item("message", 1, no_ge=True)      # Juliet's, for Romeo

@@ -17,6 +17,7 @@ _QUEST_NEEDS = {
     "cooks_assistant": ["egg", "bucket of milk", "pot of flour"],
     "sheep_shearer": ["ball of wool"],
     "dorics_quest": ["clay", "copper ore", "iron ore"],
+    "romeo_juliet": ["message"],
     "vampyre_slayer": ["stake"], "restless_ghost": ["ghost's skull"],
     "rune_mysteries": ["air talisman"],
     "imp_catcher": ["red bead", "yellow bead", "black bead", "white bead"],
@@ -43,6 +44,7 @@ _QUEST_NEEDS = {
 }
 _QUEST_GIVES = {
     "cooks_assistant": ["bucket", "pot"],
+    "romeo_juliet": ["message"],
     "vampyre_slayer": ["stake"], "restless_ghost": ["ghost's skull"],
     "rune_mysteries": ["air talisman"],
     "ernest_chicken": ["oil can", "pressure gauge", "rubber tube"],

@@ -126,7 +126,6 @@ def talk_romeo(p):
         say("Romeo: \"Find my Juliet and bring me a MESSAGE of her love! She's "
             "in the house west of here.\" (He gives you a token to find her.)")
         p.add("message")
-        ITEMS.setdefault("message", {"value": 1})
         p.quests["romeo_juliet"] = "started"
     elif stage == "started":
         if p.has("message"):

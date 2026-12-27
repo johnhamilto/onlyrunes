@@ -147,7 +147,8 @@ def _check_achievements(p):
     have = getattr(p, "achievements", None)
     if have is None:
         p.achievements = have = []
-    for key in _earned_achievements(p):
+    earned = _earned_achievements(p)
+    for key in [k for k in ACHIEVEMENTS if k in earned]:
         if key not in have:
             have.append(key)
             title, desc = ACHIEVEMENTS[key]

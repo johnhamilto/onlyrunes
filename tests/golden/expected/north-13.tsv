@@ -1,0 +1,160 @@
+rest	f5660f96f3d5	c2550d643bea	507404d7f7bf
+skills ranged	954c70366e65	c2550d643bea	d57803ed1830
+pickpocket	38d4ba823c27	35ef0de88190	b06a2c3bb6fd
+talk Brundt the Chieftain	05801fa2296c	c2550d643bea	407de1647f46
+steal	207eec7872f0	35ef0de88190	f3a46acb08d2
+talk Brundt the Chieftain	05801fa2296c	c2550d643bea	15187b4cd5b2
+string oak shortbow auto 2	29bb6c837b23	35ef0de88190	a5a5c5f5b3fe
+rest	2d1ec2844016	c2550d643bea	a5a5c5f5b3fe
+bank	901374ac803e	c2550d643bea	2e57872af195
+talk Olaf the Bard	002a3a83c786	c2550d643bea	4cf66d951201
+trap copper longtail all	af1a21aa772b	35ef0de88190	f87734fae7b1
+agility	174218f8511d	c2550d643bea	f4c9185f07d1
+agility	99a11026945c	c2550d643bea	5962e9800a3e
+s	fa264bcdceae	8196b9b4779a	01fda58e2ded
+chop yew	206e7e9ad41c	8196b9b4779a	221fa348b271
+goto Seers' Village	82e0df652e6a	1826e28a0384	1d1d10a8339e
+portal dagannoth supreme all	fb58fac74b74	1826e28a0384	497743afc31a
+gear ranged 3	fc5ad4059513	1826e28a0384	656fb2c36c1b
+checktraps	ae95e7c2a170	8196b9b4779a	f9e2a4b44e7c
+talk	9ba53e5c715d	1826e28a0384	3ba1194d531f
+bless	6f3b007769fa	1826e28a0384	64eeef9e587d
+chop yew	58c34684006e	8196b9b4779a	4f2c1e673c3f
+grace legs	7539c5241968	1826e28a0384	5c72cbc1920c
+spin	9caf8f21e364	1826e28a0384	c069e6a02285
+pick flax	16e2af1bfeb0	8196b9b4779a	8702ddb998b9
+goto ge	f240b3bcaa4b	38fe22329301	b6c974b08945
+equipment	2d227e7f9d6d	9a7464cb638f	1e0b9bce74fc
+pour	016055342499	0f5d51dfd526	317657b313ae
+drop bronze pickaxe	84387bcbdd4c	9a7464cb638f	ca67882e50c3
+fight fragment of seren	7801205cfbdb	d4d0ae4e441d	27cdf2a87901
+smelt mithril bar all	50989384adb0	d4d0ae4e441d	a094487d2a9e
+character	50989384adb0	d4d0ae4e441d	237eb029e1ed
+profile	50989384adb0	d4d0ae4e441d	f6043352dea4
+pray	1c29b1f3cc24	d4d0ae4e441d	d6018ddaf572
+auto gear off auto 2	50989384adb0	d4d0ae4e441d	5fbc5b058505
+drink overload	0677e1d1cbe2	e3f55eecae6a	ff25b371226e
+dummy corporeal beast 3	50989384adb0	e3f55eecae6a	c9cfb14bec24
+pray	1c29b1f3cc24	e3f55eecae6a	ed56e463a7f5
+goto ge	50989384adb0	e3f55eecae6a	05501f0e33fe
+string maple shortbow auto 2	50989384adb0	e3f55eecae6a	e8beaeff17d9
+pray	1c29b1f3cc24	e3f55eecae6a	f17451243b97
+drink overload	db2ffee1e266	60934fe41024	e4711820a0bf
+pray	1c29b1f3cc24	60934fe41024	cc58245bc216
+drop burnt swordfish auto 2	50989384adb0	60934fe41024	2f7d83663b73
+pray	1c29b1f3cc24	60934fe41024	0971ea42b720
+automap off 3	50989384adb0	60934fe41024	28233cb8f161
+spec	474bdb1d2204	0597b721ae2c	c316ebe9e0d7
+dummy cerberus 3	50989384adb0	0597b721ae2c	f55dfc5da179
+slayerbuy slayer tome	50989384adb0	0597b721ae2c	baade6f19e24
+examine fragment of seren	33cfa1b8ec51	0597b721ae2c	a39e59373998
+spec	0f0e3635ba01	8d172a572465	f7e42b34b3fe
+goto furnace	50989384adb0	8d172a572465	08b1c245893a
+attack	48aaf1ed52f7	8d172a572465	2b8bef08b541
+eat shark	b61785241957	c9dce7377a55	255d57c78a7c
+pray	1c29b1f3cc24	c9dce7377a55	e12ec807ca40
+attack	181e66f7f0ec	c9dce7377a55	9fd74531290e
+use burnt swordfish auto 2	50989384adb0	c9dce7377a55	5ed26aaa6a7d
+farm guam 3	50989384adb0	c9dce7377a55	d45b678cfdd5
+hint	50989384adb0	c9dce7377a55	53eb5f7b11c0
+upgrade fish pond 3	50989384adb0	c9dce7377a55	db8f276f088e
+spec	d7a7008707ed	c9dce7377a55	3f9f14fb0195
+examine fragment of seren	33cfa1b8ec51	c9dce7377a55	0c1e4bc58abf
+eat shark	20b62a2fd144	c9dce7377a55	5b53b5597f23
+drink prayer potion	36b7cbe21277	c9dce7377a55	323252d9dbd7
+flee	3901515c4cea	ac4bd9a2ee22	fd8bb6377bca
+examine fragment of seren	33cfa1b8ec51	3db3590d21a6	a26c3f76d0f4
+fight fragment of seren	92179f731122	96ed84a94b7d	009e124730ae
+focus attack	50989384adb0	96ed84a94b7d	d8ad0fd8ec0f
+flee	c1bf3a75a175	ec9de5575f58	8094299d999a
+eat shark	f3e6d520ad9b	73714f1ef3c5	8b590630383a
+firemake	50989384adb0	73714f1ef3c5	2f3cc758d598
+enchant diamond amulet 3	50989384adb0	73714f1ef3c5	1716a2fd848d
+mill	50989384adb0	73714f1ef3c5	c7ddf86fdaed
+sell bronze axe	50989384adb0	73714f1ef3c5	c723150b9ea9
+autoeat on all	3a1948a5129a	73714f1ef3c5	e1693f893359
+pray	1c29b1f3cc24	73714f1ef3c5	41438e496dd5
+spec	53b396abd765	73714f1ef3c5	5f0ad1b3a7c7
+flee	3901515c4cea	6defb28191d6	90bf57fefc83
+fight fragment of seren	14cd9fc1d3bf	c13b8f91cc88	a91440eaa00f
+eat shark	e0e40b7bad25	bf54df98e9c0	80881b242924
+e	50989384adb0	d506cc70e153	75c5e5d7bbd5
+solve	50989384adb0	bf54df98e9c0	2e3ee69b9d2e
+drink prayer potion 3	3b25be7774ba	d506cc70e153	d9fb901cdd29
+withdraw attack potion	50989384adb0	bf54df98e9c0	e4b1681a17d3
+eat shark	4451e97af094	d506cc70e153	2cb056d2822a
+attack	0193e55faaf4	87e31bee3d1f	c3cfe788aae0
+drink prayer potion	6db115de11a9	b2b42b34f417	7c96e64a9bc1
+pray	1c29b1f3cc24	b2b42b34f417	c0e83368c532
+spec	5b154c959568	b2b42b34f417	5ab32f64f8e5
+drink prayer potion	765b1d055d96	b2b42b34f417	d741c6e772e2
+talk	50989384adb0	b2b42b34f417	8ff13fa5c131
+flee	85be96f1ed59	b2b42b34f417	2d583a8192df
+pray	1c29b1f3cc24	b2b42b34f417	bfb19db9f136
+tan	50989384adb0	b2b42b34f417	b8611270ce7b
+search	50989384adb0	b2b42b34f417	a5a098fd19dc
+pray	1c29b1f3cc24	b2b42b34f417	158dec9dbdad
+drink prayer potion	4a3ddd60eeaa	6d6f890db6eb	f699833534b5
+pray	1c29b1f3cc24	6d6f890db6eb	dd7d8be0daf2
+examine fragment of seren	33cfa1b8ec51	6d6f890db6eb	cefaf224cec9
+s	50989384adb0	0b69e67cfa55	6e315ee1d7ed
+train shared all	50989384adb0	6d6f890db6eb	72158c1b3b5e
+attack fragment of seren auto 2	3ce330e31e4b	131e6697c3a6	a17dfd650ec1
+examine fragment of seren	33cfa1b8ec51	131e6697c3a6	37d2a83f2ae7
+flee	a7b8d76593b2	a813cbb540f6	8658a0c9ab20
+stats hitpoints all	7f0d5cb58ec9	a813cbb540f6	a88d62636c04
+attack	1e0d162a54ca	fcd94c565d04	9c683d5a237c
+w	50989384adb0	68901bbf26b8	e55ed99e41b8
+map	50989384adb0	fcd94c565d04	66158635577c
+drink prayer potion	2f4005470db7	d65a8a2ec0cd	6fdf2cb48457
+rack cooking all	50989384adb0	d65a8a2ec0cd	72a370df349d
+spec	5b154c959568	d65a8a2ec0cd	5ad2b179c11e
+examine fragment of seren	33cfa1b8ec51	d65a8a2ec0cd	b9dd0f9cfd0b
+slayerbuy rock hammer auto 2	50989384adb0	d65a8a2ec0cd	5ee83201d00b
+course	50989384adb0	d65a8a2ec0cd	2c859d7f0daf
+attack	b955d8a37f9d	d65a8a2ec0cd	29092bdd69c0
+smith bronze scimitar 3	50989384adb0	d65a8a2ec0cd	ddac048dcd9f
+examine fragment of seren	33cfa1b8ec51	d65a8a2ec0cd	fec123389093
+turn	50989384adb0	d65a8a2ec0cd	b63a7fd11b36
+xyzzy	50989384adb0	21aaacac34f8	84ea87d8c2ab
+spec	5b154c959568	d65a8a2ec0cd	59be6d6a6563
+saw	50989384adb0	d65a8a2ec0cd	192375861861
+eat shark	9c917dee580f	61112cb78b1b	63a9b1dae428
+kills	50989384adb0	61112cb78b1b	4101f6137dd7
+examine fragment of seren	33cfa1b8ec51	61112cb78b1b	0836e7017dff
+equipment	2d227e7f9d6d	61112cb78b1b	dc54a63ad4f2
+examine fragment of seren	33cfa1b8ec51	61112cb78b1b	aca0c7c550bc
+eat shark	8721d1871093	0ec3e9baf0da	50abbed6c244
+slayer	50989384adb0	0ec3e9baf0da	a56f7a3ed844
+pet off 3	50989384adb0	0ec3e9baf0da	3a098f07adae
+wield black cape all	50989384adb0	0ec3e9baf0da	78f4728e5931
+style stab all	5757302ce6d1	0ec3e9baf0da	a0be518413fc
+pray	1c29b1f3cc24	0ec3e9baf0da	78a941230154
+flee	0d8f9f387098	c6e3d889fe89	279fbccef47f
+diary	50989384adb0	c6e3d889fe89	50baf6c6081d
+1	08ad89e8e723	7e64243d7303	4d03252cf77f
+fight fragment of seren 3	50989384adb0	7e64243d7303	a52c49a9d0d1
+eat shark	ec6f617d10fb	22298204d3e1	685895e48224
+examine fragment of seren	33cfa1b8ec51	22298204d3e1	12b2b4c0b0e4
+flee	3901515c4cea	1d55466d918b	0073f7b41040
+bury big bones all	d6d617586507	14f3a4bfb018	4c05dba2c069
+gardener	39d066366945	d8cc4fff34b2	87641452b09c
+examine fragment of seren	33cfa1b8ec51	aadeb6d4cf98	2dbb72821d16
+bury dagannoth bones	42beeccd1397	58b036898a65	b6b11cb35fca
+examine fragment of seren	33cfa1b8ec51	cf4dd61d9da4	dfc4e7084df5
+fight fragment of seren	c6c3c4250c64	3d1751a4ee71	261f1cf3c8ea
+examine fragment of seren	33cfa1b8ec51	3d1751a4ee71	8a3aa51f27fa
+flee	3901515c4cea	097704e441b1	22c99ac6d745
+examine fragment of seren	33cfa1b8ec51	e7c0c1ccc091	cbf70f1b5136
+examine fragment of seren	33cfa1b8ec51	3d5fd2f34f0a	f99f174a9b94
+exits	b4c33cd4d5a1	64337dc70172	fcc2ef7ea730
+settrap copper longtail	af1a21aa772b	44e2aac015f9	6d843e192c5e
+goto range	b1aca3d6a007	d63abc771bc7	408c611ac84b
+goto ge	96c7a650a4b1	ad1feae33e0d	fd3c185f9099
+bank	00f5193c7dfd	40b9be6b7217	cd01ab98d168
+bank	901374ac803e	6128ec9b0eb8	9c1657654872
+bank	901374ac803e	4d5a5fe47ee4	9460277c09bd
+bank	901374ac803e	4d5a5fe47ee4	0c2579c305ce
+bank	901374ac803e	4d5a5fe47ee4	6ada922d3ec6
+bank	901374ac803e	4d5a5fe47ee4	3a61d8bcb5d5
+fuse	08b3fbfbcee8	571854746636	a8c58689566e

@@ -255,7 +255,7 @@ def _melee_value(p, m, weapon):
 def _suited_gear(p, m, base, stance):
     """The base outfit with pieces swapped for this monster, and the stance."""
     want = dict(base)
-    pool = [i for i in set(p.inventory) | set(filter(None, p.equipment.values()))
+    pool = [i for i in sorted(set(p.inventory) | set(filter(None, p.equipment.values())))
             if _can_wear(p, i)]
     have = lambda *names: next((n for n in names if n in pool), None)
     slot_of = lambda i: ITEMS[i]["equip"]["slot"]

@@ -1,0 +1,160 @@
+pray recharge	7bd88dd9ea78	4d9558d124be	93583252715d
+skills ranged	d973cdff3270	45ac169169bc	bb06080bab11
+pickpocket	38d4ba823c27	4d9558d124be	0b1ce5b0e2e2
+talk	03ecd5604e62	45ac169169bc	9e6161221061
+steal	207eec7872f0	4d9558d124be	aa292dce2154
+talk	03ecd5604e62	45ac169169bc	bb5d3930760f
+string oak shortbow auto 2	29bb6c837b23	4d9558d124be	d89a5ecf564b
+pray recharge	be5a8d1902e9	1ae3dd5c2213	4e9add7276cc
+bank	dfae1cb67da8	1ae3dd5c2213	c5b22ee46fe9
+pray recharge	e3a67de88e57	4d9558d124be	0b87e0a35287
+upgrades bird table	85196706a6e0	45ac169169bc	c413a42422e0
+bug	ca8be8b5aca5	45ac169169bc	38d277ccfeef
+bank	dfae1cb67da8	45ac169169bc	dec598f46544
+talk	03ecd5604e62	45ac169169bc	685effdd52f0
+equipment	2d227e7f9d6d	45ac169169bc	cf897a0fac90
+exchange	db4f83255989	1ae3dd5c2213	ba436ad1cbfd
+course	adb39ff6ac2f	be69e3f561d2	852612b22bd7
+talk	03ecd5604e62	1ae3dd5c2213	d0ff3531ef08
+bank	dfae1cb67da8	1ae3dd5c2213	25ebf24f5d83
+pray recharge	e3a67de88e57	4d9558d124be	d926a5fee263
+goto bank	14284498e1ca	4d9558d124be	b228a560ea39
+talk ali the wise 3	fbb9b5a12e4e	4d9558d124be	581c159ebb2d
+pray recharge	e3a67de88e57	4d9558d124be	e4230dea8fb6
+grace legs	e91df3f5f808	c72b57e61509	5bd8bc03f901
+pray recharge	e3a67de88e57	4d9558d124be	59faf27b39b0
+1	2bd21eb7a4ad	4d9558d124be	4696b94659c5
+bank	dfae1cb67da8	45ac169169bc	56eb6a1e59f8
+goto ge	4ea5c85dc665	5236cef1cdf1	4f9751cc7c09
+equipment	305e3e5ee182	eef2ed7a057f	096ae24a0fba
+pour	016055342499	cd10eef1d0f4	2e78096f8107
+drop bird's nest	3347c0af1f6f	31bea7eff821	9a467775bf3d
+talk Gypsy Aris	f89f0ce58f72	31bea7eff821	a44da46ba2d4
+smelt mithril bar all	80424d1232df	cd10eef1d0f4	caab40b4ebab
+character	290614e3cc7a	31bea7eff821	f3095f4ac924
+profile	290614e3cc7a	31bea7eff821	f1fa4fd55a57
+spin	9caf8f21e364	cd10eef1d0f4	735a4a7eb0b0
+auto gear off auto 2	e6748d36b27b	cd10eef1d0f4	6a5aa98f2e03
+cook	d7efe70464e9	31bea7eff821	2fd8c857b331
+dummy culinaromancer 3	ff9887d720f9	cd10eef1d0f4	a51674cf1a73
+spin	9caf8f21e364	cd10eef1d0f4	7e364be4931e
+goto ge	0023fa74f67d	e91f12b4cb87	2974dd7afcd5
+string maple shortbow auto 2	b37d13b7ee2a	c910a58a7e04	1fc5a70eab92
+bank	dfae1cb67da8	71da45d2bee3	20999bddbdbd
+bug	ca8be8b5aca5	71da45d2bee3	2e07142a2d07
+store	3edc159fe837	7352c62d878c	6e9dbfb8c79b
+ge	90c9130869d8	71da45d2bee3	ec9b652cbf88
+raid leave	8c33d5cad323	71da45d2bee3	42f103baf216
+string willow shortbow all	5f9592bd8ca5	7352c62d878c	8d4d1f5877ad
+bank	dfae1cb67da8	71da45d2bee3	aa443966ac21
+search	d13bfb370ad3	71da45d2bee3	3a37b069afca
+ge	90c9130869d8	71da45d2bee3	0a731866c4eb
+eat cooked meat 3	c4c54a1f6b4c	7352c62d878c	4938a5fbc63e
+lap	adb39ff6ac2f	7352c62d878c	ec8ec450c678
+bank	dfae1cb67da8	71da45d2bee3	c4dc13d1087b
+ge	90c9130869d8	71da45d2bee3	e051e78b3549
+bank	dfae1cb67da8	71da45d2bee3	ef3aa31e9b99
+use bird's nest auto 2	18f746c53034	7352c62d878c	141035590181
+farm sweetcorn 3	e15bd132d3b6	7352c62d878c	cd76e5832033
+hint	c83089d06fb1	71da45d2bee3	426ae1b00ab7
+upgrade fish pond 3	29ff9fc00bd8	7352c62d878c	4c19ac7334ae
+bank	dfae1cb67da8	71da45d2bee3	2fbe4234ecc4
+ge	90c9130869d8	71da45d2bee3	546ee0a3baf4
+mount nex all	bcd72018f28e	7352c62d878c	06dc5b950e4e
+ge	90c9130869d8	71da45d2bee3	849ca85efb35
+firemake	f3ada0f065a9	7352c62d878c	d00eba954e04
+ge	90c9130869d8	71da45d2bee3	6fab6c722dce
+bank	dfae1cb67da8	71da45d2bee3	6785fb2d8df8
+ge	90c9130869d8	71da45d2bee3	478af420de23
+wear bronze pickaxe 3	dd99fed6ce2d	7352c62d878c	5fc7870051e7
+enchant diamond amulet 3	b986a40b9d05	7352c62d878c	a8cb31db6260
+mill	8b3dfd362bb5	27f5e1b54240	0c296fe4a9b1
+sell armadyl chainskirt	3edc159fe837	8ac1259fa2e6	129c47e051ad
+autoeat on all	3a1948a5129a	8ac1259fa2e6	d78b2f379a15
+smith bronze dagger	32675a2c610c	8ac1259fa2e6	a544fb3174dc
+pray sap ranger	d25131894021	27f5e1b54240	a1ca3bebd605
+dungeon	be893e2651cd	27f5e1b54240	ead54a9cab00
+patches tarromin	e15bd132d3b6	8ac1259fa2e6	8381d9d54221
+fish	b9451b984572	8ac1259fa2e6	4bd5b3816d46
+withdraw bronze platebody	808c0c3fe76c	8ac1259fa2e6	34ae2c05b4d0
+goals	c83089d06fb1	27f5e1b54240	0094f34a62d8
+accuse	016055342499	8ac1259fa2e6	ddb5b08b40b1
+pet off	d961aa311fec	8ac1259fa2e6	ba951f22ed0e
+prayers sap defence	1c1bbc716dfd	27f5e1b54240	3000adcc432f
+tan	91ad028d6355	8ac1259fa2e6	f4daec24bd84
+talk	9ba53e5c715d	8ac1259fa2e6	e49039a0cd89
+collection recent auto 2	1ce2bd638f01	8ac1259fa2e6	a03a4c723b50
+tan	91ad028d6355	8ac1259fa2e6	2d8e56b36800
+search	d13bfb370ad3	27f5e1b54240	92e23b2d2994
+sow tarromin seed all	f64b5ec3e862	8ac1259fa2e6	b0ba81b74ae3
+skillcape	7ca575339f60	8ac1259fa2e6	7567d9535a51
+turn	016055342499	8ac1259fa2e6	8940ebcd4ad3
+s	c4dc8d9b165a	71da45d2bee3	42978bd66b38
+train shared all	120d1bc5f841	7352c62d878c	309a0b4e6168
+attack	b4b742e7429a	7352c62d878c	f16faef107fd
+firemake	f3ada0f065a9	7352c62d878c	c421de06aa32
+automap full all	b104600643ed	71da45d2bee3	b5878c5b235e
+bank	dfae1cb67da8	71da45d2bee3	22ec7660e564
+equip black mask 3	6da541f31dec	7352c62d878c	f872e8092c90
+ge	90c9130869d8	71da45d2bee3	cc5053d83faf
+look	c4dc8d9b165a	71da45d2bee3	cdb236772592
+ge	90c9130869d8	71da45d2bee3	0e32a0ed2362
+rack magic all	7a0cdb6b6019	7352c62d878c	2d66aa2b238d
+bank	dfae1cb67da8	71da45d2bee3	09c6d4cc7b7e
+ge	90c9130869d8	71da45d2bee3	0d168b641b4a
+goto range	a067cc8fe92c	c962acef669e	d8acb00b94c8
+s	2e17a741be0c	49a92b61a01c	8dea74206709
+mine copper	752c1cdef884	a97f6c4f2385	454a034ef0ec
+smith bronze scimitar 3	32675a2c610c	27b6342117eb	2cd84b2d6532
+mine clay	f8db6eeaab60	a97f6c4f2385	d39de6edc96b
+turn	016055342499	27b6342117eb	28d870a31ab0
+xyzzy	2bd21eb7a4ad	27b6342117eb	0d82dbdb6b0d
+mine copper all	fba234e56a08	b7b659c05320	1dc94e6d1903
+saw	e8e22f0ef841	a97f6c4f2385	c07c4906cacb
+mine tin	2ddb1bdfa079	a97f6c4f2385	fb840069593c
+kills	225bf58f09f4	a97f6c4f2385	88697bc83fbe
+mine clay	f9d8ee4345bf	a97f6c4f2385	7ca3acf65187
+equipment	2d227e7f9d6d	a97f6c4f2385	3853fa475e42
+mine clay	0023899d9944	a97f6c4f2385	91e3a4681a0e
+mine tin	e115b7c15a5d	a97f6c4f2385	d925df6464f8
+slayer	0a46245c6265	27b6342117eb	1b44e00d2f58
+pet off 3	be6b54c81305	27b6342117eb	d1fe87bba0fb
+wield adamant dagger all	3da934a600f4	27b6342117eb	3f9ddd628efc
+style stab all	5757302ce6d1	27b6342117eb	6951548844a9
+mine tin all	634a24cfd728	b7b659c05320	7158f0b57cd4
+mine clay all	8acefe390aff	b7b659c05320	98c69c7db5f5
+diary	881e5a46bde0	a97f6c4f2385	0f6064036735
+1	2bd21eb7a4ad	27b6342117eb	2cd5373ff470
+fight	b4b742e7429a	27b6342117eb	70f003ae9d00
+thieve	38d4ba823c27	27b6342117eb	ac0af295f9a6
+gear ranged all	fc5ad4059513	27b6342117eb	3b40cce1426e
+mine clay	849fe21488d3	a97f6c4f2385	08dbd5ab3d27
+mine clay all	b248a54666e8	b7b659c05320	08eec72df768
+bury bones all	608b360b8682	a97f6c4f2385	7cdbed42aab6
+gardener	83fde3053996	a97f6c4f2385	b349fd3799b2
+mine tin	02435868cd92	a97f6c4f2385	7f67e89ee9c7
+bury superior dragon bones	42beeccd1397	27b6342117eb	0148eba65e7b
+mine tin	77b6c3076090	a97f6c4f2385	e67d49289c38
+mine copper	eaea7c7e363b	a97f6c4f2385	9622c318408c
+mine clay	03f97f162782	a97f6c4f2385	3503185bb137
+mine clay all	36cebeb40f12	b7b659c05320	ede2e4b18b27
+mine tin	8a75b638dca2	a97f6c4f2385	226e5e917e6a
+mine clay all	1ed030212823	b7b659c05320	5fad7df0b23a
+mine copper all	a646685ba877	b7b659c05320	a2d78dedf501
+tutorial	bca3ced3b5b8	a97f6c4f2385	9c2f6d090213
+feedback	ca8be8b5aca5	a97f6c4f2385	043f0c31eefb
+patches onion auto 2	e15bd132d3b6	27b6342117eb	0311ba45b6fd
+mine copper all	c8d1b2a20d74	b7b659c05320	3256fa3c89b0
+light willow logs	979c05bd9463	a97f6c4f2385	acf15f5e4244
+dig	174f24e8a9e4	27b6342117eb	2d718b8ab9e9
+mine tin all	a39b1bd09629	b7b659c05320	bea222cd8b06
+mine tin all	ee5cdaa0deae	b7b659c05320	ff1b5a764ce2
+fuse ruby ring with treasonous ring 3	cdf668ec60fc	a97f6c4f2385	d5ac52a9eefe
+portal commander zilyana	fb58fac74b74	27b6342117eb	47ce83703bcf
+mine copper all	75527b2d8044	b7b659c05320	04e6bb9d8c07
+use ahrim's robetop	f2ed45993afc	a97f6c4f2385	068c24f5ab76
+portal nex auto 2	fb58fac74b74	27b6342117eb	916341d71197
+mine tin all	0acaacb5ad41	b7b659c05320	2533926bfcdb
+collect	2ee60e32fe1b	a97f6c4f2385	20fec6815cba
+achievements	ab36da1c8acf	a97f6c4f2385	6dd11381b223
+mine tin	94a5143e8809	a97f6c4f2385	d90a60e8a6d0

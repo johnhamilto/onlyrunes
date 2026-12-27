@@ -1778,6 +1778,8 @@ RAW_TO_COOKED["raw rat meat"] = ("cooked rat meat", "burnt meat", 1)
 COOK_XP["raw rat meat"] = 30
 
 
+
+add_item("message", 1, no_ge=True)      # Juliet's, for Romeo
 # ===========================================================================
 #  SPELLS  (standard spellbook)
 # ===========================================================================
@@ -6091,7 +6093,6 @@ def talk_romeo(p):
         say("Romeo: \"Find my Juliet and bring me a MESSAGE of her love! She's "
             "in the house west of here.\" (He gives you a token to find her.)")
         p.add("message")
-        ITEMS.setdefault("message", {"value": 1})
         p.quests["romeo_juliet"] = "started"
     elif stage == "started":
         if p.has("message"):
@@ -6598,7 +6599,8 @@ def _check_achievements(p):
     have = getattr(p, "achievements", None)
     if have is None:
         p.achievements = have = []
-    for key in _earned_achievements(p):
+    earned = _earned_achievements(p)
+    for key in [k for k in ACHIEVEMENTS if k in earned]:
         if key not in have:
             have.append(key)
             title, desc = ACHIEVEMENTS[key]
@@ -7174,7 +7176,7 @@ def cmd_gear(p, arg):
         if q and p.quests.get(q) != "complete":
             return None
         return eq
-    pool = set(p.inventory) | set(filter(None, p.equipment.values()))
+    pool = sorted(set(p.inventory) | set(filter(None, p.equipment.values())))
     best = {}
     for item in pool:
         eq = wearable(item)
@@ -14698,6 +14700,7 @@ _QUEST_NEEDS = {
     "cooks_assistant": ["egg", "bucket of milk", "pot of flour"],
     "sheep_shearer": ["ball of wool"],
     "dorics_quest": ["clay", "copper ore", "iron ore"],
+    "romeo_juliet": ["message"],
     "vampyre_slayer": ["stake"], "restless_ghost": ["ghost's skull"],
     "rune_mysteries": ["air talisman"],
     "imp_catcher": ["red bead", "yellow bead", "black bead", "white bead"],
@@ -14724,6 +14727,7 @@ _QUEST_NEEDS = {
 }
 _QUEST_GIVES = {
     "cooks_assistant": ["bucket", "pot"],
+    "romeo_juliet": ["message"],
     "vampyre_slayer": ["stake"], "restless_ghost": ["ghost's skull"],
     "rune_mysteries": ["air talisman"],
     "ernest_chicken": ["oil can", "pressure gauge", "rubber tube"],
@@ -19495,7 +19499,7 @@ def _melee_value(p, m, weapon):
 def _suited_gear(p, m, base, stance):
     """The base outfit with pieces swapped for this monster, and the stance."""
     want = dict(base)
-    pool = [i for i in set(p.inventory) | set(filter(None, p.equipment.values()))
+    pool = [i for i in sorted(set(p.inventory) | set(filter(None, p.equipment.values())))
             if _can_wear(p, i)]
     have = lambda *names: next((n for n in names if n in pool), None)
     slot_of = lambda i: ITEMS[i]["equip"]["slot"]
