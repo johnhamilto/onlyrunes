@@ -8,6 +8,13 @@ _NEW_SEEDS = {
     "irit seed": (("herb", 44, 65, "grimy irit", 3, 5, 48.5), 60),
     "kwuarm seed": (("herb", 56, 65, "grimy kwuarm", 3, 5, 78), 200),
     "cadantine seed": (("herb", 67, 70, "grimy cadantine", 3, 5, 120), 300),
+    "harralander seed": (("herb", 26, 60, "grimy harralander", 3, 5, 24), 20),
+    "toadflax seed": (("herb", 38, 65, "grimy toadflax", 3, 5, 38.5), 60),
+    "avantoe seed": (("herb", 50, 65, "grimy avantoe", 3, 5, 61.5), 90),
+    "snapdragon seed": (("herb", 62, 70, "grimy snapdragon", 3, 5, 98.5), 500),
+    "lantadyme seed": (("herb", 73, 70, "grimy lantadyme", 3, 5, 151.5), 300),
+    "dwarf weed seed": (("herb", 79, 75, "grimy dwarf weed", 3, 5, 192), 300),
+    "torstol seed": (("herb", 85, 75, "grimy torstol", 3, 5, 224.5), 800),
     "acorn": (("tree", 15, 240, "oak logs", 10, 20, 467.3), 50),
     "willow seed": (("tree", 30, 360, "willow logs", 10, 20, 1456.5), 200),
     "maple seed": (("tree", 45, 480, "maple logs", 10, 20, 3403.4), 1000),
@@ -27,6 +34,9 @@ for _rm in ("lumbridge_farm", "varrock_square", "falador_park", "taverley",
     ROOMS[_rm]["desc"] += " There is room to grow a tree here."
 
 _NEST_LOOT += [("acorn", 10), ("willow seed", 6), ("maple seed", 3),
+               ("harralander seed", 5), ("toadflax seed", 3), ("avantoe seed", 2),
+               ("snapdragon seed", 1), ("lantadyme seed", 1),
+               ("dwarf weed seed", 1), ("torstol seed", 0.5),
                ("irit seed", 3), ("kwuarm seed", 2), ("cadantine seed", 1),
                ("yew seed", 1), ("magic seed", 0.5)]
 for _mob, _seed, _ch in (("chaos druid", "irit seed", 0.05),
@@ -288,6 +298,9 @@ MOLE_PARTS = ("mole claw", "mole skin")
 WYSON_NEST = {
     "sweetcorn seed": (100, 3), "watermelon seed": (120, 3), "acorn": (80, 1),
     "tarromin seed": (60, 2), "ranarr seed": (60, 1), "willow seed": (50, 1),
+    "harralander seed": (55, 1), "toadflax seed": (50, 1), "avantoe seed": (40, 1),
+    "snapdragon seed": (30, 1), "lantadyme seed": (24, 1),
+    "dwarf weed seed": (20, 1), "torstol seed": (15, 1),
     "irit seed": (45, 1), "kwuarm seed": (35, 1), "maple seed": (30, 1),
     "cadantine seed": (25, 1), "yew seed": (14, 1), "magic seed": (6, 1),
 }

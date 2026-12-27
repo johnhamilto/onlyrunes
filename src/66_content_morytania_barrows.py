@@ -33,7 +33,8 @@ _add_mob("temple guardian",
 
 
 def _ghast_rot(p, m, dmg):
-    foods = [i for i in p.inventory if "heal" in ITEMS.get(i, {})]
+    foods = [i for i in p.inventory if "heal" in ITEMS.get(i, {})
+             and not ITEMS[i].get("potion")]
     if foods:
         food = random.choice(foods)
         p.take(food)

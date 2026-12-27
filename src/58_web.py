@@ -336,16 +336,16 @@ def web_room_actions(player):
     if getattr(player, "combat", None) is not None:
         m = player.combat
         foods = _foods(player)
-        pots = [i for i in player.inventory if ITEMS.get(i, {}).get("potion")]
+        pots = [i for i in [_handy_potion(player, m)] if i]
         acts = [{"label": "Attack", "cmd": "attack"}]
         sp = SPECIAL_ATTACKS.get(player.equipment.get("weapon"))
         if sp:
             e = int(getattr(player, "spec_energy", 100))
             acts.append({"label": f"⚡ {sp['name']} ({e}%)", "cmd": "spec"})
         if foods:
-            acts.append({"label": f"Eat {foods[0]}", "cmd": f"eat {foods[0]}"})
+            acts.append({"label": "Eat " + foods[0].replace("saradomin ", ""), "cmd": f"eat {foods[0]}"})
         if pots:
-            acts.append({"label": f"Drink {pots[0]}", "cmd": f"drink {pots[0]}"})
+            acts.append({"label": "Drink " + pots[0].replace(" potion", ""), "cmd": f"drink {pots[0]}"})
         acts.append({"label": "Pray", "cmd": "pray"})
         acts.append({"label": "Examine", "cmd": f"examine {m['name']}"})
         acts.append({"label": "Flee", "cmd": "flee"})

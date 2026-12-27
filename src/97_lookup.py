@@ -236,7 +236,7 @@ def _lookup_skills():
                      "left out here."], rows)
     add("herblore", [],
         [(lv, "clean " + n, xp, "") for n, (_c, lv, xp) in HERBS.items()]
-        + [(r["lvl"], "brew " + n, r["xp"], f"{r['herb']} and {r['second']}")
+        + [(r["lvl"], "brew " + n, r["xp"], mats({i: q for i, q in _brew_needs(n).items() if i != "vial of water"}))
            for n, r in POTIONS.items()])
     add("fletching", ["Bow strings are spun from flax, which grows at "
                       + where("pick", "flax") + "."],

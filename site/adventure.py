@@ -3061,6 +3061,8 @@ def _clear_status(p):
 
 def _tick_poison(p):
     """Apply one tick of poison at the start of the player's turn."""
+    if _potion_on(p, "poison"):
+        p.poison = 0
     if getattr(p, "poison", 0) <= 0:
         return
     if p.equipment.get("head") == "serpentine helm":
@@ -3095,7 +3097,14 @@ def _apply_kbd_effect(p, key):
 def _dragonfire_adjust(p, dmg):
     """Dragonfire burns through armour — unless a dragon shield soaks it."""
     shield = p.equipment.get("shield")
-    if shield in ("anti-dragon shield", "dragonfire ward"):
+    shielded = shield in ("anti-dragon shield", "dragonfire ward")
+    if _potion_on(p, "superfire") or (shielded and _potion_on(p, "fire")):
+        print("  " + paint("The flames roll off you.", "bcyan"))
+        return 0
+    if _potion_on(p, "fire"):
+        print("  " + paint("Your antifire takes the worst of the flames.", "bcyan"))
+        return dmg // 3
+    if shielded:
         print("  " + paint(f"Your {shield} deflects the worst of the "
                            "flames!", "bcyan"))
         return dmg // 3
@@ -3321,6 +3330,7 @@ def _victory(p, m):
                    " once you have the 'auto boss' slayer unlock."),
                 "bmagenta", "bold")
     _award_combat_xp(p, m["hp"])
+    _potions_wear_off(p)
     if getattr(p, "blessed", 0) > 0:         # the restoration pool wears off
         p.blessed -= 1
     _roll_drops(p, m)
@@ -3433,12 +3443,14 @@ def _combat_prompt(p):
         status.append(paint("frozen", "bcyan"))
     if getattr(p, "stat_drain", None):
         status.append(paint(f"-{max(p.stat_drain.values())} stats", "bblue"))
+    for k, n in (getattr(p, "potion_kills", None) or {}).items():
+        status.append(paint({"poison": "no poison"}.get(k, "antifire") + f" ({n})", "orange"))
     if getattr(p, "stat_boost", None):
         status.append(paint(f"+{max(p.stat_boost.values())} boost", "lime"))
     if status:
         print("  " + paint("Status: ", "grey") + ", ".join(status))
     foods = _foods(p)
-    pots = [i for i in p.inventory if ITEMS.get(i, {}).get("potion")]
+    pots = [i for i in [_handy_potion(p, m)] if i]
     if p.max_hp and p.hp / p.max_hp <= 0.30 and p.hp > 0:
         warn = "⚠ Low HP! "
         warn += "Eat to heal, or flee!" if foods else "No food left — flee!"
@@ -3581,7 +3593,7 @@ def combat_action(p, raw):
             food = near[0] if near else food
         if not food or not p.has(food):
             return say("You have no food to eat!", "grey")
-        if p.hp >= p.max_hp:
+        if p.hp >= _heal_top(p, food):
             return say("You're already at full health — save the food.",
                        "grey")
         cmd_eat(p, food)
@@ -3589,7 +3601,10 @@ def combat_action(p, raw):
         pots = [i for i in p.inventory if ITEMS.get(i, {}).get("potion")]
         if not (arg or pots):
             return say("You have no potions to drink!", "grey")
+        held = dict(p.inventory)
         cmd_drink(p, arg)
+        if p.inventory == held:
+            return                      # nothing drunk: no turn lost
     elif verb == "pray":
         if getattr(p, "duel", None) and p.duel["rule"] == "no prayer":
             return say("Duel rules: NO PRAYER. The gods are not invited.",
@@ -5101,14 +5116,13 @@ def cmd_eat(p, arg):
         else:
             say(f"You can't eat {item}.")
             return
-    if p.hp >= p.max_hp:
+    if p.hp >= _heal_top(p, item):
         say("You're already at full health — save the food.", "grey")
         return
     if not p.has(item):
         say(f"You have no {item}.")
         return
-    p.take(item)
-    p.hp = max(p.hp, min(p.max_hp, p.hp + ITEMS[item]["heal"]))
+    _swallow(p, item)
     say(f"You eat the {item}. (HP: {p.hp}/{p.max_hp})")
 
 
@@ -5119,8 +5133,7 @@ def _autoeat_bite(p):
     food = next(iter(_foods(p)), None)
     if not food:
         return
-    p.take(food)
-    p.hp = max(p.hp, min(p.max_hp, p.hp + ITEMS[food]["heal"]))
+    _swallow(p, food)
     note = ""
     seen = getattr(p, "tips_seen", None)
     if seen is None:
@@ -5207,26 +5220,29 @@ def cmd_brew(p, arg):
     if p.lvl("herblore") < rec["lvl"]:
         say(f"You need Herblore level {rec['lvl']} to brew {name}.", "byellow")
         return
-    need = ["vial of water", rec["herb"], rec["second"]]
-    missing = [i for i in need if not p.has(i)]
+    need = _brew_needs(name)
+    missing = [i for i, q in need.items() if not p.has(i, q)]
     if missing:
         say("You still need: " + ", ".join(missing), "byellow")
         return
-    for i in need:
-        p.take(i)
-    p.add(name)
+    for i, q in need.items():
+        p.take(i, q)
+    p.add(name, rec.get("makes", 1))
     if _house_perk(p, "brewing bench") and random.random() < 0.10:
         p.add(name)
         say("There is enough left for a second bottle.", "bgreen")
     p.potions_made = getattr(p, "potions_made", 0) + 1
     article = "an" if name[:1] in "aeiou" else "a"
-    say(f"You mix {article} {name}.", "lime", "bold")
+    say(f"You mix {rec['makes']} {name}s." if rec.get("makes") else
+        f"You mix {article} {name}.", "lime", "bold")
     p.gain_xp("herblore", rec["xp"])
     return True
 
 
 def _boost_amount(p, skill, tier):
     base = p.base_lvl(skill)
+    if skill in ("ranged", "magic"):
+        return 4 + int(base * 0.10)
     return (5 + int(base * 0.15)) if tier >= 1 else (3 + int(base * 0.10))
 
 
@@ -5247,7 +5263,16 @@ def cmd_drink(p, arg):
         return
     kind, target, tier = POTIONS[name]["effect"]
     p.take(name)
-    if kind == "boost":
+    if kind in ("fire", "brew") or target in ("stats", "all") or \
+            (kind == "cure" and tier):
+        if not _drink_effect(p, name, kind, target, tier):
+            p.add(name)
+    elif kind == "boost" and isinstance(target, tuple):
+        for s in target:
+            p.stat_boost[s] = max(p.stat_boost.get(s, 0), _boost_amount(p, s, tier))
+        say(f"You drink the {name}. Boosted: " + ", ".join(
+            f"{s} +{p.stat_boost[s]}" for s in target) + ".", "lime", "bold")
+    elif kind == "boost":
         amt = _boost_amount(p, target, tier)
         p.stat_boost[target] = max(p.stat_boost.get(target, 0), amt)
         say(f"You drink the {name}. Your {target} is boosted by {amt}!",
@@ -5258,7 +5283,8 @@ def cmd_drink(p, arg):
         say(f"You drink the {name}. Prayer points: {p.prayer_points}/{p.prayer_max()}.",
             "bwhite", "bold")
     elif kind == "restore" and target == "energy":
-        p.run_energy = min(100, getattr(p, "run_energy", 100) + 40)
+        p.run_energy = min(100, getattr(p, "run_energy", 100)
+                           + (80 if tier else 40))
         say(f"You drink the {name}. Run energy: {int(p.run_energy)}/100.", "lime")
     elif kind == "cure" and target == "poison":
         p.poison = 0
@@ -5640,8 +5666,7 @@ def _eat_up(p):
         food = next(iter(_foods(p)), None)
         if not food:
             break
-        p.take(food)
-        p.hp = max(p.hp, min(p.max_hp, p.hp + ITEMS[food]["heal"]))
+        _swallow(p, food)
         ate[food] = ate.get(food, 0) + 1
     if ate:
         menu = ", ".join(f"{n}x {f}" for f, n in ate.items())
@@ -6696,6 +6721,7 @@ def serialize(p):
             "house": list(getattr(p, "house", [])),
             "carpentry": dict(_carpentry(p)),
             "home": copy.deepcopy(_home(p)), "blessed": getattr(p, "blessed", 0),
+            "potion_kills": dict(getattr(p, "potion_kills", None) or {}),
             "traps": dict(getattr(p, "traps", {})),
             "gwd_kc": dict(getattr(p, "gwd_kc", {})),
             "task_streak": getattr(p, "task_streak", 0),
@@ -6770,6 +6796,7 @@ def deserialize(data):
     p.house = data.get("house", [])
     p.carpentry = data.get("carpentry")
     p.home, p.blessed = data.get("home"), data.get("blessed", 0)
+    p.potion_kills = data.get("potion_kills") or {}
     p.traps = data.get("traps", {})
     p.gwd_kc = data.get("gwd_kc", {})
     p.task_streak = data.get("task_streak", 0)
@@ -7946,16 +7973,16 @@ def web_room_actions(player):
     if getattr(player, "combat", None) is not None:
         m = player.combat
         foods = _foods(player)
-        pots = [i for i in player.inventory if ITEMS.get(i, {}).get("potion")]
+        pots = [i for i in [_handy_potion(player, m)] if i]
         acts = [{"label": "Attack", "cmd": "attack"}]
         sp = SPECIAL_ATTACKS.get(player.equipment.get("weapon"))
         if sp:
             e = int(getattr(player, "spec_energy", 100))
             acts.append({"label": f"⚡ {sp['name']} ({e}%)", "cmd": "spec"})
         if foods:
-            acts.append({"label": f"Eat {foods[0]}", "cmd": f"eat {foods[0]}"})
+            acts.append({"label": "Eat " + foods[0].replace("saradomin ", ""), "cmd": f"eat {foods[0]}"})
         if pots:
-            acts.append({"label": f"Drink {pots[0]}", "cmd": f"drink {pots[0]}"})
+            acts.append({"label": "Drink " + pots[0].replace(" potion", ""), "cmd": f"drink {pots[0]}"})
         acts.append({"label": "Pray", "cmd": "pray"})
         acts.append({"label": "Examine", "cmd": f"examine {m['name']}"})
         acts.append({"label": "Flee", "cmd": "flee"})
@@ -9687,7 +9714,8 @@ _add_mob("temple guardian",
 
 
 def _ghast_rot(p, m, dmg):
-    foods = [i for i in p.inventory if "heal" in ITEMS.get(i, {})]
+    foods = [i for i in p.inventory if "heal" in ITEMS.get(i, {})
+             and not ITEMS[i].get("potion")]
     if foods:
         food = random.choice(foods)
         p.take(food)
@@ -11802,6 +11830,169 @@ def _ambient(p):
 
 
 # ===========================================================================
+#  HIGHER HERBS AND POTIONS
+# ===========================================================================
+# Levels, ingredients and XP are Old School's, except the overload. Nothing
+# here is sold on the Grand Exchange: seeds are in 81_farming.py, and every
+# second ingredient is picked, dropped or found in a nest.
+for _h, (_leaf, _lvl, _xp, _v) in {
+        "grimy toadflax": ("toadflax", 30, 8, 60),
+        "grimy avantoe": ("avantoe", 48, 10, 90),
+        "grimy snapdragon": ("snapdragon", 59, 12, 250),
+        "grimy lantadyme": ("lantadyme", 67, 13, 200),
+        "grimy dwarf weed": ("dwarf weed", 70, 14, 220),
+        "grimy torstol": ("torstol", 75, 15, 400)}.items():
+    HERBS[_h] = (_leaf, _lvl, _xp)
+    add_item(_h, _v, members=True, no_ge=True)
+    add_item(_leaf, _v, members=True, no_ge=True)
+for _i, _v in (("red spiders' eggs", 40), ("mort myre fungus", 60),
+               ("dragon scale dust", 150), ("wine of zamorak", 200),
+               ("potato cactus", 120)):
+    add_item(_i, _v, members=True, no_ge=True)
+for _rm, _i in (("varrock_sewers", "red spiders' eggs"),
+                ("mort_myre", "mort myre fungus"),
+                ("chaos_temple", "wine of zamorak"),
+                ("kalphite_hive", "potato cactus")):
+    ROOMS[_rm]["pick"] = ROOMS[_rm].get("pick", []) + [_i]
+    ROOMS[_rm]["desc"] += f" You could pick some {_i} here."
+for _mob, _i, _ch in (("deadly red spider", "red spiders' eggs", 0.5),
+                      ("aberrant spectre", "grimy avantoe", 0.12),
+                      ("gargoyle", "grimy lantadyme", 0.08),
+                      ("abyssal demon", "grimy snapdragon", 0.08)):
+    MONSTERS[_mob]["drops"].append((_i, 1, 2, _ch))
+
+BREW_HEAL = 48
+POTION_KILLS = 5            # how long antifire and poison immunity last
+_SUPERS = ("attack", "strength", "defence")
+# "needs" replaces the usual herb + second + vial of water.
+_HIGH_POTIONS = {
+    "restore potion": (22, 62.5, 100, ("restore", "stats", 0),
+                       ("harralander", "red spiders' eggs"),
+                       "restores drained combat stats"),
+    "superantipoison": (48, 106.3, 200, ("cure", "poison", 1),
+                        ("irit leaf", "unicorn horn dust"),
+                        f"cures poison and keeps it away for {POTION_KILLS} kills"),
+    "super energy": (52, 117.5, 200, ("restore", "energy", 1),
+                     ("avantoe", "mort myre fungus"), "restores 80% run energy"),
+    "super restore": (63, 142.5, 600, ("restore", "all", 0),
+                      ("snapdragon", "red spiders' eggs"),
+                      "restores every drained stat, and prayer by half your level + 10"),
+    "antifire": (69, 157.5, 500, ("fire", "fire", 0),
+                 ("lantadyme", "dragon scale dust"),
+                 "cuts dragonfire to a third, or to nothing with a dragonfire "
+                 f"shield, for {POTION_KILLS} kills"),
+    "ranging potion": (72, 162.5, 500, ("boost", "ranged", 1),
+                       ("dwarf weed", "wine of zamorak"), "boosts ranged"),
+    "magic potion": (76, 172.5, 500, ("boost", "magic", 1),
+                     ("lantadyme", "potato cactus"), "boosts magic"),
+    "saradomin brew": (81, 180, 1200, ("brew", "hitpoints", 0),
+                       ("toadflax", "bird's nest"),
+                       f"heals {BREW_HEAL}, even above your maximum, and boosts "
+                       "defence; counts as food"),
+    "super combat": (90, 150, 1500, ("boost", _SUPERS, 1),
+                     {"torstol": 1, "super attack": 1, "super strength": 1,
+                      "super defence": 1}, "a super attack, strength and defence in one"),
+    "super antifire": (92, 130, 2500, ("fire", "superfire", 0),
+                       {"antifire": 1, "superior dragon bones": 1},
+                       f"no dragonfire damage at all for {POTION_KILLS} kills"),
+    "overload": (96, 300, 1500, ("boost", _SUPERS + ("ranged", "magic"), 1),
+                 {"torstol": 1, "super combat": 1, "ranging potion": 1,
+                  "magic potion": 1}, "every combat boost in one drink"),
+}
+for _n, (_lvl, _xp, _v, _eff, _mats, _note) in _HIGH_POTIONS.items():
+    POTIONS[_n] = {"lvl": _lvl, "xp": _xp, "value": _v, "effect": _eff}
+    if isinstance(_mats, dict):
+        POTIONS[_n]["needs"] = _mats
+    else:
+        POTIONS[_n]["herb"], POTIONS[_n]["second"] = _mats
+    add_item(_n, _v, members=True, no_ge=True, potion=True,
+             **({"heal": BREW_HEAL} if _n == "saradomin brew" else {}))
+    EFFECT_NOTES[_n] = _note
+POTIONS["overload"]["makes"] = 4
+
+
+def _brew_needs(name):
+    r = POTIONS[name]
+    return r.get("needs") or {r["herb"]: 1, r["second"]: 1, "vial of water": 1}
+
+
+def _heal_top(p, food):
+    """How far this food can heal: a brew goes past the maximum."""
+    return p.max_hp + (p.max_hp * 15 // 100 + 2 if food == "saradomin brew" else 0)
+
+
+def _swallow(p, food):
+    """Eat one, by hand or by reflex."""
+    p.take(food)
+    p.hp = max(p.hp, min(_heal_top(p, food), p.hp + ITEMS[food]["heal"]))
+    if food == "saradomin brew":
+        p.stat_boost["defence"] = max(p.stat_boost.get("defence", 0),
+                                      p.base_lvl("defence") // 5 + 2)
+
+
+def _potion_on(p, kind):
+    return (getattr(p, "potion_kills", None) or {}).get(kind, 0) > 0
+
+
+def _potions_wear_off(p):
+    """Called once per kill."""
+    left = getattr(p, "potion_kills", None)
+    if left:
+        p.potion_kills = {k: n - 1 for k, n in left.items() if n > 1}
+
+
+def _drink_effect(p, name, kind, target, tier):
+    """The effects that came with the higher potions. Returns False, with the
+    bottle still full, when it would do nothing."""
+    if kind == "restore":
+        drained = {s: n for s, n in p.stat_drain.items() if n > 0}
+        if not drained and (target == "stats" or p.prayer_points >= p.prayer_max()):
+            say(f"Nothing to restore. You keep the {name}.", "grey")
+            return False
+        p.stat_drain = {} if target == "all" else {
+            s: n - (10 + p.base_lvl(s) * 3 // 10) for s, n in drained.items()
+            if n > 10 + p.base_lvl(s) * 3 // 10}
+        text = "Your stats are restored" if not p.stat_drain else "Your stats recover"
+        if target == "all":
+            p.prayer_points = min(p.prayer_max(), p.prayer_points
+                                  + int(p.prayer_max() * 0.5) + 10)
+            text += f". Prayer points: {int(p.prayer_points)}/{int(p.prayer_max())}"
+        say(f"You drink the {name}. {text}.", "lime", "bold")
+    elif kind == "fire" or kind == "cure":
+        p.poison = 0 if kind == "cure" else getattr(p, "poison", 0)
+        p.potion_kills = dict(getattr(p, "potion_kills", None) or {},
+                              **{target: POTION_KILLS})
+        say(f"You drink the {name}. {'Dragonfire' if kind == 'fire' else 'Poison'} "
+            f"protection for {POTION_KILLS} kills.", "orange" if kind == "fire" else "bgreen")
+    elif kind == "brew":
+        if p.hp >= _heal_top(p, name):
+            say(f"You can't hold any more health. You keep the {name}.", "grey")
+            return False
+        p.add(name)             # cmd_drink took it; _swallow takes it again
+        _swallow(p, name)
+        say(f"You drink the {name}. (HP: {p.hp}/{p.max_hp})", "lime", "bold")
+    return True
+
+
+def _handy_potion(p, m):
+    """The potion worth a button in this fight, or the first one carried."""
+    pots = [i for i in p.inventory if ITEMS.get(i, {}).get("potion")
+            and "heal" not in ITEMS[i]]
+    first = lambda *names: next((n for n in names if n in pots), None)
+    drain = max((getattr(p, "stat_drain", None) or {}).values(), default=0)
+    main = {"ranged": "ranging potion", "magic": "magic potion"}.get(p.style, "super combat")
+    boosted = any(v > 0 for v in p.stat_boost.values())
+    return (getattr(p, "poison", 0) > 0 and first("superantipoison", "antipoison")
+            or drain >= 5 and first("super restore", "restore potion")
+            or p.prayer_points < p.prayer_max() * 0.4
+            and first("prayer potion", "super restore")
+            or m["name"] in _FIRE_BREATHERS and not _potion_on(p, "fire")
+            and not _potion_on(p, "superfire") and first("super antifire", "antifire")
+            or not boosted and first("overload", main, "super strength", "super attack",
+                                     "super defence", "strength potion", "attack potion",
+                                     "defence potion")
+            or next(iter(pots), None))
+# ===========================================================================
 #  THE FREMENNIK PROVINCE  (the Trials, rock crabs, and the three Kings)
 # ===========================================================================
 # Rellekka lies north of Seers' Village. The Fremennik Trials earn you a
@@ -13321,6 +13512,13 @@ _NEW_SEEDS = {
     "irit seed": (("herb", 44, 65, "grimy irit", 3, 5, 48.5), 60),
     "kwuarm seed": (("herb", 56, 65, "grimy kwuarm", 3, 5, 78), 200),
     "cadantine seed": (("herb", 67, 70, "grimy cadantine", 3, 5, 120), 300),
+    "harralander seed": (("herb", 26, 60, "grimy harralander", 3, 5, 24), 20),
+    "toadflax seed": (("herb", 38, 65, "grimy toadflax", 3, 5, 38.5), 60),
+    "avantoe seed": (("herb", 50, 65, "grimy avantoe", 3, 5, 61.5), 90),
+    "snapdragon seed": (("herb", 62, 70, "grimy snapdragon", 3, 5, 98.5), 500),
+    "lantadyme seed": (("herb", 73, 70, "grimy lantadyme", 3, 5, 151.5), 300),
+    "dwarf weed seed": (("herb", 79, 75, "grimy dwarf weed", 3, 5, 192), 300),
+    "torstol seed": (("herb", 85, 75, "grimy torstol", 3, 5, 224.5), 800),
     "acorn": (("tree", 15, 240, "oak logs", 10, 20, 467.3), 50),
     "willow seed": (("tree", 30, 360, "willow logs", 10, 20, 1456.5), 200),
     "maple seed": (("tree", 45, 480, "maple logs", 10, 20, 3403.4), 1000),
@@ -13340,6 +13538,9 @@ for _rm in ("lumbridge_farm", "varrock_square", "falador_park", "taverley",
     ROOMS[_rm]["desc"] += " There is room to grow a tree here."
 
 _NEST_LOOT += [("acorn", 10), ("willow seed", 6), ("maple seed", 3),
+               ("harralander seed", 5), ("toadflax seed", 3), ("avantoe seed", 2),
+               ("snapdragon seed", 1), ("lantadyme seed", 1),
+               ("dwarf weed seed", 1), ("torstol seed", 0.5),
                ("irit seed", 3), ("kwuarm seed", 2), ("cadantine seed", 1),
                ("yew seed", 1), ("magic seed", 0.5)]
 for _mob, _seed, _ch in (("chaos druid", "irit seed", 0.05),
@@ -13601,6 +13802,9 @@ MOLE_PARTS = ("mole claw", "mole skin")
 WYSON_NEST = {
     "sweetcorn seed": (100, 3), "watermelon seed": (120, 3), "acorn": (80, 1),
     "tarromin seed": (60, 2), "ranarr seed": (60, 1), "willow seed": (50, 1),
+    "harralander seed": (55, 1), "toadflax seed": (50, 1), "avantoe seed": (40, 1),
+    "snapdragon seed": (30, 1), "lantadyme seed": (24, 1),
+    "dwarf weed seed": (20, 1), "torstol seed": (15, 1),
     "irit seed": (45, 1), "kwuarm seed": (35, 1), "maple seed": (30, 1),
     "cadantine seed": (25, 1), "yew seed": (14, 1), "magic seed": (6, 1),
 }
@@ -14319,7 +14523,7 @@ def _recipes():
     for grimy, (leaf, lvl, _x) in HERBS.items():
         yield f"clean {grimy}", leaf, 1, {grimy: 1}, f"herblore {lvl}", ""
     for n, r in POTIONS.items():
-        yield (f"brew {n}", n, 1, {r["herb"]: 1, r["second"]: 1, "vial of water": 1},
+        yield (f"brew {n}", n, r.get("makes", 1), _brew_needs(n),
                f"herblore {r['lvl']}", "")
     for raw, (done, _burnt, lvl) in RAW_TO_COOKED.items():
         yield f"cook {raw}", done, 1, {raw: 1}, f"cooking {lvl}", "a range or a fire"
@@ -15549,7 +15753,7 @@ def cmd_nests(p, _a):
 
 
 def _meals(p):
-    return [f for f in _foods(p) if ITEMS[f]["heal"] >= 12]
+    return [f for f in _foods(p) if ITEMS[f]["heal"] >= 12 and not ITEMS[f].get("potion")]
 
 
 def cmd_feast(p, _a):
@@ -18360,8 +18564,8 @@ SLAYER_UNLOCKS = {
     "slayer ring": (75, "'task go' teleports to your task, 'task new' gets "
                         "one from anywhere"),
     "auto gear": (40, "swaps in carried gear that suits the monster"),
-    "auto potions": (30, "auto-fights drink boosts, prayer potions and "
-                         "antipoison you carry"),
+    "auto potions": (30, "auto-fights drink the boosts, prayer potions, "
+                         "restores, antifire and antipoison you carry"),
 }
 SLAYER_REWARDS.update(SLAYER_UNLOCKS)
 AUTO_BOSS_DRAIN = 2         # prayers drain this much faster in auto boss fights
@@ -18375,6 +18579,9 @@ for _d in ("green dragon", "red dragon", "bronze dragon", "iron dragon",
     MONSTERS[_d]["dragon"] = True
 _FIRE_BREATHERS = {n for n, _m in MONSTERS.items() if _m.get("dragonfire")} \
     | {"king black dragon", "elvarg", "galvek", "vorkath"}
+AUTO_RESTORE_AT = 10        # levels drained before an auto-fight spends a restore
+for _d in _FIRE_BREATHERS:
+    MONSTERS[_d]["drops"].append(("dragon scale dust", 1, 3, 1.0))
 
 
 def _owns(p, unlock):
@@ -18513,13 +18720,26 @@ def _auto_drink(p, pot):
 
 def _auto_boost(p, m):
     """Before the fight: one boost per combat skill that has none."""
-    if not _auto_on(p, "auto potions") or not _worth_it(p, m):
+    if not _auto_on(p, "auto potions"):
         return
-    for skill in ("attack", "strength", "defence") if p.style == "melee" \
-            else ("defence",):
+    if m["name"] in _FIRE_BREATHERS and not _potion_on(p, "fire") \
+            and not _potion_on(p, "superfire"):
+        pot = next((n for n in ("super antifire", "antifire") if p.has(n)), None)
+        if pot:
+            _auto_drink(p, pot)
+    if not _worth_it(p, m):
+        return
+    skills = {"ranged": ("ranged", "defence"), "magic": ("magic", "defence")}.get(
+        p.style, ("attack", "strength", "defence"))
+    if p.stat_boost.get(skills[0], 0) <= 0:
+        pot = next((n for n in ("overload", "super combat") if p.has(n)
+                    and skills[0] in POTIONS[n]["effect"][1]), None)
+        if pot:
+            _auto_drink(p, pot)
+    for skill in skills:
         if p.stat_boost.get(skill, 0) <= 0:
-            pot = next((n for n in (f"super {skill}", f"{skill} potion")
-                        if p.has(n)), None)
+            pot = next((n for n in (f"super {skill}", f"{skill} potion", {
+                "ranged": "ranging potion"}.get(skill, "")) if p.has(n)), None)
             if pot:
                 _auto_drink(p, pot)
 
@@ -18532,12 +18752,19 @@ def _auto_sip(p, m):
     praying = p.active_prayers or (_auto_on(p, "auto prayer") and _worth_it(p, m)
                                    and _threat(m) and p.lvl("prayer") >= 37)
     if praying and p.prayer_points <= p.prayer_max() * 0.25 \
-            and p.has("prayer potion"):
-        _auto_drink(p, "prayer potion")
+            and (p.has("prayer potion") or p.has("super restore")):
+        _auto_drink(p, "prayer potion" if p.has("prayer potion") else "super restore")
         return True
-    if getattr(p, "poison", 0) >= 4 and p.has("antipoison"):
-        _auto_drink(p, "antipoison")
-        return True
+    if max((p.stat_drain or {}).values(), default=0) >= AUTO_RESTORE_AT:
+        pot = next((n for n in ("restore potion", "super restore") if p.has(n)), None)
+        if pot:
+            _auto_drink(p, pot)
+            return True
+    if getattr(p, "poison", 0) >= 4:
+        pot = next((n for n in ("superantipoison", "antipoison") if p.has(n)), None)
+        if pot:
+            _auto_drink(p, pot)
+            return True
     return False
 
 
@@ -19050,7 +19277,7 @@ def _lookup_skills():
                      "left out here."], rows)
     add("herblore", [],
         [(lv, "clean " + n, xp, "") for n, (_c, lv, xp) in HERBS.items()]
-        + [(r["lvl"], "brew " + n, r["xp"], f"{r['herb']} and {r['second']}")
+        + [(r["lvl"], "brew " + n, r["xp"], mats({i: q for i, q in _brew_needs(n).items() if i != "vial of water"}))
            for n, r in POTIONS.items()])
     add("fletching", ["Bow strings are spun from flax, which grows at "
                       + where("pick", "flax") + "."],
@@ -19325,7 +19552,9 @@ def _command_pool(p, verb):
                  f"Heals {ITEMS[i]['heal']}. You have {p.count(i):,}", not full)
                 for i in _foods(p)]
     if verb == "drink":
-        return _have(p, [i for i in inv if ITEMS.get(i, {}).get("potion")])
+        return _have(p, [i for i in inv if ITEMS.get(i, {}).get("potion")],
+                     lambda i: f"You have {p.count(i):,}"
+                     + (f": {EFFECT_NOTES[i]}" if i in EFFECT_NOTES else ""))
     if verb == "style":
         return [(s, "", True) for s in ("melee", "ranged", "magic", "stab",
                                         "slash", "crush")]
@@ -19447,7 +19676,7 @@ def _command_pool(p, verb):
                 for g, (_h, need, xp) in HERBS.items()]
     if verb == "brew":
         return [(n, *_recipe(p, "herblore", d["lvl"],
-                             {d["herb"]: 1, d["second"]: 1}, d["xp"]))
+                             _brew_needs(n), d["xp"]))
                 for n, d in POTIONS.items()]
     if verb == "enchant":
         return [(b, *_recipe(p, "magic", need, {b: 1, **runes}, xp))

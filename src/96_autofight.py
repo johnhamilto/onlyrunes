@@ -11,8 +11,8 @@ SLAYER_UNLOCKS = {
     "slayer ring": (75, "'task go' teleports to your task, 'task new' gets "
                         "one from anywhere"),
     "auto gear": (40, "swaps in carried gear that suits the monster"),
-    "auto potions": (30, "auto-fights drink boosts, prayer potions and "
-                         "antipoison you carry"),
+    "auto potions": (30, "auto-fights drink the boosts, prayer potions, "
+                         "restores, antifire and antipoison you carry"),
 }
 SLAYER_REWARDS.update(SLAYER_UNLOCKS)
 AUTO_BOSS_DRAIN = 2         # prayers drain this much faster in auto boss fights
@@ -26,6 +26,9 @@ for _d in ("green dragon", "red dragon", "bronze dragon", "iron dragon",
     MONSTERS[_d]["dragon"] = True
 _FIRE_BREATHERS = {n for n, _m in MONSTERS.items() if _m.get("dragonfire")} \
     | {"king black dragon", "elvarg", "galvek", "vorkath"}
+AUTO_RESTORE_AT = 10        # levels drained before an auto-fight spends a restore
+for _d in _FIRE_BREATHERS:
+    MONSTERS[_d]["drops"].append(("dragon scale dust", 1, 3, 1.0))
 
 
 def _owns(p, unlock):
@@ -164,13 +167,26 @@ def _auto_drink(p, pot):
 
 def _auto_boost(p, m):
     """Before the fight: one boost per combat skill that has none."""
-    if not _auto_on(p, "auto potions") or not _worth_it(p, m):
+    if not _auto_on(p, "auto potions"):
         return
-    for skill in ("attack", "strength", "defence") if p.style == "melee" \
-            else ("defence",):
+    if m["name"] in _FIRE_BREATHERS and not _potion_on(p, "fire") \
+            and not _potion_on(p, "superfire"):
+        pot = next((n for n in ("super antifire", "antifire") if p.has(n)), None)
+        if pot:
+            _auto_drink(p, pot)
+    if not _worth_it(p, m):
+        return
+    skills = {"ranged": ("ranged", "defence"), "magic": ("magic", "defence")}.get(
+        p.style, ("attack", "strength", "defence"))
+    if p.stat_boost.get(skills[0], 0) <= 0:
+        pot = next((n for n in ("overload", "super combat") if p.has(n)
+                    and skills[0] in POTIONS[n]["effect"][1]), None)
+        if pot:
+            _auto_drink(p, pot)
+    for skill in skills:
         if p.stat_boost.get(skill, 0) <= 0:
-            pot = next((n for n in (f"super {skill}", f"{skill} potion")
-                        if p.has(n)), None)
+            pot = next((n for n in (f"super {skill}", f"{skill} potion", {
+                "ranged": "ranging potion"}.get(skill, "")) if p.has(n)), None)
             if pot:
                 _auto_drink(p, pot)
 
@@ -183,12 +199,19 @@ def _auto_sip(p, m):
     praying = p.active_prayers or (_auto_on(p, "auto prayer") and _worth_it(p, m)
                                    and _threat(m) and p.lvl("prayer") >= 37)
     if praying and p.prayer_points <= p.prayer_max() * 0.25 \
-            and p.has("prayer potion"):
-        _auto_drink(p, "prayer potion")
+            and (p.has("prayer potion") or p.has("super restore")):
+        _auto_drink(p, "prayer potion" if p.has("prayer potion") else "super restore")
         return True
-    if getattr(p, "poison", 0) >= 4 and p.has("antipoison"):
-        _auto_drink(p, "antipoison")
-        return True
+    if max((p.stat_drain or {}).values(), default=0) >= AUTO_RESTORE_AT:
+        pot = next((n for n in ("restore potion", "super restore") if p.has(n)), None)
+        if pot:
+            _auto_drink(p, pot)
+            return True
+    if getattr(p, "poison", 0) >= 4:
+        pot = next((n for n in ("superantipoison", "antipoison") if p.has(n)), None)
+        if pot:
+            _auto_drink(p, pot)
+            return True
     return False
 
 

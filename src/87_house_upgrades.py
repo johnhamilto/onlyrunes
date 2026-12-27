@@ -217,7 +217,7 @@ def cmd_nests(p, _a):
 
 
 def _meals(p):
-    return [f for f in _foods(p) if ITEMS[f]["heal"] >= 12]
+    return [f for f in _foods(p) if ITEMS[f]["heal"] >= 12 and not ITEMS[f].get("potion")]
 
 
 def cmd_feast(p, _a):

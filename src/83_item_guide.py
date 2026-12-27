@@ -94,7 +94,7 @@ def _recipes():
     for grimy, (leaf, lvl, _x) in HERBS.items():
         yield f"clean {grimy}", leaf, 1, {grimy: 1}, f"herblore {lvl}", ""
     for n, r in POTIONS.items():
-        yield (f"brew {n}", n, 1, {r["herb"]: 1, r["second"]: 1, "vial of water": 1},
+        yield (f"brew {n}", n, r.get("makes", 1), _brew_needs(n),
                f"herblore {r['lvl']}", "")
     for raw, (done, _burnt, lvl) in RAW_TO_COOKED.items():
         yield f"cook {raw}", done, 1, {raw: 1}, f"cooking {lvl}", "a range or a fire"

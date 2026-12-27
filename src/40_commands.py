@@ -1404,14 +1404,13 @@ def cmd_eat(p, arg):
         else:
             say(f"You can't eat {item}.")
             return
-    if p.hp >= p.max_hp:
+    if p.hp >= _heal_top(p, item):
         say("You're already at full health — save the food.", "grey")
         return
     if not p.has(item):
         say(f"You have no {item}.")
         return
-    p.take(item)
-    p.hp = max(p.hp, min(p.max_hp, p.hp + ITEMS[item]["heal"]))
+    _swallow(p, item)
     say(f"You eat the {item}. (HP: {p.hp}/{p.max_hp})")
 
 
@@ -1422,8 +1421,7 @@ def _autoeat_bite(p):
     food = next(iter(_foods(p)), None)
     if not food:
         return
-    p.take(food)
-    p.hp = max(p.hp, min(p.max_hp, p.hp + ITEMS[food]["heal"]))
+    _swallow(p, food)
     note = ""
     seen = getattr(p, "tips_seen", None)
     if seen is None:
@@ -1510,26 +1508,29 @@ def cmd_brew(p, arg):
     if p.lvl("herblore") < rec["lvl"]:
         say(f"You need Herblore level {rec['lvl']} to brew {name}.", "byellow")
         return
-    need = ["vial of water", rec["herb"], rec["second"]]
-    missing = [i for i in need if not p.has(i)]
+    need = _brew_needs(name)
+    missing = [i for i, q in need.items() if not p.has(i, q)]
     if missing:
         say("You still need: " + ", ".join(missing), "byellow")
         return
-    for i in need:
-        p.take(i)
-    p.add(name)
+    for i, q in need.items():
+        p.take(i, q)
+    p.add(name, rec.get("makes", 1))
     if _house_perk(p, "brewing bench") and random.random() < 0.10:
         p.add(name)
         say("There is enough left for a second bottle.", "bgreen")
     p.potions_made = getattr(p, "potions_made", 0) + 1
     article = "an" if name[:1] in "aeiou" else "a"
-    say(f"You mix {article} {name}.", "lime", "bold")
+    say(f"You mix {rec['makes']} {name}s." if rec.get("makes") else
+        f"You mix {article} {name}.", "lime", "bold")
     p.gain_xp("herblore", rec["xp"])
     return True
 
 
 def _boost_amount(p, skill, tier):
     base = p.base_lvl(skill)
+    if skill in ("ranged", "magic"):
+        return 4 + int(base * 0.10)
     return (5 + int(base * 0.15)) if tier >= 1 else (3 + int(base * 0.10))
 
 
@@ -1550,7 +1551,16 @@ def cmd_drink(p, arg):
         return
     kind, target, tier = POTIONS[name]["effect"]
     p.take(name)
-    if kind == "boost":
+    if kind in ("fire", "brew") or target in ("stats", "all") or \
+            (kind == "cure" and tier):
+        if not _drink_effect(p, name, kind, target, tier):
+            p.add(name)
+    elif kind == "boost" and isinstance(target, tuple):
+        for s in target:
+            p.stat_boost[s] = max(p.stat_boost.get(s, 0), _boost_amount(p, s, tier))
+        say(f"You drink the {name}. Boosted: " + ", ".join(
+            f"{s} +{p.stat_boost[s]}" for s in target) + ".", "lime", "bold")
+    elif kind == "boost":
         amt = _boost_amount(p, target, tier)
         p.stat_boost[target] = max(p.stat_boost.get(target, 0), amt)
         say(f"You drink the {name}. Your {target} is boosted by {amt}!",
@@ -1561,7 +1571,8 @@ def cmd_drink(p, arg):
         say(f"You drink the {name}. Prayer points: {p.prayer_points}/{p.prayer_max()}.",
             "bwhite", "bold")
     elif kind == "restore" and target == "energy":
-        p.run_energy = min(100, getattr(p, "run_energy", 100) + 40)
+        p.run_energy = min(100, getattr(p, "run_energy", 100)
+                           + (80 if tier else 40))
         say(f"You drink the {name}. Run energy: {int(p.run_energy)}/100.", "lime")
     elif kind == "cure" and target == "poison":
         p.poison = 0
@@ -1943,8 +1954,7 @@ def _eat_up(p):
         food = next(iter(_foods(p)), None)
         if not food:
             break
-        p.take(food)
-        p.hp = max(p.hp, min(p.max_hp, p.hp + ITEMS[food]["heal"]))
+        _swallow(p, food)
         ate[food] = ate.get(food, 0) + 1
     if ate:
         menu = ", ".join(f"{n}x {f}" for f, n in ate.items())

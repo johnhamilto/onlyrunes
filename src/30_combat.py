@@ -326,6 +326,8 @@ def _clear_status(p):
 
 def _tick_poison(p):
     """Apply one tick of poison at the start of the player's turn."""
+    if _potion_on(p, "poison"):
+        p.poison = 0
     if getattr(p, "poison", 0) <= 0:
         return
     if p.equipment.get("head") == "serpentine helm":
@@ -360,7 +362,14 @@ def _apply_kbd_effect(p, key):
 def _dragonfire_adjust(p, dmg):
     """Dragonfire burns through armour — unless a dragon shield soaks it."""
     shield = p.equipment.get("shield")
-    if shield in ("anti-dragon shield", "dragonfire ward"):
+    shielded = shield in ("anti-dragon shield", "dragonfire ward")
+    if _potion_on(p, "superfire") or (shielded and _potion_on(p, "fire")):
+        print("  " + paint("The flames roll off you.", "bcyan"))
+        return 0
+    if _potion_on(p, "fire"):
+        print("  " + paint("Your antifire takes the worst of the flames.", "bcyan"))
+        return dmg // 3
+    if shielded:
         print("  " + paint(f"Your {shield} deflects the worst of the "
                            "flames!", "bcyan"))
         return dmg // 3
@@ -586,6 +595,7 @@ def _victory(p, m):
                    " once you have the 'auto boss' slayer unlock."),
                 "bmagenta", "bold")
     _award_combat_xp(p, m["hp"])
+    _potions_wear_off(p)
     if getattr(p, "blessed", 0) > 0:         # the restoration pool wears off
         p.blessed -= 1
     _roll_drops(p, m)
@@ -698,12 +708,14 @@ def _combat_prompt(p):
         status.append(paint("frozen", "bcyan"))
     if getattr(p, "stat_drain", None):
         status.append(paint(f"-{max(p.stat_drain.values())} stats", "bblue"))
+    for k, n in (getattr(p, "potion_kills", None) or {}).items():
+        status.append(paint({"poison": "no poison"}.get(k, "antifire") + f" ({n})", "orange"))
     if getattr(p, "stat_boost", None):
         status.append(paint(f"+{max(p.stat_boost.values())} boost", "lime"))
     if status:
         print("  " + paint("Status: ", "grey") + ", ".join(status))
     foods = _foods(p)
-    pots = [i for i in p.inventory if ITEMS.get(i, {}).get("potion")]
+    pots = [i for i in [_handy_potion(p, m)] if i]
     if p.max_hp and p.hp / p.max_hp <= 0.30 and p.hp > 0:
         warn = "⚠ Low HP! "
         warn += "Eat to heal, or flee!" if foods else "No food left — flee!"
@@ -846,7 +858,7 @@ def combat_action(p, raw):
             food = near[0] if near else food
         if not food or not p.has(food):
             return say("You have no food to eat!", "grey")
-        if p.hp >= p.max_hp:
+        if p.hp >= _heal_top(p, food):
             return say("You're already at full health — save the food.",
                        "grey")
         cmd_eat(p, food)
@@ -854,7 +866,10 @@ def combat_action(p, raw):
         pots = [i for i in p.inventory if ITEMS.get(i, {}).get("potion")]
         if not (arg or pots):
             return say("You have no potions to drink!", "grey")
+        held = dict(p.inventory)
         cmd_drink(p, arg)
+        if p.inventory == held:
+            return                      # nothing drunk: no turn lost
     elif verb == "pray":
         if getattr(p, "duel", None) and p.duel["rule"] == "no prayer":
             return say("Duel rules: NO PRAYER. The gods are not invited.",

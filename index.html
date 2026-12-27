@@ -341,6 +341,11 @@
   html.touch.kb.keep .navbtn { font-size: 13px; }
   html.touch.kb.keep .navbtn:not(.dir) .ar { display: none; }
   html.touch.kb.keep #actions .chip .act { padding: 4px 7px; font-size: 13px; }
+  /* A fight has one group of buttons: let it wrap, so that Flee is never cut off. */
+  html.touch:not(.kb) #actions.combat .chip { flex-wrap: wrap; max-width: 100%; }
+  html.touch:not(.kb) #actions.combat .chip .act { flex: 1 1 auto; white-space: nowrap; }
+  html.touch.kb.keep #actions.combat .chip { overflow-x: auto; max-width: 100%; }
+  html.touch.kb.keep #actions.combat .chip .act { flex: none; white-space: nowrap; }
   html.touch.kb.keep #moreBtn { flex: none; padding: 6px 8px; }
 </style>
 </head>

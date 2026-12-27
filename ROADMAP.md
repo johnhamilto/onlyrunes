@@ -20,8 +20,8 @@ stop early, and supplies that help with Nex and the raid.
 |---|---|---|
 | Mining | 70, adamantite | Runite ore (85) |
 | Smithing | 75, adamant platebody | Rune bar (85), then rune gear (85 to 99) |
-| Herblore | 66, super defence | Restore potion, super restore, Saradomin brew |
-| Farming | 75, magic trees | Started: trees, gardeners, irit to cadantine. Left: seeds for the herbs of the new potions |
+| Herblore | 96, overload | Done: twelve higher potions, December 2026 |
+| Farming | 85, torstol | Done: trees, gardeners, and seeds for every herb |
 | Agility | 52, Wilderness course | Rooftops: Seers' Village (60), Pollnivneach (70), Rellekka (80), Ardougne (90) |
 | Runecrafting | 65, death runes | Blood runes |
 | Construction | Trainable to 99 since December 2026 | Done: twenty house upgrades that need other skills |
@@ -29,13 +29,10 @@ stop early, and supplies that help with Nex and the raid.
 Build in this order:
 
 1. **Drop tracking.** Done, with the collection log (update 3).
-2. **Restore potion.** Restores drained stats and takes a turn to drink. The
-   auto potions unlock should use it. In a simulation of 300 Nex fights per
-   level, four potions restoring 25 levels each raised wins from 4% to 55% at
-   level 90, and from 25% to 90% at level 99.
+2. **Restore potion.** Done, with the super restore and brews.
 3. **Runite mining and smithing.** Rune gear, `rune bar` included, already
    exists as items. The ore, the rocks and the recipes do not.
-4. **Herbs, seeds and the higher potions.**
+4. **Herbs, seeds and the higher potions.** Done.
 5. **Rooftop courses**, then runecrafting and construction.
 
 **Done when:** each skill in the table has at least one new unlock at 80 or

@@ -211,7 +211,9 @@ def _command_pool(p, verb):
                  f"Heals {ITEMS[i]['heal']}. You have {p.count(i):,}", not full)
                 for i in _foods(p)]
     if verb == "drink":
-        return _have(p, [i for i in inv if ITEMS.get(i, {}).get("potion")])
+        return _have(p, [i for i in inv if ITEMS.get(i, {}).get("potion")],
+                     lambda i: f"You have {p.count(i):,}"
+                     + (f": {EFFECT_NOTES[i]}" if i in EFFECT_NOTES else ""))
     if verb == "style":
         return [(s, "", True) for s in ("melee", "ranged", "magic", "stab",
                                         "slash", "crush")]
@@ -333,7 +335,7 @@ def _command_pool(p, verb):
                 for g, (_h, need, xp) in HERBS.items()]
     if verb == "brew":
         return [(n, *_recipe(p, "herblore", d["lvl"],
-                             {d["herb"]: 1, d["second"]: 1}, d["xp"]))
+                             _brew_needs(n), d["xp"]))
                 for n, d in POTIONS.items()]
     if verb == "enchant":
         return [(b, *_recipe(p, "magic", need, {b: 1, **runes}, xp))
