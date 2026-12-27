@@ -121,6 +121,20 @@ p = player(TREE, 99, dragon_axe=1, chisel=1, uncut_ruby=5)
 check("cutting gems keeps the normal speed", send(p, "cut ruby all")[1]["beat"] == 400)
 check("examine tells the speed", "0.35s" in send(player(TREE, rune_axe=1), "examine rune axe")[0])
 
+# --- the tool shops ---
+p = player("lumbridge_castle", 1, coins=12800)
+send(p, "axes")
+t, o = send(p, "buy rune axe")
+check("rune axe from Lumbridge", p.location == "axe_shop" and p.has("rune axe") and p.coins == 0, t)
+send(p, "out")
+check("and back out", p.location == "lumbridge_castle")
+p = player("dwarven_mine", 1, coins=31999)
+t, o = send(p, "buy rune pickaxe")
+check("rune pickaxe costs 32,000", o["failed"] and not p.has("rune pickaxe"), t)
+for kind in ("axes", "pickaxes"):
+    check(f"no cheaper on the exchange: {kind}", all(
+        a.ITEMS[n]["value"] >= c for n, c in a.SHOPS[kind].items()))
+
 # --- terminal: an endless run without a person ends by itself ---
 a.WEB = False
 p = player(TREE, rune_axe=1)

@@ -91,12 +91,3 @@ for _room, _desc in {
 
 if __name__ == "__main__":
     main()
-
-# --- axes and pickaxes say how fast they are ------------------------------------
-for _n, _i in ITEMS.items():
-    if _i.get("tool") in TOOL_SKILL:
-        _t = _i["tier"]
-        EFFECT_NOTES[_n] = (
-            f"{TOOL_SECONDS[_t]:g}s an action in repeated runs, from "
-            f"{TOOL_SKILL[_i['tool']]} level {TOOL_LEVEL[_t]}"
-            + ("; " + EFFECT_NOTES[_n] if _n in EFFECT_NOTES else ""))
