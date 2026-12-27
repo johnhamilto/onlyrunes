@@ -196,6 +196,23 @@ def test_a_long_answer_starts_at_its_first_line(phone: Screen) -> None:
     )
 
 
+def test_a_line_marks_where_the_newest_answer_starts(phone: Screen) -> None:
+    looks = """(() => { const all = [...document.querySelector('#log').children];
+        const at = all.findIndex((e) => e.matches('.now'));
+        const see = (e) => +getComputedStyle(e).opacity;
+        return { marks: document.querySelectorAll('#log .now').length, said: all[at].textContent,
+            older: Math.max(...all.slice(0, at).map(see)), newer: Math.min(...all.slice(at).map(see)),
+            line: getComputedStyle(all[at], '::before').borderTopWidth } })()"""
+    phone.type("look")
+    phone.type("examine bones")
+    seen = phone.ask(looks)
+    assert seen["marks"] == 1 and seen["said"] == "examine bones", seen
+    assert seen["older"] < 0.8 and seen["newer"] == 1 and seen["line"] != "0px", seen
+    phone.page.press("#cmdInput", "Enter")
+    again = phone.ask(looks)
+    assert again["marks"] == 1 and again["said"] == "", f"Enter alone starts a new answer: {again}"
+
+
 def test_look_up_opens_and_closes(phone: Screen) -> None:
     phone.type("lookup rune scimitar")
     phone.tap("#lookup .row >> nth=0")

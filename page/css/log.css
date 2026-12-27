@@ -12,6 +12,12 @@
   color: var(--bright); text-wrap: balance; }
 #log h2 + p, #log h2 + .cells, #log .said + .gap:not(h2) { margin-top: 0; }
 #log .said { margin-top: .55em; font-style: italic; color: var(--muted); }
+/* Where to start reading: a line above the newest command, and older text steps back. */
+#log .now { position: relative; }
+#log .now::before { content: ""; position: absolute; left: 0; right: 0; top: -.27em;
+  border-top: 1px solid var(--muted); }
+#log > :has(~ .now) { opacity: .68; }
+@media (prefers-contrast: more) { #log > :has(~ .now) { opacity: 1; } }
 #log strong { font-weight: 600; }
 #log .cells { display: grid; column-gap: 1.1em; row-gap: 0; margin: .25em 0 0;
   font-variant-numeric: lining-nums tabular-nums; }

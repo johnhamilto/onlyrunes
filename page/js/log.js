@@ -42,8 +42,9 @@ export const append = (...elements) => {
 export const write = (text) => append(...blocks(String(text)));
 export const echo = (command) => {
   follow = true;
-  said = element("p", "said", command);
-  if (command) append(said);
+  said?.classList.remove("now");
+  said = element("p", "said now", command);   // empty when Enter alone repeats an action
+  append(said);
 };
 // An answer longer than the screen is read from its start, not from its end.
 export const fromStart = () => {

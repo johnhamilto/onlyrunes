@@ -7,7 +7,7 @@ import { echo, write } from "./log.js";
 // chain stops if a step fails (unless goOn), a fight starts, you die, or you do
 // anything else.
 // what the game accepts during a fight (combat_action in onlyrunes/systems/combat/fight.py)
-const FIGHTING = /^((attack|a|hit|spec|special|sidestep|smash|back|cover|baboon|lane|stand|step|jug|hide|left|middle|right|eat|drink|pray|flee|run|escape|style|gear|loadout|outfit|autocast|spells|spellbook|autoeat|quests|goals?|stats|skills|inventory|inv|i|equipment|worn|examine|look|l|help|commands|[1-5])\b|task$)/i;
+const FIGHTING = /^((attack|a|hit|spec|special|sidestep|smash|back|cover|baboon|lane|stand|step|jug|hide|brace|crush|dash|dawnbringer|hold|pool|still|under|wait|left|middle|right|eat|drink|pray|flee|run|escape|style|gear|loadout|outfit|autocast|spells|spellbook|autoeat|quests|goals?|stats|skills|inventory|inv|i|equipment|worn|examine|look|l|help|commands|[1-5])\b|task$)/i;
 const STARTS_FIGHT = /^(fight|attack|dig|next|challenge|duel)\b/i;
 export const splitSteps = (s) => s.split(/[;\n]+/).map(x => x.trim()).filter(Boolean).slice(0, 20);
 export const runSteps = async (steps, goOn = false) => {

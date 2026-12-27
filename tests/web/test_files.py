@@ -5,6 +5,8 @@ from __future__ import annotations
 import re
 from pathlib import Path
 
+from onlyrunes.core.term import _CODES
+
 ROOT = Path(__file__).parents[2]
 PAGE = ROOT / "page"
 SCRIPTS = {path.name: path.read_text() for path in sorted((PAGE / "js").glob("*.js"))}
@@ -48,3 +50,14 @@ def test_scripts_are_short_and_say_what_they_are() -> None:
     for name, text in SCRIPTS.items():
         assert text.startswith("// "), name
         assert text.count("\n") <= 200, name
+
+
+def test_own_buttons_may_answer_every_sign_of_a_raid() -> None:
+    """A word that is missing from the list in steps.js would make a button flee first."""
+    allowed = SCRIPTS["steps.js"].split("const FIGHTING = /^((")[1].split(")")[0]
+    folders = ("content/toa", "content/theatre", "systems/raids")
+    code = "".join(f.read_text() for d in folders for f in (ROOT / "onlyrunes" / d).glob("*.py"))
+    answers = set(re.findall(r'\("[A-Z][a-zA-Z ]+", f?"([a-z]+)[^"]*"\)', code)) - set(_CODES)
+    assert len(answers) > 15 and answers <= set(allowed.split("|")), answers - set(
+        allowed.split("|")
+    )
