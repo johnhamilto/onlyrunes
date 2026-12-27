@@ -52,13 +52,18 @@ def answer_cdn(route: Any) -> None:
         if found:
             cached(found[1], found[2])
             path = CACHE / place.format(*found.groups())
-            if not path.exists():       # jsDelivr makes the .min files itself
+            if not path.exists():  # jsDelivr makes the .min files itself
                 path = path.with_name(path.name.replace(".min.", "."))
-            kind = "application/wasm" if path.suffix == ".wasm" else mimetypes.guess_type(path.name)[0]
-            route.fulfill(body=path.read_bytes(), content_type=kind or "application/octet-stream",
-                          headers={"Access-Control-Allow-Origin": "*"})
+            kind = (
+                "application/wasm" if path.suffix == ".wasm" else mimetypes.guess_type(path.name)[0]
+            )
+            route.fulfill(
+                body=path.read_bytes(),
+                content_type=kind or "application/octet-stream",
+                headers={"Access-Control-Allow-Origin": "*"},
+            )
             return
-    route.abort()           # the font: the page falls back to another one
+    route.abort()  # the font: the page falls back to another one
 
 
 class Quiet(SimpleHTTPRequestHandler):

@@ -48,7 +48,7 @@ def _where_the_lantern_is(guide) -> None:
 
 # ---- a skill, with its command, what the box suggests, and its button -----------------
 add_skill("sailing")
-BOATS = {"skiff": (1, 20), "sloop": (30, 90)}       # boat: level, xp
+BOATS = {"skiff": (1, 20), "sloop": (30, 90)}  # boat: level, xp
 
 
 @command("sail", repeats=True)
@@ -68,7 +68,9 @@ def cmd_sail(p: Player, arg: str) -> bool | None:
 
 @completes("sail")
 def _boats(p: Player, _verb: str) -> list[Offer]:
-    return [(boat, f"Sailing {level}", p.lvl("sailing") >= level) for boat, (level, _x) in BOATS.items()]
+    return [
+        (boat, f"Sailing {level}", p.lvl("sailing") >= level) for boat, (level, _x) in BOATS.items()
+    ]
 
 
 @room_buttons(order=45)
@@ -78,10 +80,24 @@ def _harbour(p: Player) -> Iterator[Group]:
 
 
 # ---- a boss --------------------------------------------------------------------------
-add_mob("the drowned keeper",
-        {"hp": 40, "att": 20, "def": 10, "maxhit": 6, "cb": 40, "atktype": ["crush"], "weak": "stab",
-         "dstab": 0, "dslash": 10, "dcrush": 10, "dmagic": 10, "drange": 10},
-        [("big bones", 1, 1, 1.0)])
+add_mob(
+    "the drowned keeper",
+    {
+        "hp": 40,
+        "att": 20,
+        "def": 10,
+        "maxhit": 6,
+        "cb": 40,
+        "atktype": ["crush"],
+        "weak": "stab",
+        "dstab": 0,
+        "dslash": 10,
+        "dcrush": 10,
+        "dmagic": 10,
+        "drange": 10,
+    },
+    [("big bones", 1, 1, 1.0)],
+)
 MONSTERS["the drowned keeper"]["boss"] = True
 
 
@@ -92,10 +108,24 @@ def _lamp_glass(p: Player, _m: dict, dmg: int) -> None:
 
 
 ATTACKS = [
-    {"w": 3, "label": "his hook", "verb": "swings", "color": ("brown",), "mult": 1.0,
-     "builder": lambda: ["   ?", "  J "]},
-    {"w": 1, "label": "the broken lamp", "verb": "throws", "color": ("bcyan",), "mult": 0.8,
-     "atype": "magic", "effect": _lamp_glass, "builder": lambda: ["  o", " * *"]},
+    {
+        "w": 3,
+        "label": "his hook",
+        "verb": "swings",
+        "color": ("brown",),
+        "mult": 1.0,
+        "builder": lambda: ["   ?", "  J "],
+    },
+    {
+        "w": 1,
+        "label": "the broken lamp",
+        "verb": "throws",
+        "color": ("bcyan",),
+        "mult": 0.8,
+        "atype": "magic",
+        "effect": _lamp_glass,
+        "builder": lambda: ["  o", " * *"],
+    },
 ]
 BOSS_TURN["the drowned keeper"] = lambda p, m: boss_take_turn(p, m, ATTACKS)
 
@@ -114,10 +144,18 @@ def _talk(p: Player) -> None:
         say('Ada: "Is he gone?"' if stage == "keeper" else 'Ada: "The lamp burns."')
 
 
-add_quest("dark_lamp", "The Dark Lamp", npc="Ada", starts="Ada, the Lighthouse", points=1, talk=_talk,
-          hints={"keeper": "defeat the drowned keeper", "won": "tell Ada"})
-QUEST_SPAWNS.append(("lighthouse", "the drowned keeper",
-                     lambda p: p.quests.get("dark_lamp") == "keeper"))
+add_quest(
+    "dark_lamp",
+    "The Dark Lamp",
+    npc="Ada",
+    starts="Ada, the Lighthouse",
+    points=1,
+    talk=_talk,
+    hints={"keeper": "defeat the drowned keeper", "won": "tell Ada"},
+)
+QUEST_SPAWNS.append(
+    ("lighthouse", "the drowned keeper", lambda p: p.quests.get("dark_lamp") == "keeper")
+)
 
 
 @on_kill.listen()

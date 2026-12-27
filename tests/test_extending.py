@@ -15,6 +15,9 @@ def test_one_module_adds_a_place_an_item_a_skill_a_boss_and_a_quest() -> None:
     played = subprocess.run(
         [sys.executable, ROOT / "tests" / "examples" / "play_lighthouse.py"],
         env={**os.environ, "PYTHONPATH": f"{ROOT}{os.pathsep}{ROOT / 'tests'}"},
-        capture_output=True, text=True, check=False)
+        capture_output=True,
+        text=True,
+        check=False,
+    )
     assert played.returncode == 0, played.stderr
     assert "all from one module" in played.stdout

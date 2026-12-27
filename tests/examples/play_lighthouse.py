@@ -8,11 +8,11 @@ import random
 
 from onlyrunes.web import api
 
-importlib.import_module("examples.lighthouse")      # after the game: it adds to its places
+importlib.import_module("examples.lighthouse")  # after the game: it adds to its places
 random.seed(3)
 api.enable_web()
 old = json.loads(api.player_to_json(api.web_new_player("Ada's friend")))
-del old["skills"]["sailing"]                    # a save from before the skill existed
+del old["skills"]["sailing"]  # a save from before the skill existed
 player = api.player_from_json(json.dumps(old))
 assert player.lvl("sailing") == 1
 for skill in ("attack", "strength", "defence", "hitpoints"):

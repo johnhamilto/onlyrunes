@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import os
 from dataclasses import MISSING, Field, fields
+from pathlib import Path
 from typing import Any
 
 from onlyrunes.core.belongings import Belonging, Carpentry, Home, Kingdom, SlayerTask
@@ -15,7 +16,7 @@ from onlyrunes.core.term import say
 from onlyrunes.core.xp import SKILLS
 from onlyrunes.systems.records.guide import QUEST_GIVES
 
-SAVE_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "savegame.json")
+SAVE_PATH = str(Path(__file__).parents[2] / "savegame.json")  # the top folder of the repo
 
 
 # What a save holds, in order. Each key is the field of Player with the same name,

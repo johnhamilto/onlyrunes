@@ -24,13 +24,16 @@ class Phone:
         self.page, self.url = page, url
         self.errors: list[str] = []
         page.on("pageerror", lambda error: self.errors.append(str(error)))
-        page.on("console", lambda m: m.type == "error" and "net::" not in m.text
-                and self.errors.append(m.text))
+        page.on(
+            "console",
+            lambda m: m.type == "error" and "net::" not in m.text and self.errors.append(m.text),
+        )
 
     def open(self) -> None:
         self.page.goto(self.url)
         self.page.wait_for_function(
-            "['name', 'load'].includes(window.__onlyrunes?.state.mode)", timeout=90_000)
+            "['name', 'load'].includes(window.__onlyrunes?.state.mode)", timeout=90_000
+        )
 
     def type(self, text: str) -> None:
         self.page.fill("#cmdInput", text)
@@ -63,10 +66,12 @@ class Phone:
 def phone() -> Iterator[Phone]:
     with served() as url, playwright.sync_playwright() as api:
         chrome = "/usr/bin/google-chrome"
-        browser = api.chromium.launch(args=["--no-sandbox"],
-                                      executable_path=chrome if os.path.exists(chrome) else None)
-        context = browser.new_context(viewport={"width": WIDTH, "height": HEIGHT},
-                                      has_touch=True, is_mobile=True)
+        browser = api.chromium.launch(
+            args=["--no-sandbox"], executable_path=chrome if os.path.exists(chrome) else None
+        )
+        context = browser.new_context(
+            viewport={"width": WIDTH, "height": HEIGHT}, has_touch=True, is_mobile=True
+        )
         context.route(lambda address: not address.startswith(url), answer_cdn)
         yield Phone(context.new_page(), url)
         browser.close()

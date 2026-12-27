@@ -26,7 +26,8 @@ def test_every_file_is_used_and_exists() -> None:
     used = {name for script in SCRIPTS for name in imports(script)}
     assert used | {"main.js"} == set(SCRIPTS)
     assert {f"page/css/{path.name}" for path in (PAGE / "css").glob("*.css")} == set(
-        re.findall(r'href="(page/css/[^"]+)"', HTML))
+        re.findall(r'href="(page/css/[^"]+)"', HTML)
+    )
 
 
 def test_scripts_do_not_import_in_circles() -> None:
