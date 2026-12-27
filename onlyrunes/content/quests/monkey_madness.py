@@ -2,21 +2,15 @@
 
 from __future__ import annotations
 
-import random
-
-from onlyrunes.content.art.superbosses import fx, fx_hellfire, fx_smash
+from onlyrunes.content.art.monkey_madness import JUNGLE_DEMON_ART
+from onlyrunes.content.bosses.common import add_boss, frames, moveset, tires
+from onlyrunes.content.bosses.effects import fx_hellfire, fx_smash
 from onlyrunes.core.banners import ART_QUEST
 from onlyrunes.core.player import Player
 from onlyrunes.core.tables import (
     ALL_QUESTS,
-    BOSS_DEATH,
-    BOSS_INTRO,
-    BOSS_TURN,
-    BOSSES,
     EFFECT_NOTES,
     ITEMS,
-    MONSTER_ART,
-    MONSTERS,
     NPC_NAMES,
     QUEST_HINTS,
     QUEST_POINTS,
@@ -25,12 +19,10 @@ from onlyrunes.core.tables import (
     QUEST_TALK,
     REGIONS,
     ROOMS,
-    Monster,
     add_item,
     add_mob,
 )
-from onlyrunes.core.term import banner, paint, say, show_art
-from onlyrunes.systems.combat.bosses import boss_take_turn
+from onlyrunes.core.term import banner, say, show_art
 from onlyrunes.systems.combat.victory import AFTER_SLAYER, on_kill
 from onlyrunes.systems.quests.journal import quest_stage
 
@@ -94,21 +86,6 @@ add_mob(
     rank="hard",
 )
 # --- the Jungle Demon ---------------------------------------------------------------
-JUNGLE_DEMON_ART = r"""
-         \  \      /  /
-         (\_\O----O/_/)
-          \ ( o  o ) /        the JUNGLE DEMON
-           \| \^^/ |/          tears free of its circle!
-         ___|______|___
-        /   |  ||  |   \
-       ~~   ^^    ^^   ~~
-"""
-
-
-def _jdemon_quake(p: Player, m: Monster, dmg: int) -> None:
-    if dmg > 0 and random.random() < 0.3:
-        p.run_energy = max(0, p.run_energy - 15)
-        print("  " + paint("The island itself bucks underfoot. (-15 run energy)", "brown"))
 
 
 JUNGLE_DEMON_ATTACKS = [
@@ -129,24 +106,12 @@ JUNGLE_DEMON_ATTACKS = [
         "mult": 1.0,
         "w": 2,
         "atype": "crush",
-        "effect": _jdemon_quake,
+        "effect": tires(0.3, 15, "The island itself bucks underfoot. (-15 run energy)", "brown"),
     },
 ]
 
 
-def _jdemon_intro(name: str) -> list[str]:
-    return fx(
-        (JUNGLE_DEMON_ART, "grey", "dim"),
-        (JUNGLE_DEMON_ART, "green"),
-        (JUNGLE_DEMON_ART, "bred", "bold"),
-    )
-
-
-def _jdemon_death(name: str) -> list[str]:
-    return fx((JUNGLE_DEMON_ART, "bred"), (JUNGLE_DEMON_ART, "grey", "dim"))
-
-
-add_mob(
+add_boss(
     "jungle demon",
     {
         "abonus": 35,
@@ -165,15 +130,15 @@ add_mob(
         "weak": "crush",
     },
     [("coins", 5000, 15000, 1.0), ("monkey bones", 2, 4, 1.0), ("uncut ruby", 1, 2, 0.4)],
-    members=True,
+    moveset(JUNGLE_DEMON_ATTACKS),
+    intro=frames(
+        (JUNGLE_DEMON_ART, "grey", "dim"),
+        (JUNGLE_DEMON_ART, "green"),
+        (JUNGLE_DEMON_ART, "bred", "bold"),
+    ),
+    death=frames((JUNGLE_DEMON_ART, "bred"), (JUNGLE_DEMON_ART, "grey", "dim")),
+    art=JUNGLE_DEMON_ART,
 )
-MONSTERS["jungle demon"]["boss"] = True
-MONSTERS["jungle demon"]["rank"] = "boss"
-BOSSES.add("jungle demon")
-BOSS_TURN["jungle demon"] = lambda p, m: boss_take_turn(p, m, JUNGLE_DEMON_ATTACKS)
-BOSS_INTRO["jungle demon"] = _jdemon_intro
-BOSS_DEATH["jungle demon"] = _jdemon_death
-MONSTER_ART["jungle demon"] = JUNGLE_DEMON_ART
 # --- the island -----------------------------------------------------------------------
 ROOMS.update(
     {

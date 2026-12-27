@@ -27,6 +27,48 @@ def _frem_name(p: Player) -> str:
     return _FREM_NAMES[sum(ord(c) for c in p.name) % len(_FREM_NAMES)]
 
 
+def _play_the_song(p: Player) -> None:
+    if not p.has("lyre"):
+        say('Brundt: "You\'d perform empty-handed? Where is your lyre?"')
+        return
+    say(
+        "You strike the strings. The longhall falls quiet... then "
+        "stamps and roars along until the rafters shake!",
+        "bcyan",
+        "bold",
+    )
+    say(
+        'Brundt: "HA! The song is yours. Last comes the FEAST — '
+        "bring three swordfish, cooked and steaming, for the long "
+        'table."',
+        "byellow",
+    )
+    p.quests["fremennik_trials"] = "feast"
+
+
+def _lay_the_feast(p: Player) -> None:
+    if p.count("swordfish") < 3:
+        say(
+            'Brundt: "Three cooked swordfish for the table! Catherby '
+            'and Musa Point run thick with them — bring a harpoon."'
+        )
+        return
+    p.take("swordfish", 3)
+    complete_banner("The Fremennik Trials")
+    name = _frem_name(p)
+    say(
+        f"The feast is laid and the horns are drained. The longhall "
+        f"rises as one and roars your Fremennik name: {name.upper()}! "
+        "2,812 xp awarded across six skills — and the sail to "
+        "WATERBIRTH ISLAND is yours.",
+        "gold",
+        "bold",
+    )
+    for _s in ("attack", "strength", "defence", "hitpoints", "fishing", "woodcutting"):
+        p.gain_xp(_s, 2812)
+    p.quests["fremennik_trials"] = "complete"
+
+
 def talk_brundt(p: Player) -> None:
     stage = quest_stage(p, "fremennik_trials")
     if stage == "not_started":
@@ -51,43 +93,9 @@ def talk_brundt(p: Player) -> None:
     elif stage == "lyre":
         say('Brundt: "Speak to Olaf — maple logs and two balls of wool for your lyre."')
     elif stage == "song":
-        if not p.has("lyre"):
-            say('Brundt: "You\'d perform empty-handed? Where is your lyre?"')
-            return
-        say(
-            "You strike the strings. The longhall falls quiet... then "
-            "stamps and roars along until the rafters shake!",
-            "bcyan",
-            "bold",
-        )
-        say(
-            'Brundt: "HA! The song is yours. Last comes the FEAST — '
-            "bring three swordfish, cooked and steaming, for the long "
-            'table."',
-            "byellow",
-        )
-        p.quests["fremennik_trials"] = "feast"
+        _play_the_song(p)
     elif stage == "feast":
-        if p.count("swordfish") < 3:
-            say(
-                'Brundt: "Three cooked swordfish for the table! Catherby '
-                'and Musa Point run thick with them — bring a harpoon."'
-            )
-            return
-        p.take("swordfish", 3)
-        complete_banner("The Fremennik Trials")
-        name = _frem_name(p)
-        say(
-            f"The feast is laid and the horns are drained. The longhall "
-            f"rises as one and roars your Fremennik name: {name.upper()}! "
-            "2,812 xp awarded across six skills — and the sail to "
-            "WATERBIRTH ISLAND is yours.",
-            "gold",
-            "bold",
-        )
-        for _s in ("attack", "strength", "defence", "hitpoints", "fishing", "woodcutting"):
-            p.gain_xp(_s, 2812)
-        p.quests["fremennik_trials"] = "complete"
+        _lay_the_feast(p)
     elif stage == "complete":
         say(
             f'Brundt: "{_frem_name(p)}! The Kings still circle beneath '

@@ -1,10 +1,11 @@
-"""Slayer superbosses  (kraken, cerberus, thermy, the sire, the guardians)."""
+"""The slayer superbosses: Kraken, Cerberus, the smoke devil, the Abyssal Sire, the Grotesque Guardians."""
 
 from __future__ import annotations
 
 import random
 
-from onlyrunes.content.art.superbosses import (
+from onlyrunes.content.bosses.common import add_boss, hurt, moveset, poisons
+from onlyrunes.content.bosses.effects import (
     fx_hellfire,
     fx_jaws,
     fx_lash,
@@ -18,135 +19,12 @@ from onlyrunes.content.art.superbosses import (
 )
 from onlyrunes.core.animation import animate
 from onlyrunes.core.player import Player
-from onlyrunes.core.tables import (
-    BOSS_TURN,
-    BOSSES,
-    EFFECT_NOTES,
-    MONSTERS,
-    REGIONS,
-    ROOMS,
-    Monster,
-    add_item,
-    add_mob,
-)
-from onlyrunes.core.term import bar_meter, paint, say
+from onlyrunes.core.tables import MONSTERS, ROOMS, Monster, add_mob
+from onlyrunes.core.term import say
 from onlyrunes.systems.combat.bosses import boss_take_turn
 from onlyrunes.systems.combat.status import end_monster_turn
-from onlyrunes.systems.skills.crafting import CRAFT_RECIPES
 from onlyrunes.systems.skills.slayer import DURADEL_TARGETS
 
-# Five lairs open only to master slayers: the Kraken off the Fishing
-# Guild's cove (87), Cerberus beneath Taverley (91), the Thermonuclear
-# smoke devil under Pollnivneach (93), the Abyssal Sire through a rift in
-# the Slayer Tower (85) — and Dusk & Dawn on the tower's roof (75).
-
-# --- spoils -----------------------------------------------------------------
-add_item(
-    "trident of the seas",
-    1200000,
-    members=True,
-    equip={"slot": "weapon", "amagic": 25, "dmagic": 3, "powered": 22, "req": {"magic": 75}},
-)
-EFFECT_NOTES["trident of the seas"] = (
-    "a powered staff — casts its own magic, no runes needed (max 22, raised by magic-damage gear)"
-)
-add_item(
-    "occult necklace",
-    800000,
-    members=True,
-    equip={"slot": "amulet", "amagic": 12, "mdmg": 10, "req": {"magic": 70}},
-)
-EFFECT_NOTES["occult necklace"] = "+10% magic damage — the mage's neck"
-add_item(
-    "smoke battlestaff",
-    300000,
-    members=True,
-    equip={"slot": "weapon", "amagic": 15, "dmagic": 3, "mdmg": 5, "req": {"magic": 60}},
-)
-add_item("primordial crystal", 300000, members=True)
-add_item("pegasian crystal", 300000, members=True)
-add_item("eternal crystal", 300000, members=True)
-add_item(
-    "primordial boots",
-    900000,
-    members=True,
-    equip={
-        "slot": "boots",
-        "str": 5,
-        "dstab": 12,
-        "dslash": 12,
-        "dcrush": 12,
-        "req": {"defence": 75},
-    },
-)
-add_item(
-    "pegasian boots",
-    800000,
-    members=True,
-    equip={
-        "slot": "boots",
-        "arange": 12,
-        "drange": 12,
-        "dstab": 5,
-        "dslash": 5,
-        "req": {"ranged": 75, "defence": 75},
-    },
-)
-add_item(
-    "eternal boots",
-    700000,
-    members=True,
-    equip={
-        "slot": "boots",
-        "amagic": 8,
-        "dmagic": 8,
-        "dstab": 5,
-        "dslash": 5,
-        "req": {"magic": 75, "defence": 75},
-    },
-)
-CRAFT_RECIPES.update(
-    {
-        "primordial boots": ("primordial crystal", 1, 60, 200),
-        "pegasian boots": ("pegasian crystal", 1, 60, 200),
-        "eternal boots": ("eternal crystal", 1, 60, 200),
-    }
-)
-add_item(
-    "abyssal dagger",
-    1500000,
-    members=True,
-    equip={"slot": "weapon", "astab": 75, "aslash": 40, "str": 75, "req": {"attack": 70}},
-)
-add_item(
-    "abyssal bludgeon",
-    2000000,
-    members=True,
-    equip={"slot": "weapon", "acrush": 102, "str": 85, "req": {"strength": 70, "attack": 70}},
-)
-EFFECT_NOTES["abyssal bludgeon"] = "two hands of pure crush — the carapace-cracker"
-add_item(
-    "granite gloves",
-    120000,
-    members=True,
-    equip={
-        "slot": "gloves",
-        "str": 2,
-        "dstab": 8,
-        "dslash": 8,
-        "dcrush": 8,
-        "req": {"defence": 50},
-    },
-)
-add_item(
-    "granite ring", 150000, members=True, equip={"slot": "ring", "str": 2, "dcrush": 8, "dstab": 4}
-)
-add_item(
-    "granite hammer",
-    400000,
-    members=True,
-    equip={"slot": "weapon", "acrush": 57, "str": 56, "req": {"attack": 50, "strength": 50}},
-)
 # --- the everyday horrors -------------------------------------------------------
 add_mob(
     "hellhound",
@@ -217,16 +95,10 @@ def _cerb_take_turn(p: Player, m: Monster) -> str | None:
             if p.prayer_protects(style):
                 dmg = 0
             total += dmg
-        p.hp -= total
-        print(
-            "  "
-            + paint(
-                f"The souls tear {total} from you. (each is blocked only by its matching prayer)",
-                "bred",
-            )
-            + "  "
-            + paint("HP ", "white")
-            + bar_meter(max(p.hp, 0), p.max_hp, 18)
+        hurt(
+            p,
+            total,
+            f"The souls tear {total} from you. (each is blocked only by its matching prayer)",
         )
         return end_monster_turn(p)
     return boss_take_turn(p, m, CERB_ATTACKS)
@@ -238,21 +110,8 @@ def _thermy_take_turn(p: Player, m: Monster) -> str | None:
     dmg = random.randint(2, 16)
     if p.prayer_protects("magic"):
         dmg = int(dmg * 0.5)
-    p.hp -= dmg
-    print(
-        "  "
-        + paint(f"The smoke scours your lungs for {dmg}.", "bred")
-        + "  "
-        + paint("HP ", "white")
-        + bar_meter(max(p.hp, 0), p.max_hp, 18)
-    )
+    hurt(p, dmg, f"The smoke scours your lungs for {dmg}.")
     return end_monster_turn(p)
-
-
-def _sire_miasma(p: Player, m: Monster, dmg: int) -> None:
-    if dmg > 0 and not p.poison and random.random() < 0.4:
-        p.poison = 3
-        print("  " + paint("Miasma seeps into the wound — POISONED!", "green"))
 
 
 CERB_ATTACKS = [
@@ -304,7 +163,7 @@ SIRE_ATTACKS = [
         "mult": 1.15,
         "w": 3,
         "atype": "crush",
-        "effect": _sire_miasma,
+        "effect": poisons(0.4, 3, "Miasma seeps into the wound — POISONED!"),
     },
     {
         "label": "a wave of choking miasma",
@@ -361,7 +220,7 @@ _SUPERBOSSES = {
             ("coins", 3000, 12000, 1.0),
             ("blood rune", 10, 30, 0.5),
         ],
-        lambda p, m: boss_take_turn(p, m, KRAKEN_ATTACKS),
+        moveset(KRAKEN_ATTACKS),
     ),
     "cerberus": (
         91,
@@ -441,7 +300,7 @@ _SUPERBOSSES = {
             ("coins", 5000, 18000, 1.0),
             ("grimy ranarr", 2, 5, 0.4),
         ],
-        lambda p, m: boss_take_turn(p, m, SIRE_ATTACKS),
+        moveset(SIRE_ATTACKS),
     ),
     "grotesque guardians": (
         75,
@@ -468,90 +327,13 @@ _SUPERBOSSES = {
             ("coins", 4000, 14000, 1.0),
             ("big bones", 1, 1, 1.0),
         ],
-        lambda p, m: boss_take_turn(p, m, GROTESQUE_ATTACKS),
+        moveset(GROTESQUE_ATTACKS),
     ),
 }
 for _sb, (_req, _st, _drops, _turn) in _SUPERBOSSES.items():
-    add_mob(_sb, _st, _drops, members=True)
-    MONSTERS[_sb]["boss"] = True
-    MONSTERS[_sb]["rank"] = "boss"
-    MONSTERS[_sb]["slayer_req"] = _req
-    BOSSES.add(_sb)
-    BOSS_TURN[_sb] = _turn
+    add_boss(_sb, _st, _drops, _turn, slayer_req=_req)
 MONSTERS["grotesque guardians"]["transform"] = True
 MONSTERS["grotesque guardians"]["transform_flies"] = True
 MONSTERS["grotesque guardians"]["transform_msg"] = (
     "DUSK shatters — and from the rubble DAWN takes wing, screaming!"
-)
-# --- the lairs ---------------------------------------------------------------------
-ROOMS.update(
-    {
-        "kraken_cove": dict(
-            name="Kraken Cove",
-            desc="A sea-cave north of the guild where the water is the wrong "
-            "kind of calm. Below the surface, something the size of a "
-            "chapel unfolds. (magic bites where steel cannot)",
-            exits={"out": "fishing_guild"},
-            monsters=["kraken"],
-            members=True,
-        ),
-        "cerberus_lair": dict(
-            name="Cerberus' Lair",
-            desc="A gate of black iron under Taverley, warm to the touch. "
-            "CERBERUS waits behind it, three heads breathing in turn — "
-            "and every fourth breath, the souls come.",
-            exits={"out": "taverley_dungeon"},
-            monsters=["cerberus"],
-            members=True,
-        ),
-        "smoke_dungeon": dict(
-            name="Smoke Devil Dungeon",
-            desc="Down Pollnivneach's old well, the air is smoke that thinks. "
-            "Devils coil through it — and the THERMONUCLEAR one waits "
-            "at the heart, impossible to dodge.",
-            exits={"up": "pollnivneach"},
-            monsters=["smoke devil", "thermonuclear smoke devil"],
-            hostile=True,
-            members=True,
-        ),
-        "abyssal_nexus": dict(
-            name="The Abyssal Nexus",
-            desc="A rift off the tower's top floor opens on somewhere that "
-            "isn't anywhere. THE ABYSSAL SIRE slumbers at its heart, "
-            "tentacles drifting like kelp.",
-            exits={"out": "slayer_tower_3"},
-            monsters=["abyssal sire"],
-            members=True,
-        ),
-        "tower_roof": dict(
-            name="Slayer Tower Rooftop",
-            desc="Wind and gargoyle-grit over Canifis. DUSK and DAWN uncoil "
-            "from the parapets — stone that remembered how to hate.",
-            exits={"down": "slayer_tower_3"},
-            monsters=["grotesque guardians"],
-            members=True,
-        ),
-    }
-)
-ROOMS["fishing_guild"]["exits"]["cove"] = "kraken_cove"
-ROOMS["fishing_guild"]["desc"] += (
-    " North along the rocks, a cove holds the wrong kind of calm ('cove')."
-)
-ROOMS["taverley_dungeon"]["exits"]["gate"] = "cerberus_lair"
-ROOMS["taverley_dungeon"]["desc"] += " Hellhounds howl by a black iron gate ('gate')."
-ROOMS["pollnivneach"]["exits"]["well"] = "smoke_dungeon"
-ROOMS["pollnivneach"]["desc"] += " The old well breathes smoke ('well')."
-ROOMS["slayer_tower_3"]["exits"]["rift"] = "abyssal_nexus"
-ROOMS["slayer_tower_3"]["exits"]["roof"] = "tower_roof"
-ROOMS["slayer_tower_3"]["desc"] += (
-    " A rift hums in the far wall ('rift'), and stairs wind to the roof ('roof')."
-)
-REGIONS.update(
-    {
-        "kraken_cove": "Kandarin",
-        "cerberus_lair": "Asgarnia",
-        "smoke_dungeon": "AlKharid",
-        "abyssal_nexus": "Morytania",
-        "tower_roof": "Morytania",
-    }
 )

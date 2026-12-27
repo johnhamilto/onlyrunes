@@ -118,31 +118,58 @@ def _am_stage(p: Player, stage: str | None = None) -> str:
     return quest_stage(p, "animal_magnetism")
 
 
-def talk_ava(p: Player) -> Any:
+def _offer_magnetism(p: Player) -> None:
+    if not p.members:
+        say("Ava: \"Members only, I'm afraid. ('membership' unlocks it.)\"", "bmagenta")
+        return
+    short = [f"{s} {n}" for s, n in _AM_SKILLS.items() if p.base_lvl(s) < n] + [
+        ALL_QUESTS[q] for q in _AM_QUESTS if quest_stage(p, q) != "complete"
+    ]
+    if short:
+        say(
+            'Ava: "I have an idea for something wonderful, but not for a '
+            "beginner. Come back with: " + ", ".join(short) + '."',
+            "bmagenta",
+        )
+        return
+    banner("Quest Start: Animal Magnetism", color="purple", line_color="bmagenta")
+    say(
+        'Ava: "Picture a backpack that catches your arrows after you '
+        "fire them. I need something undead to power it. Chickens are "
+        'small. Bring me two."'
+    )
+    _am_stage(p, "chickens")
+
+
+def _finish_magnetism(p: Player) -> None:
+    p.take("leather")
+    if p.has("blessed axe"):
+        p.take("blessed axe")
+    p.quests["animal_magnetism"] = "complete"
+    gift = "ava's accumulator" if p.base_lvl("ranged") >= 50 else "ava's attractor"
+    p.add(gift)
+    show_art(ART_QUEST, "gold", center=True)
+    banner("QUEST COMPLETE: Animal Magnetism", color="byellow", line_color="gold")
+    say(
+        f"Ava straps the clucking device to your back. You receive {gift}: "
+        f"{EFFECT_NOTES[gift]}. 'equip {gift}' wears it.",
+        "bgreen",
+    )
+    for skill, xp in (
+        ("crafting", 1000),
+        ("fletching", 1000),
+        ("slayer", 1000),
+        ("woodcutting", 2500),
+    ):
+        p.gain_xp(skill, xp)
+
+
+def talk_ava(p: Player) -> bool | None:
     stage = _am_stage(p)
     if stage == "complete":
         return cmd_ava(p, "")
     if stage == "not_started":
-        if not p.members:
-            say("Ava: \"Members only, I'm afraid. ('membership' unlocks it.)\"", "bmagenta")
-            return None
-        short = [f"{s} {n}" for s, n in _AM_SKILLS.items() if p.base_lvl(s) < n] + [
-            ALL_QUESTS[q] for q in _AM_QUESTS if quest_stage(p, q) != "complete"
-        ]
-        if short:
-            say(
-                'Ava: "I have an idea for something wonderful, but not for a '
-                "beginner. Come back with: " + ", ".join(short) + '."',
-                "bmagenta",
-            )
-            return None
-        banner("Quest Start: Animal Magnetism", color="purple", line_color="bmagenta")
-        say(
-            'Ava: "Picture a backpack that catches your arrows after you '
-            "fire them. I need something undead to power it. Chickens are "
-            'small. Bring me two."'
-        )
-        _am_stage(p, "chickens")
+        _offer_magnetism(p)
     elif stage == "chickens" and p.has("undead chicken", 2):
         p.take("undead chicken", 2)
         say('Ava: "Perfectly horrid! Now a magnet. The Witch next door knows how to make one."')
@@ -163,28 +190,10 @@ def talk_ava(p: Player) -> Any:
         )
         _am_stage(p, "notes")
     elif stage == "pattern" and p.has("leather"):
-        p.take("leather")
-        if p.has("blessed axe"):
-            p.take("blessed axe")
-        p.quests["animal_magnetism"] = "complete"
-        gift = "ava's accumulator" if p.base_lvl("ranged") >= 50 else "ava's attractor"
-        p.add(gift)
-        show_art(ART_QUEST, "gold", center=True)
-        banner("QUEST COMPLETE: Animal Magnetism", color="byellow", line_color="gold")
-        say(
-            f"Ava straps the clucking device to your back. You receive {gift}: "
-            f"{EFFECT_NOTES[gift]}. 'equip {gift}' wears it.",
-            "bgreen",
-        )
-        for skill, xp in (
-            ("crafting", 1000),
-            ("fletching", 1000),
-            ("slayer", 1000),
-            ("woodcutting", 2500),
-        ):
-            p.gain_xp(skill, xp)
+        _finish_magnetism(p)
     else:
         say('Ava: "Not yet: ' + QUEST_HINTS["animal_magnetism"][stage] + '."')
+    return None
 
 
 def talk_malcolm(p: Player) -> None:
@@ -404,7 +413,7 @@ def ava_actions(p: Player) -> list[dict[str, Any]]:
             {
                 "name": "Ava's workshop",
                 "kind": "gather",
-                "actions": [{"label": l, "cmd": c} for l, c in acts],
+                "actions": [{"label": label, "cmd": c} for label, c in acts],
             }
         ]
         if acts

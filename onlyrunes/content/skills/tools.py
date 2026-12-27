@@ -25,7 +25,9 @@ from onlyrunes.systems.skills.tools import (
 for _kind, _prices in TOOL_PRICES.items():
     SHOPS[_kind + "s"] = {
         f"{_m} {_kind}": _c
-        for _m, _c in zip(("bronze", "iron", "steel", "mithril", "adamant", "rune"), _prices)
+        for _m, _c in zip(
+            ("bronze", "iron", "steel", "mithril", "adamant", "rune"), _prices, strict=True
+        )
     }
     for _n, _c in SHOPS[_kind + "s"].items():
         ITEMS[_n]["value"] = _c

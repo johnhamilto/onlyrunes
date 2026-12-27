@@ -3,25 +3,12 @@
 from __future__ import annotations
 
 import random
-from typing import Any
 
-from onlyrunes.core.animation import tint
+from onlyrunes.content.art.giant_mole import MOLE_ART
+from onlyrunes.content.bosses.common import add_boss, drains, frames
 from onlyrunes.core.player import Player
-from onlyrunes.core.tables import (
-    BOSS_DEATH,
-    BOSS_INTRO,
-    BOSS_TURN,
-    BOSSES,
-    MONSTER_ART,
-    MONSTERS,
-    REGIONS,
-    ROOMS,
-    RUNECRAFT,
-    Monster,
-    add_item,
-    add_mob,
-)
-from onlyrunes.core.term import paint, say
+from onlyrunes.core.tables import REGIONS, ROOMS, RUNECRAFT, Monster, add_item
+from onlyrunes.core.term import say
 from onlyrunes.systems.combat.bosses import boss_take_turn
 
 # --- Pickables (data-driven 'pick') ------------------------------------------
@@ -64,28 +51,6 @@ REGIONS["chaos_temple"] = "Wilderness"
 # --- The Giant Mole beneath Falador Park -----------------------------------------
 add_item("mole claw", 3500)
 add_item("mole skin", 1500)
-MOLE_ART = r"""
-        ______________
-       /  .-.    .-.  \
-      |  ( o )  ( o )  |__
-      |   `-'.--.`-'   |  \__
-       \    (####)    /  \/..\
-     ___\__ `~~~~' __/____\/\/
-    /_/\_\/_______\/_/\_\_\/
-"""
-
-
-def _mole_intro(name: str) -> list[str]:
-    return [tint(MOLE_ART, "brown"), tint(MOLE_ART, "byellow"), tint(MOLE_ART, "brown", "bold")]
-
-
-def _mole_death(name: str) -> list[str]:
-    return [tint(MOLE_ART, "brown"), tint(MOLE_ART, "grey", "dim")]
-
-
-def _mole_dirt(p: Player, m: Monster, dmg: int) -> None:
-    p.stat_drain["attack"] = p.stat_drain.get("attack", 0) + 2
-    print("  " + paint("Dirt sprays into your eyes! (-2 attack)", "bblue"))
 
 
 MOLE_ATTACKS = [
@@ -93,7 +58,7 @@ MOLE_ATTACKS = [
         "label": "a raking claw swipe",
         "verb": "lashes out with",
         "color": ("brown", "bold"),
-        "builder": lambda: [tint(MOLE_ART, "brown", "bold")],
+        "builder": frames((MOLE_ART, "brown", "bold")),
         "mult": 1.2,
         "w": 4,
         "atype": "slash",
@@ -102,17 +67,17 @@ MOLE_ATTACKS = [
         "label": "a spray of blinding dirt",
         "verb": "kicks up",
         "color": ("byellow",),
-        "builder": lambda: [tint(MOLE_ART, "byellow")],
+        "builder": frames((MOLE_ART, "byellow")),
         "mult": 0.8,
         "w": 2,
         "atype": "ranged",
-        "effect": _mole_dirt,
+        "effect": drains("attack", 2, "Dirt sprays into your eyes! (-2 attack)", "bblue"),
     },
     {
         "label": "a burrowing charge from below",
         "verb": "erupts in",
         "color": ("brown", "bold"),
-        "builder": lambda: [tint(MOLE_ART, "brown")],
+        "builder": frames((MOLE_ART, "brown")),
         "mult": 1.4,
         "w": 2,
         "atype": "crush",
@@ -120,7 +85,7 @@ MOLE_ATTACKS = [
 ]
 
 
-def _mole_take_turn(p: Player, m: Monster) -> Any:
+def _mole_take_turn(p: Player, m: Monster) -> str | None:
     if m["cur"] < m["hp"] and random.random() < 0.2:
         heal = random.randint(8, 15)
         m["cur"] = min(m["hp"], m["cur"] + heal)
@@ -133,7 +98,7 @@ def _mole_take_turn(p: Player, m: Monster) -> Any:
     return boss_take_turn(p, m, MOLE_ATTACKS)
 
 
-add_mob(
+add_boss(
     "giant mole",
     {
         "abonus": 10,
@@ -157,14 +122,12 @@ add_mob(
         ("mole skin", 1, 3, 1.0),
         ("coins", 200, 1500, 0.9),
     ],
-    rank="boss",
+    _mole_take_turn,
+    intro=frames((MOLE_ART, "brown"), (MOLE_ART, "byellow"), (MOLE_ART, "brown", "bold")),
+    death=frames((MOLE_ART, "brown"), (MOLE_ART, "grey", "dim")),
+    art=MOLE_ART,
+    members=False,
 )
-MONSTERS["giant mole"]["boss"] = True
-BOSSES.add("giant mole")
-BOSS_INTRO["giant mole"] = _mole_intro
-BOSS_DEATH["giant mole"] = _mole_death
-BOSS_TURN["giant mole"] = _mole_take_turn
-MONSTER_ART["giant mole"] = MOLE_ART
 ROOMS.update(
     {
         "falador_park": dict(

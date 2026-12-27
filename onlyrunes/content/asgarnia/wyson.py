@@ -8,7 +8,7 @@ from onlyrunes.core.player import Player
 from onlyrunes.core.tables import NPC_NAMES, QUEST_TALK, ROOMS, command
 from onlyrunes.core.term import say
 from onlyrunes.systems.commands.repeat import split_count
-from onlyrunes.systems.records.guide import guide_rows
+from onlyrunes.systems.records.guide import ItemGuide, guide_rows
 from onlyrunes.systems.skills.farming import SEEDS
 
 MOLE_PARTS = ("mole claw", "mole skin")

@@ -4,7 +4,9 @@ from __future__ import annotations
 
 import random
 
-from onlyrunes.content.art.superbosses import (
+from onlyrunes.content.art.theatre_of_blood import MAIDEN_ART, VERZIK_ART, XARPUS_ART
+from onlyrunes.content.bosses.common import add_boss, freezes, moveset, poisons
+from onlyrunes.content.bosses.effects import (
     fx_bolt,
     fx_charge,
     fx_hellfire,
@@ -17,10 +19,6 @@ from onlyrunes.core.banners import ART_QUEST
 from onlyrunes.core.player import Player
 from onlyrunes.core.tables import (
     ALL_QUESTS,
-    BOSS_TURN,
-    BOSSES,
-    MONSTER_ART,
-    MONSTERS,
     NPC_NAMES,
     QUEST_HINTS,
     QUEST_POINTS,
@@ -31,10 +29,8 @@ from onlyrunes.core.tables import (
     ROOMS,
     TRAVEL_HUBS,
     Monster,
-    add_mob,
 )
 from onlyrunes.core.term import banner, paint, say, show_art
-from onlyrunes.systems.combat.bosses import boss_take_turn
 from onlyrunes.systems.combat.victory import AFTER_SLAYER, on_kill
 from onlyrunes.systems.quests.journal import quest_stage
 from onlyrunes.systems.records.collection_log import log_loot
@@ -42,32 +38,6 @@ from onlyrunes.systems.world.look import cmd_look
 from onlyrunes.systems.world.maps import TRAVEL_NAMES
 
 # --- the three acts ------------------------------------------------------------------
-MAIDEN_ART = r"""
-        .-=========-.
-       / (o)     (o) \      THE MAIDEN OF
-      |    \  ^  /    |       SUGADINTI —
-       \    '---'    /        blood boils up!
-        './|_____|\.'
-      ~~~ (  ) (  ) ~~~
-"""
-XARPUS_ART = r"""
-         ___________
-        /  \_/ \_/  \       XARPUS —
-       | (o)  .  (o) |       the acid-spitter
-        \  '-----'  /         drags itself close.
-       __\_|_|_|_/__
-      /  //     \\  \
-"""
-VERZIK_ART = r"""
-        __/VVVV\__
-       / (O)  (O) \        VERZIK VITUR —
-      |  \  ||  /  |        matriarch of Ver Sinhaza,
-      |   '-VV-'   |         mistress of the Theatre.
-       \__|    |__/
-      __/  \  /  \__
-     /   \  ||  /   \
-    ~     ''    ''    ~
-"""
 
 
 def _maiden_bloodspawn(p: Player, m: Monster, dmg: int) -> None:
@@ -80,18 +50,6 @@ def _maiden_bloodspawn(p: Player, m: Monster, dmg: int) -> None:
                 "  "
                 + paint(f"Blood-spawn skitter in — {extra} more, and the Maiden drinks it.", "bred")
             )
-
-
-def _xarpus_venom(p: Player, m: Monster, dmg: int) -> None:
-    if dmg > 0 and p.poison < 4 and random.random() < 0.5:
-        p.poison = 4
-        print("  " + paint("Xarpus spits acid — VENOM burns in.", "green"))
-
-
-def _verzik_web(p: Player, m: Monster, dmg: int) -> None:
-    if dmg > 0 and not p.frozen and random.random() < 0.35:
-        p.frozen = True
-        print("  " + paint("Verzik's web pins you fast — FROZEN!", "purple"))
 
 
 MAIDEN_ATTACKS = [
@@ -124,7 +82,7 @@ XARPUS_ATTACKS = [
         "mult": 1.05,
         "w": 3,
         "atype": "ranged",
-        "effect": _xarpus_venom,
+        "effect": poisons(0.5, 4, "Xarpus spits acid — VENOM burns in.", over=4),
     },
     {
         "label": "a sweep of barbed legs",
@@ -154,7 +112,7 @@ VERZIK_ATTACKS = [
         "mult": 0.9,
         "w": 2,
         "atype": "ranged",
-        "effect": _verzik_web,
+        "effect": freezes(0.35, "Verzik's web pins you fast — FROZEN!", "purple"),
     },
     {
         "label": "a matriarch's lunge",
@@ -238,12 +196,7 @@ _TOB = {
     ),
 }
 for _b, (_art, _atk, _st, _drops) in _TOB.items():
-    add_mob(_b, _st, _drops, members=True)
-    MONSTERS[_b]["boss"] = True
-    MONSTERS[_b]["rank"] = "boss"
-    BOSSES.add(_b)
-    BOSS_TURN[_b] = (lambda atk: lambda p, m: boss_take_turn(p, m, atk))(_atk)
-    MONSTER_ART[_b] = _art
+    add_boss(_b, _st, _drops, moveset(_atk), art=_art)
 # --- the theatre --------------------------------------------------------------------
 ROOMS.update(
     {

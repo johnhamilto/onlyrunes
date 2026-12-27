@@ -2,14 +2,14 @@
 
 from __future__ import annotations
 
-from onlyrunes.content.toa.art import (
+from onlyrunes.content.art.tombs_of_amascut import (
     BABA_ART,
     BABA_RAISED,
     BABA_SLAM,
     BABA_THROW,
     SARCOPHAGUS_ART,
-    layer_frames,
 )
+from onlyrunes.content.toa.scenes import layer_frames
 from onlyrunes.content.toa.state import invoked, path_level
 from onlyrunes.content.toa.tells import (
     RAID_BOSSES,
@@ -39,6 +39,65 @@ def _baba_slope(p: Player, m: Monster) -> None:
     layer_frames((BABA_RAISED, "orange"), (BABA_SLAM, "bred", "bold"), delay=0.25)
 
 
+def _baba_slam(p: Player, m: Monster) -> None:
+    hard = 0.45 if invoked(p, "shaking things up") else 0.34
+    layer_frames((BABA_ART, "brown"), (BABA_RAISED, "orange", "bold"), delay=0.25)
+    say(
+        "Ba-Ba lifts both fists over her head. A cross of shadow spreads around her feet.",
+        "byellow",
+        "bold",
+    )
+    toa_tell(
+        m,
+        "Both fists are up",
+        _BABA_MOVES,
+        {"back"},
+        lambda p, m: (
+            layer_frames((BABA_SLAM, "bred", "bold")),
+            toa_big(p, m, hard, "The shockwave hits you"),
+        ),
+        "The floor cracks where you stood.",
+    )
+
+
+def _baba_rockfall(p: Player, m: Monster) -> None:
+    layer_frames((BABA_ART, "brown"), (BABA_THROW, "orange", "bold"), delay=0.25)
+    say(
+        "Dust falls from the roof, and Ba-Ba weighs a rock in one hand. Rubble lies all "
+        "around you.",
+        "byellow",
+        "bold",
+    )
+    toa_tell(
+        m,
+        "A rock is about to fly",
+        _BABA_MOVES,
+        {"cover"},
+        lambda p, m: toa_big(p, m, 0.30, "The rock hits you"),
+        "The rock breaks on the rubble in front of you.",
+    )
+
+
+def _baba_sarcophagus(p: Player, m: Monster) -> None:
+    layer_frames((SARCOPHAGUS_ART, "gold"), (SARCOPHAGUS_ART, "bred", "bold"), delay=0.25)
+    say(
+        "A baboon pulls at the lid of a sarcophagus by the wall. Something glows inside.",
+        "byellow",
+        "bold",
+    )
+    toa_tell(
+        m,
+        "A baboon is opening a sarcophagus",
+        _BABA_MOVES,
+        {"baboon"},
+        lambda p, m: toa_big(p, m, 0.32, "The sarcophagus opens and burns you"),
+        "The baboon drops the lid and runs.",
+    )
+
+
+_BABA_SPECIALS = (_baba_slam, _baba_rockfall, _baba_sarcophagus)
+
+
 def _baba_turn(p: Player, m: Monster) -> None:
     settled = toa_resolve(p, m)
     if p.hp <= 0:
@@ -59,57 +118,8 @@ def _baba_turn(p: Player, m: Monster) -> None:
             p, m, "melee", 1.0, "Ba-Ba swings a fist", (BABA_ART, "brown"), (BABA_THROW, "orange")
         )
         return
-    kind = m["sp"] = (m.get("sp", -1) + 1) % 3
-    if kind == 0:
-        hard = 0.45 if invoked(p, "shaking things up") else 0.34
-        layer_frames((BABA_ART, "brown"), (BABA_RAISED, "orange", "bold"), delay=0.25)
-        say(
-            "Ba-Ba lifts both fists over her head. A cross of shadow spreads around her feet.",
-            "byellow",
-            "bold",
-        )
-        toa_tell(
-            m,
-            "Both fists are up",
-            _BABA_MOVES,
-            {"back"},
-            lambda p, m: (
-                layer_frames((BABA_SLAM, "bred", "bold")),
-                toa_big(p, m, hard, "The shockwave hits you"),
-            ),
-            "The floor cracks where you stood.",
-        )
-    elif kind == 1:
-        layer_frames((BABA_ART, "brown"), (BABA_THROW, "orange", "bold"), delay=0.25)
-        say(
-            "Dust falls from the roof, and Ba-Ba weighs a rock in one hand. Rubble lies all "
-            "around you.",
-            "byellow",
-            "bold",
-        )
-        toa_tell(
-            m,
-            "A rock is about to fly",
-            _BABA_MOVES,
-            {"cover"},
-            lambda p, m: toa_big(p, m, 0.30, "The rock hits you"),
-            "The rock breaks on the rubble in front of you.",
-        )
-    else:
-        layer_frames((SARCOPHAGUS_ART, "gold"), (SARCOPHAGUS_ART, "bred", "bold"), delay=0.25)
-        say(
-            "A baboon pulls at the lid of a sarcophagus by the wall. Something glows inside.",
-            "byellow",
-            "bold",
-        )
-        toa_tell(
-            m,
-            "A baboon is opening a sarcophagus",
-            _BABA_MOVES,
-            {"baboon"},
-            lambda p, m: toa_big(p, m, 0.32, "The sarcophagus opens and burns you"),
-            "The baboon drops the lid and runs.",
-        )
+    m["sp"] = (m.get("sp", -1) + 1) % 3
+    _BABA_SPECIALS[m["sp"]](p, m)
 
 
 RAID_BOSSES["ba-ba"] = RaidBoss(_baba_turn, [(0.66, _baba_slope), (0.33, _baba_slope)])

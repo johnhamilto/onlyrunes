@@ -5,23 +5,6 @@ from __future__ import annotations
 from collections.abc import Callable
 from typing import Any
 
-from onlyrunes.content.art.superbosses import fx
-from onlyrunes.content.toa.art import (
-    AKKHA_DEAD,
-    BABA_ART,
-    BABA_DEAD,
-    BABA_RAISED,
-    KEPHRI_ART,
-    KEPHRI_DEAD,
-    KEPHRI_WINGS,
-    OBELISK_ART,
-    WARDEN_ART,
-    WARDEN_DEAD,
-    ZEBAK_ART,
-    ZEBAK_DEAD,
-    ZEBAK_OPEN,
-    akkha_art,
-)
 from onlyrunes.content.toa.state import (
     TOA_AUTO_CLEARS,
     end_raid,
@@ -31,19 +14,10 @@ from onlyrunes.content.toa.state import (
     raid_level,
     toa,
 )
-from onlyrunes.content.toa.tells import RAID_BOSSES, toa_turn
+from onlyrunes.content.toa.tells import RAID_BOSSES
 from onlyrunes.core.banners import ART_DEATH
 from onlyrunes.core.player import Player
-from onlyrunes.core.tables import (
-    BOSS_DEATH,
-    BOSS_INTRO,
-    BOSS_TURN,
-    BOSSES,
-    MONSTER_ART,
-    MONSTERS,
-    Monster,
-    add_mob,
-)
+from onlyrunes.core.tables import MONSTERS, Monster
 from onlyrunes.core.term import banner, paint, say, show_art
 from onlyrunes.systems.character.consumables import foods_carried
 from onlyrunes.systems.character.food import cmd_eat
@@ -60,7 +34,7 @@ from onlyrunes.systems.skills.potions import cmd_drink
 
 # --- your hits: guards, wards and thresholds -----------------------------------
 @resolve_player_hit.around
-def _toa_resolve_player_hit(
+def _hit_raid_boss(
     inner: Callable[..., Any], p: Player, m: Monster, acc_mult: float = 1.0, dmg_mult: float = 1.0
 ) -> str | None:
     if not m.get("toa"):
@@ -73,27 +47,14 @@ def _toa_resolve_player_hit(
         m["cur"] = min(m["cur"], m["hp"])
         return r if r == "noattack" else None
     m["cur"] = before
-    if m.get("guard") == p.style and not m.get("ward"):
-        dealt = -(-dealt // 4)
-        say(f"  {m['name'].title()} guards against {p.style}: only {dealt} gets through.", "grey")
-    if m["toa"] == "kephri" and p.style == "magic" and "fire" in p.autocast:
-        dealt = int(dealt * 1.4)
-        say("  Fire burns through the shell.", "orange")
-    if m.get("core"):
-        dealt *= 2
+    dealt = _damage_through(p, m, dealt)
     if m.get("stand"):
         m["stand"] -= 1
         say(f"  {m['stand']} more hits." if m["stand"] else "  The last hit.", "byellow")
         m["cur"] = 0 if not m["stand"] else m["cur"]
         return "won" if not m["stand"] else None
     if m.get("ward"):
-        m["ward"] = max(0, m["ward"] - dealt)
-        say(
-            f"  {m['ward_name'].capitalize()}: " + (f"{m['ward']} left." if m["ward"] else "gone."),
-            "bcyan",
-        )
-        if not m["ward"]:
-            m["ward_ends"](p, m)
+        _hit_ward(p, m, dealt)
         return None
     m["cur"] -= dealt
     gates = m["gates"]
@@ -105,57 +66,29 @@ def _toa_resolve_player_hit(
     return "won" if m["cur"] <= 0 else None
 
 
-def _toa_bosses() -> None:
-    # hp, attack, max hit, combat level, defence, bonuses: stab slash crush magic ranged
-    for name, hp, att, hit, cb, dfn, bonus, weak in (
-        ("kephri", 200, 130, 17, 341, 80, (60, 160, 100, 160, 200), "stab"),
-        ("akkha", 200, 135, 18, 337, 80, (90, 90, 90, 90, 90), "stab"),
-        ("ba-ba", 200, 140, 19, 359, 80, (80, 140, 200, 220, 160), "stab"),
-        ("zebak", 240, 140, 17, 371, 70, (130, 130, 200, 160, 90), "ranged"),
-        ("the wardens", 400, 150, 18, 489, 100, (100, 100, 100, 100, 100), "stab"),
-    ):
-        add_mob(
-            name,
-            {
-                "abonus": 70,
-                "atktype": ["magic"],
-                "att": att,
-                "cb": cb,
-                "def": dfn,
-                "hp": hp,
-                "maxhit": hit,
-                "str": att,
-                "weak": weak,
-                **dict(zip(("dstab", "dslash", "dcrush", "dmagic", "drange"), bonus)),
-            },
-            [],
-            members=True,
-        )
-        MONSTERS[name].update(boss=True, rank="boss", toa=name)
-        BOSSES.add(name)
-        BOSS_TURN[name] = toa_turn
-    art = {
-        "kephri": (KEPHRI_ART, KEPHRI_WINGS, KEPHRI_DEAD, "byellow"),
-        "akkha": (akkha_art("melee"), akkha_art("magic"), AKKHA_DEAD, "gold"),
-        "ba-ba": (BABA_ART, BABA_RAISED, BABA_DEAD, "orange"),
-        "zebak": (ZEBAK_ART, ZEBAK_OPEN, ZEBAK_DEAD, "bgreen"),
-        "the wardens": (OBELISK_ART, WARDEN_ART, WARDEN_DEAD, "gold"),
-    }
-    for name, (calm, wild, dead, color) in art.items():
-        MONSTER_ART[name] = calm
-        BOSS_INTRO[name] = lambda _n, c=calm, w=wild, col=color: fx(
-            (c, "grey", "dim"), (c, "grey"), (c, col), (w, col, "bold"), (c, col, "bold")
-        )
-        BOSS_DEATH[name] = lambda _n, w=wild, d=dead, col=color: fx(
-            (w, "bred", "bold"), (w, "white"), (d, col), (d, "grey"), (d, "grey", "dim")
-        )
+def _damage_through(p: Player, m: Monster, dealt: int) -> int:
+    """What is left of a hit after guards and weaknesses."""
+    if m.get("guard") == p.style and not m.get("ward"):
+        dealt = -(-dealt // 4)
+        say(f"  {m['name'].title()} guards against {p.style}: only {dealt} gets through.", "grey")
+    if m["toa"] == "kephri" and p.style == "magic" and "fire" in p.autocast:
+        dealt = int(dealt * 1.4)
+        say("  Fire burns through the shell.", "orange")
+    return dealt * 2 if m.get("core") else dealt
 
 
-_toa_bosses()
+def _hit_ward(p: Player, m: Monster, dealt: int) -> None:
+    m["ward"] = max(0, m["ward"] - dealt)
+    say(
+        f"  {m['ward_name'].capitalize()}: " + (f"{m['ward']} left." if m["ward"] else "gone."),
+        "bcyan",
+    )
+    if not m["ward"]:
+        m["ward_ends"](p, m)
 
 
 @new_monster.around
-def _toa_new_monster(inner: Callable[..., Any], p: Player, mname: str) -> dict[str, Any]:
+def _scale_to_raid(inner: Callable[..., Any], p: Player, mname: str) -> dict[str, Any]:
     m = inner(p, mname)
     if m.get("toa"):
         m["gates"] = list(RAID_BOSSES[m["toa"]].gates)
@@ -173,7 +106,7 @@ def _toa_new_monster(inner: Callable[..., Any], p: Player, mname: str) -> dict[s
 
 # --- the fight around it: answers, buttons, rules --------------------------------------
 @takes_answer.around
-def _toa_accept(inner: Callable[..., Any], p: Player, m: Monster, raw: str) -> bool:
+def _accept_answer(inner: Callable[..., Any], p: Player, m: Monster, raw: str) -> bool:
     """In a manual fight: is this one of the answers on offer? Remember it."""
     if not m.get("toa"):
         return inner(p, m, raw)
@@ -186,7 +119,7 @@ def _toa_accept(inner: Callable[..., Any], p: Player, m: Monster, raw: str) -> b
 
 
 @combat_prompt.around
-def _toa_combat_prompt(inner: Callable[..., Any], p: Player) -> None:
+def _prompt_with_sign(inner: Callable[..., Any], p: Player) -> None:
     inner(p)
     m = p.combat
     if not m or not m.get("toa"):
@@ -211,7 +144,7 @@ def _toa_combat_prompt(inner: Callable[..., Any], p: Player) -> None:
 
 
 @boss_auto_block.around
-def _toa_boss_auto_block(inner: Callable[..., Any], p: Player, boss: str) -> str | None:
+def _auto_block_until_cleared(inner: Callable[..., Any], p: Player, boss: str) -> str | None:
     if not MONSTERS[boss].get("toa"):
         return inner(p, boss)
     t = toa(p)
@@ -228,7 +161,7 @@ def _toa_boss_auto_block(inner: Callable[..., Any], p: Player, boss: str) -> str
 
 
 @foods_carried.around
-def _toa_foods(inner: Callable[..., Any], p: Player) -> list[str]:
+def _foods_allowed(inner: Callable[..., Any], p: Player) -> list[str]:
     food = inner(p)
     if p.raid:
         food = [
@@ -240,7 +173,7 @@ def _toa_foods(inner: Callable[..., Any], p: Player) -> list[str]:
 
 
 @cmd_eat.around
-def _toa_eat(inner: Callable[..., Any], p: Player, arg: str) -> Any:
+def _eat_in_raid(inner: Callable[..., Any], p: Player, arg: str) -> Any:
     if raid(p) and (invoked(p, "on a diet") or invoked(p, "dehydration")):
         want = arg.strip().lower()
         held = [i for i in foods_carried.base(p) if want in i]
@@ -256,7 +189,7 @@ def _toa_eat(inner: Callable[..., Any], p: Player, arg: str) -> Any:
 
 
 @cmd_drink.around
-def _toa_drink(inner: Callable[..., Any], p: Player, arg: str) -> Any:
+def _drink_in_raid(inner: Callable[..., Any], p: Player, arg: str) -> Any:
     if raid(p) and invoked(p, "dehydration") and "brew" in (arg or "").lower():
         say("Your invocations forbid that.", "byellow")
         return None
@@ -264,17 +197,17 @@ def _toa_drink(inner: Callable[..., Any], p: Player, arg: str) -> Any:
 
 
 @spec_cost.around
-def _toa_spec_cost(inner: Callable[..., Any], p: Player, sp: dict[str, Any]) -> int:
+def _spec_cost_in_raid(inner: Callable[..., Any], p: Player, sp: dict[str, Any]) -> int:
     return 100 if invoked(p, "overly draining") else inner(p, sp)
 
 
 @ring_of_life.around
-def _toa_ring_of_life(inner: Callable[..., Any], p: Player) -> bool:
+def _no_ring_of_life(inner: Callable[..., Any], p: Player) -> bool:
     return False if raid(p) else inner(p)
 
 
 @handle_death.around
-def _toa_handle_death(inner: Callable[..., Any], p: Player) -> Any:
+def _die_in_raid(inner: Callable[..., Any], p: Player) -> Any:
     r = raid(p)
     if not r or p.god:
         return inner(p)

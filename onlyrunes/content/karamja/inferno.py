@@ -6,18 +6,15 @@ import random
 from collections.abc import Callable
 from typing import Any
 
+from onlyrunes.content.art.inferno import ZUK_ART
+from onlyrunes.content.bosses.common import add_boss, frames, hurt
 from onlyrunes.content.karamja.fight_caves import cmd_challenge, cmd_next, jad_take_turn
-from onlyrunes.core.animation import tint
 from onlyrunes.core.banners import ART_QUEST
 from onlyrunes.core.player import Player
 from onlyrunes.core.tables import (
     BOSS_DEATH,
     BOSS_INTRO,
-    BOSS_TURN,
-    BOSSES,
-    MONSTER_ART,
     MONSTER_EFFECTS,
-    MONSTERS,
     REGIONS,
     ROCKS,
     ROOMS,
@@ -27,7 +24,7 @@ from onlyrunes.core.tables import (
     add_item,
     add_mob,
 )
-from onlyrunes.core.term import banner, bar_meter, paint, say, show_art
+from onlyrunes.core.term import banner, paint, say, show_art
 from onlyrunes.systems.combat.fight import start_combat
 from onlyrunes.systems.combat.status import end_monster_turn
 from onlyrunes.systems.combat.victory import on_kill
@@ -160,7 +157,7 @@ _INFERNO_MOBS = {
 for _im, (_st, _drops, _rank) in _INFERNO_MOBS.items():
     add_mob(_im, _st, _drops, members=True, rank=_rank)
 MONSTER_EFFECTS["jal-mejrah"] = MONSTER_EFFECTS["tz-kih"]  # prayer-eater
-add_mob(
+add_boss(
     "jaltok-jad",
     {
         "abonus": 60,
@@ -179,32 +176,10 @@ add_mob(
         "weak": "crush",
     },
     [("tokkul", 300, 800, 1.0)],
-    members=True,
+    jad_take_turn,
+    intro=BOSS_INTRO.get("tztok-jad"),
+    death=BOSS_DEATH.get("tztok-jad"),
 )
-MONSTERS["jaltok-jad"]["boss"] = True
-MONSTERS["jaltok-jad"]["rank"] = "boss"
-BOSSES.add("jaltok-jad")
-BOSS_TURN["jaltok-jad"] = jad_take_turn  # telegraphs like his little kin
-BOSS_INTRO["jaltok-jad"] = BOSS_INTRO.get("tztok-jad")
-BOSS_DEATH["jaltok-jad"] = BOSS_DEATH.get("tztok-jad")
-ZUK_ART = r"""
-       \\  |  //        \\  |  //
-    ====[#######]====[#######]====
-      .-'  ___________________ '-.
-     /    /  \   _______   /  \   \
-    |    | () |  \     /  | () |   |
-     \    \__/    \   /    \__/   /
-      '-.          \ /         .-'
-         '========= V ========='
-"""
-
-
-def _zuk_intro(name: str) -> list[str]:
-    return [tint(ZUK_ART, "grey"), tint(ZUK_ART, "orange", "bold"), tint(ZUK_ART, "bred", "bold")]
-
-
-def _zuk_death(name: str) -> list[str]:
-    return [tint(ZUK_ART, "bred"), tint(ZUK_ART, "grey", "dim")]
 
 
 def _zuk_take_turn(p: Player, m: Monster) -> str | None:
@@ -230,18 +205,11 @@ def _zuk_take_turn(p: Player, m: Monster) -> str | None:
                     "Zuk's fury burns THROUGH your prayer — it barely softens the blow.", "bmagenta"
                 )
             )
-        p.hp -= dmg
-        print(
-            "  "
-            + paint(f"The fire takes {dmg} from you.", "bred")
-            + "  "
-            + paint("HP ", "white")
-            + bar_meter(max(p.hp, 0), p.max_hp, 18)
-        )
+        hurt(p, dmg, f"The fire takes {dmg} from you.")
     return end_monster_turn(p)
 
 
-add_mob(
+add_boss(
     "tzkal-zuk",
     {
         "abonus": 70,
@@ -260,15 +228,11 @@ add_mob(
         "weak": "ranged",
     },
     [("tokkul", 1000, 3000, 1.0), ("uncut diamond", 1, 3, 0.5)],
-    members=True,
+    _zuk_take_turn,
+    intro=frames((ZUK_ART, "grey"), (ZUK_ART, "orange", "bold"), (ZUK_ART, "bred", "bold")),
+    death=frames((ZUK_ART, "bred"), (ZUK_ART, "grey", "dim")),
+    art=ZUK_ART,
 )
-MONSTERS["tzkal-zuk"]["boss"] = True
-MONSTERS["tzkal-zuk"]["rank"] = "boss"
-BOSSES.add("tzkal-zuk")
-BOSS_TURN["tzkal-zuk"] = _zuk_take_turn
-BOSS_INTRO["tzkal-zuk"] = _zuk_intro
-BOSS_DEATH["tzkal-zuk"] = _zuk_death
-MONSTER_ART["tzkal-zuk"] = ZUK_ART
 # --- the Inferno machinery -------------------------------------------------------
 INFERNO_WAVES = [
     "jal-nib",

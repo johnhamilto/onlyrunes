@@ -7,7 +7,7 @@ import random
 from onlyrunes.core.player import Player
 from onlyrunes.core.tables import MONSTER_EFFECTS, Monster, add_mob, command
 from onlyrunes.core.term import paint, say
-from onlyrunes.systems.records.guide import guide_rows
+from onlyrunes.systems.records.guide import ItemGuide, guide_rows
 
 TOKKUL_SHOP = {"obsidian cape": 9000, "toktz-ket-xil": 12000, "toktz-xil-ak": 15000}
 

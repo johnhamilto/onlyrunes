@@ -4,25 +4,14 @@ from __future__ import annotations
 
 import random
 
-from onlyrunes.content.art.superbosses import (
-    FX_BILLOW1,
-    FX_BILLOW2,
-    fx,
-    fx_bolt_blue,
-    fx_hellfire,
-    fx_jaws,
-    fx_miasma,
-)
+from onlyrunes.content.art.attacks import FX_BILLOW1, FX_BILLOW2
+from onlyrunes.content.art.vorkath import VORKATH_ART
+from onlyrunes.content.bosses.common import add_boss, frames, freezes, fx, hurt, poisons
+from onlyrunes.content.bosses.effects import fx_bolt_blue, fx_hellfire, fx_jaws, fx_miasma
 from onlyrunes.core.animation import animate
 from onlyrunes.core.player import Player
 from onlyrunes.core.tables import (
     ALL_QUESTS,
-    BOSS_DEATH,
-    BOSS_INTRO,
-    BOSS_TURN,
-    BOSSES,
-    MONSTER_ART,
-    MONSTERS,
     NPC_NAMES,
     QUEST_HINTS,
     QUEST_POINTS,
@@ -31,38 +20,12 @@ from onlyrunes.core.tables import (
     ROOMS,
     TRAVEL_HUBS,
     Monster,
-    add_mob,
 )
-from onlyrunes.core.term import bar_meter, paint, say
+from onlyrunes.core.term import say
 from onlyrunes.systems.combat.bosses import boss_take_turn
 from onlyrunes.systems.world.maps import TRAVEL_NAMES
 
 # --- VORKATH  (the undead dragon of Ungael) ----------------------------------
-VORKATH_ART = r"""
-          .====.        .====.
-         / ^  ^ \      / (**) \
-        | (xx)(xx)|===| ~~~~~~ |     V O R K A T H
-         \  vvvv /     \  __  /   the undead dragon
-      ___/`----'\___   /`----'\
-     /  //|    |\\  \ //       \\
-    ~~~ ` |    | ` ~~~~   acid  ~~~
-          w    w
-"""
-
-
-def _vork_ice(p: Player, m: Monster, dmg: int) -> None:
-    if dmg > 0 and not p.frozen and random.random() < 0.5:
-        p.frozen = True
-        print(
-            "  "
-            + paint("Vorkath's frostbreath freezes you solid — your next action fails!", "bcyan")
-        )
-
-
-def _vork_venom(p: Player, m: Monster, dmg: int) -> None:
-    if dmg > 0 and p.poison < 4 and random.random() < 0.5:
-        p.poison = 4
-        print("  " + paint("Acid spatters over you — VENOM courses in!", "green"))
 
 
 VORKATH_ATTACKS = [
@@ -84,7 +47,9 @@ VORKATH_ATTACKS = [
         "mult": 0.9,
         "w": 2,
         "atype": "magic",
-        "effect": _vork_ice,
+        "effect": freezes(
+            0.5, "Vorkath's frostbreath freezes you solid — your next action fails!", "bcyan"
+        ),
     },
     {
         "label": "a spray of acid",
@@ -94,7 +59,7 @@ VORKATH_ATTACKS = [
         "mult": 0.9,
         "w": 2,
         "atype": "ranged",
-        "effect": _vork_venom,
+        "effect": poisons(0.5, 4, "Acid spatters over you — VENOM courses in!", over=4),
     },
     {
         "label": "a raking bite",
@@ -127,32 +92,12 @@ def _vorkath_take_turn(p: Player, m: Monster) -> str | None:
             p.active_prayers = []
         dmg = min(random.randint(4, 11), max(0, p.hp - 1))
         if dmg:
-            p.hp -= dmg
-            print(
-                "  "
-                + paint(f"The spawn savages you for {dmg} before you cut it down.", "bred")
-                + "  "
-                + paint("HP ", "white")
-                + bar_meter(max(p.hp, 0), p.max_hp, 18)
-            )
+            hurt(p, dmg, f"The spawn savages you for {dmg} before you cut it down.")
         return "died" if p.hp <= 0 else None
     return boss_take_turn(p, m, VORKATH_ATTACKS)
 
 
-def _vorkath_intro(name: str) -> list[str]:
-    return fx(
-        (VORKATH_ART, "grey", "dim"),
-        (VORKATH_ART, "green"),
-        (VORKATH_ART, "bcyan", "bold"),
-        (VORKATH_ART, "bred", "bold"),
-    )
-
-
-def _vorkath_death(name: str) -> list[str]:
-    return fx((VORKATH_ART, "bred"), (VORKATH_ART, "green", "dim"), (VORKATH_ART, "grey", "dim"))
-
-
-add_mob(
+add_boss(
     "vorkath",
     {
         "abonus": 50,
@@ -180,16 +125,19 @@ add_mob(
         ("jar of decay", 1, 1, 0.01),
         ("grimy ranarr", 3, 8, 0.4),
     ],
-    members=True,
+    _vorkath_take_turn,
+    intro=frames(
+        (VORKATH_ART, "grey", "dim"),
+        (VORKATH_ART, "green"),
+        (VORKATH_ART, "bcyan", "bold"),
+        (VORKATH_ART, "bred", "bold"),
+    ),
+    death=frames(
+        (VORKATH_ART, "bred"), (VORKATH_ART, "green", "dim"), (VORKATH_ART, "grey", "dim")
+    ),
+    art=VORKATH_ART,
+    dragon=True,
 )
-MONSTERS["vorkath"]["boss"] = True
-MONSTERS["vorkath"]["rank"] = "boss"
-MONSTERS["vorkath"]["dragon"] = True
-BOSSES.add("vorkath")
-BOSS_TURN["vorkath"] = _vorkath_take_turn
-BOSS_INTRO["vorkath"] = _vorkath_intro
-BOSS_DEATH["vorkath"] = _vorkath_death
-MONSTER_ART["vorkath"] = VORKATH_ART
 # --- the region: Fossil Island, Lithkren, Ungael -----------------------------
 ROOMS.update(
     {

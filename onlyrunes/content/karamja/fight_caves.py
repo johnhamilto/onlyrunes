@@ -4,15 +4,20 @@ from __future__ import annotations
 
 import random
 
-from onlyrunes.core.animation import animate, tint
+from onlyrunes.content.art.fight_caves import (
+    JAD_ART,
+    KET_ZEK_ART,
+    TOK_XIL_ART,
+    TZ_KEK_ART,
+    TZ_KIH_ART,
+    YT_MEJKOT_ART,
+)
+from onlyrunes.content.bosses.common import add_boss, frames, hurt
+from onlyrunes.core.animation import animate
 from onlyrunes.core.banners import ART_QUEST
 from onlyrunes.core.hooks import extensible
 from onlyrunes.core.player import Player
 from onlyrunes.core.tables import (
-    BOSS_DEATH,
-    BOSS_INTRO,
-    BOSS_TURN,
-    BOSSES,
     MONSTER_ART,
     MONSTER_EFFECTS,
     MONSTERS,
@@ -25,7 +30,7 @@ from onlyrunes.core.tables import (
     add_mob,
     command,
 )
-from onlyrunes.core.term import banner, bar_meter, paint, say, show_art
+from onlyrunes.core.term import banner, paint, say, show_art
 from onlyrunes.systems.combat.fight import start_combat
 from onlyrunes.systems.combat.status import end_monster_turn
 from onlyrunes.systems.combat.victory import on_kill
@@ -149,37 +154,11 @@ add_mob(
     members=True,
     rank="elite",
 )
-MONSTER_ART["tz-kih"] = r"""
-      /\  ~  /\
-     ( o \_/ o )
-      \|/ ' \|/
-"""
-MONSTER_ART["tz-kek"] = r"""
-      /\/\/\/\/\
-     <  o    o  >
-     <    __    >
-      \/\/\/\/\/
-"""
-MONSTER_ART["tok-xil"] = r"""
-       |\   /|
-      ( >o.o< )    }---->
-       /|| ||\
-"""
-MONSTER_ART["yt-mejkot"] = r"""
-       _/=====\_
-      (  o _ o  )
-      /|   W   |\
-      \|_______|/
-        |     |
-"""
-MONSTER_ART["ket-zek"] = r"""
-      \ /       \ /
-     --#---------#--
-      ( ((o) (o)) )
-       \   ___   /
-       /|_______|\
-      /_/       \_\
-"""
+MONSTER_ART["tz-kih"] = TZ_KIH_ART
+MONSTER_ART["tz-kek"] = TZ_KEK_ART
+MONSTER_ART["tok-xil"] = TOK_XIL_ART
+MONSTER_ART["yt-mejkot"] = YT_MEJKOT_ART
+MONSTER_ART["ket-zek"] = KET_ZEK_ART
 
 
 def _kih_drain(p: Player, m: Monster, dmg: int) -> None:
@@ -221,34 +200,43 @@ add_item(
         "slot": "cape",
     },
 )
-JAD_ART = r"""
-        \ /             \ /
-      ---#---------------#---
-        /_\ ___________ /_\
-       /   (  (o)  (o)  )   \
-      |     \____ _____/     |
-       \     /VVVVVVVVV\    /
-        \___|           |__/
-        /   \___________/   \
-       /_/|  |    |    |  |\_\
-          |__|    |____|__|
-"""
 
 
-def _jad_intro(name: str) -> list[str]:
-    return [
-        tint(JAD_ART, "brown"),
-        tint(JAD_ART, "orange", "bold"),
-        tint(JAD_ART, "bred", "bold"),
-        tint(JAD_ART, "orange", "bold"),
-    ]
+JAD_CUES = {
+    "magic": "TzTok-Jad rears back, flame gathering between his horns — "
+    "MAGIC is coming! (pray 'protect from magic')",
+    "ranged": "TzTok-Jad slams his forelegs into the rock — a boulder "
+    "barrage is coming! (pray 'protect from missiles')",
+    "melee": "TzTok-Jad crouches low, jaws gaping wide — a MELEE bite is "
+    "coming! (pray 'protect from melee')",
+}
 
 
-def _jad_death(name: str) -> list[str]:
-    return [tint(JAD_ART, "orange"), tint(JAD_ART, "grey"), tint(JAD_ART, "grey", "dim")]
+_jad_strikes = frames((JAD_ART, "orange", "bold"), (JAD_ART, "bred", "bold"))
 
 
-add_mob(
+def jad_take_turn(p: Player, m: Monster) -> str | None:
+    """Jad telegraphs each attack a turn ahead: pray right or be flattened."""
+    style = m.get("jad_next")
+    if style:
+        animate(_jad_strikes(), delay=0.12, center=True)
+        say(f"{m['name'].title()} unleashes his {style} attack!", "orange", "bold")
+        if p.prayer_protects(style):
+            print(
+                "  " + paint("Your prayer holds — the attack breaks harmlessly over you!", "bcyan")
+            )
+        else:
+            dmg = random.randint(8, m["max_hit"])
+            hurt(p, dmg, f"It smashes into you for a devastating {dmg}!")
+    else:
+        say(f"{m['name'].title()} sizes you up, embers dripping from his jaws...", "orange")
+    nxt = random.choice(["magic", "ranged", "melee"])
+    m["jad_next"] = nxt
+    print("  " + paint(JAD_CUES[nxt], "byellow"))
+    return end_monster_turn(p)
+
+
+add_boss(
     "tztok-jad",
     {
         "abonus": 0,
@@ -267,57 +255,16 @@ add_mob(
         "weak": "ranged",
     },
     [("coins", 5000, 20000, 1.0), ("tokkul", 1000, 3000, 1.0)],
-    members=True,
+    jad_take_turn,
+    intro=frames(
+        (JAD_ART, "brown"),
+        (JAD_ART, "orange", "bold"),
+        (JAD_ART, "bred", "bold"),
+        (JAD_ART, "orange", "bold"),
+    ),
+    death=frames((JAD_ART, "orange"), (JAD_ART, "grey"), (JAD_ART, "grey", "dim")),
+    art=JAD_ART,
 )
-MONSTERS["tztok-jad"]["boss"] = True
-MONSTERS["tztok-jad"]["rank"] = "boss"
-BOSSES.add("tztok-jad")
-BOSS_INTRO["tztok-jad"] = _jad_intro
-BOSS_DEATH["tztok-jad"] = _jad_death
-MONSTER_ART["tztok-jad"] = JAD_ART
-JAD_CUES = {
-    "magic": "TzTok-Jad rears back, flame gathering between his horns — "
-    "MAGIC is coming! (pray 'protect from magic')",
-    "ranged": "TzTok-Jad slams his forelegs into the rock — a boulder "
-    "barrage is coming! (pray 'protect from missiles')",
-    "melee": "TzTok-Jad crouches low, jaws gaping wide — a MELEE bite is "
-    "coming! (pray 'protect from melee')",
-}
-
-
-def jad_take_turn(p: Player, m: Monster) -> str | None:
-    """Jad telegraphs each attack a turn ahead: pray right or be flattened."""
-    style = m.get("jad_next")
-    if style:
-        animate(
-            [tint(JAD_ART, "orange", "bold"), tint(JAD_ART, "bred", "bold")],
-            delay=0.12,
-            center=True,
-        )
-        say(f"{m['name'].title()} unleashes his {style} attack!", "orange", "bold")
-        if p.prayer_protects(style):
-            print(
-                "  " + paint("Your prayer holds — the attack breaks harmlessly over you!", "bcyan")
-            )
-        else:
-            dmg = random.randint(8, m["max_hit"])
-            p.hp -= dmg
-            print(
-                "  "
-                + paint(f"It smashes into you for a devastating {dmg}!", "bred")
-                + "  "
-                + paint("HP ", "white")
-                + bar_meter(max(p.hp, 0), p.max_hp, 18)
-            )
-    else:
-        say(f"{m['name'].title()} sizes you up, embers dripping from his jaws...", "orange")
-    nxt = random.choice(["magic", "ranged", "melee"])
-    m["jad_next"] = nxt
-    print("  " + paint(JAD_CUES[nxt], "byellow"))
-    return end_monster_turn(p)
-
-
-BOSS_TURN["tztok-jad"] = jad_take_turn
 ROOMS.update(
     {
         "fight_caves": dict(

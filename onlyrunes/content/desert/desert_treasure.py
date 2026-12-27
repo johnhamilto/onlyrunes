@@ -6,13 +6,12 @@ import random
 from collections.abc import Callable
 from typing import Any
 
+from onlyrunes.content.bosses.common import add_boss
 from onlyrunes.content.quests.misthalin import complete_banner
 from onlyrunes.core.player import Player
 from onlyrunes.core.tables import (
     ALL_QUESTS,
-    BOSSES,
     EFFECT_NOTES,
-    MONSTERS,
     NPC_NAMES,
     QUEST_HINTS,
     QUEST_POINTS,
@@ -24,7 +23,6 @@ from onlyrunes.core.tables import (
     SPELLS,
     Monster,
     add_item,
-    add_mob,
 )
 from onlyrunes.core.term import banner, paint, say
 from onlyrunes.systems.combat.victory import on_kill
@@ -274,10 +272,7 @@ def _diamond_kill(p: Player, target: str) -> None:
 
 for _g, (_gem, _room, _st) in _DT_GUARDIANS.items():
     add_item(_gem, 5000, members=True)
-    add_mob(_g, _st, [("coins", 500, 2000, 1.0)], members=True, rank="elite")
-    MONSTERS[_g]["boss"] = True
-    MONSTERS[_g]["rank"] = "boss"
-    BOSSES.add(_g)
+    add_boss(_g, _st, [("coins", 500, 2000, 1.0)])
     QUEST_SPAWNS.append((_room, _g, _dt_guardian_alive(_gem)))
 # --- the region --------------------------------------------------------------------
 ROOMS.update(

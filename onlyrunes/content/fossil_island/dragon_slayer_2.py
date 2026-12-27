@@ -2,28 +2,21 @@
 
 from __future__ import annotations
 
-import random
-
-from onlyrunes.content.art.superbosses import fx, fx_charge, fx_hellfire, fx_slag
+from onlyrunes.content.art.dragon_slayer_2 import GALVEK_ART
+from onlyrunes.content.bosses.common import add_boss, bursts, frames, moveset
+from onlyrunes.content.bosses.effects import fx_charge, fx_hellfire, fx_slag
 from onlyrunes.core.banners import ART_QUEST
 from onlyrunes.core.player import Player
 from onlyrunes.core.tables import (
-    BOSS_DEATH,
-    BOSS_INTRO,
-    BOSS_TURN,
-    BOSSES,
     EFFECT_NOTES,
     ITEMS,
-    MONSTER_ART,
     MONSTERS,
     QUEST_SPAWNS,
     QUEST_TALK,
-    Monster,
     add_item,
     add_mob,
 )
-from onlyrunes.core.term import banner, paint, say, show_art
-from onlyrunes.systems.combat.bosses import boss_take_turn
+from onlyrunes.core.term import banner, say, show_art
 from onlyrunes.systems.combat.victory import AFTER_SLAYER, on_kill
 from onlyrunes.systems.quests.journal import quest_stage
 from onlyrunes.systems.skills.crafting import CRAFT_RECIPES
@@ -192,22 +185,6 @@ for _bar in ("mithril bar", "adamant bar", "rune bar"):
             no_ge=_bar == "rune bar",
         )
 # --- GALVEK  (Dragon Slayer II final boss) -----------------------------------
-GALVEK_ART = r"""
-        \___/                     \___/
-     /\_(o o)_/\   ~ GALVEK ~   ___
-    /  =\_v_/=  \  the Dragonkin's  \
-   //    ) (    \\   last dragon    /
-  ~~    /   \    ~~___          ___/
-        ^^^^^     /  ~~~~~~~~~~~~
-"""
-
-
-def _galvek_bomb(p: Player, m: Monster, dmg: int) -> None:
-    if dmg > 0 and random.random() < 0.35:
-        extra = min(random.randint(3, 8), max(0, p.hp - 1))
-        if extra:
-            p.hp -= extra
-            print("  " + paint(f"A firebomb bursts at your feet for {extra} more!", "orange"))
 
 
 GALVEK_ATTACKS = [
@@ -238,20 +215,12 @@ GALVEK_ATTACKS = [
         "mult": 0.9,
         "w": 2,
         "atype": "ranged",
-        "effect": _galvek_bomb,
+        "effect": bursts(0.35, 3, 8, "A firebomb bursts at your feet for {} more!", "orange"),
     },
 ]
 
 
-def _galvek_intro(name: str) -> list[str]:
-    return fx((GALVEK_ART, "grey"), (GALVEK_ART, "bred", "bold"), (GALVEK_ART, "orange", "bold"))
-
-
-def _galvek_death(name: str) -> list[str]:
-    return fx((GALVEK_ART, "bred"), (GALVEK_ART, "grey", "dim"))
-
-
-add_mob(
+add_boss(
     "galvek",
     {
         "abonus": 40,
@@ -270,16 +239,14 @@ add_mob(
         "weak": "stab",
     },
     [("coins", 10000, 30000, 1.0), ("dragon bones", 2, 4, 1.0), ("draconic visage", 1, 1, 0.05)],
-    members=True,
+    moveset(GALVEK_ATTACKS),
+    intro=frames(
+        (GALVEK_ART, "grey"), (GALVEK_ART, "bred", "bold"), (GALVEK_ART, "orange", "bold")
+    ),
+    death=frames((GALVEK_ART, "bred"), (GALVEK_ART, "grey", "dim")),
+    art=GALVEK_ART,
+    dragon=True,
 )
-MONSTERS["galvek"]["boss"] = True
-MONSTERS["galvek"]["rank"] = "boss"
-MONSTERS["galvek"]["dragon"] = True
-BOSSES.add("galvek")
-BOSS_TURN["galvek"] = lambda p, m: boss_take_turn(p, m, GALVEK_ATTACKS)
-BOSS_INTRO["galvek"] = _galvek_intro
-BOSS_DEATH["galvek"] = _galvek_death
-MONSTER_ART["galvek"] = GALVEK_ART
 
 
 def talk_dallas(p: Player) -> None:

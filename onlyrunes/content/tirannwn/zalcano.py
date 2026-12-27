@@ -2,18 +2,11 @@
 
 from __future__ import annotations
 
-import random
-
-from onlyrunes.content.art.superbosses import fx, fx_slag, fx_smash
-from onlyrunes.core.player import Player
+from onlyrunes.content.art.zalcano import ZALCANO_ART
+from onlyrunes.content.bosses.common import add_boss, bursts, frames, moveset
+from onlyrunes.content.bosses.effects import fx_slag, fx_smash
 from onlyrunes.core.tables import (
     ALL_QUESTS,
-    BOSS_DEATH,
-    BOSS_INTRO,
-    BOSS_TURN,
-    BOSSES,
-    MONSTER_ART,
-    MONSTERS,
     NPC_NAMES,
     QUEST_HINTS,
     QUEST_POINTS,
@@ -21,32 +14,10 @@ from onlyrunes.core.tables import (
     REGIONS,
     ROOMS,
     TRAVEL_HUBS,
-    Monster,
-    add_mob,
 )
-from onlyrunes.core.term import paint
-from onlyrunes.systems.combat.bosses import boss_take_turn
 from onlyrunes.systems.world.maps import TRAVEL_NAMES
 
 # --- Zalcano (the skilling boss — pickaxes only) -----------------------------------
-ZALCANO_ART = r"""
-           _____________
-          /  (o)   (o)  \
-         |   _________   |     ZALCANO — a demon
-        /|  |  ##### |   |\     bound in stone.
-       ( |  |__#####_|   | )
-        \|_____________ /|/     (only a PICKAXE
-         //  ||    ||  \\        cracks her!)
-        ^^   ||    ||   ^^
-"""
-
-
-def _zalcano_rocks(p: Player, m: Monster, dmg: int) -> None:
-    if dmg > 0 and random.random() < 0.35:
-        extra = min(random.randint(2, 7), max(0, p.hp - 1))
-        if extra:
-            p.hp -= extra
-            print("  " + paint(f"Falling rubble batters you for {extra} more!", "brown"))
 
 
 ZALCANO_ATTACKS = [
@@ -58,7 +29,7 @@ ZALCANO_ATTACKS = [
         "mult": 1.0,
         "w": 3,
         "atype": "ranged",
-        "effect": _zalcano_rocks,
+        "effect": bursts(0.35, 2, 7, "Falling rubble batters you for {} more!", "brown"),
     },
     {
         "label": "a shockwave through the floor",
@@ -72,15 +43,7 @@ ZALCANO_ATTACKS = [
 ]
 
 
-def _zalcano_intro(name: str) -> list[str]:
-    return fx((ZALCANO_ART, "grey", "dim"), (ZALCANO_ART, "brown"), (ZALCANO_ART, "orange", "bold"))
-
-
-def _zalcano_death(name: str) -> list[str]:
-    return fx((ZALCANO_ART, "orange"), (ZALCANO_ART, "grey", "dim"))
-
-
-add_mob(
+add_boss(
     "zalcano",
     {
         "abonus": 35,
@@ -106,16 +69,14 @@ add_mob(
         ("coins", 5000, 16000, 1.0),
         ("crystal armour seed", 1, 1, 0.04),
     ],
-    members=True,
+    moveset(ZALCANO_ATTACKS),
+    intro=frames(
+        (ZALCANO_ART, "grey", "dim"), (ZALCANO_ART, "brown"), (ZALCANO_ART, "orange", "bold")
+    ),
+    death=frames((ZALCANO_ART, "orange"), (ZALCANO_ART, "grey", "dim")),
+    art=ZALCANO_ART,
+    pick_only=True,
 )
-MONSTERS["zalcano"]["boss"] = True
-MONSTERS["zalcano"]["rank"] = "boss"
-MONSTERS["zalcano"]["pick_only"] = True
-BOSSES.add("zalcano")
-BOSS_TURN["zalcano"] = lambda p, m: boss_take_turn(p, m, ZALCANO_ATTACKS)
-BOSS_INTRO["zalcano"] = _zalcano_intro
-BOSS_DEATH["zalcano"] = _zalcano_death
-MONSTER_ART["zalcano"] = ZALCANO_ART
 # --- the region --------------------------------------------------------------------
 ROOMS.update(
     {

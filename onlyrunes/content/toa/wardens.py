@@ -3,10 +3,8 @@
 from __future__ import annotations
 
 import random
-from typing import Any
 
-from onlyrunes.content.toa.akkha import AKKHA_CYCLE
-from onlyrunes.content.toa.art import (
+from onlyrunes.content.art.tombs_of_amascut import (
     OBELISK_ART,
     SIPHON_ART,
     WARDEN_ART,
@@ -15,8 +13,9 @@ from onlyrunes.content.toa.art import (
     WARDEN_DEAD,
     WARDEN_LEFT,
     WARDEN_RIGHT,
-    layer_frames,
 )
+from onlyrunes.content.toa.akkha import AKKHA_CYCLE
+from onlyrunes.content.toa.scenes import layer_frames
 from onlyrunes.content.toa.state import invoked
 from onlyrunes.content.toa.tells import (
     RAID_BOSSES,
@@ -150,79 +149,79 @@ def _phantom(p: Player, m: Monster, mult: float = 1.0) -> None:
         )
 
 
-def _wardens_turn(p: Player, m: Monster) -> Any:
-    stage = m.get("stage", "obelisk")
-    m["n"] = m.get("n", 0) + 1
-    if stage == "obelisk":
-        m["charge"] = m.get("charge", 0) + 1 + invoked(p, "ancient haste")
-        m["hun_style"] = "magic"
-        toa_strike(
-            p,
-            m,
-            "magic",
-            0.6,
-            "The obelisk throws a spark",
-            (OBELISK_ART, "gold"),
-            (OBELISK_ART, "bcyan", "bold"),
-        )
-        return None
-    if m.get("core"):
-        m["core"] -= 1
-        if m["core"]:
-            say(f"The core drifts back. {m['core']} turns left.", "byellow")
-            return None
-        m.update(
-            ward=0,
-            defence=m.pop("held"),
-            guard="melee",
-            n=0,
-            cur=min(m["hp"], m["cur"] + int(m["hp"] * 0.05)),
-        )
-        m["gates"].insert(0, (0.55, _wardens_core))
-        say("The core slides home, and the Warden rises again.", "bred", "bold")
-        return None
-    if m.get("siphon"):
-        if m["siphon"].pop("new", False):
-            return None
-        s, _t = m["siphon"], m.pop("tell", None)
-        did = m.pop("answer", "") if p.combat is m else ("smash" if random.random() < 0.85 else "")
-        s["left"] -= 1
-        if did == "smash":
-            s["need"] -= 1
-            say("A siphon shatters.", "bcyan")
-        if s["need"] <= 0:
-            m["siphon"] = None
-            say("The pull stops.", "bgreen", "bold")
-        elif s["left"] <= 0:
-            m["siphon"] = None
-            m["cur"] = min(m["hp"], m["cur"] + m["hp"] // 25)
-            toa_big(p, m, 0.45, "The siphons drink your light")
-        else:
-            _siphon_ask(m)
-        return None
-    settled = toa_resolve(p, m)
-    if p.hp <= 0:
-        return None
-    if stage == "storm":
-        if settled:  # a gap between bolts to strike in
-            _phantom(p, m)
-        else:
-            _bolts(p, m)
-        return None
-    if stage == "first":
-        if settled:
-            return None
-        if m["n"] % 5 == 0:
-            m["guard"] = AKKHA_CYCLE[(AKKHA_CYCLE.index(m["guard"]) + 1) % 3]
-            say(
-                f"The Warden's shield turns. It now guards against {m['guard'].upper()}.", "byellow"
-            )
-        if m["n"] % (2 if invoked(p, "acceleration") else 3) == 0:
-            _bolts(p, m)
-        else:
-            _phantom(p, m)
-        return None
-    # the last warden: a slam on a fixed cycle, and light between slams
+def _obelisk_turn(p: Player, m: Monster) -> None:
+    m["charge"] = m.get("charge", 0) + 1 + invoked(p, "ancient haste")
+    m["hun_style"] = "magic"
+    toa_strike(
+        p,
+        m,
+        "magic",
+        0.6,
+        "The obelisk throws a spark",
+        (OBELISK_ART, "gold"),
+        (OBELISK_ART, "bcyan", "bold"),
+    )
+
+
+def _core_turn(m: Monster) -> None:
+    """The core is loose for a few turns, then goes back and the fight repeats."""
+    m["core"] -= 1
+    if m["core"]:
+        say(f"The core drifts back. {m['core']} turns left.", "byellow")
+        return
+    m.update(
+        ward=0,
+        defence=m.pop("held"),
+        guard="melee",
+        n=0,
+        cur=min(m["hp"], m["cur"] + int(m["hp"] * 0.05)),
+    )
+    m["gates"].insert(0, (0.55, _wardens_core))
+    say("The core slides home, and the Warden rises again.", "bred", "bold")
+
+
+def _siphon_turn(p: Player, m: Monster) -> None:
+    if m["siphon"].pop("new", False):
+        return
+    s = m["siphon"]
+    m.pop("tell", None)
+    did = m.pop("answer", "") if p.combat is m else ("smash" if random.random() < 0.85 else "")
+    s["left"] -= 1
+    if did == "smash":
+        s["need"] -= 1
+        say("A siphon shatters.", "bcyan")
+    if s["need"] <= 0:
+        m["siphon"] = None
+        say("The pull stops.", "bgreen", "bold")
+    elif s["left"] <= 0:
+        m["siphon"] = None
+        m["cur"] = min(m["hp"], m["cur"] + m["hp"] // 25)
+        toa_big(p, m, 0.45, "The siphons drink your light")
+    else:
+        _siphon_ask(m)
+
+
+def _storm_turn(p: Player, m: Monster, settled: bool) -> None:
+    if settled:  # a gap between bolts to strike in
+        _phantom(p, m)
+    else:
+        _bolts(p, m)
+
+
+def _first_warden_turn(p: Player, m: Monster, settled: bool) -> None:
+    if settled:
+        return
+    if m["n"] % 5 == 0:
+        m["guard"] = AKKHA_CYCLE[(AKKHA_CYCLE.index(m["guard"]) + 1) % 3]
+        say(f"The Warden's shield turns. It now guards against {m['guard'].upper()}.", "byellow")
+    if m["n"] % (2 if invoked(p, "acceleration") else 3) == 0:
+        _bolts(p, m)
+    else:
+        _phantom(p, m)
+
+
+def _last_warden_turn(p: Player, m: Monster) -> None:
+    """A slam on a fixed cycle, and light between slams."""
     if p.combat is m:
         went = m.pop("answer", "")
         if went in _SLAMS:
@@ -230,7 +229,8 @@ def _wardens_turn(p: Player, m: Monster) -> Any:
             say(f"You run to the {went}.", "bcyan")
     every = m["n"] % 3 if invoked(p, "overclocked") else m["n"] % 2
     if not (invoked(p, "insanity") or every):
-        return _phantom(p, m)
+        _phantom(p, m)
+        return
     zone = _SLAMS[m["slam"] % 3]
     m["slam"] += 1
     if p.combat is not m and random.random() < 0.85:
@@ -240,6 +240,27 @@ def _wardens_turn(p: Player, m: Monster) -> Any:
     else:
         say(f"The fist comes down on the {zone}. You are in the {m['pos']}.", "bgreen")
     _warden_raises(m)
+
+
+def _wardens_turn(p: Player, m: Monster) -> None:
+    stage = m.get("stage", "obelisk")
+    m["n"] = m.get("n", 0) + 1
+    if stage == "obelisk":
+        _obelisk_turn(p, m)
+    elif m.get("core"):
+        _core_turn(m)
+    elif m.get("siphon"):
+        _siphon_turn(p, m)
+    else:
+        settled = toa_resolve(p, m)
+        if p.hp <= 0:
+            return
+        if stage == "storm":
+            _storm_turn(p, m, settled)
+        elif stage == "first":
+            _first_warden_turn(p, m, settled)
+        else:
+            _last_warden_turn(p, m)
 
 
 RAID_BOSSES["the wardens"] = RaidBoss(

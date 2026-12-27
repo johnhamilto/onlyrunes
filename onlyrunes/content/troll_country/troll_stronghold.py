@@ -2,17 +2,12 @@
 
 from __future__ import annotations
 
+from onlyrunes.content.art.troll_stronghold import DAD_ART
+from onlyrunes.content.bosses.common import add_boss, drains, frames, moveset
 from onlyrunes.content.quests.misthalin import complete_banner
-from onlyrunes.core.animation import tint
 from onlyrunes.core.player import Player
 from onlyrunes.core.tables import (
     ALL_QUESTS,
-    BOSS_DEATH,
-    BOSS_INTRO,
-    BOSS_TURN,
-    BOSSES,
-    MONSTER_ART,
-    MONSTERS,
     NPC_NAMES,
     QUEST_HINTS,
     QUEST_POINTS,
@@ -21,40 +16,14 @@ from onlyrunes.core.tables import (
     REGIONS,
     ROOMS,
     TRAVEL_HUBS,
-    Monster,
-    add_mob,
 )
-from onlyrunes.core.term import banner, paint, say
-from onlyrunes.systems.combat.bosses import boss_take_turn
+from onlyrunes.core.term import banner, say
 from onlyrunes.systems.combat.victory import on_kill
 from onlyrunes.systems.quests.journal import quest_stage
 from onlyrunes.systems.world.happenings import REGION_AMBIENT
 from onlyrunes.systems.world.maps import TRAVEL_NAMES
 
 # --- DAD, the gatekeeper ------------------------------------------------------
-DAD_ART = r"""
-        ______
-     .-'      '-.
-    /  O      O  \
-   |      __      |
-   |  \________/  |
-    \   ______   /
-   .-'-.|      |.-'-.
-  /     '------'     \
-"""
-
-
-def _dad_intro(name: str) -> list[str]:
-    return [tint(DAD_ART, "grey"), tint(DAD_ART, "byellow", "bold")]
-
-
-def _dad_death(name: str) -> list[str]:
-    return [tint(DAD_ART, "byellow"), tint(DAD_ART, "grey", "dim")]
-
-
-def _dad_stagger(p: Player, m: Monster, dmg: int) -> None:
-    p.stat_drain["defence"] = p.stat_drain.get("defence", 0) + 2
-    print("  " + paint("The slam rattles your bones! (-2 defence)", "bblue"))
 
 
 DAD_ATTACKS = [
@@ -62,7 +31,7 @@ DAD_ATTACKS = [
         "label": "a haymaker like a falling pine",
         "verb": "swings",
         "color": ("byellow", "bold"),
-        "builder": lambda: [tint(DAD_ART, "byellow", "bold")],
+        "builder": frames((DAD_ART, "byellow", "bold")),
         "mult": 1.3,
         "w": 3,
         "atype": "crush",
@@ -71,7 +40,7 @@ DAD_ATTACKS = [
         "label": "a boulder the size of a cartwheel",
         "verb": "hurls",
         "color": ("grey", "bold"),
-        "builder": lambda: [tint(DAD_ART, "grey", "bold")],
+        "builder": frames((DAD_ART, "grey", "bold")),
         "mult": 1.0,
         "w": 2,
         "atype": "ranged",
@@ -80,14 +49,14 @@ DAD_ATTACKS = [
         "label": "a ground-slam",
         "verb": "drops into",
         "color": ("brown",),
-        "builder": lambda: [tint(DAD_ART, "brown")],
+        "builder": frames((DAD_ART, "brown")),
         "mult": 0.8,
         "w": 2,
         "atype": "crush",
-        "effect": _dad_stagger,
+        "effect": drains("defence", 2, "The slam rattles your bones! (-2 defence)", "bblue"),
     },
 ]
-add_mob(
+add_boss(
     "dad",
     {
         "abonus": 35,
@@ -106,15 +75,11 @@ add_mob(
         "weak": "slash",
     },
     [("big bones", 1, 1, 1.0), ("coins", 300, 1200, 1.0), ("law rune", 2, 8, 0.4)],
-    members=True,
+    moveset(DAD_ATTACKS),
+    intro=frames((DAD_ART, "grey"), (DAD_ART, "byellow", "bold")),
+    death=frames((DAD_ART, "byellow"), (DAD_ART, "grey", "dim")),
+    art=DAD_ART,
 )
-MONSTERS["dad"]["boss"] = True
-MONSTERS["dad"]["rank"] = "boss"
-BOSSES.add("dad")
-BOSS_TURN["dad"] = lambda p, m: boss_take_turn(p, m, DAD_ATTACKS)
-BOSS_INTRO["dad"] = _dad_intro
-BOSS_DEATH["dad"] = _dad_death
-MONSTER_ART["dad"] = DAD_ART
 # --- the region ----------------------------------------------------------------
 ROOMS.update(
     {

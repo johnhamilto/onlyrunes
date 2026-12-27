@@ -5,16 +5,11 @@ from __future__ import annotations
 import random
 from typing import Any
 
-from onlyrunes.core.animation import tint
+from onlyrunes.content.art.nightmare import NIGHTMARE_ART
+from onlyrunes.content.bosses.common import add_boss, frames
 from onlyrunes.core.player import Player
 from onlyrunes.core.tables import (
     ALL_QUESTS,
-    BOSS_DEATH,
-    BOSS_INTRO,
-    BOSS_TURN,
-    BOSSES,
-    MONSTER_ART,
-    MONSTERS,
     NPC_NAMES,
     QUEST_HINTS,
     QUEST_POINTS,
@@ -23,35 +18,12 @@ from onlyrunes.core.tables import (
     ROOMS,
     TRAVEL_HUBS,
     Monster,
-    add_mob,
 )
 from onlyrunes.core.term import paint, say
 from onlyrunes.systems.combat.bosses import boss_take_turn
 from onlyrunes.systems.world.maps import TRAVEL_NAMES
 
 # --- THE NIGHTMARE ----------------------------------------------------------------
-NIGHTMARE_ART = r"""
-        .-.      _______      .-.
-       (   `-._.'       `._.-'   )
-        )    ___    _    ___    (
-       (    ( o )  (_)  ( o )    )
-        )    `-'  _____  `-'    (
-       (         (     )        )
-        `-.___.-' `---' `-.___.-'
-             )_____________(
-"""
-
-
-def _nightmare_intro(name: str) -> list[str]:
-    return [
-        tint(NIGHTMARE_ART, "grey", "dim"),
-        tint(NIGHTMARE_ART, "purple", "bold"),
-        tint(NIGHTMARE_ART, "bmagenta", "bold"),
-    ]
-
-
-def _nightmare_death(name: str) -> list[str]:
-    return [tint(NIGHTMARE_ART, "bmagenta"), tint(NIGHTMARE_ART, "grey", "dim")]
 
 
 def _nightmare_spores(p: Player, m: Monster, dmg: int) -> None:
@@ -71,7 +43,7 @@ NIGHTMARE_ATTACKS = [
         "label": "a husk-handed swipe",
         "verb": "lashes out with",
         "color": ("purple", "bold"),
-        "builder": lambda: [tint(NIGHTMARE_ART, "purple", "bold")],
+        "builder": frames((NIGHTMARE_ART, "purple", "bold")),
         "mult": 1.2,
         "w": 3,
         "atype": "crush",
@@ -80,7 +52,7 @@ NIGHTMARE_ATTACKS = [
         "label": "a surge of drowning shadow",
         "verb": "wills forth",
         "color": ("bmagenta", "bold"),
-        "builder": lambda: [tint(NIGHTMARE_ART, "bmagenta", "bold")],
+        "builder": frames((NIGHTMARE_ART, "bmagenta", "bold")),
         "mult": 1.1,
         "w": 3,
         "atype": "magic",
@@ -89,7 +61,7 @@ NIGHTMARE_ATTACKS = [
         "label": "a cloud of grave-spores",
         "verb": "exhales",
         "color": ("green",),
-        "builder": lambda: [tint(NIGHTMARE_ART, "green")],
+        "builder": frames((NIGHTMARE_ART, "green")),
         "mult": 0.8,
         "w": 2,
         "atype": "magic",
@@ -113,7 +85,7 @@ def _nightmare_take_turn(p: Player, m: Monster) -> Any:
     return boss_take_turn(p, m, NIGHTMARE_ATTACKS)
 
 
-add_mob(
+add_boss(
     "the nightmare",
     {
         "abonus": 45,
@@ -138,15 +110,15 @@ add_mob(
         ("grimy ranarr", 2, 5, 0.4),
         ("uncut diamond", 1, 2, 0.25),
     ],
-    members=True,
+    _nightmare_take_turn,
+    intro=frames(
+        (NIGHTMARE_ART, "grey", "dim"),
+        (NIGHTMARE_ART, "purple", "bold"),
+        (NIGHTMARE_ART, "bmagenta", "bold"),
+    ),
+    death=frames((NIGHTMARE_ART, "bmagenta"), (NIGHTMARE_ART, "grey", "dim")),
+    art=NIGHTMARE_ART,
 )
-MONSTERS["the nightmare"]["boss"] = True
-MONSTERS["the nightmare"]["rank"] = "boss"
-BOSSES.add("the nightmare")
-BOSS_TURN["the nightmare"] = _nightmare_take_turn
-BOSS_INTRO["the nightmare"] = _nightmare_intro
-BOSS_DEATH["the nightmare"] = _nightmare_death
-MONSTER_ART["the nightmare"] = NIGHTMARE_ART
 # --- the region --------------------------------------------------------------------
 ROOMS.update(
     {

@@ -2,23 +2,9 @@
 
 from __future__ import annotations
 
-from onlyrunes.core.animation import tint
-from onlyrunes.core.tables import (
-    BOSS_DEATH,
-    BOSS_INTRO,
-    BOSS_TURN,
-    BOSSES,
-    MONSTER_ART,
-    MONSTERS,
-    PICKPOCKET,
-    REGIONS,
-    ROOMS,
-    SHOPS,
-    TRAVEL_HUBS,
-    add_item,
-    add_mob,
-)
-from onlyrunes.systems.combat.bosses import boss_take_turn
+from onlyrunes.content.art.kalphites import KQ_ART
+from onlyrunes.content.bosses.common import add_boss, frames, moveset
+from onlyrunes.core.tables import PICKPOCKET, REGIONS, ROOMS, SHOPS, TRAVEL_HUBS, add_item, add_mob
 from onlyrunes.systems.world.maps import TRAVEL_NAMES
 
 # South through the Shantay Pass the sun becomes a monster: carry waterskins
@@ -97,23 +83,6 @@ add_mob(
     rank="elite",
 )
 # --- the Queen: two bodies, one grudge ------------------------------------------
-KQ_ART = r"""
-       \_          _/
-        \ \__    __/ /
-     ____\/##\==/##\/____
-    <=((  \(@)==(@)/  ))=>
-        \_/|/    \|\_/
-      _/  /|      |\  \_
-     <__ / |______| \ __>
-"""
-
-
-def _kq_intro(name: str) -> list[str]:
-    return [tint(KQ_ART, "brown"), tint(KQ_ART, "byellow", "bold"), tint(KQ_ART, "orange", "bold")]
-
-
-def _kq_death(name: str) -> list[str]:
-    return [tint(KQ_ART, "orange"), tint(KQ_ART, "grey", "dim")]
 
 
 KQ_ATTACKS = [
@@ -121,7 +90,7 @@ KQ_ATTACKS = [
         "label": "her scything mandibles",
         "verb": "snaps with",
         "color": ("byellow", "bold"),
-        "builder": lambda: [tint(KQ_ART, "byellow", "bold")],
+        "builder": frames((KQ_ART, "byellow", "bold")),
         "mult": 1.2,
         "w": 3,
         "atype": "crush",
@@ -130,7 +99,7 @@ KQ_ATTACKS = [
         "label": "a hail of hardened chitin",
         "verb": "flings",
         "color": ("brown",),
-        "builder": lambda: [tint(KQ_ART, "brown")],
+        "builder": frames((KQ_ART, "brown")),
         "mult": 1.0,
         "w": 2,
         "atype": "ranged",
@@ -139,13 +108,13 @@ KQ_ATTACKS = [
         "label": "a crackling bolt of hive-magic",
         "verb": "spits",
         "color": ("bmagenta", "bold"),
-        "builder": lambda: [tint(KQ_ART, "bmagenta", "bold")],
+        "builder": frames((KQ_ART, "bmagenta", "bold")),
         "mult": 1.1,
         "w": 2,
         "atype": "magic",
     },
 ]
-add_mob(
+add_boss(
     "kalphite queen",
     {
         "abonus": 35,
@@ -171,18 +140,14 @@ add_mob(
         ("grimy ranarr", 1, 3, 0.3),
         ("waterskin", 2, 4, 0.5),
     ],
-    members=True,
+    moveset(KQ_ATTACKS),
+    intro=frames((KQ_ART, "brown"), (KQ_ART, "byellow", "bold"), (KQ_ART, "orange", "bold")),
+    death=frames((KQ_ART, "orange"), (KQ_ART, "grey", "dim")),
+    art=KQ_ART,
+    carapace=True,
+    transform=True,
+    transform_flies=True,
 )
-MONSTERS["kalphite queen"]["boss"] = True
-MONSTERS["kalphite queen"]["rank"] = "boss"
-MONSTERS["kalphite queen"]["carapace"] = True
-MONSTERS["kalphite queen"]["transform"] = True
-MONSTERS["kalphite queen"]["transform_flies"] = True
-BOSSES.add("kalphite queen")
-BOSS_INTRO["kalphite queen"] = _kq_intro
-BOSS_DEATH["kalphite queen"] = _kq_death
-BOSS_TURN["kalphite queen"] = lambda p, m: boss_take_turn(p, m, KQ_ATTACKS)
-MONSTER_ART["kalphite queen"] = KQ_ART
 # --- the region -------------------------------------------------------------------
 ROOMS.update(
     {

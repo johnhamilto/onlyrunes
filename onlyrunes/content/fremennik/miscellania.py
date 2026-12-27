@@ -25,7 +25,7 @@ from onlyrunes.core.tables import (
 )
 from onlyrunes.core.term import banner, paint, say, show_art
 from onlyrunes.systems.quests.journal import quest_stage
-from onlyrunes.systems.records.guide import guide_rows
+from onlyrunes.systems.records.guide import ItemGuide, guide_rows
 from onlyrunes.systems.skills.jewellery import GEM_CUT
 from onlyrunes.systems.world.farmyard import cmd_collect
 from onlyrunes.systems.world.maps import TRAVEL_NAMES

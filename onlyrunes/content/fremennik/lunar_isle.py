@@ -2,23 +2,13 @@
 
 from __future__ import annotations
 
-from onlyrunes.content.art.superbosses import fx, fx_bolt, fx_bolt_blue, fx_jaws
+from onlyrunes.content.art.lunar_isle import ME_ART
+from onlyrunes.content.bosses.common import add_boss, frames, moveset
+from onlyrunes.content.bosses.effects import fx_bolt, fx_bolt_blue, fx_jaws
 from onlyrunes.core.banners import ART_QUEST
 from onlyrunes.core.player import Player
-from onlyrunes.core.tables import (
-    BOSS_DEATH,
-    BOSS_INTRO,
-    BOSS_TURN,
-    BOSSES,
-    MONSTER_ART,
-    MONSTERS,
-    QUEST_SPAWNS,
-    QUEST_TALK,
-    SPELLS,
-    add_mob,
-)
+from onlyrunes.core.tables import QUEST_SPAWNS, QUEST_TALK, SPELLS
 from onlyrunes.core.term import banner, say, show_art
-from onlyrunes.systems.combat.bosses import boss_take_turn
 from onlyrunes.systems.combat.victory import AFTER_SLAYER, on_kill
 from onlyrunes.systems.quests.journal import quest_stage
 from onlyrunes.systems.world.membership import ALTARS
@@ -52,15 +42,6 @@ def talk_oneiromancer(p: Player) -> None:
 
 QUEST_TALK["lunar_diplomacy"] = talk_oneiromancer
 # --- 'Me': the dream trial ------------------------------------------------------------
-ME_ART = r"""
-        .-''''''-.
-       /  ______  \
-      | |( .  . )| |       ME — it has your stance,
-      | |   ..   | |        your scars, your grin.
-      | | '----' | |
-       \ \______/ /
-        |_|    |_|
-"""
 ME_ATTACKS = [
     {
         "label": "your own favourite feint",
@@ -92,15 +73,7 @@ ME_ATTACKS = [
 ]
 
 
-def _me_intro(name: str) -> list[str]:
-    return fx((ME_ART, "grey", "dim"), (ME_ART, "bwhite"), (ME_ART, "bmagenta", "bold"))
-
-
-def _me_death(name: str) -> list[str]:
-    return fx((ME_ART, "bmagenta"), (ME_ART, "grey", "dim"))
-
-
-add_mob(
+add_boss(
     "me",
     {
         "abonus": 30,
@@ -119,15 +92,11 @@ add_mob(
         "weak": "crush",
     },
     [("astral rune", 10, 30, 1.0), ("coins", 4000, 12000, 1.0), ("grimy ranarr", 1, 4, 0.5)],
-    members=True,
+    moveset(ME_ATTACKS),
+    intro=frames((ME_ART, "grey", "dim"), (ME_ART, "bwhite"), (ME_ART, "bmagenta", "bold")),
+    death=frames((ME_ART, "bmagenta"), (ME_ART, "grey", "dim")),
+    art=ME_ART,
 )
-MONSTERS["me"]["boss"] = True
-MONSTERS["me"]["rank"] = "boss"
-BOSSES.add("me")
-BOSS_TURN["me"] = lambda p, m: boss_take_turn(p, m, ME_ATTACKS)
-BOSS_INTRO["me"] = _me_intro
-BOSS_DEATH["me"] = _me_death
-MONSTER_ART["me"] = ME_ART
 QUEST_SPAWNS.append(("dream_world", "me", lambda pl: quest_stage(pl, "lunar_diplomacy") == "dream"))
 
 

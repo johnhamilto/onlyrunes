@@ -17,7 +17,7 @@ from onlyrunes.content.toa.puzzles import (
     _new_tiles,
     _press,
 )
-from onlyrunes.content.toa.raid import _toa_chance, toa_level
+from onlyrunes.content.toa.raid import unique_chance, toa_level
 from onlyrunes.content.toa.rewards import TOA_UNIQUES
 from onlyrunes.content.toa.state import TOA_PATHS, toa
 from onlyrunes.content.toa.wardens import _SLAMS
@@ -270,12 +270,12 @@ def test_a_whole_raid_by_hand_reading_the_signs():
     assert run(p, "go up")[1]["failed"] and p.location == "toa_vault", (
         "the vault holds you until you claim"
     )
-    real, _toa_chance = _toa_chance, lambda r: 1
+    real, unique_chance = unique_chance, lambda r: 1
     held = dict(p.inventory)
     run(p, "claim")
     got = [i for i in p.inventory if i in TOA_UNIQUES]
     assert len(got) == 1 and got[0] in p.log_first, ("one treasure, logged", p.inventory)
-    _toa_chance = real
+    unique_chance = real
     assert run(p, "claim")[1]["failed"], "once"
     run(p, "go up")
     assert p.raid is None and not p.has("honey locust"), (

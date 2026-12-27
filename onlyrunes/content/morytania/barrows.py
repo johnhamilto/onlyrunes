@@ -6,29 +6,16 @@ import random
 from collections.abc import Callable
 from typing import Any
 
-from onlyrunes.core.animation import tint
+from onlyrunes.content.art.barrows import BARROWS_ART
+from onlyrunes.content.bosses.common import add_boss, drains, frames, hurt, lands
 from onlyrunes.core.banners import ART_QUEST
 from onlyrunes.core.hooks import extensible
 from onlyrunes.core.player import Player
-from onlyrunes.core.tables import (
-    BARROWS_GEAR,
-    BOSS_DEATH,
-    BOSS_INTRO,
-    BOSS_TURN,
-    BOSSES,
-    BROTHERS,
-    MONSTER_ART,
-    MONSTERS,
-    Monster,
-    add_item,
-    add_mob,
-    command,
-)
-from onlyrunes.core.term import banner, bar_meter, paint, say, show_art
+from onlyrunes.core.tables import BARROWS_GEAR, BROTHERS, Monster, add_item, command
+from onlyrunes.core.term import banner, paint, say, show_art
 from onlyrunes.systems.combat.autofight import brothers_left, start_auto
 from onlyrunes.systems.combat.boss_access import boss_auto_block
 from onlyrunes.systems.combat.fight import start_combat
-from onlyrunes.systems.combat.formulas import accuracy, player_def_roll
 from onlyrunes.systems.combat.monster_turn import player_recoil
 from onlyrunes.systems.combat.status import end_monster_turn
 from onlyrunes.systems.combat.victory import on_kill
@@ -50,102 +37,76 @@ _BROTHER_STATS = {
     "str": 100,
     "weak": "magic",
 }
-for _b in BROTHERS:
-    _s = dict(_BROTHER_STATS)
-    _s["atktype"] = ["slash"]
-    add_mob(_b, _s, [("coins", 100, 600, 0.6)], members=True)
-    MONSTERS[_b]["boss"] = True
-    MONSTERS[_b]["rank"] = "boss"
-    BOSSES.add(_b)
-BARROWS_ART = r"""
-        _______
-       /  RIP  \
-      |  .-=-.  |
-      | (  x  ) |
-     _|__|___|__|_
-"""
+_VERBS = {
+    "magic": "hurls a gout of blighted fire",
+    "ranged": "looses a volley of black bolts",
+    "melee": "swings his weapon in a killing arc",
+}
 
 
-def _brother_intro(name: str) -> list[str]:
-    return [
-        tint(BARROWS_ART, "grey", "dim"),
-        tint(BARROWS_ART, "grey"),
-        tint(BARROWS_ART, "purple", "bold"),
-        tint(BARROWS_ART, "bmagenta", "bold"),
-    ]
+def _brother_power(p: Player, m: Monster, name: str, dmg: int) -> None:
+    """What a hit by each brother also does."""
+    if name == "ahrim" and random.random() < 0.25:
+        _ahrim_blight(p, m, dmg)
+    elif name == "guthan" and m["cur"] < m["hp"]:
+        heal = dmg // 2
+        if heal:
+            m["cur"] = min(m["hp"], m["cur"] + heal)
+            print("  " + paint(f"Guthan's spear siphons your life (+{heal}).", "lime"))
+    elif name == "torag" and random.random() < 0.25:
+        p.run_energy = max(0, p.run_energy - 20)
+        print("  " + paint("Torag's hammers crush your stamina (-20 energy).", "bblue"))
+    elif name == "karil" and random.random() < 0.25:
+        _karil_taint(p, m, dmg)
 
 
-def _brother_death(name: str) -> list[str]:
-    return [
-        tint(BARROWS_ART, "purple"),
-        tint(BARROWS_ART, "grey"),
-        tint(BARROWS_ART, "grey", "dim"),
-    ]
+_ahrim_blight = drains("strength", 2, "Ahrim's blight saps your strength! (-2)", "bblue")
+_karil_taint = drains("defence", 2, "Karil's taint corrodes your defence! (-2)", "bblue")
 
 
-for _b in BROTHERS:
-    MONSTER_ART[_b] = BARROWS_ART
-    BOSS_INTRO[_b] = _brother_intro
-    BOSS_DEATH[_b] = _brother_death
-
-
-def _brother_take_turn(p: Player, m: Monster) -> Any:
+def _brother_take_turn(p: Player, m: Monster) -> str | None:
     """Each wight fights with its brother's old power."""
     name = m["name"].split(" ")[0]
     style = BROTHERS[m["name"]]
-    verb = {
-        "magic": "hurls a gout of blighted fire",
-        "ranged": "looses a volley of black bolts",
-        "melee": "swings his weapon in a killing arc",
-    }
-    say(f"{m['name'].title()} {verb[style]}!", "purple", "bold")
-    m_att_roll = (m["attack"] + 9) * (m.get("abonus", 0) + 64)
-    dtype = {"magic": "magic", "ranged": "ranged"}.get(style, "crush")
-    p_def_roll = player_def_roll(p, dtype)
+    say(f"{m['name'].title()} {_VERBS[style]}!", "purple", "bold")
     max_hit = m["max_hit"]
     if name == "dharok":  # hits harder as HIS wounds deepen
         max_hit = int(max_hit * (1 + (1 - m["cur"] / m["hp"])))
-    prot = {"magic": "magic", "ranged": "ranged"}.get(style, "melee")
-    protected = p.prayer_protects(prot) and name != "verac"
-    if random.random() < accuracy(m_att_roll, p_def_roll):
-        dmg = random.randint(0, max_hit)
-        if protected:
-            dmg = int(dmg * 0.5)
-        p.hp -= dmg
-        hpbar = "  " + paint("HP ", "white") + bar_meter(max(p.hp, 0), p.max_hp, 18)
-        if name == "verac" and dmg and p.prayer_protects("melee"):
-            print(
-                "  "
-                + paint(f"Verac's flail swings THROUGH your prayer for {dmg}!", "bmagenta")
-                + hpbar
-            )
-        elif dmg == 0:
-            print("  " + paint("Its blow grazes you. (0)", "grey") + hpbar)
-        else:
-            print("  " + paint(f"It hits you for {dmg}.", "bred") + hpbar)
-        if p.hp > 0 and dmg > 0:
-            player_recoil(p, m, dmg)
-            if name == "ahrim" and random.random() < 0.25:
-                p.stat_drain["strength"] = p.stat_drain.get("strength", 0) + 2
-                print("  " + paint("Ahrim's blight saps your strength! (-2)", "bblue"))
-            elif name == "guthan" and m["cur"] < m["hp"]:
-                heal = dmg // 2
-                if heal:
-                    m["cur"] = min(m["hp"], m["cur"] + heal)
-                    print("  " + paint(f"Guthan's spear siphons your life (+{heal}).", "lime"))
-            elif name == "torag" and random.random() < 0.25:
-                p.run_energy = max(0, p.run_energy - 20)
-                print("  " + paint("Torag's hammers crush your stamina (-20 energy).", "bblue"))
-            elif name == "karil" and random.random() < 0.25:
-                p.stat_drain["defence"] = p.stat_drain.get("defence", 0) + 2
-                print("  " + paint("Karil's taint corrodes your defence! (-2)", "bblue"))
-    else:
+    if not lands(p, m, "crush" if style == "melee" else style):
         print("  " + paint("You weather the wight's assault.", "grey"))
+        return end_monster_turn(p)
+    dmg = random.randint(0, max_hit)
+    if p.prayer_protects(style) and name != "verac":
+        dmg = int(dmg * 0.5)
+    if dmg == 0:
+        hurt(p, dmg, "Its blow grazes you. (0)", "grey")
+    elif name == "verac" and p.prayer_protects("melee"):
+        hurt(p, dmg, f"Verac's flail swings THROUGH your prayer for {dmg}!", "bmagenta")
+    else:
+        hurt(p, dmg, f"It hits you for {dmg}.")
+    if p.hp > 0 and dmg > 0:
+        player_recoil(p, m, dmg)
+        _brother_power(p, m, name, dmg)
     return end_monster_turn(p)
 
 
 for _b in BROTHERS:
-    BOSS_TURN[_b] = _brother_take_turn
+    _s = dict(_BROTHER_STATS)
+    _s["atktype"] = ["slash"]
+    add_boss(
+        _b,
+        _s,
+        [("coins", 100, 600, 0.6)],
+        _brother_take_turn,
+        intro=frames(
+            (BARROWS_ART, "grey", "dim"),
+            (BARROWS_ART, "grey"),
+            (BARROWS_ART, "purple", "bold"),
+            (BARROWS_ART, "bmagenta", "bold"),
+        ),
+        death=frames((BARROWS_ART, "purple"), (BARROWS_ART, "grey"), (BARROWS_ART, "grey", "dim")),
+        art=BARROWS_ART,
+    )
 
 
 # --- dig / loot ------------------------------------------------------------------------

@@ -5,7 +5,8 @@ from __future__ import annotations
 import random
 from typing import Any
 
-from onlyrunes.content.toa.art import ZEBAK_ART, ZEBAK_OPEN, ZEBAK_ROAR, layer_frames
+from onlyrunes.content.art.tombs_of_amascut import ZEBAK_ART, ZEBAK_OPEN, ZEBAK_ROAR
+from onlyrunes.content.toa.scenes import layer_frames
 from onlyrunes.content.toa.state import invoked, path_level
 from onlyrunes.content.toa.tells import (
     RAID_BOSSES,
@@ -59,7 +60,8 @@ def _zebak_ask(m: Monster) -> None:
 
 def _zebak_roar(p: Player, m: Monster) -> Any:
     """One turn of the countdown. The last turn is the roar."""
-    r, tell = m["roar"], m.pop("tell", None)
+    r = m["roar"]
+    m.pop("tell", None)
     if p.combat is m:
         did = m.pop("answer", "")
     else:
@@ -84,6 +86,56 @@ def _zebak_roar(p: Player, m: Monster) -> Any:
         say("The roar breaks around the stone. You are safe behind it.", "bgreen", "bold")
 
 
+def _zebak_bite(p: Player, m: Monster) -> None:
+    m["bleed"] = 4
+    toa_big(p, m, 0.30, "The jaws close on you. You are bleeding")
+
+
+def _zebak_jaws(m: Monster) -> None:
+    say("Zebak opens his jaws wide and leans in.", "byellow", "bold")
+    layer_frames((ZEBAK_ART, "green"), (ZEBAK_OPEN, "bred", "bold"), delay=0.25)
+    toa_tell(
+        m,
+        "The jaws are open",
+        [("Back away", "back"), ("Take cover", "cover")],
+        {"back"},
+        _zebak_bite,
+        "The jaws snap shut on air.",
+    )
+
+
+def _zebak_spit(p: Player, m: Monster) -> None:
+    """One or two hits of the style he showed, and perhaps a sign that the style changes."""
+    style = m.get("hun_style") if m.get("hun_style") in ("magic", "ranged") else "magic"
+    rage = m["cur"] < m["hp"] * 0.25
+    for _ in range(1 + (rage and random.random() < 0.6)):
+        dealt = toa_strike(
+            p,
+            m,
+            style,
+            0.75 if rage else 1.0,
+            {"magic": "A clay pot bursts into red orbs", "ranged": "A rock splinters over you"}[
+                style
+            ],
+            (ZEBAK_ART, "green"),
+            (ZEBAK_OPEN, "bred" if style == "magic" else "brown", "bold"),
+        )
+        if dealt and style == "magic" and invoked(p, "not just a head"):
+            m["cur"] = min(m["hp"], m["cur"] + dealt)
+            print("  " + paint(f"Your blood heals him for {dealt}.", "bred"))
+        if p.hp <= 0:
+            return
+    if random.random() < 0.4:
+        other = "ranged" if style == "magic" else "magic"
+        toa_cue(
+            m,
+            other,
+            "Zebak rolls a red POT between his teeth (magic)."
+            if other == "magic"
+            else "Zebak crunches a ROCK between his teeth (ranged).",
+        )
+
+
 def _zebak_turn(p: Player, m: Monster) -> Any:
     if m.get("roar"):
         # it begins during your hit: his first turn only breathes in
@@ -100,50 +152,10 @@ def _zebak_turn(p: Player, m: Monster) -> Any:
         return None
     m["n"] = m.get("n", 0) + 1
     if m["n"] % 4 == 0:
-        say("Zebak opens his jaws wide and leans in.", "byellow", "bold")
-        layer_frames((ZEBAK_ART, "green"), (ZEBAK_OPEN, "bred", "bold"), delay=0.25)
-
-        def bitten(p: Player, m: Monster) -> None:
-            m["bleed"] = 4
-            toa_big(p, m, 0.30, "The jaws close on you. You are bleeding")
-
-        toa_tell(
-            m,
-            "The jaws are open",
-            [("Back away", "back"), ("Take cover", "cover")],
-            {"back"},
-            bitten,
-            "The jaws snap shut on air.",
-        )
-        return None
-    style = m.get("hun_style") if m.get("hun_style") in ("magic", "ranged") else "magic"
-    rage = m["cur"] < m["hp"] * 0.25
-    for n in range(1 + (rage and random.random() < 0.6)):
-        dealt = toa_strike(
-            p,
-            m,
-            style,
-            0.75 if rage else 1.0,
-            {"magic": "A clay pot bursts into red orbs", "ranged": "A rock splinters over you"}[
-                style
-            ],
-            (ZEBAK_ART, "green"),
-            (ZEBAK_OPEN, "bred" if style == "magic" else "brown", "bold"),
-        )
-        if dealt and style == "magic" and invoked(p, "not just a head"):
-            m["cur"] = min(m["hp"], m["cur"] + dealt)
-            print("  " + paint(f"Your blood heals him for {dealt}.", "bred"))
-        if p.hp <= 0:
-            return None
-    if random.random() < 0.4:
-        other = "ranged" if style == "magic" else "magic"
-        toa_cue(
-            m,
-            other,
-            "Zebak rolls a red POT between his teeth (magic)."
-            if other == "magic"
-            else "Zebak crunches a ROCK between his teeth (ranged).",
-        )
+        _zebak_jaws(m)
+    else:
+        _zebak_spit(p, m)
+    return None
 
 
 RAID_BOSSES["zebak"] = RaidBoss(

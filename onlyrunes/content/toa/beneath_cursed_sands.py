@@ -2,8 +2,8 @@
 
 from __future__ import annotations
 
+from onlyrunes.content.art.tombs_of_amascut import AKH_ART
 from onlyrunes.content.quests.misthalin import complete_banner
-from onlyrunes.content.toa.art import AKH_ART
 from onlyrunes.core.player import Player
 from onlyrunes.core.tables import (
     MONSTER_ART,

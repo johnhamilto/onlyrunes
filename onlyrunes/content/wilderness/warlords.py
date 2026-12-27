@@ -4,7 +4,8 @@ from __future__ import annotations
 
 import random
 
-from onlyrunes.content.art.superbosses import (
+from onlyrunes.content.bosses.common import add_boss, moveset, poisons, tires
+from onlyrunes.content.bosses.effects import (
     fx_bolt,
     fx_bolt_blue,
     fx_charge,
@@ -16,9 +17,8 @@ from onlyrunes.content.art.superbosses import (
     fx_web,
 )
 from onlyrunes.core.player import Player
-from onlyrunes.core.tables import BOSS_TURN, BOSSES, MONSTERS, REGIONS, ROOMS, Monster, add_mob
+from onlyrunes.core.tables import MONSTERS, REGIONS, ROOMS, Monster
 from onlyrunes.core.term import paint
-from onlyrunes.systems.combat.bosses import boss_take_turn
 
 
 # --- the warlords ---------------------------------------------------------------
@@ -30,18 +30,6 @@ def _chaos_disrobe(p: Player, m: Monster, dmg: int) -> None:
         p.equipment[s] = None
         p.add(it)
         print("  " + paint(f"A tendril flicks your {it} into the mud! (re-equip it)", "bmagenta"))
-
-
-def _scorpia_sting(p: Player, m: Monster, dmg: int) -> None:
-    if dmg > 0 and not p.poison and random.random() < 0.5:
-        p.poison = 3
-        print("  " + paint("Scorpia's sting pumps venom into you — POISONED!", "green"))
-
-
-def _venenatis_web(p: Player, m: Monster, dmg: int) -> None:
-    if dmg > 0 and random.random() < 0.3:
-        p.run_energy = max(0, p.run_energy - 20)
-        print("  " + paint("Sticky silk tangles your legs. (-20 run energy)", "grey"))
 
 
 _WARLORDS = {
@@ -132,7 +120,7 @@ _WARLORDS = {
                 "mult": 0.8,
                 "w": 2,
                 "atype": "ranged",
-                "effect": _venenatis_web,
+                "effect": tires(0.3, 20, "Sticky silk tangles your legs. (-20 run energy)", "grey"),
             },
         ],
     ),
@@ -214,7 +202,7 @@ _WARLORDS = {
                 "mult": 1.1,
                 "w": 3,
                 "atype": "stab",
-                "effect": _scorpia_sting,
+                "effect": poisons(0.5, 3, "Scorpia's sting pumps venom into you — POISONED!"),
             },
             {
                 "label": "a crushing pincer",
@@ -363,11 +351,7 @@ _WARLORDS = {
     ),
 }
 for _w, (_st, _drops, _atk) in _WARLORDS.items():
-    add_mob(_w, _st, _drops, members=True)
-    MONSTERS[_w]["boss"] = True
-    MONSTERS[_w]["rank"] = "boss"
-    BOSSES.add(_w)
-    BOSS_TURN[_w] = (lambda atk: lambda p, m: boss_take_turn(p, m, atk))(_atk)
+    add_boss(_w, _st, _drops, moveset(_atk))
 MONSTERS["vet'ion"]["transform"] = True
 MONSTERS["vet'ion"]["transform_msg"] = (
     "VET'ION collapses — and claws "

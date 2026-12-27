@@ -1,214 +1,24 @@
-"""Crandor & elvarg  (dragons — a dragon-slayer-flavoured expansion)."""
+"""Dragon Slayer: the Guildmaster, Oziach, three map pieces and the Lady Lumbridge."""
 
 from __future__ import annotations
 
-from typing import Any
-
 from onlyrunes.content.quests.misthalin import need_msg
-from onlyrunes.core.animation import tint
 from onlyrunes.core.banners import ART_QUEST
 from onlyrunes.core.player import Player
 from onlyrunes.core.tables import (
     ALL_QUESTS,
-    BOSS_DEATH,
-    BOSS_INTRO,
-    BOSS_TURN,
-    BOSSES,
     ITEMS,
-    MONSTER_ART,
-    MONSTERS,
     QUEST_POINTS,
     QUEST_TALK,
     REGIONS,
-    ROCKS,
     ROOMS,
     SHOPS,
-    TRAVEL_HUBS,
     add_item,
-    add_mob,
 )
 from onlyrunes.core.term import banner, say, show_art
-from onlyrunes.systems.combat.bosses import boss_take_turn
 from onlyrunes.systems.combat.victory import on_kill
 from onlyrunes.systems.quests.journal import GUILD_QP, quest_points, quest_stage
-from onlyrunes.systems.skills.crafting import CRAFT_RECIPES, TAN_HIDES
-from onlyrunes.systems.world.maps import TRAVEL_NAMES
 
-# New loot loop: green dragons & Elvarg drop dragon bones (bury -> big prayer
-# xp) and green dragonhide (tan -> craft the green d'hide armour that already
-# exists in the gear tables).
-add_item("dragon bones", 90, bury=("prayer", 72))
-add_item("green dragonhide", 1500)
-add_item("green dragon leather", 1700)
-TAN_HIDES["green dragonhide"] = ("green dragon leather", 20)
-CRAFT_RECIPES.update(
-    {
-        "green d'hide vambraces": ("green dragon leather", 1, 57, 62),
-        "green d'hide chaps": ("green dragon leather", 2, 60, 124),
-        "green d'hide body": ("green dragon leather", 3, 63, 186),
-    }
-)
-# --- Elvarg the dragon: art + a dragonfire moveset -------------------------
-_ELVARG_BRAILLE = """
-⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⣀⠤⣲⠟⠁⠀⠀⠀⠀⠀⠀⠀⠀⠀⣠
-⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⡠⠖⠋⢀⠞⠁⠀⠀⠀⠀⠀⠀⠀⠀⠀⢀⠜⡇
-⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⡰⠊⠀⠀⡠⠋⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⣠⠊⡰⠁
-⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⡼⠁⠀⠀⡜⠁⠀⠀⠀⠀⠀⠀⠀⠀⣀⠤⠚⠁⡜⠁
-⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⡇⠀⠀⢸⠀⠀⠀⠀⢀⣀⣀⠤⠖⠈⠀⠀⢀⡜⠀⡀
-⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⢀⠔⠓⠲⢤⣸⠒⣊⣭⠛⠉⠀⠀⠀⠀⠀⢀⣠⢿⡶⠛⠁
-⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⢠⠇⠀⠀⠀⠀⣹⠎⠀⠀⠑⡄⠀⢀⡠⠔⢊⡥⢺⠋
-⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⣠⠎⠀⠀⠀⣠⠞⠁⠀⠀⠀⢀⣾⠋⠁⣠⠞⠁⠀⢸⡀
-⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⢰⠃⠀⡠⠊⡜⠁⠀⠀⠀⢀⡊⠁⠁⠀⢊⡀⠀⠀⠀⣀⣉⣓⣦⡤⠤
-⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠘⡤⠊⠁⠸⠀⠀⠀⡠⡖⡝⠀⠀⠀⠀⠀⠈⢉⡩⠭⠒⢋⡟⠁
-⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⡸⠁⠀⠀⠀⠑⠒⠛⠒⠋⠁⠀⠀⠀⠀⠀⠀⠘⠤⣀⡀⠈⣇
-⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⣀⠜⠁⠀⠀⠀⠀⠀⠀⢀⣀⠤⠄⠀⠀⠀⡰⠚⢧⠉⠒⠒⠮⠽⣾⣦⣀
-⠀⠀⠀⠀⠀⠀⠀⠀⠀⢠⠋⠁⡠⣖⠂⠀⠀⠀⡠⠋⠉⠀⡀⠀⠀⢀⡴⠁⠀⠸⡄⠀⠀⠀⠀⡇⠙⢌⠉
-⠀⠀⠀⠀⠀⠀⠀⠀⠀⢸⠀⠘⠐⠁⣀⡠⠔⠋⣀⣀⡴⠚⠓⡶⣞⣉⣀⣀⡠⢤⠇⠀⠀⠀⢰⣃⡀⠈⢳⡀
-⠀⠀⠀⠀⠀⠀⠀⠀⠀⠈⢧⣀⣠⡊⠁⡀⣠⠞⠁⠀⠀⠀⡜⠁⠀⠀⠀⠀⠀⡜⠀⠀⠀⠀⣿⠀⠈⠑⢄⢳
-⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠰⣽⢻⡏⠁⠀⠀⠀⢀⠞⠑⠦⠤⠤⠤⠄⡸⠁⠀⠀⠀⢸⠉⣆⠀⠀⠘⡾
-⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠹⠀⠃⠀⠀⠀⢀⢏⠀⠀⠀⠀⠀⠀⡰⠁⠀⠀⠀⠀⢸⠀⠘⡄⠀⠀⠁
-⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⢸⠀⠑⠦⠤⠤⠄⢲⠁⠀⠀⠀⠀⠀⠘⣆⣀⣹
-"""
-# blank braille (U+2800) -> real space so the negative space is empty, not a
-# filled block; the dot glyphs remain to draw the dragon.
-ELVARG_CALM = _ELVARG_BRAILLE.replace("⠀", " ")
-ELVARG_FIRE = ELVARG_CALM
-ELVARG_DIE = ELVARG_CALM
-
-
-def _elvarg_intro(name: str) -> list[str]:
-    return [
-        tint(ELVARG_CALM, "green"),
-        tint(ELVARG_CALM, "bgreen", "bold"),
-        tint(ELVARG_FIRE, "orange", "bold"),
-        tint(ELVARG_FIRE, "byellow", "bold"),
-        tint(ELVARG_CALM, "bgreen", "bold"),
-    ]
-
-
-def _elvarg_death(name: str) -> list[str]:
-    return [tint(ELVARG_CALM, "bred"), tint(ELVARG_CALM, "grey"), tint(ELVARG_DIE, "grey", "dim")]
-
-
-def _elvarg_fire(_: Any = None) -> list[str]:
-    return [
-        tint(ELVARG_FIRE, "orange", "bold"),
-        tint(ELVARG_FIRE, "byellow", "bold"),
-        tint(ELVARG_FIRE, "bred", "bold"),
-    ]
-
-
-def _elvarg_bite(_: Any = None) -> list[str]:
-    return [tint(ELVARG_CALM, "bgreen", "bold"), tint(ELVARG_FIRE, "bred", "bold")]
-
-
-ELVARG_ATTACKS = [
-    {
-        "label": "a searing blast of dragonfire",
-        "verb": "breathes",
-        "color": ("orange", "bold"),
-        "builder": _elvarg_fire,
-        "mult": 1.5,
-        "w": 3,
-        "atype": "magic",
-        "dragonfire": True,
-    },
-    {
-        "label": "her great fangs",
-        "verb": "snaps with",
-        "color": ("bgreen", "bold"),
-        "builder": _elvarg_bite,
-        "mult": 1.0,
-        "w": 3,
-        "atype": "stab",
-    },
-    {
-        "label": "a lashing tail swipe",
-        "verb": "strikes with",
-        "color": ("green", "bold"),
-        "builder": _elvarg_bite,
-        "mult": 1.1,
-        "w": 2,
-        "atype": "crush",
-    },
-]
-BOSS_INTRO["elvarg"] = _elvarg_intro
-BOSS_DEATH["elvarg"] = _elvarg_death
-BOSS_TURN["elvarg"] = lambda p, m: boss_take_turn(p, m, ELVARG_ATTACKS)
-MONSTER_ART["elvarg"] = ELVARG_CALM
-# --- Dragons (green dragon is farmable; Elvarg is the boss) ----------------
-add_mob(
-    "green dragon",
-    {
-        "abonus": 0,
-        "atktype": ["slash", "dragonfire"],
-        "att": 68,
-        "cb": 79,
-        "dstab": 20,
-        "dslash": 20,
-        "dcrush": 20,
-        "dmagic": -20,
-        "drange": 10,
-        "def": 68,
-        "hp": 75,
-        "maxhit": 8,
-        "str": 68,
-        "weak": "ranged",
-    },
-    [("dragon bones", 1, 1, 1.0), ("green dragonhide", 1, 1, 1.0), ("coins", 30, 120, 0.8)],
-    rank="hard",
-)
-add_mob(
-    "elvarg",
-    {
-        "abonus": 0,
-        "atktype": ["slash", "dragonfire"],
-        "att": 120,
-        "cb": 83,
-        "dstab": 10,
-        "dslash": 45,
-        "dcrush": 45,
-        "dmagic": 25,
-        "drange": 30,
-        "def": 75,
-        "hp": 120,
-        "maxhit": 10,
-        "str": 120,
-        "weak": "stab",
-    },
-    [
-        ("dragon bones", 1, 1, 1.0),
-        ("green dragonhide", 2, 3, 1.0),
-        ("coins", 1000, 3000, 1.0),
-        ("dragon med helm", 1, 1, 0.04),
-    ],
-)
-MONSTERS["elvarg"]["boss"] = True
-MONSTERS["elvarg"]["rank"] = "boss"
-BOSSES.add("elvarg")
-# --- Crandor: a volcanic dragon isle reached by sailing from Karamja -------
-ROOMS.update(
-    {
-        "crandor": dict(
-            name="Crandor",
-            desc="A volcanic island long shunned by sailors. Black sand, the bones "
-            "of failed adventurers, and green dragons basking in the heat. A "
-            "dragon's roar rolls down from the caldera.",
-            exits={"sail": "karamja_port", "caldera": "elvarg_lair"},
-            monsters=["skeleton", "green dragon"],
-        ),
-        "elvarg_lair": dict(
-            name="Elvarg's Lair",
-            desc="The molten heart of Crandor. Elvarg, the dread green dragon, "
-            "coils atop a hoard of charred bones and gold.",
-            exits={"out": "crandor"},
-            monsters=["elvarg"],
-        ),
-    }
-)
-ROOMS["karamja_port"]["exits"]["sail"] = "crandor"
-TRAVEL_HUBS["crandor"] = "crandor"
-TRAVEL_NAMES.append("Crandor")
 # Earn 12 quest points, talk to the Guildmaster at the Champions' Guild, then
 # Oziach west of Edgeville. Gather the three map pieces, buy and repair the
 # Lady Lumbridge at Port Sarim, and slay Elvarg. Rewards: 18,650 strength and
@@ -434,72 +244,3 @@ def _dragon_slayer_kill(p: Player, target: str) -> None:
 QUEST_TALK["dragon_slayer"] = talk_guildmaster
 QUEST_TALK["oziach"] = talk_oziach
 QUEST_TALK["klarense"] = talk_klarense
-# Two more classics. The Knight's Sword: help a Falador squire replace Sir
-# Vyvin's lost blade — find Thurgo the Imcando dwarf (he loves redberry pie),
-# mine blurite, and reforge it for a huge slug of smithing xp. Prince Ali
-# Rescue: spring the prince from Draynor jail with a disguise; the grateful
-# emirate makes the Al Kharid toll gate free forever.
-add_item("redberry pie", 12, heal=5)
-SHOPS["general"]["redberry pie"] = 12
-add_item("blurite ore", 60)
-ROCKS["blurite"] = ("blurite ore", 10, 18)
-add_item(
-    "knight's sword",
-    100,
-    equip={"astab": 6, "aslash": 9, "acrush": -2, "str": 8, "slot": "weapon", "req": {"attack": 5}},
-)
-add_item("blonde wig", 2)
-add_item("bronze key", 1)
-ROOMS.update(
-    {
-        "white_knights_castle": dict(
-            name="White Knights' Castle",
-            desc="The great white keep of Falador. Knights drill in the courtyard "
-            "while a young squire paces, looking close to tears.",
-            exits={"south": "falador_square"},
-            npc="knights_sword",
-        ),
-        "mudskipper_point": dict(
-            name="Mudskipper Point",
-            desc="A windswept spit south of Port Sarim. Thurgo, last of the "
-            "Imcando dwarves, tends a forge by his hut. An icy cave mouth "
-            "yawns nearby ('cave').",
-            exits={"north": "port_sarim", "cave": "icy_cavern"},
-            npc="thurgo",
-            anvil=True,
-        ),
-        "icy_cavern": dict(
-            name="Icy Cavern",
-            desc="A frozen cavern beneath Asgarnia. Rare blurite veins glitter "
-            "blue in the walls, guarded by hulking ice giants.",
-            exits={"out": "mudskipper_point"},
-            rocks=["blurite"],
-            monsters=["ice giant"],
-        ),
-        "draynor_jail": dict(
-            name="Draynor Jail",
-            desc="A squat stone jail on the village edge. Lady Keli holds court "
-            "over her toughs while a hooded prisoner waits in the cell.",
-            exits={"out": "draynor_village"},
-        ),
-    }
-)
-ROOMS["falador_square"]["exits"]["castle"] = "white_knights_castle"
-ROOMS["port_sarim"]["exits"]["point"] = "mudskipper_point"
-ROOMS["draynor_village"]["exits"]["jail"] = "draynor_jail"
-ROOMS["al_kharid_palace"]["npc"] = "prince_ali"
-ROOMS["falador_square"]["desc"] += " The White Knights' Castle rises north ('castle')."
-ROOMS["port_sarim"]["desc"] += " Mudskipper Point lies south ('point')."
-ROOMS["draynor_village"]["desc"] += " A squat jail stands at the edge of town ('jail')."
-ROOMS["al_kharid_palace"]["desc"] += " Osman, the Emir's chancellor, beckons you over."
-REGIONS.update(
-    {
-        "white_knights_castle": "Falador",
-        "mudskipper_point": "PortSarim",
-        "icy_cavern": "PortSarim",
-        "draynor_jail": "Draynor",
-    }
-)
-ALL_QUESTS.update({"knights_sword": "The Knight's Sword", "prince_ali": "Prince Ali Rescue"})
-ALL_QUESTS["dragon_slayer"] = ALL_QUESTS.pop("dragon_slayer")  # capstone last
-QUEST_POINTS.update({"knights_sword": 1, "prince_ali": 3})
