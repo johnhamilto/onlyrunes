@@ -315,42 +315,6 @@ def _teleport_for(dest_room):
     return None
 
 
-def _regen_energy(p):
-    p.actions = p.actions + 1     # the world's clock ticks
-    _bank_work(p)
-    if p.run_energy < 100:
-        p.run_energy = min(100, p.run_energy + _energy_regen(p))
-    # special energy and hitpoints recover slowly, out of combat only
-    # (but nothing recovers under the desert sun)
-    in_desert = ROOMS.get(p.location, {}).get("desert")
-    if p.combat is None:
-        if p.spec_energy < 100:
-            p.spec_energy = min(100, p.spec_energy + (
-                20 if p.equipment.get("ring") == "lightbearer" else 10))
-        if 0 < p.hp < p.max_hp and not in_desert:
-            p.hp += 1
-    if in_desert:                                   # the sun is a monster too
-        p.heat = p.heat + 1
-        if p.heat >= 8:
-            p.heat = 0
-            if p.has("waterskin"):
-                p.take("waterskin")
-                say("You take a pull from a waterskin against the heat. "
-                    f"({p.count('waterskin')} left)", "bcyan")
-            else:
-                dmg = min(random.randint(2, 4), max(0, p.hp - 1))
-                if dmg > 0:
-                    p.hp -= dmg
-                    print("  " + paint(f"The desert sun sears you for {dmg}! "
-                                       "(carry waterskins — Shantay sells "
-                                       "them)", "orange"))
-    f = p.fire         # campfires burn down over time
-    if f:
-        f["left"] -= 1
-        if f["left"] <= 0:
-            p.fire = None
-            if p.location == f["room"]:
-                say("Your fire burns down to embers.", "grey")
 
 
 @command("travel")
@@ -1959,30 +1923,27 @@ def _handle_death(p):
 
 
 def _start_auto(p, target, count, barrows=False):
-    """Engage the autopilot: the game fights for you, one kill at a time.
-    In the browser each kill lands on a timer; in a terminal it's paced
-    with real seconds. Any command breaks it off."""
+    """Engage the autopilot: the game fights for you, one kill at a time, until you
+    give any other command."""
     rank = MONSTERS[target].get("rank", "medium")
     p.auto = {"target": target, "count": count, "done": 0,
               "xp": {}, "loot": {}, "barrows": barrows}
     name = "Barrows brothers" if barrows else target
-    banner(f"Auto-fight: {name}" + (f" \u00d7{count}" if count else ""), color="gold", line_color="brown")
+    banner(f"Auto-fight: {name}" + (f" \u00d7{count}" if count else ""),
+           color="gold", line_color="brown")
     print("  " + paint(f"rank: {rank}", RANK_COLOR.get(rank, "white"))
           + paint("   (the game fights for you \u2014 'stop' breaks it "
                   "off)", "grey"))
-    if session.web:
-        _auto_step(p)          # first kill now; the browser paces the rest
-        return
-    try:                       # terminal: live pacing with real seconds
-        while p.auto:
-            _auto_step(p)
-            if p.auto and sys.stdout.isatty():
-                time.sleep(REPEAT_SECONDS)
-            elif count is None and p.auto and p.auto["done"] >= 1000:
-                _auto_finish(p, "stopped")      # nobody is there to stop it
-    except KeyboardInterrupt:
-        p.auto = None
-        say("\n  You break off the auto-fight.", "byellow")
+    play_run(p, crowded=_auto_stopped if count is None else None)
+
+
+def _auto_stopped(p):
+    _auto_finish(p, "stopped")
+
+
+def _break_off(p):
+    p.auto = None
+    say("(You break off the auto-fight.)", "byellow")
 
 
 def _eat_up(p):
@@ -2000,27 +1961,24 @@ def _eat_up(p):
                            f"hp {p.hp}/{p.max_hp}.)", "lime"))
 
 
-def _auto_step(p):
-    """One autopilot kill, or one action of a repeated skilling command.
-    Clears p.auto when the run ends."""
+def _next_foe(p):
+    """The monster this run fights next, or None when there is nothing left of it."""
     a = p.auto
-    if not a:
-        return
-    if a.get("steady"):
-        _steady_step(p)
-        return
-    if a.get("repeat"):
-        _repeat_step(p)
-        return
-    target, count = a["target"], a["count"]
     if a.get("barrows"):
         left = _brothers_left(p)
         if not left or p.location != "barrows_mounds":
-            _auto_finish(p, "stopped")
-            return
-        target = a["target"] = left[0]
-    elif a["done"] and MONSTERS[target].get("boss") \
-            and target not in _room_monsters(p):    # a one-time quest foe
+            return None
+        a["target"] = left[0]
+    elif a["done"] and MONSTERS[a["target"]].get("boss") \
+            and a["target"] not in _room_monsters(p):    # a one-time quest foe
+        return None
+    return a["target"]
+
+
+def _kill_step(p):
+    """One kill of an auto-fight."""
+    a, target = p.auto, _next_foe(p)
+    if not target:
         _auto_finish(p, "stopped")
         return
     if p.hp <= p.max_hp * 0.4:
@@ -2029,68 +1987,70 @@ def _auto_step(p):
         _auto_finish(p, "retreat")
         return
     _auto_kit(p, _new_monster(p, target))
-    task, points = p.slayer_task, p.slayer_points
+    before = copy.copy(p)
+    before.skills, before.inventory = dict(p.skills), dict(p.inventory)
     p.auto_drank, p.log_news = {}, []
-    before_xp = {s: p.skills[s] for s in SKILLS}
-    before_inv = {i: q for i, q in p.inventory.items()}
-    before_lvls = {s: p.lvl(s) for s in SKILLS}
-    buf = io.StringIO()
     ate = {}                        # eaten during this fight
+    buf = io.StringIO()
     with contextlib.redirect_stdout(buf):
         res = fight_auto(p, target, ate)
         if res == "won":
             on_kill(p, target)
-    if res == "died":
-        _auto_finish(p, "died")
-        return
-    if res == "nofood":
-        _auto_finish(p, "nofood")
-        return
-    if res in ("noattack", "fled"):
-        print(buf.getvalue().strip()[-200:] if res == "noattack" else "",
-              end="")
-        _auto_finish(p, "stopped")
+    if res != "won":
+        if res == "noattack":
+            print(buf.getvalue().strip()[-200:], end="")
+        elif res == "fled":
+            print(end="")
+        _auto_finish(p, res if res in ("died", "nofood") else "stopped")
         return
     a["done"] += 1
-    n = a["done"]
-    gained = {s: p.skills[s] - before_xp[s] for s in SKILLS}
-    gx = int(sum(gained.values()))
-    ups = [s for s in SKILLS if p.lvl(s) > before_lvls[s]]
-    loot = {i: p.count(i) - before_inv.get(i, 0) for i in p.inventory
-            if p.count(i) - before_inv.get(i, 0) > 0}
-    for s, v in gained.items():
-        if v:
-            a["xp"][s] = a["xp"].get(s, 0) + v
-    for i, v in loot.items():
-        a["loot"][i] = a["loot"].get(i, 0) + v
-    loot_str = ", ".join(f"{i} x{v}" for i, v in loot.items()) or "no loot"
-    hp_col = "bgreen" if p.hp > p.max_hp * 0.5 else \
-        ("byellow" if p.hp > p.max_hp * 0.3 else "bred")
-    print(f"  [{n}{f'/{count}' if count else ''}] slew the {target}  "
-          + paint(f"+{gx} xp", "bcyan") + "  " + paint(loot_str, "byellow")
-          + "  " + paint(f"HP {max(p.hp,0)}/{p.max_hp}", hp_col)
-          + (paint(f"  ({count - n:,} left)", "grey") if count else ""))
-    if ate:
-        left = sum(p.count(f) for f in _foods(p))
-        print("       " + paint("ate " + ", ".join(f"{n}x {f}" for f, n in ate.items())
-                                + f" \u2014 {left} food left", "lime"))
-    if p.auto_drank:
-        print("       " + paint("drank " + ", ".join(
-            f"{n}x {f} ({p.count(f)} left)" for f, n in p.auto_drank.items()), "lime"))
-    for text, color in p.log_news:
-        print("       " + paint(text.strip(), color, "bold"))
-    if task and p.slayer_task is None:
-        print("       " + paint(f"SLAYER TASK COMPLETE: +{p.slayer_points - points}"
-                                f" points (total {p.slayer_points})", "teal", "bold"))
-    if ups:
-        print("       " + paint("LEVEL UP: "
-              + ", ".join(f"{s} {p.lvl(s)}" for s in ups), "byellow", "bold"))
-    if count and n >= count:
+    _say_kill(p, target, before)
+    _say_kill_extras(p, before, ate)
+    if a["count"] and a["done"] >= a["count"]:
         _auto_finish(p, "done")
     elif ate and not _foods(p):     # this foe needs food, and there is none left
         _auto_finish(p, "nofood")
     elif p.hp <= p.max_hp * 0.3:
         _auto_finish(p, "retreat")
+
+
+def _say_kill(p, target, before):
+    """The run's line for this kill; adds it to the run's totals."""
+    a, n, count = p.auto, p.auto["done"], p.auto["count"]
+    gained = {s: p.skills[s] - before.skills[s] for s in SKILLS}
+    loot = {i: q - before.count(i) for i, q in p.inventory.items() if q > before.count(i)}
+    for total, new in ((a["xp"], gained), (a["loot"], loot)):
+        for key, v in new.items():
+            if v:
+                total[key] = total.get(key, 0) + v
+    share = p.hp / p.max_hp
+    print(f"  [{n}{f'/{count}' if count else ''}] slew the {target}  "
+          + paint(f"+{int(sum(gained.values()))} xp", "bcyan") + "  "
+          + paint(", ".join(f"{i} x{v}" for i, v in loot.items()) or "no loot", "byellow")
+          + "  " + paint(f"HP {max(p.hp, 0)}/{p.max_hp}",
+                         "bgreen" if share > 0.5 else "byellow" if share > 0.3 else "bred")
+          + (paint(f"  ({count - n:,} left)", "grey") if count else ""))
+
+
+def _say_kill_extras(p, before, ate):
+    """What the kill cost and what came of it, a line for each."""
+    def line(text, *styles):
+        print("       " + paint(text, *styles))
+    if ate:
+        left = sum(p.count(f) for f in _foods(p))
+        line("ate " + ", ".join(f"{n}x {f}" for f, n in ate.items())
+             + f" \u2014 {left} food left", "lime")
+    if p.auto_drank:
+        line("drank " + ", ".join(
+            f"{n}x {f} ({p.count(f)} left)" for f, n in p.auto_drank.items()), "lime")
+    for text, color in p.log_news:
+        line(text.strip(), color, "bold")
+    if before.slayer_task and p.slayer_task is None:
+        line(f"SLAYER TASK COMPLETE: +{p.slayer_points - before.slayer_points}"
+             f" points (total {p.slayer_points})", "teal", "bold")
+    ups = [s for s in SKILLS if p.lvl(s) > before.lvl(s)]
+    if ups:
+        line("LEVEL UP: " + ", ".join(f"{s} {p.lvl(s)}" for s in ups), "byellow", "bold")
 
 
 def _auto_finish(p, outcome):
@@ -2123,6 +2083,9 @@ def _auto_finish(p, outcome):
     elif outcome == "died":
         say(f"  You were slain after {a['done']} kill(s).", "bred")
         _handle_death(p)
+
+
+RUNS["fight"] = RunKind(_kill_step, _break_off, lambda p: REPEAT_SECONDS)
 
 
 def _boss_kills(p, name):

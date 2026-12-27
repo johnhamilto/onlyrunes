@@ -69,11 +69,11 @@ check("typo suggests the verb", "chop" in out.lower()
 # hp regen out of combat, none in combat
 p4 = a.Player("Healer")
 p4.hp = p4.max_hp - 3
-run(a._regen_energy, p4)
+run(a.pass_time, p4)
 check("+1 hp per action out of combat", p4.hp == p4.max_hp - 2)
 p4.combat = {"name": "goblin", "cur": 5, "hp": 5}
 h0 = p4.hp
-run(a._regen_energy, p4)
+run(a.pass_time, p4)
 check("no regen mid-fight", p4.hp == h0)
 p4.combat = None
 

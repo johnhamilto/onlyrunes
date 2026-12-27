@@ -233,7 +233,7 @@ def web_command(player, line):
         player, line, before, hp, fighting, session.attempted, buf.getvalue())
     return json.dumps({"text": buf.getvalue(), "alive": alive,
                        "auto": player.auto is not None,
-                       "beat": int(_beat(player) * 1000),
+                       "beat": int(run_beat(player) * 1000),
                        "steady": bool((player.auto or {}).get("steady")), "failed": failed})
 
 
@@ -241,12 +241,12 @@ def web_autostep(player):
     """One autopilot kill or repeated action, browser-paced. Same shape as web_command."""
     buf = io.StringIO()
     with contextlib.redirect_stdout(buf):
-        _auto_step(player)
-        _regen_energy(player)
+        auto_step(player)
+        pass_time(player)
         _check_achievements(player)
     return json.dumps({"text": buf.getvalue(), "alive": True,
                        "auto": player.auto is not None,
-                       "beat": int(_beat(player) * 1000),
+                       "beat": int(run_beat(player) * 1000),
                        "steady": bool((player.auto or {}).get("steady"))})
 
 

@@ -406,8 +406,6 @@ _HIDDEN_VERBS = {"maxme", "devmax", "dev", "spawn", "god", "godmode"}
 def _backup_nudge(p):
     """One-time reminder to export a save once a player has some progress."""
     seen = p.tips_seen
-    if seen is None:
-        seen = p.tips_seen = []
     if "backup" in seen:
         return
     if p.combat_level() >= 10 or sum(p.lvl(s) for s in SKILLS) >= 60:
@@ -423,7 +421,6 @@ def _backup_nudge(p):
 # Skilling verbs that repeat: 'mine iron 10', 'cook all', 'bury 5'. The run
 # goes on a timer: REPEAT_SECONDS an action, or the speed of your axe or pickaxe.
 INSTANT = {"saw", "tan"}    # paid services without XP: the whole order at once
-REPEAT_SECONDS = 0.4
 
 
 
@@ -450,14 +447,12 @@ def _tool_kind(p, verb, arg):
     return None
 
 
-def _beat(p):
-    """Seconds until the next kill or action of the run in progress."""
-    a = p.auto or {}
-    if a.get("steady"):
-        return _steady_beat(p)
-    if a.get("repeat") == "fish":
-        return _harpoon_seconds(p, a["arg"])
-    kind = a.get("repeat") and _tool_kind(p, a["repeat"], a["arg"])
+def _repeat_beat(p):
+    """Seconds until the next action: a better tool is a faster one."""
+    verb, arg = p.auto["repeat"], p.auto["arg"]
+    if verb == "fish":
+        return _harpoon_seconds(p, arg)
+    kind = _tool_kind(p, verb, arg)
     if not kind:
         return REPEAT_SECONDS
     tool = _best_tool(p, kind)      # one that is above your level works as bronze
@@ -541,21 +536,7 @@ def _start_repeat(p, verb, arg, n):
     p.auto = {"repeat": verb, "arg": arg, "count": n, "done": 0, "tries": 0,
               "used": {}, "hurt": False, "room": p.location,
               "inv": dict(p.inventory), "xp": dict(p.skills)}
-    if session.web:
-        _auto_step(p)               # the first now; the browser paces the rest
-        return
-    live = sys.stdout.isatty()
-    try:
-        while p.auto:
-            _auto_step(p)
-            if p.auto:
-                _regen_energy(p)
-                if live:
-                    time.sleep(_beat(p))
-                elif n is None and p.auto["tries"] >= 1000:
-                    _repeat_finish(p)       # nobody is there to stop it
-    except KeyboardInterrupt:
-        _repeat_finish(p)
+    play_run(p, crowded=_repeat_finish if n is None else None)
 
 
 def _repeat_finish(p, why=""):
@@ -587,59 +568,53 @@ def _repeat_step(p):
     kind = _tool_kind(p, a["repeat"], arg)
     if kind and not a["tries"]:
         print("  " + paint(f"({_best_tool(p, kind) or 'basic tool'}: "
-                           f"{_beat(p):g}s an action)", "grey"))
+                           f"{_repeat_beat(p):g}s an action)", "grey"))
     a["tries"] += 1
     a["used"] = used or a["used"]
     if r or used:
         a["done"] += 1
+    a["hurt"] = a["hurt"] or p.hp < hp
     planned = None if a["count"] is None else a["count"] - a["done"]
-    gained = sum(p.skills.values()) - xp
+    _say_repeat_step(p, made, planned, int(sum(p.skills.values()) - xp), hp - p.hp)
+    if planned == 0 or p.location != a["room"] or p.combat is not None:
+        _repeat_finish(p)
+
+
+def _say_repeat_step(p, made, planned, xp, lost):
+    """The one line that a step of a run prints."""
     got = [session.step_note] if session.step_note else []
     got += [f"+{q:,} {i}" for i, q in made.items()]
-    if gained:
-        got.append(f"+{int(gained):,} xp")
-    if p.hp < hp:
-        a["hurt"] = True
-        got.append(f"-{hp - p.hp} hp ({p.hp}/{p.max_hp})")
-    tally = _tally(p, a["used"], made, planned)
-    print("  " + paint("  ".join(got) or "no luck", "bcyan" if gained else "grey")
+    if xp:
+        got.append(f"+{xp:,} xp")
+    if lost > 0:
+        got.append(f"-{lost} hp ({p.hp}/{p.max_hp})")
+    tally = _tally(p, p.auto["used"], made, planned)
+    print("  " + paint("  ".join(got) or "no luck", "bcyan" if xp else "grey")
           + (paint(f"  ({tally})", "grey") if tally else ""))
-    if planned == 0 or p.location != a["room"] \
-            or p.combat is not None:
-        _repeat_finish(p)
+
+
+RUNS["repeat"] = RunKind(_repeat_step, _repeat_finish, _repeat_beat)
+
+
+_FAREWELL = "Farewell, adventurer. May your bank be ever full."
 
 
 def dispatch(player, raw):
     """Execute a single command line. Returns False if the player quit."""
     raw = raw.strip()
     session.attempted = False
-    if player.god:   # [dev] god mode pins hp to full
+    if player.god:                      # [dev] god mode pins hp to full
         player.hp = player.max_hp
     player.seen.add(player.location)
-    if player.auto is not None:
-        if not raw or " ".join(raw.lower().split()) == player.auto.get("cmd"):
-            if player.auto.get("steady"):
-                return True             # walking and resting cannot be hurried
-            _auto_step(player)          # Enter or the same again: hurry it along
-            _regen_energy(player)
-            _check_achievements(player)
-            return True
-        if player.auto.get("repeat") or player.auto.get("steady"):
-            (_steady_stop if player.auto.get("steady") else _repeat_finish)(player)
-            if raw.lower() == "stop":
-                return True
-    if player.auto is not None:
-        player.auto = None
-        say("(You break off the auto-fight.)", "byellow")
-        if raw.lower() == "stop":       # just stand down
-            return True
-    # interactive combat captures every command (Enter = attack); quit still works
+    if player.auto is not None and _hurried_or_stopped(player, raw):
+        return True
+    if raw.lower() in ("quit", "exit", "q"):
+        say(_FAREWELL, "gold")
+        return False
+    # interactive combat captures every other command (Enter = attack)
     if player.combat is not None:
-        if raw.lower() in ("quit", "exit", "q"):
-            say("Farewell, adventurer. May your bank be ever full.", "gold")
-            return False
         combat_action(player, raw)
-        _regen_energy(player)
+        pass_time(player)
         _check_achievements(player)
         _backup_nudge(player)
         return True
@@ -648,60 +623,79 @@ def dispatch(player, raw):
         if not raw:
             return True
         say(f"(again: {raw})", "grey")
-    parts = raw.split(maxsplit=1)
-    verb = parts[0].lower()
-    arg = parts[1] if len(parts) > 1 else ""
+    verb, arg = _parse(player, raw)
+    if _obey(player, verb, arg):
+        player.last_cmd = raw           # something real: remember it for Enter
+    if player.auto is not None:
+        player.auto["cmd"] = " ".join(raw.lower().split())
+    if verb != "rest":
+        pass_time(player)
+    _check_achievements(player)
+    _backup_nudge(player)
+    return True
+
+
+def _hurried_or_stopped(player, raw):
+    """A command during a run. Enter, or the same again, hurries it along;
+    anything else ends it. True when that was all the command was for."""
+    kind = run_kind(player)
+    if not raw or " ".join(raw.lower().split()) == player.auto.get("cmd"):
+        if kind.hurried:                # walking and resting cannot be hurried
+            auto_step(player)
+            pass_time(player)
+            _check_achievements(player)
+        return True
+    kind.stop(player)
+    return raw.lower() == "stop"
+
+
+def _parse(player, raw):
+    """(verb, argument) of a line."""
+    verb, _space, arg = raw.partition(" ")
+    verb, arg = verb.lower(), arg.strip()
     whole = " ".join(raw.lower().split())
     alch = re.match(r"(?:cast )?(high|low)(?: alch(?:emy)?)?(?: (.*))?$", whole)
     if alch and "alch" in whole and alch[2]:    # 'cast high alchemy steel bar all'
         verb, arg = "alch", f"{alch[1]} {alch[2]}"
     if " " in whole and whole in ROOMS[player.location]["exits"]:
         verb, arg = whole, ""           # an exit of two words: 'frozen door'
-    if verb in ("quit", "exit", "q"):
-        say("Farewell, adventurer. May your bank be ever full.", "gold")
+    return verb, arg
+
+
+def _obey(player, verb, arg):
+    """Do it. False when there is no such command or exit."""
+    exits = ROOMS[player.location]["exits"]
+    if verb in DIRECTIONS or verb in exits:
+        HANDLERS["go"](player, DIRECTIONS.get(verb, verb))
+    elif verb not in HANDLERS:
+        close = difflib.get_close_matches(verb, list(HANDLERS) + list(exits), n=1, cutoff=0.65)
+        hint = f" Did you mean '{close[0]}'?" if close else ""
+        say(f"You don't know how to do that.{hint} Type 'help'.")
         return False
-    if verb in DIRECTIONS or verb in ROOMS[player.location]["exits"] \
-            or verb in HANDLERS:
-        player.last_cmd = raw           # something real: remember it for Enter
-    if verb in DIRECTIONS:
-        cmd_go(player, DIRECTIONS[verb])
-    elif verb in ROOMS[player.location]["exits"]:
-        cmd_go(player, verb)
+    elif verb in BATCHABLE:
+        _do_counted(player, verb, arg)
     else:
-        handler = HANDLERS.get(verb)
-        if handler:
-            if verb in BATCHABLE:
-                barg, n = _split_count(arg)
-                if n == 1:
-                    before = dict(player.inventory)
-                    done = handler(player, barg)
-                    if done is False:
-                        session.attempted = True      # tried, but out of luck
-                    if done is not None and (verb != "build" or any(
-                            barg in f for f in FURNITURE)):
-                        tally = _tally(player, *_changes(player, before))
-                        if tally:
-                            print("  " + paint(f"({tally})", "grey"))
-                elif verb in INSTANT:
-                    _run_instant(player, handler, barg, n)
-                else:
-                    _start_repeat(player, verb, barg, n)
-            else:
-                handler(player, arg)
-        else:
-            close = difflib.get_close_matches(
-                verb, list(HANDLERS) + list(ROOMS[player.location]["exits"]),
-                n=1, cutoff=0.65)
-            hint = f" Did you mean '{close[0]}'?" if close else ""
-            say(f"You don't know how to do that.{hint} Type 'help'.")
-    if player.auto is not None:
-        player.auto["cmd"] = " ".join(raw.lower().split())
-    # every action slowly restores run energy
-    if verb != "rest":
-        _regen_energy(player)
-    _check_achievements(player)
-    _backup_nudge(player)
+        HANDLERS[verb](player, arg)
     return True
+
+
+def _do_counted(player, verb, arg):
+    """A command that takes a count: once, or as a run."""
+    arg, n = _split_count(arg)
+    if n != 1:
+        if verb in INSTANT:
+            _run_instant(player, HANDLERS[verb], arg, n)
+        else:
+            _start_repeat(player, verb, arg, n)
+        return
+    before = dict(player.inventory)
+    done = HANDLERS[verb](player, arg)
+    if done is False:
+        session.attempted = True        # tried, but out of luck
+    if done is not None and (verb != "build" or any(arg in f for f in FURNITURE)):
+        tally = _tally(player, *_changes(player, before))
+        if tally:
+            print("  " + paint(f"({tally})", "grey"))
 
 
 def run(player, greet=True):

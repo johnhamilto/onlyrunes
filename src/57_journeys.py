@@ -21,6 +21,12 @@ def _energy_regen(p):
     return (1 + 2 * (min(99, p.lvl("agility")) - 1) / 98) * (1 + _graceful(p))
 
 
+@time_passes.listen(order=10)
+def _catch_breath(p):
+    if p.run_energy < 100:
+        p.run_energy = min(100, p.run_energy + _energy_regen(p))
+
+
 def _free_travel(p):
     return _house_perk(p, "jewellery box")
 
@@ -60,19 +66,7 @@ def _arrive(p, room):
 def _steady_run(p, job):
     """Start something that goes at its own pace: Enter does not hurry it."""
     p.auto = dict(job, steady=True)
-    if session.web:
-        _auto_step(p)
-        return
-    live = sys.stdout.isatty()
-    try:
-        while p.auto:
-            _auto_step(p)
-            if p.auto:
-                _regen_energy(p)
-                if live:
-                    time.sleep(_beat(p))
-    except KeyboardInterrupt:
-        _steady_stop(p)
+    play_run(p)
 
 
 def _start_journey(p, path=None, hub=None):
@@ -164,6 +158,9 @@ def _steady_beat(p):
     if not p.auto.get("journey"):
         return REPEAT_SECONDS
     return RUN_SECONDS if _can_run(p) else WALK_SECONDS
+
+
+RUNS["steady"] = RunKind(_steady_step, _steady_stop, _steady_beat, hurried=False)
 
 
 # Old School's other city teleports, now that they save time.

@@ -1,0 +1,55 @@
+
+
+# ===========================================================================
+#  TIME: one tick for every action
+# ===========================================================================
+time_passes: Event[[Player]] = Event()      # one action's worth of time
+
+
+def pass_time(p):
+    p.actions += 1
+    time_passes(p)
+
+
+@time_passes.listen(order=20)
+def _recover(p):
+    """Special energy and hitpoints come back slowly, out of combat, but nothing
+    recovers under the desert sun."""
+    if p.combat is not None:
+        return
+    if p.spec_energy < 100:
+        quick = p.equipment.get("ring") == "lightbearer"
+        p.spec_energy = min(100, p.spec_energy + (20 if quick else 10))
+    if 0 < p.hp < p.max_hp and not ROOMS[p.location].get("desert"):
+        p.hp += 1
+
+
+@time_passes.listen(order=30)
+def _desert_sun(p):
+    if not ROOMS[p.location].get("desert"):
+        return
+    p.heat += 1
+    if p.heat < 8:
+        return
+    p.heat = 0
+    if p.has("waterskin"):
+        p.take("waterskin")
+        say("You take a pull from a waterskin against the heat. "
+            f"({p.count('waterskin')} left)", "bcyan")
+        return
+    dmg = min(random.randint(2, 4), max(0, p.hp - 1))
+    if dmg > 0:
+        p.hp -= dmg
+        print("  " + paint(f"The desert sun sears you for {dmg}! "
+                           "(carry waterskins — Shantay sells them)", "orange"))
+
+
+@time_passes.listen(order=40)
+def _campfire_burns(p):
+    if not p.fire:
+        return
+    p.fire["left"] -= 1
+    if p.fire["left"] <= 0:
+        room, p.fire = p.fire["room"], None
+        if p.location == room:
+            say("Your fire burns down to embers.", "grey")

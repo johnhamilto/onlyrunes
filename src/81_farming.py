@@ -203,6 +203,7 @@ def _garden_work(p):
 BANK_WORK = [_garden_work]
 
 
+@time_passes.listen(order=0)
 def _bank_work(p):
     for job in BANK_WORK:
         job(p)

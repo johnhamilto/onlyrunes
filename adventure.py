@@ -2940,6 +2940,118 @@ class Player:
             say(f"Nothing equipped in {slot}.")
 
 
+
+
+# ===========================================================================
+#  TIME: one tick for every action
+# ===========================================================================
+time_passes: Event[[Player]] = Event()      # one action's worth of time
+
+
+def pass_time(p):
+    p.actions += 1
+    time_passes(p)
+
+
+@time_passes.listen(order=20)
+def _recover(p):
+    """Special energy and hitpoints come back slowly, out of combat, but nothing
+    recovers under the desert sun."""
+    if p.combat is not None:
+        return
+    if p.spec_energy < 100:
+        quick = p.equipment.get("ring") == "lightbearer"
+        p.spec_energy = min(100, p.spec_energy + (20 if quick else 10))
+    if 0 < p.hp < p.max_hp and not ROOMS[p.location].get("desert"):
+        p.hp += 1
+
+
+@time_passes.listen(order=30)
+def _desert_sun(p):
+    if not ROOMS[p.location].get("desert"):
+        return
+    p.heat += 1
+    if p.heat < 8:
+        return
+    p.heat = 0
+    if p.has("waterskin"):
+        p.take("waterskin")
+        say("You take a pull from a waterskin against the heat. "
+            f"({p.count('waterskin')} left)", "bcyan")
+        return
+    dmg = min(random.randint(2, 4), max(0, p.hp - 1))
+    if dmg > 0:
+        p.hp -= dmg
+        print("  " + paint(f"The desert sun sears you for {dmg}! "
+                           "(carry waterskins — Shantay sells them)", "orange"))
+
+
+@time_passes.listen(order=40)
+def _campfire_burns(p):
+    if not p.fire:
+        return
+    p.fire["left"] -= 1
+    if p.fire["left"] <= 0:
+        room, p.fire = p.fire["room"], None
+        if p.location == room:
+            say("Your fire burns down to embers.", "grey")
+
+
+# ===========================================================================
+#  RUNS: anything that goes on by itself until it is done or you stop it
+# ===========================================================================
+REPEAT_SECONDS = 0.4
+
+
+@dataclass(frozen=True)
+class RunKind:
+    """How one kind of run goes. `p.auto` holds the run itself."""
+    step: Callable[[Player], None]
+    stop: Callable[[Player], None]          # you broke it off
+    beat: Callable[[Player], float]         # seconds until the next step
+    hurried: bool = True                    # does Enter take the next step at once?
+
+
+RUNS: dict[str, RunKind] = {}       # "steady", "repeat" or "fight"
+
+
+def run_kind(p):
+    a = p.auto or {}
+    return RUNS["steady" if a.get("steady") else "repeat" if a.get("repeat") else "fight"]
+
+
+def auto_step(p):
+    """One kill, room or repeated action. Clears p.auto when the run ends."""
+    if p.auto:
+        run_kind(p).step(p)
+
+
+def run_beat(p):
+    return run_kind(p).beat(p)
+
+
+def play_run(p, crowded=None):
+    """Go on with a new run. The page paces its own steps; a terminal waits here.
+
+    `crowded` ends a run that has no limit when nobody is there to stop it."""
+    if session.web:
+        auto_step(p)
+        return
+    live = sys.stdout.isatty()
+    steps = 0
+    try:
+        while p.auto:
+            auto_step(p)
+            steps += 1
+            if not p.auto:
+                break
+            pass_time(p)
+            if live:
+                time.sleep(run_beat(p))
+            elif crowded and steps >= 1000:
+                crowded(p)
+    except KeyboardInterrupt:
+        run_kind(p).stop(p)
 # ===========================================================================
 #  COMBAT
 # ===========================================================================
@@ -3760,148 +3872,165 @@ def takes_answer(p, m, raw):
     return False
 
 
+_FIGHT_WORDS = {"1": "attack", "2": "eat", "3": "pray", "4": "flee", "5": "spec",
+                "a": "attack", "hit": "attack", "run": "flee", "escape": "flee",
+                "special": "spec", "": "attack"}
+#: what costs no turn: the word -> the command it runs, and whether it takes your argument
+_FREE = {"style": ("style", True), "autocast": ("autocast", True), "gear": ("gear", True),
+         "loadout": ("gear", True), "outfit": ("gear", True), "autoeat": ("autoeat", True),
+         "quests": ("quests", False), "goal": ("goal", False), "goals": ("goal", False),
+         "task": ("task", False), "stats": ("stats", False), "skills": ("stats", False),
+         "inventory": ("inventory", True), "inv": ("inventory", True), "i": ("inventory", True),
+         "equipment": ("equipment", False), "worn": ("equipment", False),
+         "examine": ("examine", True)}
+
+
 def combat_action(p, raw):
     """Handle one command while the player is in interactive combat."""
+    verb, _space, arg = raw.strip().partition(" ")
+    verb, arg = _FIGHT_WORDS.get(verb.lower(), verb.lower()), arg.strip()
+    if verb in _FREE:
+        name, takes = _FREE[verb]
+        HANDLERS[name](p, arg if takes else "")
+    elif verb in ("look", "l"):
+        _combat_prompt(p)
+    elif verb in ("help", "?", "commands"):
+        say("In combat: attack · spec · eat [food] · pray [name] · "
+            "flee. (style/gear/stats/inventory are free to check "
+            "or switch.)", "grey")
+    elif verb == "pray" and not arg:
+        HANDLERS["pray"](p, "")         # checking prayers is free
+    else:
+        _take_turn(p, verb, arg, raw)
+
+
+def _take_turn(p, verb, arg, raw):
+    """An action that costs your turn; then the monster has its own."""
     m = p.combat
-    parts = raw.strip().split(maxsplit=1)
-    verb = parts[0].lower() if parts else ""
-    arg = parts[1] if len(parts) > 1 else ""
-    verb = {"1": "attack", "2": "eat", "3": "pray", "4": "flee",
-            "5": "spec",
-            "a": "attack", "hit": "attack", "run": "flee", "escape": "flee",
-            "special": "spec", "": "attack"}.get(verb, verb)
-
-    # free, no-cost actions while fighting
-    if verb == "style":                 # switching stance is free, as in OSRS
-        return cmd_style(p, arg)
-    if verb == "autocast":
-        return cmd_autocast(p, arg)
-    if verb in ("gear", "loadout", "outfit"):   # the OSRS mid-fight swap
-        return cmd_gear(p, arg)
-    if verb == "autoeat":
-        return cmd_autoeat(p, arg)
-    if verb == "quests":
-        return cmd_quests(p, "")
-    if verb in ("goal", "goals"):
-        return cmd_goal(p, "")
-    if verb == "task":
-        return cmd_task(p, "")
-    if verb in ("stats", "skills"):
-        return cmd_stats(p, "")
-    if verb in ("inventory", "inv", "i"):
-        return cmd_inventory(p, arg)
-    if verb in ("equipment", "worn"):
-        return cmd_equipment(p, "")
-    if verb == "examine":
-        return cmd_examine(p, arg)
-    if verb in ("look", "l"):
-        return _combat_prompt(p)
-    if verb in ("help", "?", "commands"):
-        return say("In combat: attack · spec · eat [food] · pray [name] · "
-                   "flee. (style/gear/stats/inventory are free to check "
-                   "or switch.)", "grey")
-    if verb == "pray" and not arg:
-        return cmd_pray(p, "")          # checking prayers is free
-
-    # status effects tick at the start of a turn-consuming action
     if verb in ("attack", "spec", "eat", "pray", "flee") and p.poison > 0:
         _tick_poison(p)
         if p.hp <= 0:
-            p.combat = None
-            _clear_status(p)
-            return _handle_death(p)
-
-    # actions that take your turn (monster then retaliates)
-    if verb == "attack":
-        if p.frozen:
-            p.frozen = False            # one wasted attack, then you thaw
-            say("You are frozen solid — your strike fails! You shatter the ice.",
-                "bcyan")
-        else:
-            r = _resolve_player_hit(p, m)
-            if r == "noattack":
-                return                  # couldn't attack (no ammo/runes)
-            if r == "won":
-                return _end_combat_victory(p)
-    elif verb == "spec":
-        if p.duel and p.duel["rule"] == "no specials":
-            return say("Duel rules: NO SPECIALS. Win with plain steel.",
-                       "bred")
-        if p.frozen:
-            p.frozen = False            # one wasted attack, then you thaw
-            say("You are frozen solid — your special fails! You shatter the "
-                "ice.", "bcyan")
-        else:
-            r = _do_special(p, m)
-            if r == "noattack":
-                return                  # no spec / no energy: turn not spent
-            if r == "won":
-                return _end_combat_victory(p)
-    elif verb == "eat":
-        if p.duel and p.duel["rule"] == "no food":
-            return say("Duel rules: NO FOOD. The crowd would riot.", "bred")
-        foods = _foods(p)
-        food = arg or (foods[0] if foods else "")
-        if food and not p.has(food):
-            near = [f for f in foods if food in f]   # 'eat trout' finds cooked trout
-            food = near[0] if near else food
-        if not food or not p.has(food):
-            return say("You have no food to eat!", "grey")
-        if p.hp >= _heal_top(p, food):
-            return say("You're already at full health — save the food.",
-                       "grey")
-        cmd_eat(p, food)
-    elif verb == "drink":
-        pots = [i for i in p.inventory if ITEMS.get(i, {}).get("potion")]
-        if not (arg or pots):
-            return say("You have no potions to drink!", "grey")
-        held = dict(p.inventory)
-        cmd_drink(p, arg)
-        if p.inventory == held:
-            return                      # nothing drunk: no turn lost
-    elif verb == "pray":
-        if p.duel and p.duel["rule"] == "no prayer":
-            return say("Duel rules: NO PRAYER. The gods are not invited.",
-                       "bred")
-        before = list(p.active_prayers)
-        cmd_pray(p, arg)
-        if list(p.active_prayers) == before and arg not in PRAYERS:
-            return                      # invalid prayer name: no turn lost
-    elif verb == "flee":
-        if p.frozen:
-            say("You can't flee — you're frozen solid!", "bcyan")
-        elif random.random() < 0.55:
-            p.combat = None
-            _clear_status(p)
-            if p.duel:
-                say("You yield the duel!", "byellow")
-                return _duel_loss(p)
-            return say("You break off and flee the battle!", "byellow")
-        else:
-            say("You fail to escape!", "grey")
-    elif takes_answer(p, m, raw):
-        pass                                # an answer to a sign takes the turn
+            _lose_fight(p, duel=False)
+            return
+    if verb in _TURNS:
+        spent = _TURNS[verb](p, m, arg)
     else:
-        return say("You're locked in combat! Use: attack, spec, eat, pray, "
-                   "or flee.", "bred")
+        spent = takes_answer(p, m, raw)
+        if not spent:
+            say("You're locked in combat! Use: attack, spec, eat, pray, "
+                "or flee.", "bred")
+    if spent and p.combat is m:
+        _monster_answers(p, m)
 
-    # monster's turn
+
+def _monster_answers(p, m):
     if _resolve_monster_hit(p, m) == "died":
-        p.combat = None
-        if p.duel:
-            return _duel_loss(p)
-        return _handle_death(p)
+        _lose_fight(p)
+        return
     if p.autoeat and p.hp <= p.max_hp * 0.4:
         # the reflex takes a turn, like eating by hand
         if _autoeat_bite(p) and _resolve_monster_hit(p, m) == "died":
-            p.combat = None
-            _clear_status(p)
-            if p.duel:
-                return _duel_loss(p)
-            return _handle_death(p)
-    if _ring_of_life(p):                  # emergency escape at low hp
+            _lose_fight(p)
+            return
+    if not _ring_of_life(p):            # emergency escape at low hp
+        _combat_prompt(p)
+
+
+def _lose_fight(p, duel=True):
+    p.combat = None
+    if duel and p.duel:
+        _duel_loss(p)
         return
-    _combat_prompt(p)
+    _clear_status(p)
+    _handle_death(p)
+
+
+# --- what each action does: (player, monster, argument) -> was the turn spent? -------
+def _duel_forbids(p, rule, why):
+    if p.duel and p.duel["rule"] == rule:
+        say(why, "bred")
+        return True
+    return False
+
+
+def _swing(p, m, resolve, frozen):
+    """An attack or a special: frozen solid, it only breaks the ice."""
+    if p.frozen:
+        p.frozen = False                # one wasted attack, then you thaw
+        say(frozen, "bcyan")
+        return True
+    result = resolve(p, m)
+    if result == "won":
+        _end_combat_victory(p)
+    return result not in ("won", "noattack")    # no ammo, runes or energy: no turn lost
+
+
+def _turn_attack(p, m, _arg):
+    return _swing(p, m, _resolve_player_hit,
+                  "You are frozen solid — your strike fails! You shatter the ice.")
+
+
+def _turn_spec(p, m, _arg):
+    if _duel_forbids(p, "no specials", "Duel rules: NO SPECIALS. Win with plain steel."):
+        return False
+    return _swing(p, m, _do_special,
+                  "You are frozen solid — your special fails! You shatter the ice.")
+
+
+def _turn_eat(p, _m, arg):
+    if _duel_forbids(p, "no food", "Duel rules: NO FOOD. The crowd would riot."):
+        return False
+    foods = _foods(p)
+    food = arg or (foods[0] if foods else "")
+    if food and not p.has(food):        # 'eat trout' finds cooked trout
+        food = next((f for f in foods if food in f), food)
+    if not food or not p.has(food):
+        say("You have no food to eat!", "grey")
+        return False
+    if p.hp >= _heal_top(p, food):
+        say("You're already at full health — save the food.", "grey")
+        return False
+    HANDLERS["eat"](p, food)
+    return True
+
+
+def _turn_drink(p, _m, arg):
+    if not arg and not any(ITEMS.get(i, {}).get("potion") for i in p.inventory):
+        say("You have no potions to drink!", "grey")
+        return False
+    held = dict(p.inventory)
+    HANDLERS["drink"](p, arg)
+    return p.inventory != held          # nothing drunk: no turn lost
+
+
+def _turn_pray(p, _m, arg):
+    if _duel_forbids(p, "no prayer", "Duel rules: NO PRAYER. The gods are not invited."):
+        return False
+    before = list(p.active_prayers)
+    HANDLERS["pray"](p, arg)
+    return p.active_prayers != before or arg in PRAYERS     # a wrong name costs no turn
+
+
+def _turn_flee(p, _m, _arg):
+    if p.frozen:
+        say("You can't flee — you're frozen solid!", "bcyan")
+        return True
+    if random.random() >= 0.55:
+        say("You fail to escape!", "grey")
+        return True
+    p.combat = None
+    _clear_status(p)
+    if p.duel:
+        say("You yield the duel!", "byellow")
+        _duel_loss(p)
+    else:
+        say("You break off and flee the battle!", "byellow")
+    return False
+
+
+_TURNS: dict[str, Callable[..., bool]] = {
+    "attack": _turn_attack, "spec": _turn_spec, "eat": _turn_eat, "drink": _turn_drink,
+    "pray": _turn_pray, "flee": _turn_flee}
 
 
 def _award_combat_xp(p, mhp):
@@ -4291,42 +4420,6 @@ def _teleport_for(dest_room):
     return None
 
 
-def _regen_energy(p):
-    p.actions = p.actions + 1     # the world's clock ticks
-    _bank_work(p)
-    if p.run_energy < 100:
-        p.run_energy = min(100, p.run_energy + _energy_regen(p))
-    # special energy and hitpoints recover slowly, out of combat only
-    # (but nothing recovers under the desert sun)
-    in_desert = ROOMS.get(p.location, {}).get("desert")
-    if p.combat is None:
-        if p.spec_energy < 100:
-            p.spec_energy = min(100, p.spec_energy + (
-                20 if p.equipment.get("ring") == "lightbearer" else 10))
-        if 0 < p.hp < p.max_hp and not in_desert:
-            p.hp += 1
-    if in_desert:                                   # the sun is a monster too
-        p.heat = p.heat + 1
-        if p.heat >= 8:
-            p.heat = 0
-            if p.has("waterskin"):
-                p.take("waterskin")
-                say("You take a pull from a waterskin against the heat. "
-                    f"({p.count('waterskin')} left)", "bcyan")
-            else:
-                dmg = min(random.randint(2, 4), max(0, p.hp - 1))
-                if dmg > 0:
-                    p.hp -= dmg
-                    print("  " + paint(f"The desert sun sears you for {dmg}! "
-                                       "(carry waterskins — Shantay sells "
-                                       "them)", "orange"))
-    f = p.fire         # campfires burn down over time
-    if f:
-        f["left"] -= 1
-        if f["left"] <= 0:
-            p.fire = None
-            if p.location == f["room"]:
-                say("Your fire burns down to embers.", "grey")
 
 
 @command("travel")
@@ -5935,30 +6028,27 @@ def _handle_death(p):
 
 
 def _start_auto(p, target, count, barrows=False):
-    """Engage the autopilot: the game fights for you, one kill at a time.
-    In the browser each kill lands on a timer; in a terminal it's paced
-    with real seconds. Any command breaks it off."""
+    """Engage the autopilot: the game fights for you, one kill at a time, until you
+    give any other command."""
     rank = MONSTERS[target].get("rank", "medium")
     p.auto = {"target": target, "count": count, "done": 0,
               "xp": {}, "loot": {}, "barrows": barrows}
     name = "Barrows brothers" if barrows else target
-    banner(f"Auto-fight: {name}" + (f" \u00d7{count}" if count else ""), color="gold", line_color="brown")
+    banner(f"Auto-fight: {name}" + (f" \u00d7{count}" if count else ""),
+           color="gold", line_color="brown")
     print("  " + paint(f"rank: {rank}", RANK_COLOR.get(rank, "white"))
           + paint("   (the game fights for you \u2014 'stop' breaks it "
                   "off)", "grey"))
-    if session.web:
-        _auto_step(p)          # first kill now; the browser paces the rest
-        return
-    try:                       # terminal: live pacing with real seconds
-        while p.auto:
-            _auto_step(p)
-            if p.auto and sys.stdout.isatty():
-                time.sleep(REPEAT_SECONDS)
-            elif count is None and p.auto and p.auto["done"] >= 1000:
-                _auto_finish(p, "stopped")      # nobody is there to stop it
-    except KeyboardInterrupt:
-        p.auto = None
-        say("\n  You break off the auto-fight.", "byellow")
+    play_run(p, crowded=_auto_stopped if count is None else None)
+
+
+def _auto_stopped(p):
+    _auto_finish(p, "stopped")
+
+
+def _break_off(p):
+    p.auto = None
+    say("(You break off the auto-fight.)", "byellow")
 
 
 def _eat_up(p):
@@ -5976,27 +6066,24 @@ def _eat_up(p):
                            f"hp {p.hp}/{p.max_hp}.)", "lime"))
 
 
-def _auto_step(p):
-    """One autopilot kill, or one action of a repeated skilling command.
-    Clears p.auto when the run ends."""
+def _next_foe(p):
+    """The monster this run fights next, or None when there is nothing left of it."""
     a = p.auto
-    if not a:
-        return
-    if a.get("steady"):
-        _steady_step(p)
-        return
-    if a.get("repeat"):
-        _repeat_step(p)
-        return
-    target, count = a["target"], a["count"]
     if a.get("barrows"):
         left = _brothers_left(p)
         if not left or p.location != "barrows_mounds":
-            _auto_finish(p, "stopped")
-            return
-        target = a["target"] = left[0]
-    elif a["done"] and MONSTERS[target].get("boss") \
-            and target not in _room_monsters(p):    # a one-time quest foe
+            return None
+        a["target"] = left[0]
+    elif a["done"] and MONSTERS[a["target"]].get("boss") \
+            and a["target"] not in _room_monsters(p):    # a one-time quest foe
+        return None
+    return a["target"]
+
+
+def _kill_step(p):
+    """One kill of an auto-fight."""
+    a, target = p.auto, _next_foe(p)
+    if not target:
         _auto_finish(p, "stopped")
         return
     if p.hp <= p.max_hp * 0.4:
@@ -6005,68 +6092,70 @@ def _auto_step(p):
         _auto_finish(p, "retreat")
         return
     _auto_kit(p, _new_monster(p, target))
-    task, points = p.slayer_task, p.slayer_points
+    before = copy.copy(p)
+    before.skills, before.inventory = dict(p.skills), dict(p.inventory)
     p.auto_drank, p.log_news = {}, []
-    before_xp = {s: p.skills[s] for s in SKILLS}
-    before_inv = {i: q for i, q in p.inventory.items()}
-    before_lvls = {s: p.lvl(s) for s in SKILLS}
-    buf = io.StringIO()
     ate = {}                        # eaten during this fight
+    buf = io.StringIO()
     with contextlib.redirect_stdout(buf):
         res = fight_auto(p, target, ate)
         if res == "won":
             on_kill(p, target)
-    if res == "died":
-        _auto_finish(p, "died")
-        return
-    if res == "nofood":
-        _auto_finish(p, "nofood")
-        return
-    if res in ("noattack", "fled"):
-        print(buf.getvalue().strip()[-200:] if res == "noattack" else "",
-              end="")
-        _auto_finish(p, "stopped")
+    if res != "won":
+        if res == "noattack":
+            print(buf.getvalue().strip()[-200:], end="")
+        elif res == "fled":
+            print(end="")
+        _auto_finish(p, res if res in ("died", "nofood") else "stopped")
         return
     a["done"] += 1
-    n = a["done"]
-    gained = {s: p.skills[s] - before_xp[s] for s in SKILLS}
-    gx = int(sum(gained.values()))
-    ups = [s for s in SKILLS if p.lvl(s) > before_lvls[s]]
-    loot = {i: p.count(i) - before_inv.get(i, 0) for i in p.inventory
-            if p.count(i) - before_inv.get(i, 0) > 0}
-    for s, v in gained.items():
-        if v:
-            a["xp"][s] = a["xp"].get(s, 0) + v
-    for i, v in loot.items():
-        a["loot"][i] = a["loot"].get(i, 0) + v
-    loot_str = ", ".join(f"{i} x{v}" for i, v in loot.items()) or "no loot"
-    hp_col = "bgreen" if p.hp > p.max_hp * 0.5 else \
-        ("byellow" if p.hp > p.max_hp * 0.3 else "bred")
-    print(f"  [{n}{f'/{count}' if count else ''}] slew the {target}  "
-          + paint(f"+{gx} xp", "bcyan") + "  " + paint(loot_str, "byellow")
-          + "  " + paint(f"HP {max(p.hp,0)}/{p.max_hp}", hp_col)
-          + (paint(f"  ({count - n:,} left)", "grey") if count else ""))
-    if ate:
-        left = sum(p.count(f) for f in _foods(p))
-        print("       " + paint("ate " + ", ".join(f"{n}x {f}" for f, n in ate.items())
-                                + f" \u2014 {left} food left", "lime"))
-    if p.auto_drank:
-        print("       " + paint("drank " + ", ".join(
-            f"{n}x {f} ({p.count(f)} left)" for f, n in p.auto_drank.items()), "lime"))
-    for text, color in p.log_news:
-        print("       " + paint(text.strip(), color, "bold"))
-    if task and p.slayer_task is None:
-        print("       " + paint(f"SLAYER TASK COMPLETE: +{p.slayer_points - points}"
-                                f" points (total {p.slayer_points})", "teal", "bold"))
-    if ups:
-        print("       " + paint("LEVEL UP: "
-              + ", ".join(f"{s} {p.lvl(s)}" for s in ups), "byellow", "bold"))
-    if count and n >= count:
+    _say_kill(p, target, before)
+    _say_kill_extras(p, before, ate)
+    if a["count"] and a["done"] >= a["count"]:
         _auto_finish(p, "done")
     elif ate and not _foods(p):     # this foe needs food, and there is none left
         _auto_finish(p, "nofood")
     elif p.hp <= p.max_hp * 0.3:
         _auto_finish(p, "retreat")
+
+
+def _say_kill(p, target, before):
+    """The run's line for this kill; adds it to the run's totals."""
+    a, n, count = p.auto, p.auto["done"], p.auto["count"]
+    gained = {s: p.skills[s] - before.skills[s] for s in SKILLS}
+    loot = {i: q - before.count(i) for i, q in p.inventory.items() if q > before.count(i)}
+    for total, new in ((a["xp"], gained), (a["loot"], loot)):
+        for key, v in new.items():
+            if v:
+                total[key] = total.get(key, 0) + v
+    share = p.hp / p.max_hp
+    print(f"  [{n}{f'/{count}' if count else ''}] slew the {target}  "
+          + paint(f"+{int(sum(gained.values()))} xp", "bcyan") + "  "
+          + paint(", ".join(f"{i} x{v}" for i, v in loot.items()) or "no loot", "byellow")
+          + "  " + paint(f"HP {max(p.hp, 0)}/{p.max_hp}",
+                         "bgreen" if share > 0.5 else "byellow" if share > 0.3 else "bred")
+          + (paint(f"  ({count - n:,} left)", "grey") if count else ""))
+
+
+def _say_kill_extras(p, before, ate):
+    """What the kill cost and what came of it, a line for each."""
+    def line(text, *styles):
+        print("       " + paint(text, *styles))
+    if ate:
+        left = sum(p.count(f) for f in _foods(p))
+        line("ate " + ", ".join(f"{n}x {f}" for f, n in ate.items())
+             + f" \u2014 {left} food left", "lime")
+    if p.auto_drank:
+        line("drank " + ", ".join(
+            f"{n}x {f} ({p.count(f)} left)" for f, n in p.auto_drank.items()), "lime")
+    for text, color in p.log_news:
+        line(text.strip(), color, "bold")
+    if before.slayer_task and p.slayer_task is None:
+        line(f"SLAYER TASK COMPLETE: +{p.slayer_points - before.slayer_points}"
+             f" points (total {p.slayer_points})", "teal", "bold")
+    ups = [s for s in SKILLS if p.lvl(s) > before.lvl(s)]
+    if ups:
+        line("LEVEL UP: " + ", ".join(f"{s} {p.lvl(s)}" for s in ups), "byellow", "bold")
 
 
 def _auto_finish(p, outcome):
@@ -6099,6 +6188,9 @@ def _auto_finish(p, outcome):
     elif outcome == "died":
         say(f"  You were slain after {a['done']} kill(s).", "bred")
         _handle_death(p)
+
+
+RUNS["fight"] = RunKind(_kill_step, _break_off, lambda p: REPEAT_SECONDS)
 
 
 def _boss_kills(p, name):
@@ -7538,8 +7630,6 @@ _HIDDEN_VERBS = {"maxme", "devmax", "dev", "spawn", "god", "godmode"}
 def _backup_nudge(p):
     """One-time reminder to export a save once a player has some progress."""
     seen = p.tips_seen
-    if seen is None:
-        seen = p.tips_seen = []
     if "backup" in seen:
         return
     if p.combat_level() >= 10 or sum(p.lvl(s) for s in SKILLS) >= 60:
@@ -7555,7 +7645,6 @@ def _backup_nudge(p):
 # Skilling verbs that repeat: 'mine iron 10', 'cook all', 'bury 5'. The run
 # goes on a timer: REPEAT_SECONDS an action, or the speed of your axe or pickaxe.
 INSTANT = {"saw", "tan"}    # paid services without XP: the whole order at once
-REPEAT_SECONDS = 0.4
 
 
 
@@ -7582,14 +7671,12 @@ def _tool_kind(p, verb, arg):
     return None
 
 
-def _beat(p):
-    """Seconds until the next kill or action of the run in progress."""
-    a = p.auto or {}
-    if a.get("steady"):
-        return _steady_beat(p)
-    if a.get("repeat") == "fish":
-        return _harpoon_seconds(p, a["arg"])
-    kind = a.get("repeat") and _tool_kind(p, a["repeat"], a["arg"])
+def _repeat_beat(p):
+    """Seconds until the next action: a better tool is a faster one."""
+    verb, arg = p.auto["repeat"], p.auto["arg"]
+    if verb == "fish":
+        return _harpoon_seconds(p, arg)
+    kind = _tool_kind(p, verb, arg)
     if not kind:
         return REPEAT_SECONDS
     tool = _best_tool(p, kind)      # one that is above your level works as bronze
@@ -7673,21 +7760,7 @@ def _start_repeat(p, verb, arg, n):
     p.auto = {"repeat": verb, "arg": arg, "count": n, "done": 0, "tries": 0,
               "used": {}, "hurt": False, "room": p.location,
               "inv": dict(p.inventory), "xp": dict(p.skills)}
-    if session.web:
-        _auto_step(p)               # the first now; the browser paces the rest
-        return
-    live = sys.stdout.isatty()
-    try:
-        while p.auto:
-            _auto_step(p)
-            if p.auto:
-                _regen_energy(p)
-                if live:
-                    time.sleep(_beat(p))
-                elif n is None and p.auto["tries"] >= 1000:
-                    _repeat_finish(p)       # nobody is there to stop it
-    except KeyboardInterrupt:
-        _repeat_finish(p)
+    play_run(p, crowded=_repeat_finish if n is None else None)
 
 
 def _repeat_finish(p, why=""):
@@ -7719,59 +7792,53 @@ def _repeat_step(p):
     kind = _tool_kind(p, a["repeat"], arg)
     if kind and not a["tries"]:
         print("  " + paint(f"({_best_tool(p, kind) or 'basic tool'}: "
-                           f"{_beat(p):g}s an action)", "grey"))
+                           f"{_repeat_beat(p):g}s an action)", "grey"))
     a["tries"] += 1
     a["used"] = used or a["used"]
     if r or used:
         a["done"] += 1
+    a["hurt"] = a["hurt"] or p.hp < hp
     planned = None if a["count"] is None else a["count"] - a["done"]
-    gained = sum(p.skills.values()) - xp
+    _say_repeat_step(p, made, planned, int(sum(p.skills.values()) - xp), hp - p.hp)
+    if planned == 0 or p.location != a["room"] or p.combat is not None:
+        _repeat_finish(p)
+
+
+def _say_repeat_step(p, made, planned, xp, lost):
+    """The one line that a step of a run prints."""
     got = [session.step_note] if session.step_note else []
     got += [f"+{q:,} {i}" for i, q in made.items()]
-    if gained:
-        got.append(f"+{int(gained):,} xp")
-    if p.hp < hp:
-        a["hurt"] = True
-        got.append(f"-{hp - p.hp} hp ({p.hp}/{p.max_hp})")
-    tally = _tally(p, a["used"], made, planned)
-    print("  " + paint("  ".join(got) or "no luck", "bcyan" if gained else "grey")
+    if xp:
+        got.append(f"+{xp:,} xp")
+    if lost > 0:
+        got.append(f"-{lost} hp ({p.hp}/{p.max_hp})")
+    tally = _tally(p, p.auto["used"], made, planned)
+    print("  " + paint("  ".join(got) or "no luck", "bcyan" if xp else "grey")
           + (paint(f"  ({tally})", "grey") if tally else ""))
-    if planned == 0 or p.location != a["room"] \
-            or p.combat is not None:
-        _repeat_finish(p)
+
+
+RUNS["repeat"] = RunKind(_repeat_step, _repeat_finish, _repeat_beat)
+
+
+_FAREWELL = "Farewell, adventurer. May your bank be ever full."
 
 
 def dispatch(player, raw):
     """Execute a single command line. Returns False if the player quit."""
     raw = raw.strip()
     session.attempted = False
-    if player.god:   # [dev] god mode pins hp to full
+    if player.god:                      # [dev] god mode pins hp to full
         player.hp = player.max_hp
     player.seen.add(player.location)
-    if player.auto is not None:
-        if not raw or " ".join(raw.lower().split()) == player.auto.get("cmd"):
-            if player.auto.get("steady"):
-                return True             # walking and resting cannot be hurried
-            _auto_step(player)          # Enter or the same again: hurry it along
-            _regen_energy(player)
-            _check_achievements(player)
-            return True
-        if player.auto.get("repeat") or player.auto.get("steady"):
-            (_steady_stop if player.auto.get("steady") else _repeat_finish)(player)
-            if raw.lower() == "stop":
-                return True
-    if player.auto is not None:
-        player.auto = None
-        say("(You break off the auto-fight.)", "byellow")
-        if raw.lower() == "stop":       # just stand down
-            return True
-    # interactive combat captures every command (Enter = attack); quit still works
+    if player.auto is not None and _hurried_or_stopped(player, raw):
+        return True
+    if raw.lower() in ("quit", "exit", "q"):
+        say(_FAREWELL, "gold")
+        return False
+    # interactive combat captures every other command (Enter = attack)
     if player.combat is not None:
-        if raw.lower() in ("quit", "exit", "q"):
-            say("Farewell, adventurer. May your bank be ever full.", "gold")
-            return False
         combat_action(player, raw)
-        _regen_energy(player)
+        pass_time(player)
         _check_achievements(player)
         _backup_nudge(player)
         return True
@@ -7780,60 +7847,79 @@ def dispatch(player, raw):
         if not raw:
             return True
         say(f"(again: {raw})", "grey")
-    parts = raw.split(maxsplit=1)
-    verb = parts[0].lower()
-    arg = parts[1] if len(parts) > 1 else ""
+    verb, arg = _parse(player, raw)
+    if _obey(player, verb, arg):
+        player.last_cmd = raw           # something real: remember it for Enter
+    if player.auto is not None:
+        player.auto["cmd"] = " ".join(raw.lower().split())
+    if verb != "rest":
+        pass_time(player)
+    _check_achievements(player)
+    _backup_nudge(player)
+    return True
+
+
+def _hurried_or_stopped(player, raw):
+    """A command during a run. Enter, or the same again, hurries it along;
+    anything else ends it. True when that was all the command was for."""
+    kind = run_kind(player)
+    if not raw or " ".join(raw.lower().split()) == player.auto.get("cmd"):
+        if kind.hurried:                # walking and resting cannot be hurried
+            auto_step(player)
+            pass_time(player)
+            _check_achievements(player)
+        return True
+    kind.stop(player)
+    return raw.lower() == "stop"
+
+
+def _parse(player, raw):
+    """(verb, argument) of a line."""
+    verb, _space, arg = raw.partition(" ")
+    verb, arg = verb.lower(), arg.strip()
     whole = " ".join(raw.lower().split())
     alch = re.match(r"(?:cast )?(high|low)(?: alch(?:emy)?)?(?: (.*))?$", whole)
     if alch and "alch" in whole and alch[2]:    # 'cast high alchemy steel bar all'
         verb, arg = "alch", f"{alch[1]} {alch[2]}"
     if " " in whole and whole in ROOMS[player.location]["exits"]:
         verb, arg = whole, ""           # an exit of two words: 'frozen door'
-    if verb in ("quit", "exit", "q"):
-        say("Farewell, adventurer. May your bank be ever full.", "gold")
+    return verb, arg
+
+
+def _obey(player, verb, arg):
+    """Do it. False when there is no such command or exit."""
+    exits = ROOMS[player.location]["exits"]
+    if verb in DIRECTIONS or verb in exits:
+        HANDLERS["go"](player, DIRECTIONS.get(verb, verb))
+    elif verb not in HANDLERS:
+        close = difflib.get_close_matches(verb, list(HANDLERS) + list(exits), n=1, cutoff=0.65)
+        hint = f" Did you mean '{close[0]}'?" if close else ""
+        say(f"You don't know how to do that.{hint} Type 'help'.")
         return False
-    if verb in DIRECTIONS or verb in ROOMS[player.location]["exits"] \
-            or verb in HANDLERS:
-        player.last_cmd = raw           # something real: remember it for Enter
-    if verb in DIRECTIONS:
-        cmd_go(player, DIRECTIONS[verb])
-    elif verb in ROOMS[player.location]["exits"]:
-        cmd_go(player, verb)
+    elif verb in BATCHABLE:
+        _do_counted(player, verb, arg)
     else:
-        handler = HANDLERS.get(verb)
-        if handler:
-            if verb in BATCHABLE:
-                barg, n = _split_count(arg)
-                if n == 1:
-                    before = dict(player.inventory)
-                    done = handler(player, barg)
-                    if done is False:
-                        session.attempted = True      # tried, but out of luck
-                    if done is not None and (verb != "build" or any(
-                            barg in f for f in FURNITURE)):
-                        tally = _tally(player, *_changes(player, before))
-                        if tally:
-                            print("  " + paint(f"({tally})", "grey"))
-                elif verb in INSTANT:
-                    _run_instant(player, handler, barg, n)
-                else:
-                    _start_repeat(player, verb, barg, n)
-            else:
-                handler(player, arg)
-        else:
-            close = difflib.get_close_matches(
-                verb, list(HANDLERS) + list(ROOMS[player.location]["exits"]),
-                n=1, cutoff=0.65)
-            hint = f" Did you mean '{close[0]}'?" if close else ""
-            say(f"You don't know how to do that.{hint} Type 'help'.")
-    if player.auto is not None:
-        player.auto["cmd"] = " ".join(raw.lower().split())
-    # every action slowly restores run energy
-    if verb != "rest":
-        _regen_energy(player)
-    _check_achievements(player)
-    _backup_nudge(player)
+        HANDLERS[verb](player, arg)
     return True
+
+
+def _do_counted(player, verb, arg):
+    """A command that takes a count: once, or as a run."""
+    arg, n = _split_count(arg)
+    if n != 1:
+        if verb in INSTANT:
+            _run_instant(player, HANDLERS[verb], arg, n)
+        else:
+            _start_repeat(player, verb, arg, n)
+        return
+    before = dict(player.inventory)
+    done = HANDLERS[verb](player, arg)
+    if done is False:
+        session.attempted = True        # tried, but out of luck
+    if done is not None and (verb != "build" or any(arg in f for f in FURNITURE)):
+        tally = _tally(player, *_changes(player, before))
+        if tally:
+            print("  " + paint(f"({tally})", "grey"))
 
 
 def run(player, greet=True):
@@ -7896,6 +7982,12 @@ def _energy_regen(p):
     return (1 + 2 * (min(99, p.lvl("agility")) - 1) / 98) * (1 + _graceful(p))
 
 
+@time_passes.listen(order=10)
+def _catch_breath(p):
+    if p.run_energy < 100:
+        p.run_energy = min(100, p.run_energy + _energy_regen(p))
+
+
 def _free_travel(p):
     return _house_perk(p, "jewellery box")
 
@@ -7935,19 +8027,7 @@ def _arrive(p, room):
 def _steady_run(p, job):
     """Start something that goes at its own pace: Enter does not hurry it."""
     p.auto = dict(job, steady=True)
-    if session.web:
-        _auto_step(p)
-        return
-    live = sys.stdout.isatty()
-    try:
-        while p.auto:
-            _auto_step(p)
-            if p.auto:
-                _regen_energy(p)
-                if live:
-                    time.sleep(_beat(p))
-    except KeyboardInterrupt:
-        _steady_stop(p)
+    play_run(p)
 
 
 def _start_journey(p, path=None, hub=None):
@@ -8039,6 +8119,9 @@ def _steady_beat(p):
     if not p.auto.get("journey"):
         return REPEAT_SECONDS
     return RUN_SECONDS if _can_run(p) else WALK_SECONDS
+
+
+RUNS["steady"] = RunKind(_steady_step, _steady_stop, _steady_beat, hurried=False)
 
 
 # Old School's other city teleports, now that they save time.
@@ -8289,7 +8372,7 @@ def web_command(player, line):
         player, line, before, hp, fighting, session.attempted, buf.getvalue())
     return json.dumps({"text": buf.getvalue(), "alive": alive,
                        "auto": player.auto is not None,
-                       "beat": int(_beat(player) * 1000),
+                       "beat": int(run_beat(player) * 1000),
                        "steady": bool((player.auto or {}).get("steady")), "failed": failed})
 
 
@@ -8297,12 +8380,12 @@ def web_autostep(player):
     """One autopilot kill or repeated action, browser-paced. Same shape as web_command."""
     buf = io.StringIO()
     with contextlib.redirect_stdout(buf):
-        _auto_step(player)
-        _regen_energy(player)
+        auto_step(player)
+        pass_time(player)
         _check_achievements(player)
     return json.dumps({"text": buf.getvalue(), "alive": True,
                        "auto": player.auto is not None,
-                       "beat": int(_beat(player) * 1000),
+                       "beat": int(run_beat(player) * 1000),
                        "steady": bool((player.auto or {}).get("steady"))})
 
 
@@ -14677,6 +14760,7 @@ def _garden_work(p):
 BANK_WORK = [_garden_work]
 
 
+@time_passes.listen(order=0)
 def _bank_work(p):
     for job in BANK_WORK:
         job(p)
@@ -20063,7 +20147,7 @@ def cmd_task_ring(p, arg):
     parts = arg.strip().lower().split(maxsplit=1)
     if not parts:
         cmd_task(p, "")
-        if _owns(p, "slayer ring"):
+        if _owns(p, "slayer ring") and p.combat is None:
             say("  Slayer ring: 'task go' teleports to your task, 'task new' "
                 "gets one. 'fight task all' fights it.", "teal")
         return

@@ -54,12 +54,12 @@ check("classic specs present", all(w in a.SPECIAL_ATTACKS for w in
 # energy: regen out of combat only, full on rest
 p = fresh_max()
 p.spec_energy = 0
-run(a._regen_energy, p)
+run(a.pass_time, p)
 check("spec regens out of combat", p.spec_energy > 0)
 p.spec_energy = 10
 p.combat = {"name": "goblin", "cur": 5, "hp": 5}
 e0 = p.spec_energy
-run(a._regen_energy, p)
+run(a.pass_time, p)
 check("no spec regen mid-fight", p.spec_energy == e0)
 p.combat = None
 p.location = "lumbridge_castle"

@@ -818,148 +818,165 @@ def takes_answer(p, m, raw):
     return False
 
 
+_FIGHT_WORDS = {"1": "attack", "2": "eat", "3": "pray", "4": "flee", "5": "spec",
+                "a": "attack", "hit": "attack", "run": "flee", "escape": "flee",
+                "special": "spec", "": "attack"}
+#: what costs no turn: the word -> the command it runs, and whether it takes your argument
+_FREE = {"style": ("style", True), "autocast": ("autocast", True), "gear": ("gear", True),
+         "loadout": ("gear", True), "outfit": ("gear", True), "autoeat": ("autoeat", True),
+         "quests": ("quests", False), "goal": ("goal", False), "goals": ("goal", False),
+         "task": ("task", False), "stats": ("stats", False), "skills": ("stats", False),
+         "inventory": ("inventory", True), "inv": ("inventory", True), "i": ("inventory", True),
+         "equipment": ("equipment", False), "worn": ("equipment", False),
+         "examine": ("examine", True)}
+
+
 def combat_action(p, raw):
     """Handle one command while the player is in interactive combat."""
+    verb, _space, arg = raw.strip().partition(" ")
+    verb, arg = _FIGHT_WORDS.get(verb.lower(), verb.lower()), arg.strip()
+    if verb in _FREE:
+        name, takes = _FREE[verb]
+        HANDLERS[name](p, arg if takes else "")
+    elif verb in ("look", "l"):
+        _combat_prompt(p)
+    elif verb in ("help", "?", "commands"):
+        say("In combat: attack · spec · eat [food] · pray [name] · "
+            "flee. (style/gear/stats/inventory are free to check "
+            "or switch.)", "grey")
+    elif verb == "pray" and not arg:
+        HANDLERS["pray"](p, "")         # checking prayers is free
+    else:
+        _take_turn(p, verb, arg, raw)
+
+
+def _take_turn(p, verb, arg, raw):
+    """An action that costs your turn; then the monster has its own."""
     m = p.combat
-    parts = raw.strip().split(maxsplit=1)
-    verb = parts[0].lower() if parts else ""
-    arg = parts[1] if len(parts) > 1 else ""
-    verb = {"1": "attack", "2": "eat", "3": "pray", "4": "flee",
-            "5": "spec",
-            "a": "attack", "hit": "attack", "run": "flee", "escape": "flee",
-            "special": "spec", "": "attack"}.get(verb, verb)
-
-    # free, no-cost actions while fighting
-    if verb == "style":                 # switching stance is free, as in OSRS
-        return cmd_style(p, arg)
-    if verb == "autocast":
-        return cmd_autocast(p, arg)
-    if verb in ("gear", "loadout", "outfit"):   # the OSRS mid-fight swap
-        return cmd_gear(p, arg)
-    if verb == "autoeat":
-        return cmd_autoeat(p, arg)
-    if verb == "quests":
-        return cmd_quests(p, "")
-    if verb in ("goal", "goals"):
-        return cmd_goal(p, "")
-    if verb == "task":
-        return cmd_task(p, "")
-    if verb in ("stats", "skills"):
-        return cmd_stats(p, "")
-    if verb in ("inventory", "inv", "i"):
-        return cmd_inventory(p, arg)
-    if verb in ("equipment", "worn"):
-        return cmd_equipment(p, "")
-    if verb == "examine":
-        return cmd_examine(p, arg)
-    if verb in ("look", "l"):
-        return _combat_prompt(p)
-    if verb in ("help", "?", "commands"):
-        return say("In combat: attack · spec · eat [food] · pray [name] · "
-                   "flee. (style/gear/stats/inventory are free to check "
-                   "or switch.)", "grey")
-    if verb == "pray" and not arg:
-        return cmd_pray(p, "")          # checking prayers is free
-
-    # status effects tick at the start of a turn-consuming action
     if verb in ("attack", "spec", "eat", "pray", "flee") and p.poison > 0:
         _tick_poison(p)
         if p.hp <= 0:
-            p.combat = None
-            _clear_status(p)
-            return _handle_death(p)
-
-    # actions that take your turn (monster then retaliates)
-    if verb == "attack":
-        if p.frozen:
-            p.frozen = False            # one wasted attack, then you thaw
-            say("You are frozen solid — your strike fails! You shatter the ice.",
-                "bcyan")
-        else:
-            r = _resolve_player_hit(p, m)
-            if r == "noattack":
-                return                  # couldn't attack (no ammo/runes)
-            if r == "won":
-                return _end_combat_victory(p)
-    elif verb == "spec":
-        if p.duel and p.duel["rule"] == "no specials":
-            return say("Duel rules: NO SPECIALS. Win with plain steel.",
-                       "bred")
-        if p.frozen:
-            p.frozen = False            # one wasted attack, then you thaw
-            say("You are frozen solid — your special fails! You shatter the "
-                "ice.", "bcyan")
-        else:
-            r = _do_special(p, m)
-            if r == "noattack":
-                return                  # no spec / no energy: turn not spent
-            if r == "won":
-                return _end_combat_victory(p)
-    elif verb == "eat":
-        if p.duel and p.duel["rule"] == "no food":
-            return say("Duel rules: NO FOOD. The crowd would riot.", "bred")
-        foods = _foods(p)
-        food = arg or (foods[0] if foods else "")
-        if food and not p.has(food):
-            near = [f for f in foods if food in f]   # 'eat trout' finds cooked trout
-            food = near[0] if near else food
-        if not food or not p.has(food):
-            return say("You have no food to eat!", "grey")
-        if p.hp >= _heal_top(p, food):
-            return say("You're already at full health — save the food.",
-                       "grey")
-        cmd_eat(p, food)
-    elif verb == "drink":
-        pots = [i for i in p.inventory if ITEMS.get(i, {}).get("potion")]
-        if not (arg or pots):
-            return say("You have no potions to drink!", "grey")
-        held = dict(p.inventory)
-        cmd_drink(p, arg)
-        if p.inventory == held:
-            return                      # nothing drunk: no turn lost
-    elif verb == "pray":
-        if p.duel and p.duel["rule"] == "no prayer":
-            return say("Duel rules: NO PRAYER. The gods are not invited.",
-                       "bred")
-        before = list(p.active_prayers)
-        cmd_pray(p, arg)
-        if list(p.active_prayers) == before and arg not in PRAYERS:
-            return                      # invalid prayer name: no turn lost
-    elif verb == "flee":
-        if p.frozen:
-            say("You can't flee — you're frozen solid!", "bcyan")
-        elif random.random() < 0.55:
-            p.combat = None
-            _clear_status(p)
-            if p.duel:
-                say("You yield the duel!", "byellow")
-                return _duel_loss(p)
-            return say("You break off and flee the battle!", "byellow")
-        else:
-            say("You fail to escape!", "grey")
-    elif takes_answer(p, m, raw):
-        pass                                # an answer to a sign takes the turn
+            _lose_fight(p, duel=False)
+            return
+    if verb in _TURNS:
+        spent = _TURNS[verb](p, m, arg)
     else:
-        return say("You're locked in combat! Use: attack, spec, eat, pray, "
-                   "or flee.", "bred")
+        spent = takes_answer(p, m, raw)
+        if not spent:
+            say("You're locked in combat! Use: attack, spec, eat, pray, "
+                "or flee.", "bred")
+    if spent and p.combat is m:
+        _monster_answers(p, m)
 
-    # monster's turn
+
+def _monster_answers(p, m):
     if _resolve_monster_hit(p, m) == "died":
-        p.combat = None
-        if p.duel:
-            return _duel_loss(p)
-        return _handle_death(p)
+        _lose_fight(p)
+        return
     if p.autoeat and p.hp <= p.max_hp * 0.4:
         # the reflex takes a turn, like eating by hand
         if _autoeat_bite(p) and _resolve_monster_hit(p, m) == "died":
-            p.combat = None
-            _clear_status(p)
-            if p.duel:
-                return _duel_loss(p)
-            return _handle_death(p)
-    if _ring_of_life(p):                  # emergency escape at low hp
+            _lose_fight(p)
+            return
+    if not _ring_of_life(p):            # emergency escape at low hp
+        _combat_prompt(p)
+
+
+def _lose_fight(p, duel=True):
+    p.combat = None
+    if duel and p.duel:
+        _duel_loss(p)
         return
-    _combat_prompt(p)
+    _clear_status(p)
+    _handle_death(p)
+
+
+# --- what each action does: (player, monster, argument) -> was the turn spent? -------
+def _duel_forbids(p, rule, why):
+    if p.duel and p.duel["rule"] == rule:
+        say(why, "bred")
+        return True
+    return False
+
+
+def _swing(p, m, resolve, frozen):
+    """An attack or a special: frozen solid, it only breaks the ice."""
+    if p.frozen:
+        p.frozen = False                # one wasted attack, then you thaw
+        say(frozen, "bcyan")
+        return True
+    result = resolve(p, m)
+    if result == "won":
+        _end_combat_victory(p)
+    return result not in ("won", "noattack")    # no ammo, runes or energy: no turn lost
+
+
+def _turn_attack(p, m, _arg):
+    return _swing(p, m, _resolve_player_hit,
+                  "You are frozen solid — your strike fails! You shatter the ice.")
+
+
+def _turn_spec(p, m, _arg):
+    if _duel_forbids(p, "no specials", "Duel rules: NO SPECIALS. Win with plain steel."):
+        return False
+    return _swing(p, m, _do_special,
+                  "You are frozen solid — your special fails! You shatter the ice.")
+
+
+def _turn_eat(p, _m, arg):
+    if _duel_forbids(p, "no food", "Duel rules: NO FOOD. The crowd would riot."):
+        return False
+    foods = _foods(p)
+    food = arg or (foods[0] if foods else "")
+    if food and not p.has(food):        # 'eat trout' finds cooked trout
+        food = next((f for f in foods if food in f), food)
+    if not food or not p.has(food):
+        say("You have no food to eat!", "grey")
+        return False
+    if p.hp >= _heal_top(p, food):
+        say("You're already at full health — save the food.", "grey")
+        return False
+    HANDLERS["eat"](p, food)
+    return True
+
+
+def _turn_drink(p, _m, arg):
+    if not arg and not any(ITEMS.get(i, {}).get("potion") for i in p.inventory):
+        say("You have no potions to drink!", "grey")
+        return False
+    held = dict(p.inventory)
+    HANDLERS["drink"](p, arg)
+    return p.inventory != held          # nothing drunk: no turn lost
+
+
+def _turn_pray(p, _m, arg):
+    if _duel_forbids(p, "no prayer", "Duel rules: NO PRAYER. The gods are not invited."):
+        return False
+    before = list(p.active_prayers)
+    HANDLERS["pray"](p, arg)
+    return p.active_prayers != before or arg in PRAYERS     # a wrong name costs no turn
+
+
+def _turn_flee(p, _m, _arg):
+    if p.frozen:
+        say("You can't flee — you're frozen solid!", "bcyan")
+        return True
+    if random.random() >= 0.55:
+        say("You fail to escape!", "grey")
+        return True
+    p.combat = None
+    _clear_status(p)
+    if p.duel:
+        say("You yield the duel!", "byellow")
+        _duel_loss(p)
+    else:
+        say("You break off and flee the battle!", "byellow")
+    return False
+
+
+_TURNS: dict[str, Callable[..., bool]] = {
+    "attack": _turn_attack, "spec": _turn_spec, "eat": _turn_eat, "drink": _turn_drink,
+    "pray": _turn_pray, "flee": _turn_flee}
 
 
 def _award_combat_xp(p, mhp):

@@ -85,7 +85,7 @@ check("hired once", p.coins == 7000 and run(p, "hire gardener")[1]["failed"] and
 p.bank = {"ranarr seed": 3, "cadantine seed": 2, "acorn": 4}
 xp = p.skills["farming"]
 for _ in range(400):
-    a._regen_energy(p)
+    a.pass_time(p)
 check("only what you could plant", p.bank.get("cadantine seed") == 2 and p.bank["acorn"] == 4)
 check("ate the seeds, banked the herbs", "ranarr seed" not in p.bank
       and 9 <= p.bank["grimy ranarr"] <= 15, p.bank)

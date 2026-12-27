@@ -471,7 +471,7 @@ def cmd_task_ring(p, arg):
     parts = arg.strip().lower().split(maxsplit=1)
     if not parts:
         cmd_task(p, "")
-        if _owns(p, "slayer ring"):
+        if _owns(p, "slayer ring") and p.combat is None:
             say("  Slayer ring: 'task go' teleports to your task, 'task new' "
                 "gets one. 'fight task all' fights it.", "teal")
         return
