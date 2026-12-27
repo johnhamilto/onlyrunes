@@ -2,16 +2,17 @@
 
 from __future__ import annotations
 
+from onlyrunes.core.player import Player
 from onlyrunes.core.tables import ALL_QUESTS, QUEST_HINTS, QUEST_POINTS, QUEST_STARTS, command
 from onlyrunes.core.term import banner, paint
 
 
-def quest_stage(p, key):
+def quest_stage(p: Player, key: str) -> str:
     return p.quests.get(key, "not_started")
 
 
 @command("quests", "quest", "journal")
-def cmd_quests(p, _a):
+def cmd_quests(p: Player, _a: str) -> None:
     done = sum(1 for k in ALL_QUESTS if quest_stage(p, k) == "complete")
     banner(f"Quest Journal  ({done}/{len(ALL_QUESTS)})", color="gold")
     print(
@@ -39,12 +40,12 @@ def cmd_quests(p, _a):
                 print("    " + paint("→ " + hint, "bcyan"))
 
 
-def quest_note(key):
+def quest_note(key: str) -> str:
     return "quest: " + ALL_QUESTS.get(key, key)
 
 
 GUILD_QP = 12  # quest points needed to enter the Champions' Guild
 
 
-def quest_points(p):
+def quest_points(p: Player) -> int:
     return sum(QUEST_POINTS.get(k, 1) for k in ALL_QUESTS if quest_stage(p, k) == "complete")

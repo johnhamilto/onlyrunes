@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from onlyrunes.content.art.superbosses import fx, fx_bolt, fx_bolt_blue, fx_jaws
 from onlyrunes.core.banners import ART_QUEST
+from onlyrunes.core.player import Player
 from onlyrunes.core.tables import (
     BOSS_DEATH,
     BOSS_INTRO,
@@ -23,7 +24,7 @@ from onlyrunes.systems.quests.journal import quest_stage
 from onlyrunes.systems.world.membership import ALTARS
 
 
-def talk_oneiromancer(p):
+def talk_oneiromancer(p: Player) -> None:
     stage = quest_stage(p, "lunar_diplomacy")
     if stage == "not_started":
         banner("Quest Start: Lunar Diplomacy", color="purple", line_color="bmagenta")
@@ -91,11 +92,11 @@ ME_ATTACKS = [
 ]
 
 
-def _me_intro(name):
+def _me_intro(name: str) -> list[str]:
     return fx((ME_ART, "grey", "dim"), (ME_ART, "bwhite"), (ME_ART, "bmagenta", "bold"))
 
 
-def _me_death(name):
+def _me_death(name: str) -> list[str]:
     return fx((ME_ART, "bmagenta"), (ME_ART, "grey", "dim"))
 
 
@@ -131,7 +132,7 @@ QUEST_SPAWNS.append(("dream_world", "me", lambda pl: quest_stage(pl, "lunar_dipl
 
 
 # --- the lunar spellbook -------------------------------------------------------------
-def _lunar_venge(p):
+def _lunar_venge(p: Player) -> None:
     if p.venge:
         say("Vengeance already crackles around you.", "grey")
         return
@@ -144,7 +145,7 @@ def _lunar_venge(p):
     )
 
 
-def _lunar_cure(p):
+def _lunar_cure(p: Player) -> None:
     if p.poison > 0:
         p.poison = 0
         say("Moonlight washes the venom from your blood — cured.", "bcyan")
@@ -152,7 +153,7 @@ def _lunar_cure(p):
         say("Your blood is already clean.", "grey")
 
 
-def _lunar_humidify(p):
+def _lunar_humidify(p: Player) -> None:
     if p.count("waterskin") >= 12:
         say("You can't carry more water than that.", "grey")
         return
@@ -202,7 +203,7 @@ SPELLS.update(
 )
 
 
-def _astral_altar(p):
+def _astral_altar(p: Player) -> None:
     """Praying at Lunar Isle's altar swaps lunar <-> standard (post-quest)."""
     if quest_stage(p, "lunar_diplomacy") != "complete":
         say(
@@ -230,7 +231,7 @@ ALTARS["lunar_isle"] = _astral_altar
 
 # --- kill hook: out-dream yourself ---------------------------------------------------
 @on_kill.listen(order=AFTER_SLAYER)
-def _miscellania_kill(p, target):
+def _miscellania_kill(p: Player, target: str) -> None:
     if target == "me" and quest_stage(p, "lunar_diplomacy") == "dream":
         show_art(ART_QUEST, "gold", center=True)
         banner("QUEST COMPLETE: Lunar Diplomacy", color="byellow", line_color="gold")

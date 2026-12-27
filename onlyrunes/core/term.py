@@ -7,11 +7,12 @@ import re
 import sys
 import textwrap
 from dataclasses import dataclass, field
+from typing import Any
 
 
 # ANSI colors that gracefully disable when output isn't an interactive
 # terminal (so piped/scripted runs stay clean) or when NO_COLOR is set.
-def _supports_color():
+def _supports_color() -> bool:
     if os.environ.get("NO_COLOR") is not None:
         return False
     if os.environ.get("FORCE_COLOR") is not None:
@@ -71,7 +72,7 @@ _CODES = {
 }
 
 
-def paint(text, *styles):
+def paint(text: str, *styles: str) -> str:
     """Wrap text in ANSI style codes (no-op when colour is disabled)."""
     if not session.color or not styles:
         return str(text)
@@ -79,15 +80,15 @@ def paint(text, *styles):
     return f"{prefix}{text}{_CODES['reset']}"
 
 
-def strip_ansi(text):
+def strip_ansi(text: str) -> str:
     return re.sub(r"\033\[[0-9;]*m", "", text)
 
 
-def visible_len(text):
+def visible_len(text: str) -> int:
     return len(strip_ansi(text))
 
 
-def say(text="", *styles):
+def say(text: str = "", *styles: str) -> None:
     """Print word-wrapped narration, optionally tinted with ANSI styles."""
     if session.quiet:
         return
@@ -98,25 +99,31 @@ def say(text="", *styles):
     print(paint(wrapped, *styles) if styles else wrapped)
 
 
-def banner(text, color="gold", line_color="brown"):
+def banner(text: str, color: str = "gold", line_color: str = "brown") -> None:
     """A framed, centered title bar."""
     bar = paint("=" * 78, line_color)
     title = paint(str(text).center(78), color, "bold")
     print(f"\n{bar}\n{title}\n{bar}")
 
 
-def rule(color="grey"):
+def rule(color: Any = "grey") -> None:
     print(paint("-" * 78, color))
 
 
-def show_art(art, *styles, center=False):
+def show_art(art: str, *styles: str, center: bool = False) -> None:
     """Print multi-line ASCII art without word-wrapping, optionally tinted."""
     for raw in art.strip("\n").splitlines():
         line = raw.center(78) if center else raw
         print(paint(line, *styles) if styles else line)
 
 
-def bar_meter(current, maximum, width=20, fill_color="bgreen", empty_color="grey"):
+def bar_meter(
+    current: int,
+    maximum: int,
+    width: int = 20,
+    fill_color: str = "bgreen",
+    empty_color: str = "grey",
+) -> str:
     """Return a colored [#####-----] style meter."""
     current = max(0, current)
     ratio = (current / maximum) if maximum else 0
@@ -131,5 +138,5 @@ def bar_meter(current, maximum, width=20, fill_color="bgreen", empty_color="grey
     return f"{bar} {current}/{maximum}"
 
 
-def clamp(x, lo, hi):
+def clamp(x: float, lo: float, hi: float) -> float:
     return max(lo, min(hi, x))

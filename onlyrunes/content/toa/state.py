@@ -2,6 +2,10 @@
 
 from __future__ import annotations
 
+from typing import Any
+
+from onlyrunes.core.player import Player
+
 # --- invocations -----------------------------------------------------------------
 # name: (raid level, group, what it does). One per named group can be on.
 INVOCATIONS = {
@@ -55,13 +59,13 @@ TOA_AUTO_CLEARS = 10
 TOA_PACK = 28
 
 
-def toa(p):
+def toa(p: Player) -> dict[str, Any]:
     if not p.toa:
         p.toa = {"clears": 0, "best": -1, "inv": []}
     return p.toa
 
 
-def raid(p):
+def raid(p: Player) -> dict[str, Any] | None:
     """The raid in progress. Being anywhere else ends it."""
     r = p.raid
     if r and p.location not in TOA_ROOMS:
@@ -70,23 +74,23 @@ def raid(p):
     return r
 
 
-def end_raid(p):
+def end_raid(p: Player) -> None:
     p.raid = None
     for i in ("honey locust", "ambrosia"):
         p.inventory.pop(i, None)
 
 
-def invoked(p, name):
+def invoked(p: Player, name: str) -> bool:
     r = p.raid
     return bool(r) and name in r["inv"]
 
 
-def raid_level(p):
+def raid_level(p: Player) -> int:
     r = p.raid
     return r["level"] if r else 0
 
 
-def path_level(p):
+def path_level(p: Player) -> int:
     return next(
         (n for n, i in enumerate(("pathseeker", "pathfinder", "pathmaster"), 1) if invoked(p, i)), 0
     )

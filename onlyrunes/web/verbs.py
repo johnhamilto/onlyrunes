@@ -154,7 +154,7 @@ COMBAT_VERBS = [
 ]
 
 
-def canonical_verb(verb):
+def canonical_verb(verb: str) -> str:
     """The first name a handler was registered under: 'inv' -> 'inventory'."""
     if verb in ("chop", "cut", "fletch", "string"):  # same code, other pools
         return verb

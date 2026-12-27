@@ -2,6 +2,10 @@
 
 from __future__ import annotations
 
+from collections.abc import Callable
+from typing import Any
+
+from onlyrunes.core.player import Player
 from onlyrunes.core.tables import command
 from onlyrunes.core.term import banner, paint, say
 from onlyrunes.systems.combat.boss_access import (
@@ -17,7 +21,7 @@ AUTO_RESTORE_AT = 10  # levels drained before an auto-fight spends a restore
 
 
 @command("auto")
-def cmd_auto(p, arg):
+def cmd_auto(p: Player, arg: str) -> bool | None:
     """'auto' lists the auto-fight unlocks; 'auto prayer off' switches one."""
     parts = arg.lower().split()
     if parts:
@@ -41,7 +45,7 @@ def cmd_auto(p, arg):
         on = parts[1] == "on" if parts[1:] else not auto_on(p, unlock)
         p.auto_off = off if on else off + [unlock]
         say(f"{unlock.capitalize()} is {'ON' if on else 'OFF'}.", "bcyan")
-        return
+        return None
     banner("Slayer unlocks", color="teal", line_color="teal")
     print("  " + paint(f"Your points: {p.slayer_points}", "white"))
     for name, (cost, desc) in SLAYER_UNLOCKS.items():
@@ -58,10 +62,11 @@ def cmd_auto(p, arg):
         "grey",
     )
     say(f"  Prayers drain {AUTO_BOSS_DRAIN}x as fast when auto-fighting bosses.", "grey")
+    return None
 
 
 @cmd_slayerbuy.around
-def _auto_slayerbuy(inner, p, arg):
+def _auto_slayerbuy(inner: Callable[..., Any], p: Player, arg: str) -> bool | None:
     want = arg.strip().lower()
     hits = [want] if want in SLAYER_REWARDS else [n for n in SLAYER_REWARDS if want and want in n]
     if len(hits) > 1 and p.location == "edgeville":
@@ -84,3 +89,4 @@ def _auto_slayerbuy(inner, p, arg):
     p.unlocks = list(p.unlocks) + [name]
     say(f"UNLOCKED: {name.upper()} — {SLAYER_UNLOCKS[name][1]}.", "teal", "bold")
     say(f"  {p.slayer_points} points left. 'auto' lists your unlocks.", "grey")
+    return None

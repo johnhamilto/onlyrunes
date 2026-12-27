@@ -2,12 +2,13 @@
 
 from __future__ import annotations
 
+from onlyrunes.core.player import Player
 from onlyrunes.core.tables import command
 from onlyrunes.core.term import banner, paint, say
 
 
 @command("help", "commands", "?")
-def cmd_help(_p, _a):
+def cmd_help(_p: Player, _a: str) -> None:
     banner("Commands")
     groups = {
         "Move": "look (l), go <dir>, n/s/e/w, up/down, "
@@ -46,7 +47,7 @@ def cmd_help(_p, _a):
 GITHUB_ISSUES = "https://github.com/johnhamilto/onlyrunes/issues"
 
 
-def intro_tips():
+def intro_tips() -> None:
     """A concise getting-started guide for brand-new players."""
     banner("Getting Started", color="bgreen", line_color="green")
     for k, v in [
@@ -82,12 +83,12 @@ def intro_tips():
 
 
 @command("tutorial", "guide", "intro")
-def cmd_tutorial(_p, _a):
+def cmd_tutorial(_p: Player, _a: str) -> None:
     intro_tips()
 
 
 @command("feedback", "bug", "report")
-def cmd_feedback(_p, _a):
+def cmd_feedback(_p: Player, _a: str) -> None:
     banner("Feedback & Bug Reports", color="bcyan", line_color="teal")
     say("  Found a bug, got stuck, or have an idea? We'd love to hear it!", "white")
     print("  " + paint("Report it here: ", "white") + paint(GITHUB_ISSUES, "bcyan", "bold"))

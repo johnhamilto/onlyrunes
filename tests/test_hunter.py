@@ -59,8 +59,10 @@ def test_hunter():
     assert caught, "caught a swift eventually"
     assert p.has("raw bird meat") and p.has("feather"), "loot granted"
     assert p.skills["hunter"] > 0, "hunter xp"
-    p.add("tinderbox"); p.add("logs")
-    p.add("tinderbox"); p.add("logs")
+    p.add("tinderbox")
+    p.add("logs")
+    p.add("tinderbox")
+    p.add("logs")
     run(dispatch, p, "light logs")
     out = run(cmd_cook, p, "raw bird meat")
     assert "cook" in out.lower(), ("bird meat cookable", out)

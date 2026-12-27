@@ -2,7 +2,10 @@
 
 from __future__ import annotations
 
+from typing import Any
+
 from onlyrunes.core.hooks import extensible
+from onlyrunes.core.player import Player
 from onlyrunes.core.tables import ROOMS, command
 from onlyrunes.core.term import banner, paint, say
 
@@ -23,14 +26,14 @@ SEEDS = {
 }
 
 
-def patch_state(p, crop):
+def patch_state(p: Player, crop: dict[str, Any]) -> tuple[bool, int]:
     """(ready?, actions left) for a planted crop."""
     grow = SEEDS[crop["seed"]][2]
     elapsed = p.actions - crop["at"]
     return elapsed >= grow, max(0, grow - elapsed)
 
 
-def farm_gate(p):
+def farm_gate(p: Player) -> bool:
     if not p.members:
         say("Farming is a members skill. Type 'membership' to unlock it.", "bmagenta")
         return False
@@ -39,7 +42,7 @@ def farm_gate(p):
 
 @command("farm", "patches", repeats=("farm",))
 @extensible
-def cmd_farm(p, _a):
+def cmd_farm(p: Player, _a: str) -> None:
     if not farm_gate(p):
         return
     banner("Your Patches", color="green", line_color="green")
@@ -96,20 +99,20 @@ _SEED_ALIAS = {"oak": "acorn", "oak seed": "acorn", "oak tree": "acorn"}
 WATER_XP = 0.5  # of the crop's XP per item, for each watering
 
 
-def crop_name(seed):
+def crop_name(seed: str) -> str:
     return "oak" if seed == "acorn" else seed.replace(" seed", "")
 
 
-def plant_xp(seed):
+def plant_xp(seed: str) -> float:
     xp = SEEDS[seed][6]
     return xp / 100 if SEEDS[seed][0] == "tree" else max(4, xp // 2)
 
 
-def crop_xp(seed, qty):
+def crop_xp(seed: str, qty: float) -> float:
     return SEEDS[seed][6] * (1 if SEEDS[seed][0] == "tree" else qty)
 
 
-def best_seed(p, ptype, store):
+def best_seed(p: Player, ptype: str, store: dict[str, int]) -> str | None:
     """The highest-level seed of this kind in a store that the player can plant."""
     own = [
         s
@@ -119,7 +122,7 @@ def best_seed(p, ptype, store):
     return max(own, key=lambda s: SEEDS[s][1], default=None)
 
 
-def patch_seed(p, ptype):
+def patch_seed(p: Player, ptype: str) -> str | None:
     """What 'farm <patch>' would sow: the crop in it again, or the best held."""
     crop = p.farm.get(f"{p.location}:{ptype}")
     if crop and p.has(crop["seed"]):
@@ -127,7 +130,7 @@ def patch_seed(p, ptype):
     return best_seed(p, ptype, p.inventory)
 
 
-def find_seed(p, want, patches):
+def find_seed(p: Player, want: str, patches: list[str]) -> str | None:
     want = _SEED_ALIAS.get(want, want)
     if want in SEEDS:
         return want

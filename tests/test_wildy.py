@@ -49,11 +49,22 @@ def fresh_max(style="melee"):
     if style == "ranged" and p.equipment.get("ammo"):
         p.add(p.equipment["ammo"], 20000)
     if style == "magic":
-        for r in ("air rune", "water rune", "earth rune", "fire rune",
-                  "blood rune", "death rune", "chaos rune", "mind rune"):
+        for r in (
+            "air rune",
+            "water rune",
+            "earth rune",
+            "fire rune",
+            "blood rune",
+            "death rune",
+            "chaos rune",
+            "mind rune",
+        ):
             p.add(r, 5000)
-    run(dispatch, p, {"melee": "style slash", "ranged": "style ranged",
-                        "magic": "style magic"}[style])
+    run(
+        dispatch,
+        p,
+        {"melee": "style slash", "ranged": "style ranged", "magic": "style magic"}[style],
+    )
     p.add("shark", 1000)
     return p
 
@@ -83,16 +94,24 @@ def spy(level, req):
 
 def test_wildy():
     global orig, recorded
-    for rm in ("wilderness_wastes", "callisto_den", "venenatis_lair",
-               "vetion_rift", "scorpia_pit", "chaos_ele_lair", "mage_arena",
-               "corp_cave"):
+    for rm in (
+        "wilderness_wastes",
+        "callisto_den",
+        "venenatis_lair",
+        "vetion_rift",
+        "scorpia_pit",
+        "chaos_ele_lair",
+        "mage_arena",
+        "corp_cave",
+    ):
         assert rm in ROOMS, f"room {rm} exists"
         assert REGIONS.get(rm) == "Wilderness", f"{rm} in Wilderness"
-    assert (ROOMS["deep_wilderness"]["exits"].get("wastes")
-          == "wilderness_wastes"), "deep wilderness opens west"
+    assert ROOMS["deep_wilderness"]["exits"].get("wastes") == "wilderness_wastes", (
+        "deep wilderness opens west"
+    )
     assert "wastes" in ROOMS["deep_wilderness"]["desc"], "polish kept the wastes keyword"
     p = fresh_max()
-    run(dispatch, p, "style stab")     # callisto is weak to stab
+    run(dispatch, p, "style stab")  # callisto is weak to stab
     p.location = "callisto_den"
     won, t1 = fight(p, "callisto", style_pray="melee")
     assert won, ("callisto beaten", f"turns={t1}")
@@ -151,10 +170,12 @@ def test_wildy():
     cmon["name"] = "chaos elemental"
     out = run(_chaos_disrobe, pdis, cmon, 5)
     random.random = orig_r
-    assert ("into the mud" in out
-          and any(v is None for k, v in pdis.equipment.items()
-                  if k != "weapon" and k != "ammo") or disrobed), ("the tendril disrobes", out)
-    pm = fresh_max()                      # melee char punches uselessly
+    assert (
+        "into the mud" in out
+        and any(v is None for k, v in pdis.equipment.items() if k != "weapon" and k != "ammo")
+        or disrobed
+    ), ("the tendril disrobes", out)
+    pm = fresh_max()  # melee char punches uselessly
     pm.location = "mage_arena"
     mon = dict(MONSTERS["kolodion"])
     mon["name"] = "kolodion"
@@ -179,7 +200,7 @@ def test_wildy():
     assert pw.equipment.get("cape") == "god cape", "god cape is the mage's cape"
     mon = dict(MONSTERS["corporeal beast"])
     mon["name"] = "corporeal beast"
-    pc = fresh_max()                      # whip: not a spear
+    pc = fresh_max()  # whip: not a spear
     dmg_hide = 0
     for _ in range(250):
         mon["cur"] = mon["hp"]
@@ -193,7 +214,10 @@ def test_wildy():
         soft["cur"] = soft["hp"]
         run(resolve_player_hit, pc, soft)
         dmg_soft += soft["hp"] - soft["cur"]
-    assert dmg_hide < dmg_soft * 0.65, ("hide halves non-spear damage", f"hide={dmg_hide} soft={dmg_soft}")
+    assert dmg_hide < dmg_soft * 0.65, (
+        "hide halves non-spear damage",
+        f"hide={dmg_hide} soft={dmg_soft}",
+    )
     pk = fresh_max()
     pk.add("zamorakian spear")
     run(pk.equip_item, "zamorakian spear", True)
@@ -206,10 +230,12 @@ def test_wildy():
     assert "warlord" in earned_achievements(pach), "warlord achievement"
     seen = set()
     pd = fresh_max()
-    for boss, want in (("callisto", "tyrannical ring"),
-                       ("venenatis", "treasonous ring"),
-                       ("vet'ion", "ring of the gods"),
-                       ("corporeal beast", "spirit shield")):
+    for boss, want in (
+        ("callisto", "tyrannical ring"),
+        ("venenatis", "treasonous ring"),
+        ("vet'ion", "ring of the gods"),
+        ("corporeal beast", "spirit shield"),
+    ):
         for _ in range(400):
             out = run(_roll_drops, pd, MONSTERS[boss])
             if want in out:
@@ -228,7 +254,10 @@ def test_wildy():
     run(cmd_mine, pw2, "gem rock")
     daxe_lvl = recorded[-1]
     gather_chance = orig
-    assert daxe_lvl == base_lvl + 3, ("dragon pickaxe grants +3 mining", f"{base_lvl} -> {daxe_lvl}")
+    assert daxe_lvl == base_lvl + 3, (
+        "dragon pickaxe grants +3 mining",
+        f"{base_lvl} -> {daxe_lvl}",
+    )
     # shards -> wards
     pcraft = fresh_max()
     pcraft.add("odium shard", 3)
@@ -245,12 +274,13 @@ def test_wildy():
     assert not pb.has("blessed spirit shield"), ("blessing needs an altar", out)
     pb.location = "lumbridge_church"
     out = run(cmd_bless, pb, "")
-    assert (pb.has("blessed spirit shield")
-          and not pb.has("spirit shield")), ("altar blesses the shield", out)
+    assert pb.has("blessed spirit shield") and not pb.has("spirit shield"), (
+        "altar blesses the shield",
+        out,
+    )
     ps = fresh_max()
     ps.add("tyrannical ring")
     ps.bosses = ["callisto"]
     blob = player_to_json(ps)
     ps2 = player_from_json(blob)
-    assert (ps2.has("tyrannical ring")
-          and "callisto" in ps2.bosses), "ring + boss survive"
+    assert ps2.has("tyrannical ring") and "callisto" in ps2.bosses, "ring + boss survive"

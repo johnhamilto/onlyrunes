@@ -5,6 +5,7 @@ from __future__ import annotations
 import difflib
 
 from onlyrunes.core.parsing import ASKED, parse_item_qty, resolve_named
+from onlyrunes.core.player import Player
 from onlyrunes.core.tables import ITEMS, command
 from onlyrunes.core.term import banner, say
 from onlyrunes.systems.economy.shops import resale
@@ -12,7 +13,7 @@ from onlyrunes.systems.house.upgrades import room_view
 
 
 @command("ge")
-def cmd_ge(p, arg):
+def cmd_ge(p: Player, arg: str) -> None:
     if not room_view(p).get("ge"):
         say("You must be at the Grand Exchange. ('goto ge' knows the way; it's north of Varrock.)")
         return

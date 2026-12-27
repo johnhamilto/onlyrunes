@@ -6,6 +6,7 @@ import difflib
 import re
 
 from onlyrunes.core.parsing import DIRECTIONS
+from onlyrunes.core.player import Player
 from onlyrunes.core.tables import BATCHABLE, HANDLERS, ROOMS
 from onlyrunes.core.term import paint, say, session
 from onlyrunes.core.xp import SKILLS
@@ -24,7 +25,7 @@ from onlyrunes.systems.records.achievements import check_achievements
 from onlyrunes.systems.world.clock import pass_time
 
 
-def _backup_nudge(p):
+def _backup_nudge(p: Player) -> None:
     """One-time reminder to export a save once a player has some progress."""
     seen = p.tips_seen
     if "backup" in seen:
@@ -44,7 +45,7 @@ def _backup_nudge(p):
 _FAREWELL = "Farewell, adventurer. May your bank be ever full."
 
 
-def dispatch(player, raw):
+def dispatch(player: Player, raw: str) -> bool:
     """Execute a single command line. Returns False if the player quit."""
     raw = raw.strip()
     session.attempted = False
@@ -80,7 +81,7 @@ def dispatch(player, raw):
     return True
 
 
-def _hurried_or_stopped(player, raw):
+def _hurried_or_stopped(player: Player, raw: str) -> bool:
     """A command during a run. Enter, or the same again, hurries it along;
     anything else ends it. True when that was all the command was for."""
     kind = run_kind(player)
@@ -94,7 +95,7 @@ def _hurried_or_stopped(player, raw):
     return raw.lower() == "stop"
 
 
-def _parse(player, raw):
+def _parse(player: Player, raw: str) -> tuple[str, str]:
     """(verb, argument) of a line."""
     verb, _space, arg = raw.partition(" ")
     verb, arg = verb.lower(), arg.strip()
@@ -107,7 +108,7 @@ def _parse(player, raw):
     return verb, arg
 
 
-def _obey(player, verb, arg):
+def _obey(player: Player, verb: str, arg: str) -> bool:
     """Do it. False when there is no such command or exit."""
     exits = ROOMS[player.location]["exits"]
     if verb in DIRECTIONS or verb in exits:
@@ -124,7 +125,7 @@ def _obey(player, verb, arg):
     return True
 
 
-def _do_counted(player, verb, arg):
+def _do_counted(player: Player, verb: str, arg: str) -> None:
     """A command that takes a count: once, or as a run."""
     arg, n = split_count(arg)
     if n != 1:

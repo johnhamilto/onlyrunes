@@ -20,13 +20,15 @@ from onlyrunes.content.toa.tells import (
     toa_strike,
     toa_tell,
 )
+from onlyrunes.core.player import Player
+from onlyrunes.core.tables import Monster
 from onlyrunes.core.term import say
 
 # --- Ba-Ba: slam, rockfall, sarcophagus, and boulders down the slope -----------------
 _BABA_MOVES = [("Back away", "back"), ("Take cover", "cover"), ("Hit the baboon", "baboon")]
 
 
-def _baba_slope(p, m):
+def _baba_slope(p: Player, m: Monster) -> None:
     m.pop("tell", None)
     m["rolls"] = 2 + invoked(p, "boulderdash")
     say(
@@ -37,7 +39,7 @@ def _baba_slope(p, m):
     layer_frames((BABA_RAISED, "orange"), (BABA_SLAM, "bred", "bold"), delay=0.25)
 
 
-def _baba_turn(p, m):
+def _baba_turn(p: Player, m: Monster) -> None:
     settled = toa_resolve(p, m)
     if p.hp <= 0:
         return

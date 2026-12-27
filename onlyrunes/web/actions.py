@@ -3,11 +3,12 @@
 from __future__ import annotations
 
 import json
+from typing import Any
 
 from onlyrunes.content.asgarnia.wyson import MOLE_PARTS
 from onlyrunes.content.quests.animal_magnetism import ava_actions
 from onlyrunes.core.hooks import extensible
-from onlyrunes.core.player import has_upgrade
+from onlyrunes.core.player import Player, has_upgrade
 from onlyrunes.core.tables import BROTHERS, MONSTERS, NPC_NAMES, TRAVEL_HUBS
 from onlyrunes.core.xp import SKILLS
 from onlyrunes.systems.character.consumables import foods_carried
@@ -26,7 +27,7 @@ from onlyrunes.systems.skills.potions import handy_potion
 
 
 @extensible
-def web_room_actions(player):
+def web_room_actions(player: Player) -> str:
     """Interactable entities in the current room, for clickable UI chips."""
     # in interactive combat, show the combat moves instead of room entities
     if player.combat is not None:
@@ -269,7 +270,7 @@ def web_room_actions(player):
     return json.dumps(out)
 
 
-def _carpentry_actions(p):
+def _carpentry_actions(p: Player) -> list[dict[str, Any]]:
     """Page buttons for the sawmill, your house and the contract offices."""
     out = []
     if p.location == "sawmill":
@@ -322,7 +323,7 @@ def _carpentry_actions(p):
     return out
 
 
-def _farm_actions(p):
+def _farm_actions(p: Player) -> list[dict[str, Any]]:
     """Page buttons for the patches, the gardener and Wyson."""
     out = []
     for ptype in room_view(p).get("patches", []):
@@ -371,7 +372,7 @@ def _farm_actions(p):
 HOME_LISTS = ("upgrades", "upgrade", "mount", "dungeon", "portal")
 
 
-def _home_actions(p):
+def _home_actions(p: Player) -> list[dict[str, Any]]:
     """Page buttons for whatever the player has built, one group per room so
     that they wrap on a narrow screen."""
     acts = [("projects", "Upgrades", "upgrades")]

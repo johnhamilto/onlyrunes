@@ -3,6 +3,7 @@
 import contextlib
 import io
 import json
+
 import pytest
 
 from onlyrunes.core.player import Player
@@ -95,25 +96,34 @@ def test_repeat():
         if not p.auto:
             break
         beat(p)
-    assert (not p.auto and p.hp > 0
-          and p.location == room and not p.has("shark")), ("eats, then stops before dying", p.hp)
+    assert not p.auto and p.hp > 0 and p.location == room and not p.has("shark"), (
+        "eats, then stops before dying",
+        p.hp,
+    )
     # --- paid services do the whole order at once ---
     p = player("sawmill", oak_logs=100, coins=10**6)
     t, o = send(p, "saw oak logs all")
     assert p.count("oak plank") == 100 and not o["auto"], ("sawing is instant and complete", t)
     # --- runecrafting takes an inventory at a time ---
-    p = player("air_altar" if "air_altar" in ROOMS else next(
-        r for r in ROOMS if ROOMS[r].get("altar")), rune_essence=61)
+    p = player(
+        "air_altar" if "air_altar" in ROOMS else next(r for r in ROOMS if ROOMS[r].get("altar")),
+        rune_essence=61,
+    )
     xp = p.skills["runecrafting"]
     t, _o = send(p, "craftrune")
-    assert (p.count("rune essence") == 33
-          and p.skills["runecrafting"] - xp == 28 * 25), ("28 essence, 28 times the XP", t)
+    assert p.count("rune essence") == 33 and p.skills["runecrafting"] - xp == 28 * 25, (
+        "28 essence, 28 times the XP",
+        t,
+    )
     send(p, "craftrune")
     send(p, "craftrune")
     assert p.count("rune essence") == 0, "the last few still work"
     # --- tool speed: the best one your level allows; a gem is not a tree ---
-    for lvl, tools, want in ((1, ["rune_axe"], 600), (40, ["bronze_axe", "adamant_axe", "rune_axe"], 400),
-                             (41, ["bronze_axe", "rune_axe"], 350)):
+    for lvl, tools, want in (
+        (1, ["rune_axe"], 600),
+        (40, ["bronze_axe", "adamant_axe", "rune_axe"], 400),
+        (41, ["bronze_axe", "rune_axe"], 350),
+    ):
         p = player("lumbridge_forest", lvl, **{t: 1 for t in tools})
         assert send(p, "chop tree all")[1]["beat"] == want, (f"axe speed at {lvl}", tools)
     p = player(TREE, 99, rune_axe=1)
@@ -121,20 +131,26 @@ def test_repeat():
     assert send(p, "chop magic all")[1]["beat"] == 300, "a wielded axe counts"
     p = player(TREE, 99, dragon_axe=1, chisel=1, uncut_ruby=5)
     assert send(p, "cut ruby all")[1]["beat"] == 400, "cutting gems keeps the normal speed"
-    assert "0.35s" in send(player(TREE, rune_axe=1), "examine rune axe")[0], "examine tells the speed"
+    assert "0.35s" in send(player(TREE, rune_axe=1), "examine rune axe")[0], (
+        "examine tells the speed"
+    )
     # --- the tool shops ---
     p = player("lumbridge_castle", 1, coins=12800)
     send(p, "axes")
     t, o = send(p, "buy rune axe")
-    assert p.location == "axe_shop" and p.has("rune axe") and p.coins == 0, ("rune axe from Lumbridge", t)
+    assert p.location == "axe_shop" and p.has("rune axe") and p.coins == 0, (
+        "rune axe from Lumbridge",
+        t,
+    )
     send(p, "out")
     assert p.location == "lumbridge_castle", "and back out"
     p = player("dwarven_mine", 1, coins=31999)
     t, o = send(p, "buy rune pickaxe")
     assert o["failed"] and not p.has("rune pickaxe"), ("rune pickaxe costs 32,000", t)
     for kind in ("axes", "pickaxes"):
-        assert (all(
-            ITEMS[n]["value"] >= c for n, c in SHOPS[kind].items())), f"no cheaper on the exchange: {kind}"
+        assert all(ITEMS[n]["value"] >= c for n, c in SHOPS[kind].items()), (
+            f"no cheaper on the exchange: {kind}"
+        )
     # --- terminal: an endless run without a person ends by itself ---
     session.web = False
     p = player(TREE, rune_axe=1)

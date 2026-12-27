@@ -3,8 +3,11 @@
 from __future__ import annotations
 
 import random
+from typing import Any
 
 from onlyrunes.core.animation import animate
+from onlyrunes.core.player import Player
+from onlyrunes.core.tables import Monster
 from onlyrunes.core.term import bar_meter, paint, say
 from onlyrunes.systems.combat.auto_care import note_threat
 from onlyrunes.systems.combat.formulas import accuracy, dragonfire_adjust, player_def_roll
@@ -12,7 +15,7 @@ from onlyrunes.systems.combat.monster_turn import player_recoil
 from onlyrunes.systems.combat.status import end_monster_turn
 
 
-def boss_take_turn(p, m, attacks):
+def boss_take_turn(p: Player, m: Monster, attacks: list[dict[str, Any]]) -> str | None:
     """Generic varied-moveset turn: pick a weighted attack, animate, hit, apply
     its effect. Used by bosses other than the KBD (which has bespoke logic)."""
     atk = random.choices(attacks, weights=[a["w"] for a in attacks])[0]

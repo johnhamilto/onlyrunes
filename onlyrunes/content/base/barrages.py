@@ -2,8 +2,12 @@
 
 from __future__ import annotations
 
+from collections.abc import Callable
+from typing import Any
+
 from onlyrunes.content.desert.desert_treasure import anc_blood, anc_ice, anc_shadow, anc_smoke
-from onlyrunes.core.tables import MONSTERS, REGIONS, ROOMS, RUNECRAFT, SPELLS, add_item
+from onlyrunes.core.player import Player
+from onlyrunes.core.tables import MONSTERS, REGIONS, ROOMS, RUNECRAFT, SPELLS, Monster, add_item
 
 # Old School's levels, damage and runes. There they hit an area; fights here have
 # one target, so they are simply the strongest ancient spells.
@@ -29,17 +33,17 @@ for _m, _lo, _hi, _c in (
     MONSTERS[_m]["drops"].append(("soul rune", _lo, _hi, _c))
 
 
-def _twice(effect):
+def _twice(effect: Callable[..., Any]) -> Callable[..., Any]:
     """A barrage's effect lands twice as hard as a blitz's."""
 
-    def both(p, m, dmg):
+    def both(p: Player, m: Monster, dmg: Any) -> None:
         effect(p, m, dmg)
         effect(p, m, dmg)
 
     return both
 
 
-def _add_barrages():
+def _add_barrages() -> None:
     for name, lvl, top, xp, effect, runes in (
         ("smoke burst", 62, 17, 36, anc_smoke, {"air": 2, "fire": 2, "chaos": 4, "death": 2}),
         ("shadow burst", 64, 18, 37, anc_shadow, {"air": 1, "chaos": 4, "death": 2, "soul": 2}),

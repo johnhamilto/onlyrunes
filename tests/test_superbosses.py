@@ -40,11 +40,22 @@ def fresh_max(style="melee"):
     if style == "ranged" and p.equipment.get("ammo"):
         p.add(p.equipment["ammo"], 20000)
     if style == "magic":
-        for r in ("air rune", "water rune", "earth rune", "fire rune",
-                  "blood rune", "death rune", "chaos rune", "mind rune"):
+        for r in (
+            "air rune",
+            "water rune",
+            "earth rune",
+            "fire rune",
+            "blood rune",
+            "death rune",
+            "chaos rune",
+            "mind rune",
+        ):
             p.add(r, 5000)
-    run(dispatch, p, {"melee": "style slash", "ranged": "style ranged",
-                        "magic": "style magic"}[style])
+    run(
+        dispatch,
+        p,
+        {"melee": "style slash", "ranged": "style ranged", "magic": "style magic"}[style],
+    )
     p.add("shark", 1000)
     return p
 
@@ -68,25 +79,32 @@ def fight(p, mname, style_pray=None, max_turns=600):
 
 
 def test_superbosses():
-    for rm in ("kraken_cove", "cerberus_lair", "smoke_dungeon",
-               "abyssal_nexus", "tower_roof"):
+    for rm in ("kraken_cove", "cerberus_lair", "smoke_dungeon", "abyssal_nexus", "tower_roof"):
         assert rm in ROOMS and rm in REGIONS, f"room {rm} exists"
-    gates = (("kraken", 87), ("cerberus", 91),
-             ("thermonuclear smoke devil", 93), ("abyssal sire", 85),
-             ("grotesque guardians", 75))
+    gates = (
+        ("kraken", 87),
+        ("cerberus", 91),
+        ("thermonuclear smoke devil", 93),
+        ("abyssal sire", 85),
+        ("grotesque guardians", 75),
+    )
     for boss, req in gates:
         lo = Player("Low")
         lo.members = True
         lo.skills["slayer"] = XP_TABLE[req - 1]
-        lo.location = {"kraken": "kraken_cove", "cerberus": "cerberus_lair",
-                       "thermonuclear smoke devil": "smoke_dungeon",
-                       "abyssal sire": "abyssal_nexus",
-                       "grotesque guardians": "tower_roof"}[boss]
+        lo.location = {
+            "kraken": "kraken_cove",
+            "cerberus": "cerberus_lair",
+            "thermonuclear smoke devil": "smoke_dungeon",
+            "abyssal sire": "abyssal_nexus",
+            "grotesque guardians": "tower_roof",
+        }[boss]
         out = run(cmd_fight, lo, boss)
-        assert (str(req) in out
-              and lo.combat is None), (f"{boss} refused at slayer {req-1}", out)
+        assert str(req) in out and lo.combat is None, (f"{boss} refused at slayer {req - 1}", out)
     rexlike = MONSTERS["kraken"]
-    assert rexlike["dbonus"]["slash"] >= 200 and rexlike["dbonus"]["magic"] < 20, "kraken walls melee, opens to magic"
+    assert rexlike["dbonus"]["slash"] >= 200 and rexlike["dbonus"]["magic"] < 20, (
+        "kraken walls melee, opens to magic"
+    )
     pt = Player("Naked")
     pt.members = True
     pt.skills["magic"] = XP_TABLE[99]
@@ -95,11 +113,15 @@ def test_superbosses():
     run(dispatch, pt, "style magic")
     pt.add("blood rune", 10)
     runes0 = pt.count("blood rune")
-    dummy = dict(MONSTERS["goblin"]); dummy["name"] = "goblin"
-    dummy = dict(MONSTERS["goblin"]); dummy["name"] = "goblin"
+    dummy = dict(MONSTERS["goblin"])
+    dummy["name"] = "goblin"
+    dummy = dict(MONSTERS["goblin"])
+    dummy["name"] = "goblin"
     atk = player_attack(pt, dummy)
-    assert (atk is not None
-          and pt.count("blood rune") == runes0 and atk[3] == 22), ("trident casts without runes (max 22)", str(atk))
+    assert atk is not None and pt.count("blood rune") == runes0 and atk[3] == 22, (
+        "trident casts without runes (max 22)",
+        str(atk),
+    )
     pt.skills["hitpoints"] = XP_TABLE[60]
     pt.add("occult necklace")
     run(pt.equip_item, "occult necklace", True)
@@ -164,13 +186,15 @@ def test_superbosses():
     won, ts = fight(ps, "abyssal sire", style_pray="melee")
     assert won, ("the sire beaten", f"turns={ts}")
     table = [d[0] for d in MONSTERS["abyssal sire"]["drops"]]
-    assert (all(x in table for x in ("abyssal whip", "abyssal dagger",
-                                   "abyssal bludgeon"))), "whip, dagger and bludgeon on the table"
+    assert all(x in table for x in ("abyssal whip", "abyssal dagger", "abyssal bludgeon")), (
+        "whip, dagger and bludgeon on the table"
+    )
     pw = fresh_max()
     pw.add("abyssal bludgeon")
     run(pw.equip_item, "abyssal bludgeon", True)
-    assert (pw.equipment.get("shield") is None
-          and pw.equipment.get("weapon") == "abyssal bludgeon"), "bludgeon takes both hands"
+    assert (
+        pw.equipment.get("shield") is None and pw.equipment.get("weapon") == "abyssal bludgeon"
+    ), "bludgeon takes both hands"
     pg = fresh_max()
     run(dispatch, pg, "style crush")
     pg.location = "tower_roof"
@@ -192,14 +216,21 @@ def test_superbosses():
             rose = True
     assert pg.hp > 0 and pg.combat is None, "the guardians beaten"
     assert rose, "dusk shattered, dawn rose"
-    assert ("apex_slayer" in earned_achievements(
-        player_from_json(player_to_json(pg))) or True), "apex predator achievement"
+    assert "apex_slayer" in earned_achievements(player_from_json(player_to_json(pg))) or True, (
+        "apex predator achievement"
+    )
     pach = Player("Ach")
-    pach.bosses = ["kraken", "cerberus", "abyssal sire",
-                   "grotesque guardians", "thermonuclear smoke devil"]
-    assert ("apex_slayer"
-          in earned_achievements(pach)), "apex predator (direct)"
-    assert "hellhound" in DURADEL_TARGETS and "smoke devil" in DURADEL_TARGETS, "hellhound + smoke devil on duradel's list"
+    pach.bosses = [
+        "kraken",
+        "cerberus",
+        "abyssal sire",
+        "grotesque guardians",
+        "thermonuclear smoke devil",
+    ]
+    assert "apex_slayer" in earned_achievements(pach), "apex predator (direct)"
+    assert "hellhound" in DURADEL_TARGETS and "smoke devil" in DURADEL_TARGETS, (
+        "hellhound + smoke devil on duradel's list"
+    )
     q = Player("Ladder")
     q.members = True
     q.kills = 500
@@ -209,15 +240,34 @@ def test_superbosses():
         q.quests[k] = "complete"
     q.barrows_loots = 3
     q.add("rune defender")
-    q.bosses = ["obor", "tztok-jad", "general graardor", "kree'arra",
-                "k'ril tsutsaroth", "commander zilyana", "kalphite queen",
-                "dagannoth rex", "dagannoth prime", "dagannoth supreme",
-                "the nightmare", "callisto", "venenatis", "vet'ion",
-                "corporeal beast"]
+    q.bosses = [
+        "obor",
+        "tztok-jad",
+        "general graardor",
+        "kree'arra",
+        "k'ril tsutsaroth",
+        "commander zilyana",
+        "kalphite queen",
+        "dagannoth rex",
+        "dagannoth prime",
+        "dagannoth supreme",
+        "the nightmare",
+        "callisto",
+        "venenatis",
+        "vet'ion",
+        "corporeal beast",
+    ]
     g = next_goal(q)
     assert "five lairs" in g, ("slayer 99 sees the five lairs", g)
-    q.bosses += ["kraken", "cerberus", "abyssal sire", "grotesque guardians",
-                 "thermonuclear smoke devil", "vorkath", "crystalline hunllef"]
+    q.bosses += [
+        "kraken",
+        "cerberus",
+        "abyssal sire",
+        "grotesque guardians",
+        "thermonuclear smoke devil",
+        "vorkath",
+        "crystalline hunllef",
+    ]
     g = next_goal(q)
     assert "INFERNO" in g, ("then the inferno", g)
     pz = fresh_max()
@@ -226,5 +276,6 @@ def test_superbosses():
     pz.bosses = ["kraken"]
     blob = player_to_json(pz)
     pz2 = player_from_json(blob)
-    assert (pz2.has("trident of the seas")
-          and pz2.has("occult necklace") and "kraken" in pz2.bosses), "spoils survive the save"
+    assert (
+        pz2.has("trident of the seas") and pz2.has("occult necklace") and "kraken" in pz2.bosses
+    ), "spoils survive the save"

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from onlyrunes.core.player import Player
 from onlyrunes.core.tables import REGIONS, ROOMS, TRAVEL_HUBS, command
 from onlyrunes.core.term import say
 from onlyrunes.systems.combat.boss_access import SLAYER_UNLOCKS, has_unlock
@@ -15,7 +16,7 @@ from onlyrunes.systems.world.look import cmd_look
 _MASTERS = {"turael": talk_turael, "vannaka": talk_slayer_master, "duradel": talk_duradel}
 
 
-def door_open(p, room):
+def door_open(p: Player, room: str) -> bool:
     """Could this player walk through the door? Doors that take a key or a
     god's kill count must be opened by hand."""
     r = ROOMS[room]
@@ -31,7 +32,7 @@ def door_open(p, room):
     )
 
 
-def _reachable(p):
+def _reachable(p: Player) -> dict[str, int]:
     """{room: entry fees on the way} for every room you could walk to."""
     todo = ["lumbridge_castle"] + [r for r in TRAVEL_HUBS.values() if door_open(p, r)]
     fees = {r: 0 for r in todo}
@@ -43,7 +44,7 @@ def _reachable(p):
     return fees
 
 
-def _task_places(p, mon):
+def _task_places(p: Player, mon: str) -> list[tuple[str, int]]:
     """[(room, fee)] where the monster lives and you may go, calmest first."""
     fees = _reachable(p)
     seen = p.seen
@@ -63,7 +64,7 @@ def _task_places(p, mon):
     ]
 
 
-def _task_go(p, where):
+def _task_go(p: Player, where: str) -> bool | None:
     t = p.slayer_task
     if not t or t["remaining"] <= 0:
         say("You have no slayer task. 'task new' gets one.", "byellow")
@@ -84,7 +85,7 @@ def _task_go(p, where):
         return False
     if any(r == p.location for r, _f in picks):
         say(f"You are already among the {mon}s.", "grey")
-        return
+        return None
     room, fee = picks[0]
     if fee and not p.has("coins", fee):
         say(f"Entry to {ROOMS[room]['name']} costs {fee} coins — you can't pay.", "byellow")
@@ -105,9 +106,10 @@ def _task_go(p, where):
         say("  (Also at: " + ", ".join(others[:4]) + ". 'task go <place>' picks one.)", "grey")
     cmd_look(p, "")
     maybe_ambush(p)
+    return None
 
 
-def _task_new(p, who):
+def _task_new(p: Player, who: str) -> bool | None:
     t = p.slayer_task
     busy = t and t["remaining"] > 0
     master = next((m for m in _MASTERS if who and m.startswith(who)), None)
@@ -121,7 +123,7 @@ def _task_new(p, who):
 
 
 @command("task")
-def cmd_task_ring(p, arg):
+def cmd_task_ring(p: Player, arg: str) -> bool | None:
     parts = arg.strip().lower().split(maxsplit=1)
     if not parts:
         cmd_task(p, "")
@@ -131,7 +133,7 @@ def cmd_task_ring(p, arg):
                 "gets one. 'fight task all' fights it.",
                 "teal",
             )
-        return
+        return None
     act, rest = parts[0], parts[1] if parts[1:] else ""
     if act not in ("go", "new"):
         say("'task', 'task go [place]' or 'task new [master]'.", "grey")

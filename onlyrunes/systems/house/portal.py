@@ -2,7 +2,10 @@
 
 from __future__ import annotations
 
+from typing import Any
+
 from onlyrunes.core.parsing import pick_boss
+from onlyrunes.core.player import Player
 from onlyrunes.core.tables import BROTHERS, MONSTERS, ROOMS, command
 from onlyrunes.core.term import say
 from onlyrunes.systems.combat.boss_access import boss_kills
@@ -12,7 +15,7 @@ from onlyrunes.systems.world.look import cmd_look
 from onlyrunes.systems.world.walking import cmd_go
 
 
-def portal_rooms(p):
+def portal_rooms(p: Player) -> dict[str, Any]:
     """{name: (lair, a room next to it, the exit)} for bosses beaten enough."""
     out = {}
     for room, r in ROOMS.items():
@@ -32,7 +35,7 @@ def portal_rooms(p):
 
 
 @command("portal")
-def cmd_portal(p, arg):
+def cmd_portal(p: Player, arg: str) -> None:
     if need_home(p, "boss portals"):
         return
     ways, want = portal_rooms(p), arg.strip().lower()

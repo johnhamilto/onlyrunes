@@ -108,11 +108,11 @@ KQ_ART = r"""
 """
 
 
-def _kq_intro(name):
+def _kq_intro(name: str) -> list[str]:
     return [tint(KQ_ART, "brown"), tint(KQ_ART, "byellow", "bold"), tint(KQ_ART, "orange", "bold")]
 
 
-def _kq_death(name):
+def _kq_death(name: str) -> list[str]:
     return [tint(KQ_ART, "orange"), tint(KQ_ART, "grey", "dim")]
 
 

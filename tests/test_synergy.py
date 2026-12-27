@@ -34,7 +34,7 @@ def test_synergy():
     p.hp = p.max_hp
     p.members = True
     # --- campfires enable cooking ---
-    p.location = "lumbridge_forest"          # no range here
+    p.location = "lumbridge_forest"  # no range here
     p.add("raw trout", 2)
     out = run(cmd_cook, p, "raw trout")
     assert "fire" in out and p.has("raw trout"), ("cooking blocked without fire", out)
@@ -45,7 +45,7 @@ def test_synergy():
     out = run(cmd_cook, p, "raw trout")
     assert p.count("raw trout") <= 1, ("cooked on campfire", out)  # burns count too
     p.fire["left"] = 1
-    run(dispatch, p, "look")               # tick burns it out
+    run(dispatch, p, "look")  # tick burns it out
     assert not _has_fire(p), "fire burns out"
     out = run(cmd_cook, p, "raw trout")
     assert p.has("raw trout"), ("no cooking after burnout", out)
@@ -55,23 +55,38 @@ def test_synergy():
     p.add("sapphire ring")
     out = run(cmd_enchant, p, "sapphire ring")
     assert "cosmic" in out and p.has("sapphire ring"), ("enchant needs runes", out)
-    p.add("cosmic rune", 10); p.add("water rune", 10); p.add("air rune", 10)
-    p.add("cosmic rune", 10); p.add("water rune", 10); p.add("air rune", 10)
-    p.add("cosmic rune", 10); p.add("water rune", 10); p.add("air rune", 10)
-    p.add("fire rune", 10); p.add("earth rune", 20)
-    p.add("fire rune", 10); p.add("earth rune", 20)
+    p.add("cosmic rune", 10)
+    p.add("water rune", 10)
+    p.add("air rune", 10)
+    p.add("cosmic rune", 10)
+    p.add("water rune", 10)
+    p.add("air rune", 10)
+    p.add("cosmic rune", 10)
+    p.add("water rune", 10)
+    p.add("air rune", 10)
+    p.add("fire rune", 10)
+    p.add("earth rune", 20)
+    p.add("fire rune", 10)
+    p.add("earth rune", 20)
     out = run(cmd_enchant, p, "sapphire ring")
     assert p.has("ring of recoil"), ("ring of recoil made", out)
     assert not p.has("sapphire ring"), "base ring consumed"
     assert "magic xp" in out, ("magic xp granted", out)
-    p.add("emerald ring"); p.add("ruby ring"); p.add("diamond ring")
-    p.add("emerald ring"); p.add("ruby ring"); p.add("diamond ring")
-    p.add("emerald ring"); p.add("ruby ring"); p.add("diamond ring")
+    p.add("emerald ring")
+    p.add("ruby ring")
+    p.add("diamond ring")
+    p.add("emerald ring")
+    p.add("ruby ring")
+    p.add("diamond ring")
+    p.add("emerald ring")
+    p.add("ruby ring")
+    p.add("diamond ring")
     run(cmd_enchant, p, "emerald ring")
     run(cmd_enchant, p, "ruby ring")
     run(cmd_enchant, p, "diamond ring")
-    assert (all(p.has(r) for r in
-          ("ring of life", "ring of forging", "ring of wealth"))), "all four enchants"
+    assert all(p.has(r) for r in ("ring of life", "ring of forging", "ring of wealth")), (
+        "all four enchants"
+    )
     # --- ring of recoil ---
     run(p.equip_item, "ring of recoil", True)
     q = new_monster(Player(), "cow")
@@ -88,13 +103,15 @@ def test_synergy():
     # --- ring of life ---
     run(p.equip_item, "ring of life", True)
     for f in [i for i in list(p.inventory) if "heal" in ITEMS.get(i, {})]:
-        p.take(f, p.count(f))       # no food left: autoeat can't outrank the ring
+        p.take(f, p.count(f))  # no food left: autoeat can't outrank the ring
     p.location = "wilderness_edge"
     p.combat = new_monster(Player(), "skeleton")
     p.hp = max(1, p.max_hp // 10)
     out = run(combat_action, p, "attack")
-    assert (p.location == "lumbridge_castle"
-          and p.combat is None), ("ring of life saves you", out[-200:])
+    assert p.location == "lumbridge_castle" and p.combat is None, (
+        "ring of life saves you",
+        out[-200:],
+    )
     assert p.equipment["ring"] is None, "ring consumed"
     # --- ring of forging ---
     p.add("ring of forging")
@@ -117,7 +134,7 @@ def test_synergy():
     assert plain == 100 and rich == 125, ("wealth boosts coins 25%", f"{plain} vs {rich}")
     # --- thieving stalls ---
     p.location = "varrock_square"
-    for _ in range(15):                      # guards get lucky sometimes
+    for _ in range(15):  # guards get lucky sometimes
         run(dispatch, p, "steal")
         if p.has("cup of tea"):
             break
@@ -139,7 +156,7 @@ def test_synergy():
     assert "level 75" in out, ("stall level gate", out)
     q2.hp = 2
     for _ in range(30):
-        run(cmd_steal, q2, "baker")   # too low level? baker needs 20 — gate
+        run(cmd_steal, q2, "baker")  # too low level? baker needs 20 — gate
     q2.skills["thieving"] = XP_TABLE[21]
     for _ in range(40):
         run(cmd_steal, q2, "baker")

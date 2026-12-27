@@ -45,8 +45,7 @@ def test_skilling3():
     p.hp = p.max_hp
     p.members = True
     # --- high RC altars ---
-    for hub, ex, rune in [("brimhaven", "altar", "nature rune"),
-                          ("catherby", "islet", "law rune")]:
+    for hub, ex, rune in [("brimhaven", "altar", "nature rune"), ("catherby", "islet", "law rune")]:
         p.location = hub
         p.add("rune essence", 10)
         run(cmd_go, p, ex)

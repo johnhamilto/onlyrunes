@@ -5,6 +5,7 @@ from __future__ import annotations
 import random
 
 from onlyrunes.content.art.superbosses import fx, fx_slag, fx_smash
+from onlyrunes.core.player import Player
 from onlyrunes.core.tables import (
     ALL_QUESTS,
     BOSS_DEATH,
@@ -20,6 +21,7 @@ from onlyrunes.core.tables import (
     REGIONS,
     ROOMS,
     TRAVEL_HUBS,
+    Monster,
     add_mob,
 )
 from onlyrunes.core.term import paint
@@ -39,7 +41,7 @@ ZALCANO_ART = r"""
 """
 
 
-def _zalcano_rocks(p, m, dmg):
+def _zalcano_rocks(p: Player, m: Monster, dmg: int) -> None:
     if dmg > 0 and random.random() < 0.35:
         extra = min(random.randint(2, 7), max(0, p.hp - 1))
         if extra:
@@ -70,11 +72,11 @@ ZALCANO_ATTACKS = [
 ]
 
 
-def _zalcano_intro(name):
+def _zalcano_intro(name: str) -> list[str]:
     return fx((ZALCANO_ART, "grey", "dim"), (ZALCANO_ART, "brown"), (ZALCANO_ART, "orange", "bold"))
 
 
-def _zalcano_death(name):
+def _zalcano_death(name: str) -> list[str]:
     return fx((ZALCANO_ART, "orange"), (ZALCANO_ART, "grey", "dim"))
 
 

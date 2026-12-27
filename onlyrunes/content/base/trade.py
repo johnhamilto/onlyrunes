@@ -7,7 +7,7 @@ from onlyrunes.core.tables import ITEMS
 
 # Herbs, potions, seeds and ore can be bought again once you have had one. Unique
 # rewards and quest items still cannot.
-def _open_trade():
+def _open_trade() -> None:
     for i, d in ITEMS.items():
         if (
             d.get("no_ge")

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from onlyrunes.core.player import Player
 from onlyrunes.core.tables import (
     ALL_QUESTS,
     COOK_XP,
@@ -17,6 +18,7 @@ from onlyrunes.core.tables import (
     ROOMS,
     SHOPS,
     TRAVEL_HUBS,
+    Monster,
     add_item,
     add_mob,
 )
@@ -53,7 +55,7 @@ add_item(
 )
 
 
-def _excal_guard(p, m):
+def _excal_guard(p: Player, m: Monster) -> None:
     p.stat_boost["defence"] = p.stat_boost.get("defence", 0) + 8
     print(
         "  " + paint("Excalibur flares — your guard hardens! (+8 defence for this fight)", "bcyan")
@@ -249,7 +251,7 @@ QUEST_HINTS["waterfall_quest"] = {
 }
 
 
-def talk_arthur(p):
+def talk_arthur(p: Player) -> None:
     stage = quest_stage(p, "merlins_crystal")
     if stage == "not_started":
         banner("Quest Start: Merlin's Crystal", color="purple", line_color="bmagenta")
@@ -277,7 +279,7 @@ def talk_arthur(p):
         )
 
 
-def talk_lady(p):
+def talk_lady(p: Player) -> None:
     stage = quest_stage(p, "merlins_crystal")
     if stage == "excalibur":
         if p.has("bread"):

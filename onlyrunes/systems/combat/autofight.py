@@ -5,7 +5,9 @@ from __future__ import annotations
 import contextlib
 import copy
 import io
+from typing import Any
 
+from onlyrunes.core.player import Player
 from onlyrunes.core.tables import BROTHERS, MONSTERS, ROOMS, command
 from onlyrunes.core.term import banner, paint, say
 from onlyrunes.core.xp import SKILLS
@@ -22,7 +24,7 @@ from onlyrunes.systems.commands.runs import REPEAT_SECONDS, RUNS, RunKind, play_
 from onlyrunes.systems.quests.spawns import room_monsters
 
 
-def start_auto(p, target, count, barrows=False):
+def start_auto(p: Player, target: str, count: int | None, barrows: bool = False) -> None:
     """Engage the autopilot: the game fights for you, one kill at a time, until you
     give any other command."""
     rank = MONSTERS[target].get("rank", "medium")
@@ -41,16 +43,16 @@ def start_auto(p, target, count, barrows=False):
     play_run(p, crowded=_auto_stopped if count is None else None)
 
 
-def _auto_stopped(p):
+def _auto_stopped(p: Player) -> None:
     _auto_finish(p, "stopped")
 
 
-def _break_off(p):
+def _break_off(p: Player) -> None:
     p.auto = None
     say("(You break off the auto-fight.)", "byellow")
 
 
-def _next_foe(p):
+def _next_foe(p: Player) -> str:
     """The monster this run fights next, or None when there is nothing left of it."""
     a = p.auto
     if a.get("barrows"):
@@ -65,7 +67,7 @@ def _next_foe(p):
     return a["target"]
 
 
-def _kill_step(p):
+def _kill_step(p: Player) -> None:
     """One kill of an auto-fight."""
     a, target = p.auto, _next_foe(p)
     if not target:
@@ -104,7 +106,7 @@ def _kill_step(p):
         _auto_finish(p, "retreat")
 
 
-def _say_kill(p, target, before):
+def _say_kill(p: Player, target: str, before: Player) -> None:
     """The run's line for this kill; adds it to the run's totals."""
     a, n, count = p.auto, p.auto["done"], p.auto["count"]
     gained = {s: p.skills[s] - before.skills[s] for s in SKILLS}
@@ -128,10 +130,10 @@ def _say_kill(p, target, before):
     )
 
 
-def _say_kill_extras(p, before, ate):
+def _say_kill_extras(p: Player, before: Player, ate: dict[str, int]) -> None:
     """What the kill cost and what came of it, a line for each."""
 
-    def line(text, *styles):
+    def line(text: str, *styles: str) -> None:
         print("       " + paint(text, *styles))
 
     if ate:
@@ -159,7 +161,7 @@ def _say_kill_extras(p, before, ate):
         line("LEVEL UP: " + ", ".join(f"{s} {p.lvl(s)}" for s in ups), "byellow", "bold")
 
 
-def _auto_finish(p, outcome):
+def _auto_finish(p: Player, outcome: str) -> None:
     """Close out an autopilot run with the totals."""
     a = p.auto
     p.auto = None
@@ -204,7 +206,7 @@ RUNS["fight"] = RunKind(_kill_step, _break_off, lambda p: REPEAT_SECONDS)
 
 
 @command("fight", "attack", "kill")
-def cmd_fight(p, arg):
+def cmd_fight(p: Player, arg: str) -> bool | None:
     monsters = room_monsters(p)
     if not monsters:
         say(
@@ -213,7 +215,7 @@ def cmd_fight(p, arg):
             if ROOMS[p.location].get("barrows")
             else "There's nothing to fight here."
         )
-        return
+        return None
     # 'auto', a number or 'all' starts an auto-fight; the rest is the name.
     # Without a number it goes on until something stops it (count None).
     count = None
@@ -231,7 +233,7 @@ def cmd_fight(p, arg):
         task = p.slayer_task
         if not task or task["remaining"] <= 0:
             say("You have no slayer task.", "byellow")
-            return
+            return None
         words = [task["monster"]]
     target = " ".join(words) or monsters[0]
     if target not in monsters:
@@ -241,14 +243,14 @@ def cmd_fight(p, arg):
             target = near[0]
         elif len(near) > 1:
             say(f"Which one? {', '.join(near)}")
-            return
+            return None
         else:
             say(f"No {target} here. Monsters: {', '.join(monsters)}")
-            return
+            return None
     sreq = MONSTERS[target].get("slayer_req", 0)
     if sreq and p.lvl("slayer") < sreq:
         say(f"You need slayer level {sreq} to know how to harm a {target}.", "byellow")
-        return
+        return None
 
     if MONSTERS[target].get("boss"):
         why = boss_auto_block(p, target)
@@ -263,8 +265,9 @@ def cmd_fight(p, arg):
     if count is None and task and task["monster"] == target:
         count = task["remaining"] or None  # on task: to the end of the task
     start_auto(p, target, count)
+    return None
 
 
 # --- Barrows: 'dig auto' ------------------------------------------------------
-def brothers_left(p):
+def brothers_left(p: Player) -> Any:
     return [b for b in BROTHERS if b not in set(p.barrows)]

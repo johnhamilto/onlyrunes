@@ -14,6 +14,7 @@ from onlyrunes.content.art.superbosses import (
     fx_web,
 )
 from onlyrunes.core.banners import ART_QUEST
+from onlyrunes.core.player import Player
 from onlyrunes.core.tables import (
     ALL_QUESTS,
     BOSS_TURN,
@@ -29,6 +30,7 @@ from onlyrunes.core.tables import (
     REGIONS,
     ROOMS,
     TRAVEL_HUBS,
+    Monster,
     add_mob,
 )
 from onlyrunes.core.term import banner, paint, say, show_art
@@ -68,7 +70,7 @@ VERZIK_ART = r"""
 """
 
 
-def _maiden_bloodspawn(p, m, dmg):
+def _maiden_bloodspawn(p: Player, m: Monster, dmg: int) -> None:
     if dmg > 0 and random.random() < 0.4:
         extra = min(random.randint(3, 8), max(0, p.hp - 1))
         if extra:
@@ -80,13 +82,13 @@ def _maiden_bloodspawn(p, m, dmg):
             )
 
 
-def _xarpus_venom(p, m, dmg):
+def _xarpus_venom(p: Player, m: Monster, dmg: int) -> None:
     if dmg > 0 and p.poison < 4 and random.random() < 0.5:
         p.poison = 4
         print("  " + paint("Xarpus spits acid — VENOM burns in.", "green"))
 
 
-def _verzik_web(p, m, dmg):
+def _verzik_web(p: Player, m: Monster, dmg: int) -> None:
     if dmg > 0 and not p.frozen and random.random() < 0.35:
         p.frozen = True
         print("  " + paint("Verzik's web pins you fast — FROZEN!", "purple"))
@@ -317,7 +319,7 @@ QUEST_HINTS["theatre_of_blood"] = {
 }
 
 
-def talk_tob_lady(p):
+def talk_tob_lady(p: Player) -> None:
     stage = quest_stage(p, "theatre_of_blood")
     if stage == "not_started":
         banner("Quest Start: The Theatre of Blood", color="purple", line_color="bmagenta")
@@ -354,7 +356,7 @@ for _b, _room, _stg in [
 
 # --- kill hook: act by act, then the matriarch ----------------------------------------
 @on_kill.listen(order=AFTER_SLAYER)
-def _nex_tob_kill(p, target):
+def _nex_tob_kill(p: Player, target: str) -> None:
     stage = quest_stage(p, "theatre_of_blood")
     if target == "the maiden" and stage == "maiden":
         p.quests["theatre_of_blood"] = "xarpus"

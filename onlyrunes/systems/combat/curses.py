@@ -2,7 +2,11 @@
 
 from __future__ import annotations
 
-from onlyrunes.core.tables import CURSES, PRAYERS
+from collections.abc import Callable
+from typing import Any
+
+from onlyrunes.core.player import Player
+from onlyrunes.core.tables import CURSES, PRAYERS, Monster
 from onlyrunes.core.term import paint
 from onlyrunes.systems.combat.auto_care import threat
 from onlyrunes.systems.combat.monster_turn import resolve_monster_hit
@@ -26,14 +30,16 @@ _FOE = {
 
 
 # --- in a fight ---------------------------------------------------------------
-def _foe_cut(p, m, key):
+def _foe_cut(p: Player, m: Monster, key: str) -> float:
     """The share of one of the monster's stats your curses have taken."""
     on = any(_FOE.get(n) == key for n in p.active_prayers)
     return min(0.10, 0.01 * m.get("cursed", 0)) if on else 0
 
 
 @resolve_player_hit.around
-def _curses_resolve_player_hit(inner, p, m, acc_mult=1.0, dmg_mult=1.0):
+def _curses_resolve_player_hit(
+    inner: Callable[..., Any], p: Player, m: Monster, acc_mult: float = 1.0, dmg_mult: float = 1.0
+) -> str | None:
     if p.prayer_book != "curses" or not p.active_prayers:
         return inner(p, m, acc_mult, dmg_mult)
     p.leeched = min(5, m.get("cursed", 0)) / 100
@@ -57,7 +63,7 @@ def _curses_resolve_player_hit(inner, p, m, acc_mult=1.0, dmg_mult=1.0):
 
 
 @resolve_monster_hit.around
-def _curses_resolve_monster_hit(inner, p, m):
+def _curses_resolve_monster_hit(inner: Callable[..., Any], p: Player, m: Monster) -> str | None:
     if not p.active_prayers:
         return inner(p, m)
     p.leeched = min(5, m.get("cursed", 0)) / 100

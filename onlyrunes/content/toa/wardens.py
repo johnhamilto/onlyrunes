@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import random
+from typing import Any
 
 from onlyrunes.content.toa.akkha import AKKHA_CYCLE
 from onlyrunes.content.toa.art import (
@@ -27,6 +28,8 @@ from onlyrunes.content.toa.tells import (
     toa_strike,
     toa_ward,
 )
+from onlyrunes.core.player import Player
+from onlyrunes.core.tables import Monster
 from onlyrunes.core.term import say
 
 # --- the Wardens: obelisk, first warden and core, second warden ------------------------------
@@ -34,7 +37,7 @@ _SLAMS = ("left", "right", "middle")
 _SLAM_ART = {"left": WARDEN_LEFT, "right": WARDEN_RIGHT, "middle": WARDEN_BOTH}
 
 
-def _wardens_wake(p, m):
+def _wardens_wake(p: Player, m: Monster) -> None:
     m.update(stage="first", n=0, guard="melee", hun_style="ranged")
     m["max_hit"] = int(m["max_hit"] * (1 + min(0.25, m.get("charge", 0) * 0.01)))
     say(
@@ -48,7 +51,7 @@ def _wardens_wake(p, m):
     )
 
 
-def _wardens_core(p, m):
+def _wardens_core(p: Player, m: Monster) -> None:
     m.pop("tell", None)
     m.update(core=5, guard=None, held=m["defence"], defence=-9)
     say(
@@ -63,7 +66,7 @@ def _wardens_core(p, m):
     toa_ward(m, 0.12, "the core", _wardens_last)
 
 
-def _wardens_last(p, m):
+def _wardens_last(p: Player, m: Monster) -> None:
     m.update(core=0, defence=m.pop("held"), stage="last", n=0, slam=0, pos="middle", guard=None)
     m["always"] = [("Go left", "left"), ("Go middle", "middle"), ("Go right", "right")]
     say(
@@ -78,12 +81,12 @@ def _wardens_last(p, m):
     _warden_raises(m)
 
 
-def _warden_raises(m):
+def _warden_raises(m: Monster) -> None:
     zone = _SLAMS[m["slam"] % 3]
     layer_frames((WARDEN_ART, "bmagenta"), (_SLAM_ART[zone], "bmagenta", "bold"), delay=0.2)
 
 
-def _wardens_siphon(p, m):
+def _wardens_siphon(p: Player, m: Monster) -> None:
     m["siphon"] = {"left": 3, "need": 2, "new": True}
     say(
         "Three ENERGY SIPHONS rise from the floor and pull at the light in you. Smash two of "
@@ -95,7 +98,7 @@ def _wardens_siphon(p, m):
     _siphon_ask(m)
 
 
-def _siphon_ask(m):
+def _siphon_ask(m: Monster) -> None:
     s = m["siphon"]
     m["tell"] = {
         "ask": f"Smash {s['need']} more in {s['left']} turn{'s' * (s['left'] > 1)}",
@@ -106,7 +109,7 @@ def _siphon_ask(m):
     }
 
 
-def _wardens_rage(p, m):
+def _wardens_rage(p: Player, m: Monster) -> None:
     m.pop("tell", None)
     m.update(stage="storm", pos=None, cur=min(m["hp"], m["cur"] + m["hp"] // 5), always=[])
     say(
@@ -120,14 +123,14 @@ def _wardens_rage(p, m):
     )
 
 
-def _bolts(p, m):
+def _bolts(p: Player, m: Monster) -> None:
     say("Lines of lightning crawl across the floor.", "byellow", "bold")
     lanes_tell(
         p, m, 3, "bolt", 0.30, "Lightning burns you", "The lightning runs past on both sides."
     )
 
 
-def _phantom(p, m, mult=1.0):
+def _phantom(p: Player, m: Monster, mult: float = 1.0) -> None:
     style = m.get("hun_style") if m.get("hun_style") in ("ranged", "magic") else "ranged"
     toa_strike(
         p,
@@ -147,7 +150,7 @@ def _phantom(p, m, mult=1.0):
         )
 
 
-def _wardens_turn(p, m):
+def _wardens_turn(p: Player, m: Monster) -> Any:
     stage = m.get("stage", "obelisk")
     m["n"] = m.get("n", 0) + 1
     if stage == "obelisk":
@@ -162,12 +165,12 @@ def _wardens_turn(p, m):
             (OBELISK_ART, "gold"),
             (OBELISK_ART, "bcyan", "bold"),
         )
-        return
+        return None
     if m.get("core"):
         m["core"] -= 1
         if m["core"]:
             say(f"The core drifts back. {m['core']} turns left.", "byellow")
-            return
+            return None
         m.update(
             ward=0,
             defence=m.pop("held"),
@@ -177,10 +180,10 @@ def _wardens_turn(p, m):
         )
         m["gates"].insert(0, (0.55, _wardens_core))
         say("The core slides home, and the Warden rises again.", "bred", "bold")
-        return
+        return None
     if m.get("siphon"):
         if m["siphon"].pop("new", False):
-            return
+            return None
         s, _t = m["siphon"], m.pop("tell", None)
         did = m.pop("answer", "") if p.combat is m else ("smash" if random.random() < 0.85 else "")
         s["left"] -= 1
@@ -196,19 +199,19 @@ def _wardens_turn(p, m):
             toa_big(p, m, 0.45, "The siphons drink your light")
         else:
             _siphon_ask(m)
-        return
+        return None
     settled = toa_resolve(p, m)
     if p.hp <= 0:
-        return
+        return None
     if stage == "storm":
         if settled:  # a gap between bolts to strike in
             _phantom(p, m)
         else:
             _bolts(p, m)
-        return
+        return None
     if stage == "first":
         if settled:
-            return
+            return None
         if m["n"] % 5 == 0:
             m["guard"] = AKKHA_CYCLE[(AKKHA_CYCLE.index(m["guard"]) + 1) % 3]
             say(
@@ -218,7 +221,7 @@ def _wardens_turn(p, m):
             _bolts(p, m)
         else:
             _phantom(p, m)
-        return
+        return None
     # the last warden: a slam on a fixed cycle, and light between slams
     if p.combat is m:
         went = m.pop("answer", "")

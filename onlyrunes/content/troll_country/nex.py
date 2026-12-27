@@ -3,10 +3,13 @@
 from __future__ import annotations
 
 import random
+from collections.abc import Callable
+from typing import Any
 
 from onlyrunes.content.art.superbosses import fx
 from onlyrunes.core.animation import animate
 from onlyrunes.core.gear import AMMO
+from onlyrunes.core.player import Player
 from onlyrunes.core.tables import (
     BOSS_DEATH,
     BOSS_INTRO,
@@ -17,6 +20,7 @@ from onlyrunes.core.tables import (
     MONSTERS,
     REGIONS,
     ROOMS,
+    Monster,
     add_item,
     add_mob,
 )
@@ -101,7 +105,7 @@ _NEX_PHASES = {
 _NEX_ORDER = ["smoke", "shadow", "blood", "ice"]
 
 
-def _nex_take_turn(p, m):
+def _nex_take_turn(p: Player, m: Monster) -> str | None:
     hp_frac = m["cur"] / m["hp"] if m["hp"] else 0
     phase_idx = min(3, int((1 - hp_frac) * 4))  # a phase per quarter hp
     phase = _NEX_ORDER[phase_idx]
@@ -145,7 +149,7 @@ def _nex_take_turn(p, m):
     return end_monster_turn(p)
 
 
-def _nex_intro(name):
+def _nex_intro(name: str) -> list[str]:
     return fx(
         (NEX_ART, "grey", "dim"),
         (NEX_ART, "bwhite"),
@@ -154,7 +158,7 @@ def _nex_intro(name):
     )
 
 
-def _nex_death(name):
+def _nex_death(name: str) -> Any:
     return fx((NEX_ART, "bred"), (NEX_ART, "bcyan", "dim"), (NEX_ART, "grey", "dim"))
 
 
@@ -233,7 +237,7 @@ REGIONS.update({"ancient_prison": "Wilderness", "nex_lair": "Wilderness"})
 
 # spiritual warriors here feed the 'ancient' kill count that opens Nex's door
 @victory.around
-def _nex_tob_victory(inner, p, m):
+def _nex_tob_victory(inner: Callable[..., Any], p: Player, m: Monster) -> None:
     inner(p, m)
     if m["name"] == "spiritual warrior" and p.location == "ancient_prison":
         kc = p.gwd_kc

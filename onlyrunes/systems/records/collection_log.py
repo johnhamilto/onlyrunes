@@ -2,7 +2,11 @@
 
 from __future__ import annotations
 
+from collections.abc import Callable
+from typing import Any
+
 from onlyrunes.core.hooks import extensible
+from onlyrunes.core.player import Player
 from onlyrunes.core.tables import BARROWS_GEAR, ITEMS, MONSTERS, command
 from onlyrunes.core.term import banner, bar_meter, paint, say
 from onlyrunes.systems.quests.spawns import room_monsters
@@ -53,13 +57,13 @@ LOG_PAGES = {}
 
 
 @extensible
-def log_pages():
+def log_pages() -> dict[str, dict[str, Any]]:
     """{page: {"section", "from": [monsters], "items": {item: [(source, chance)]}}}"""
     if LOG_PAGES:
         return LOG_PAGES
     pages = {}
 
-    def put(page, section, source, item, chance):
+    def put(page: str, section: str, source: str, item: str, chance: float) -> None:
         pg = pages.setdefault(page, {"section": section, "from": [], "items": {}})
         if source not in pg["from"]:
             pg["from"].append(source)
@@ -98,32 +102,32 @@ def log_pages():
     return LOG_PAGES
 
 
-def log_items():
+def log_items() -> set[str]:
     return {i for pg in log_pages().values() for i in pg["items"]}
 
 
-def _source_kills(p, source):
+def _source_kills(p: Player, source: str) -> int:
     if source == "barrows":
         return p.barrows_loots
     return p.kill_log.get(source, 0)
 
 
-def _page_kills(p, page):
+def _page_kills(p: Player, page: str) -> int:
     return sum(_source_kills(p, s) for s in log_pages()[page]["from"])
 
 
-def log_count(p, items):
+def log_count(p: Player, items: dict[str, list[tuple[str, float]]] | set[str]) -> int:
     """How many of these log items the player has found."""
     return sum(1 for i in items if i in p.log_first)
 
 
-def log_rank(p):
+def log_rank(p: Player) -> str:
     items = log_items()
     share = log_count(p, items) / len(items)
     return next((name for need, name in LOG_RANKS if share >= need), "")
 
 
-def log_loot(p, item, qty, source):
+def log_loot(p: Player, item: str, qty: int, source: str) -> None:
     """Called wherever loot is handed out. Records it, and announces the first
     of each log item. An auto-fight hides its own text, so it repeats
     p.log_news afterwards."""
@@ -158,17 +162,17 @@ def log_loot(p, item, qty, source):
 
 
 # --- reading it -------------------------------------------------------------------
-def _log_score(have, of):
+def _log_score(have: int, of: int) -> str:
     return paint(f"{have}/{of}", "bgreen" if have == of else "byellow" if have else "grey")
 
 
-def _log_kills_text(p, page):
+def _log_kills_text(p: Player, page: str) -> str:
     n = _page_kills(p, page)
     what = {"barrows": "chest"}.get(page, "kill")
     return f"{n:,} {what}{'s' if n != 1 else ''}" if n else ""
 
 
-def _log_section(p, section):
+def _log_section(p: Player, section: str) -> None:
     pages = {n: pg for n, pg in log_pages().items() if pg["section"] == section}
     items = {i for pg in pages.values() for i in pg["items"]}
     banner(f"Log: {section}  ({log_count(p, items)}/{len(items)})", color="gold")
@@ -187,7 +191,7 @@ def _log_section(p, section):
     say("  'log <name>' opens a page.", "grey")
 
 
-def _log_page(p, page):
+def _log_page(p: Player, page: str) -> None:
     pg = log_pages()[page]
     have, of = log_count(p, pg["items"]), len(pg["items"])
     banner(f"Log: {page}  ({have}/{of})", color="bgreen" if have == of else "gold")
@@ -241,7 +245,7 @@ def _log_page(p, page):
         )
 
 
-def _log_missing(p):
+def _log_missing(p: Player) -> None:
     rows = []
     for n, pg in log_pages().items():
         left = [i for i in pg["items"] if i not in p.log_first]
@@ -259,7 +263,7 @@ def _log_missing(p):
         )
 
 
-def _log_recent(p):
+def _log_recent(p: Player) -> None:
     first = p.log_first
     banner("Log: latest finds", color="gold")
     if not first:
@@ -278,7 +282,7 @@ def _log_recent(p):
 
 
 @command("log", "clog", "collection")
-def cmd_log(p, arg):
+def cmd_log(p: Player, arg: str) -> bool | None:
     want = " ".join(arg.lower().split())
     pages, items = log_pages(), log_items()
     if want in LOG_SECTIONS:
@@ -294,7 +298,7 @@ def cmd_log(p, arg):
             opened = sorted({mine.get(h, h) if pool is mine else h for h in hits})
             if len(opened) > 1:
                 say("Which one? " + ", ".join(opened[:12]), "grey")
-                return
+                return None
             if opened and pool is items:
                 item = opened[0]
                 n = p.loot_log.get(item, 0)
@@ -305,11 +309,11 @@ def cmd_log(p, arg):
                     "bwhite",
                 )
                 say("  Pages: " + ", ".join(k for k in pages if item in pages[k]["items"]), "grey")
-                return
+                return None
             if opened:
                 return _log_page(p, opened[0])
         say(f"No such log page or item: {want}. ('log' lists the sections.)")
-        return
+        return None
     have, rank = log_count(p, items), log_rank(p)
     banner(f"Collection log  ({have}/{len(items)})", color="gold")
     done = sum(log_count(p, pg["items"]) == len(pg["items"]) for pg in pages.values())
@@ -339,9 +343,10 @@ def cmd_log(p, arg):
                 + _log_score(log_count(p, pages[n]["items"]), len(pages[n]["items"]))
                 + paint("  (here)", "grey")
             )
+    return None
 
 
-def log_note(p, item):
+def log_note(p: Player, item: str) -> str:
     """For 'examine <item>'."""
     if item not in log_items():
         return ""
@@ -352,7 +357,7 @@ def log_note(p, item):
 
 
 @earned_achievements.around
-def _log_earned_achievements(inner, p):
+def _log_earned_achievements(inner: Callable[..., Any], p: Player) -> set[str]:
     got = inner(p)
     first = p.log_first
     if first:

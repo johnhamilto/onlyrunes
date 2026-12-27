@@ -31,8 +31,14 @@ def test_bkf():
     # 12-QP gate
     out = do(p, "talk amik")
     assert quest_stage(p, "black_knights") == "not_started", ("amik demands 12 qp", out)
-    for k in ("cooks_assistant", "sheep_shearer", "dorics_quest",
-              "romeo_juliet", "vampyre_slayer", "ernest_chicken"):
+    for k in (
+        "cooks_assistant",
+        "sheep_shearer",
+        "dorics_quest",
+        "romeo_juliet",
+        "vampyre_slayer",
+        "ernest_chicken",
+    ):
         p.quests[k] = "complete"
     assert quest_points(p) >= 12, "bots have 12 qp"
     out = do(p, "talk amik")

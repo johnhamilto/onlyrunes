@@ -3,8 +3,11 @@
 from __future__ import annotations
 
 import random
+from collections.abc import Callable
+from typing import Any
 
 from onlyrunes.core.hooks import extensible
+from onlyrunes.core.player import Player
 from onlyrunes.core.tables import command
 from onlyrunes.core.term import say, session
 from onlyrunes.systems.house.upgrades import room_view
@@ -24,9 +27,9 @@ from onlyrunes.systems.skills.gardeners import gardener_report
 
 
 @command("plant", "sow")
-def cmd_plant(p, arg):
+def cmd_plant(p: Player, arg: str) -> bool | None:
     if not farm_gate(p):
-        return
+        return None
     patches = room_view(p).get("patches", [])
     if not patches:
         say(
@@ -34,7 +37,7 @@ def cmd_plant(p, arg):
             "Catherby, Ardougne, Canifis)",
             "grey",
         )
-        return
+        return None
     want = arg.strip().lower()
     if want and not want.endswith(" seed"):
         want += " seed"
@@ -57,11 +60,11 @@ def cmd_plant(p, arg):
             ),
             "bcyan",
         )
-        return
+        return None
     ptype, lvl, grow, product, lo, hi, xp = SEEDS[seed]
     if ptype not in patches:
         say(f"No {ptype} patch here for {seed}.", "byellow")
-        return
+        return None
     pid = f"{p.location}:{ptype}"
     crop = p.farm.get(pid)
     if crop:
@@ -71,13 +74,13 @@ def cmd_plant(p, arg):
             + (" — it's READY ('harvest')." if ready else f" (~{left} actions to go)."),
             "byellow",
         )
-        return
+        return None
     if p.lvl("farming") < lvl:
         say(f"You need farming level {lvl} to plant {seed}.", "byellow")
-        return
+        return None
     if not p.has(seed):
         say(f"You have no {seed}.", "byellow")
-        return
+        return None
     p.take(seed)
     p.farm[pid] = {"seed": seed, "at": p.actions}
     say(
@@ -91,13 +94,13 @@ def cmd_plant(p, arg):
 
 @command("harvest")
 @extensible
-def cmd_harvest(p, arg):
+def cmd_harvest(p: Player, arg: str) -> bool | None:
     if not farm_gate(p):
-        return
+        return None
     patches = room_view(p).get("patches", [])
     if not patches:
         say("There's no farming patch here.", "grey")
-        return
+        return None
     want = arg.strip().lower()
     grown = [(t, p.farm.get(f"{p.location}:{t}")) for t in patches]
     grown = [(t, c) for t, c in grown if c and (not want or want in t)]
@@ -108,7 +111,7 @@ def cmd_harvest(p, arg):
             else f"Nothing growing in a '{want}' patch here.",
             "grey",
         )
-        return
+        return None
     harvested = False
     for ptype, crop in grown:
         ready, left = patch_state(p, crop)
@@ -122,7 +125,7 @@ def cmd_harvest(p, arg):
 
 
 @cmd_farm.around
-def _farming_farm(inner, p, arg):
+def _farming_farm(inner: Callable[..., Any], p: Player, arg: str) -> bool | None:
     """One command for a patch: sow it, water it while it grows, and once it is
     ready pick it and sow again."""
     want = " ".join(arg.lower().split())
@@ -130,29 +133,29 @@ def _farming_farm(inner, p, arg):
         inner(p, "")
         if p.members:
             gardener_report(p)
-        return
+        return None
     if not farm_gate(p):
-        return
+        return None
     patches = room_view(p).get("patches", [])
     if not patches:
         say("There's no farming patch here. ('farm' lists them.)", "grey")
-        return
+        return None
     if want in ("allotment", "herb", "tree"):
         ptype, seed = want, patch_seed(p, want)
     else:
         seed = find_seed(p, want, patches)
         if not seed:
             say(f"No such seed: {want}.")
-            return
+            return None
         ptype = SEEDS[seed][0]
     if ptype not in patches:
         say(
             f"There's no {ptype} patch here. This place has: " + ", ".join(patches) + ".", "byellow"
         )
-        return
+        return None
     if seed and p.lvl("farming") < SEEDS[seed][1]:
         say(f"You need farming level {SEEDS[seed][1]} to plant {seed}.", "byellow")
-        return
+        return None
     pid = f"{p.location}:{ptype}"
     crop = p.farm.get(pid)
     if crop and not patch_state(p, crop)[0]:
@@ -175,7 +178,7 @@ def _farming_farm(inner, p, arg):
             "and Wyson.",
             "byellow",
         )
-        return
+        return None
     p.take(seed)
     p.farm[pid] = {"seed": seed, "at": p.actions}
     say(
@@ -186,7 +189,7 @@ def _farming_farm(inner, p, arg):
     return True
 
 
-def _pick_crop(p, ptype, crop):
+def _pick_crop(p: Player, ptype: str, crop: dict[str, Any]) -> None:
     _t, _l, _g, product, lo, hi, _x = SEEDS[crop["seed"]]
     qty = random.randint(lo, hi)
     p.add(product, qty)

@@ -5,7 +5,7 @@ from __future__ import annotations
 import random
 
 from onlyrunes.core.hooks import extensible
-from onlyrunes.core.player import cape_perk
+from onlyrunes.core.player import Player, cape_perk
 from onlyrunes.core.tables import MONSTERS, ROOMS, SLAYER_TARGETS, command
 from onlyrunes.core.term import banner, paint, say
 from onlyrunes.systems.combat.victory import on_kill
@@ -13,7 +13,7 @@ from onlyrunes.systems.house.cape_rack import some_more
 from onlyrunes.systems.quests.kills import SLAYER_POINTS
 
 
-def talk_slayer_master(p):
+def talk_slayer_master(p: Player) -> None:
     if not p.members:
         say(
             'Vannaka: "Slayer is a members art, friend. Get membership and I\'ll set you a task."',
@@ -40,7 +40,7 @@ def talk_slayer_master(p):
 
 
 @on_kill.listen(order=10)
-def _slayer_kill(p, target):
+def _slayer_kill(p: Player, target: str) -> None:
     task = p.slayer_task
     if task and target == task["monster"] and task["remaining"] > 0:
         p.gain_xp("slayer", MONSTERS[target]["hp"])
@@ -78,7 +78,7 @@ def _slayer_kill(p, target):
 
 
 @command("slayer")
-def cmd_task(p, _a):
+def cmd_task(p: Player, _a: str) -> None:
     if not p.members:
         say("Slayer is members-only. Type 'membership' to unlock it.", "bmagenta")
         return
@@ -120,7 +120,7 @@ SLAYER_REWARDS = {
 
 @command("slayerbuy", "rewards")
 @extensible
-def cmd_slayerbuy(p, arg):
+def cmd_slayerbuy(p: Player, arg: str) -> None:
     if not p.members:
         say("Slayer is a members skill. Type 'membership' to unlock it.", "bmagenta")
         return
@@ -196,7 +196,7 @@ DURADEL_TARGETS = [
 ]
 
 
-def _assign_task(p, master, targets, lo, hi):
+def _assign_task(p: Player, master: str, targets: list[str], lo: int, hi: int) -> None:
     task = p.slayer_task
     if task and task["remaining"] > 0:
         say(
@@ -223,14 +223,14 @@ def _assign_task(p, master, targets, lo, hi):
 
 
 @extensible
-def talk_turael(p):
+def talk_turael(p: Player) -> None:
     if not p.members:
         say('Turael: "Slayer is a members art, friend."', "bmagenta")
         return
     _assign_task(p, "Turael", TURAEL_TARGETS, 8, 15)
 
 
-def talk_duradel(p):
+def talk_duradel(p: Player) -> None:
     if not p.members:
         say('Duradel: "Members only, and I don\'t repeat myself."', "bmagenta")
         return

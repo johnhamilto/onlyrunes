@@ -5,12 +5,13 @@ from __future__ import annotations
 from collections.abc import Callable
 from typing import Any
 
+from onlyrunes.core.player import Player
 from onlyrunes.core.tables import command
 from onlyrunes.core.term import banner, say
 
 
 @command("membership")
-def cmd_membership(p, arg):
+def cmd_membership(p: Player, arg: str) -> None:
     arg = arg.strip().lower()
     if arg in ("off", "cancel"):
         p.members = False

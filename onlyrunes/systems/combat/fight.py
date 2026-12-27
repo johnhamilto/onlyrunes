@@ -4,10 +4,12 @@ from __future__ import annotations
 
 import random
 from collections.abc import Callable
+from typing import Any
 
 from onlyrunes.core.banners import ART_SWORDS
 from onlyrunes.core.hooks import extensible
-from onlyrunes.core.tables import HANDLERS, ITEMS, MONSTER_ART, PRAYERS
+from onlyrunes.core.player import Player
+from onlyrunes.core.tables import HANDLERS, ITEMS, MONSTER_ART, PRAYERS, Monster
 from onlyrunes.core.term import banner, bar_meter, paint, say, show_art
 from onlyrunes.systems.character.consumables import foods_carried, heal_top
 from onlyrunes.systems.character.food import autoeat_bite
@@ -26,7 +28,7 @@ from onlyrunes.systems.skills.potions import handy_potion
 
 # ---- interactive (turn-based) combat -------------------------------------
 @extensible
-def combat_prompt(p):
+def combat_prompt(p: Player) -> None:
     m = p.combat
     print()
     print(
@@ -75,7 +77,7 @@ def combat_prompt(p):
 
 
 @extensible
-def start_combat(p, mname):
+def start_combat(p: Player, mname: str) -> None:
     p.combat = new_monster(p, mname)
     auto_kit(p, p.combat)
     if p.combat.get("boss"):
@@ -117,7 +119,7 @@ def start_combat(p, mname):
     combat_prompt(p)
 
 
-def _end_combat_victory(p):
+def _end_combat_victory(p: Player) -> None:
     m = p.combat
     p.combat = None
     clear_status(p)
@@ -126,7 +128,7 @@ def _end_combat_victory(p):
 
 
 @extensible
-def takes_answer(p, m, raw):
+def takes_answer(p: Player, m: Monster, raw: str) -> bool:
     """Is this a reply that the monster is waiting for? Then it takes the turn."""
     return False
 
@@ -167,7 +169,7 @@ _FREE = {
 }
 
 
-def combat_action(p, raw):
+def combat_action(p: Player, raw: str) -> None:
     """Handle one command while the player is in interactive combat."""
     verb, _space, arg = raw.strip().partition(" ")
     verb, arg = _FIGHT_WORDS.get(verb.lower(), verb.lower()), arg.strip()
@@ -189,7 +191,7 @@ def combat_action(p, raw):
         _take_turn(p, verb, arg, raw)
 
 
-def _take_turn(p, verb, arg, raw):
+def _take_turn(p: Player, verb: str, arg: str, raw: str) -> None:
     """An action that costs your turn; then the monster has its own."""
     m = p.combat
     if verb in ("attack", "spec", "eat", "pray", "flee") and p.poison > 0:
@@ -207,7 +209,7 @@ def _take_turn(p, verb, arg, raw):
         _monster_answers(p, m)
 
 
-def _monster_answers(p, m):
+def _monster_answers(p: Player, m: Monster) -> None:
     if resolve_monster_hit(p, m) == "died":
         _lose_fight(p)
         return
@@ -220,7 +222,7 @@ def _monster_answers(p, m):
         combat_prompt(p)
 
 
-def _lose_fight(p, duel=True):
+def _lose_fight(p: Player, duel: bool = True) -> None:
     p.combat = None
     if duel and p.duel:
         duel_loss(p)
@@ -230,14 +232,14 @@ def _lose_fight(p, duel=True):
 
 
 # --- what each action does: (player, monster, argument) -> was the turn spent? -------
-def _duel_forbids(p, rule, why):
+def _duel_forbids(p: Player, rule: str, why: str) -> bool:
     if p.duel and p.duel["rule"] == rule:
         say(why, "bred")
         return True
     return False
 
 
-def _swing(p, m, resolve, frozen):
+def _swing(p: Player, m: Monster, resolve: Callable[..., Any], frozen: str) -> bool:
     """An attack or a special: frozen solid, it only breaks the ice."""
     if p.frozen:
         p.frozen = False  # one wasted attack, then you thaw
@@ -249,13 +251,13 @@ def _swing(p, m, resolve, frozen):
     return result not in ("won", "noattack")  # no ammo, runes or energy: no turn lost
 
 
-def _turn_attack(p, m, _arg):
+def _turn_attack(p: Player, m: Monster, _arg: str) -> bool:
     return _swing(
         p, m, resolve_player_hit, "You are frozen solid — your strike fails! You shatter the ice."
     )
 
 
-def _turn_spec(p, m, _arg):
+def _turn_spec(p: Player, m: Monster, _arg: str) -> bool:
     if _duel_forbids(p, "no specials", "Duel rules: NO SPECIALS. Win with plain steel."):
         return False
     return _swing(
@@ -263,7 +265,7 @@ def _turn_spec(p, m, _arg):
     )
 
 
-def _turn_eat(p, _m, arg):
+def _turn_eat(p: Player, _m: Monster, arg: str) -> bool:
     if _duel_forbids(p, "no food", "Duel rules: NO FOOD. The crowd would riot."):
         return False
     foods = foods_carried(p)
@@ -280,7 +282,7 @@ def _turn_eat(p, _m, arg):
     return True
 
 
-def _turn_drink(p, _m, arg):
+def _turn_drink(p: Player, _m: Monster, arg: str) -> bool:
     if not arg and not any(ITEMS.get(i, {}).get("potion") for i in p.inventory):
         say("You have no potions to drink!", "grey")
         return False
@@ -289,7 +291,7 @@ def _turn_drink(p, _m, arg):
     return p.inventory != held  # nothing drunk: no turn lost
 
 
-def _turn_pray(p, _m, arg):
+def _turn_pray(p: Player, _m: Monster, arg: str) -> bool:
     if _duel_forbids(p, "no prayer", "Duel rules: NO PRAYER. The gods are not invited."):
         return False
     before = list(p.active_prayers)
@@ -297,7 +299,7 @@ def _turn_pray(p, _m, arg):
     return p.active_prayers != before or arg in PRAYERS  # a wrong name costs no turn
 
 
-def _turn_flee(p, _m, _arg):
+def _turn_flee(p: Player, _m: Monster, _arg: str) -> bool:
     if p.frozen:
         say("You can't flee — you're frozen solid!", "bcyan")
         return True

@@ -17,6 +17,7 @@ from onlyrunes.content.art.superbosses import (
     fx_tentacle,
 )
 from onlyrunes.core.animation import animate
+from onlyrunes.core.player import Player
 from onlyrunes.core.tables import (
     BOSS_TURN,
     BOSSES,
@@ -24,6 +25,7 @@ from onlyrunes.core.tables import (
     MONSTERS,
     REGIONS,
     ROOMS,
+    Monster,
     add_item,
     add_mob,
 )
@@ -201,7 +203,7 @@ DURADEL_TARGETS.extend(["hellhound", "smoke devil"])
 
 
 # --- the five ---------------------------------------------------------------------
-def _cerb_take_turn(p, m):
+def _cerb_take_turn(p: Player, m: Monster) -> str | None:
     cyc = m.get("cerb_cycle", 0)
     m["cerb_cycle"] = cyc + 1
     if cyc % 4 == 3:
@@ -230,7 +232,7 @@ def _cerb_take_turn(p, m):
     return boss_take_turn(p, m, CERB_ATTACKS)
 
 
-def _thermy_take_turn(p, m):
+def _thermy_take_turn(p: Player, m: Monster) -> str | None:
     animate(fx_smoke(), delay=0.13, center=True)
     say("The smoke itself attacks — there is nowhere it isn't.", "grey", "bold")
     dmg = random.randint(2, 16)
@@ -247,7 +249,7 @@ def _thermy_take_turn(p, m):
     return end_monster_turn(p)
 
 
-def _sire_miasma(p, m, dmg):
+def _sire_miasma(p: Player, m: Monster, dmg: int) -> None:
     if dmg > 0 and not p.poison and random.random() < 0.4:
         p.poison = 3
         print("  " + paint("Miasma seeps into the wound — POISONED!", "green"))

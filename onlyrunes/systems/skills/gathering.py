@@ -5,6 +5,7 @@ from __future__ import annotations
 import random
 
 from onlyrunes.core.hooks import extensible
+from onlyrunes.core.player import Player
 from onlyrunes.core.tables import ROCKS, ROOMS, TREES, command
 from onlyrunes.core.term import say
 from onlyrunes.systems.skills.jewellery import GEM_CUT, cmd_cutgem, gem_uncut
@@ -15,7 +16,7 @@ from onlyrunes.systems.skills.tools import ROCK_CHANCE, best_tool, gather_chance
 # --- gathering ------------------------------------------------------------
 @command("chop", "cut", repeats=True)
 @extensible
-def cmd_chop(p, arg):
+def cmd_chop(p: Player, arg: str) -> bool | None:
     a = arg.strip().lower()
     if a and gem_uncut(a):  # 'cut sapphire' = gem cutting
         return cmd_cutgem(p, a)
@@ -23,24 +24,24 @@ def cmd_chop(p, arg):
     trees = r.get("trees", [])
     if not trees:
         say("No trees here.")
-        return
+        return None
     tree = arg.strip().lower()
     if not tree:  # bare 'chop': best tree you can actually cut here
         can = [t for t in trees if p.lvl("woodcutting") >= TREES[t][1]]
         tree = max(can, key=lambda t: TREES[t][1]) if can else trees[0]
     if tree not in trees:
         say(f"No {tree} tree here. Available: {', '.join(trees)}")
-        return
+        return None
     if not p.find_tool("axe"):
         say("You need an axe.")
-        return
+        return None
     product, req, xp = TREES[tree]
     if p.lvl("woodcutting") < req:
         say(f"You need woodcutting level {req} to chop {tree}.")
         can = [t for t in trees if p.lvl("woodcutting") >= TREES[t][1]]
         if can:
             say("  (Here you can chop: " + ", ".join(can) + ".)", "grey")
-        return
+        return None
     say(f"You swing your axe at the {tree}...")
     eff = p.lvl("woodcutting")
     if best_tool(p, "axe") == "dragon axe":
@@ -58,29 +59,29 @@ def cmd_chop(p, arg):
 
 @command("mine", repeats=True)
 @extensible
-def cmd_mine(p, arg):
+def cmd_mine(p: Player, arg: str) -> bool | None:
     r = ROOMS[p.location]
     rocks = r.get("rocks", [])
     if not rocks:
         say("No rocks here.")
-        return
+        return None
     rock = arg.strip().lower()
     if not rock:  # bare 'mine': best rock you can actually mine here
         can = [x for x in rocks if p.lvl("mining") >= ROCKS[x][1]]
         rock = max(can, key=lambda x: ROCKS[x][1]) if can else rocks[0]
     if rock not in rocks:
         say(f"No {rock} here. Available: {', '.join(rocks)}")
-        return
+        return None
     if rock != "rune essence" and not p.find_tool("pickaxe"):
         say("You need a pickaxe.")
-        return
+        return None
     product, req, xp = ROCKS[rock]
     if p.lvl("mining") < req:
         say(f"You need mining level {req} to mine {rock}.")
         can = [r2 for r2 in rocks if p.lvl("mining") >= ROCKS[r2][1]]
         if can:
             say("  (Here you can mine: " + ", ".join(can) + ".)", "grey")
-        return
+        return None
     say(f"You swing your pickaxe at the {rock} rock...")
     eff = p.lvl("mining")
     if best_tool(p, "pickaxe") == "dragon pickaxe":

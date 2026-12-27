@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from onlyrunes.core.hooks import extensible
+from onlyrunes.core.player import Player
 from onlyrunes.core.tables import command
 from onlyrunes.core.term import banner, paint, say, session
 from onlyrunes.systems.house.upgrades import plank_xp
@@ -39,22 +40,22 @@ SAW = {"logs": ("plank", 25), "oak logs": ("oak plank", 60)}
 
 
 @command("saw", repeats=True)
-def cmd_saw(p, arg):
+def cmd_saw(p: Player, arg: str) -> bool | None:
     if p.location != "sawmill":
         say("You need the sawmill, north of the Grand Exchange.", "grey")
-        return
+        return None
     want = arg.strip().lower() or next((l for l in SAW if p.has(l)), "logs")
     logs = want if want in SAW else want + " logs" if want + " logs" in SAW else None
     if not logs:
         say("The sawmill takes: " + ", ".join(SAW), "grey")
-        return
+        return None
     plank, fee = SAW[logs]
     if not p.has(logs):
         say(f"You have no {logs}.", "byellow")
-        return
+        return None
     if not p.has("coins", fee):
         say(f"The operator charges {fee} coins per {plank}.", "byellow")
-        return
+        return None
     p.take(logs)
     p.take("coins", fee)
     p.add(plank)
@@ -64,16 +65,16 @@ def cmd_saw(p, arg):
 
 @command("build", repeats=True)
 @extensible
-def cmd_build(p, arg):
+def cmd_build(p: Player, arg: str) -> bool | None:
     if not p.members:
         say("Construction is a members skill. Type 'membership' to unlock it.", "bmagenta")
-        return
+        return None
     if p.location != "your_house":
         say("You can only build in your own house ('go house' from Rimmington).", "grey")
-        return
+        return None
     want = arg.strip().lower()
     if not want and session.quiet:
-        return
+        return None
     if not want:
         banner("Your House — Construction", color="brown", line_color="brown")
         for name, (lvl, mats, xp, perk) in FURNITURE.items():
@@ -94,22 +95,22 @@ def cmd_build(p, arg):
             "the Varrock sawmill.",
             "grey",
         )
-        return
+        return None
     name = want if want in FURNITURE else next((f for f in FURNITURE if want in f), None)
     if not name:
         say("You can't build that. ('build' lists your options.)", "grey")
-        return
+        return None
     lvl, mats, xp, perk = FURNITURE[name]
     if p.lvl("construction") < lvl:
         say(f"You need construction level {lvl} for a {name}.", "byellow")
-        return
+        return None
     if not p.find_tool("hammer"):
         say("You need a hammer.", "byellow")
-        return
+        return None
     missing = [f"{q}x {m}" for m, q in mats.items() if not p.has(m, q)]
     if missing:
         say("You still need: " + ", ".join(missing) + ".", "byellow")
-        return
+        return None
     for m, q in mats.items():
         p.take(m, q)
     if name in p.house:
@@ -124,7 +125,7 @@ def cmd_build(p, arg):
 
 
 @command("home")
-def cmd_home(p, _a):
+def cmd_home(p: Player, _a: str) -> None:
     if "portal chamber" not in p.house:
         say("You have no portal chamber. (Build one in your house — construction 65.)", "grey")
         return

@@ -44,7 +44,7 @@ def test_quests2():
     # mine blurite in the icy cavern
     out = run(cmd_go, p, "cave")
     assert p.location == "icy_cavern", ("icy cavern reachable", out)
-    for _ in range(20):                     # mining can miss; keep swinging
+    for _ in range(20):  # mining can miss; keep swinging
         out = run(cmd_mine, p, "blurite")
         if p.has("blurite ore"):
             break
@@ -66,22 +66,28 @@ def test_quests2():
     out = run(cmd_talk, p, "")
     assert quest_stage(p, "knights_sword") == "complete", ("knight's sword complete", out)
     assert p.skills["smithing"] - smith_before >= 12725, "12725 smithing xp"
-    assert (p.equipment.get("weapon") is None
-          and not p.has("knight's sword")), "sword handed over"
+    assert p.equipment.get("weapon") is None and not p.has("knight's sword"), "sword handed over"
     # --- PRINCE ALI RESCUE ---
     p.location = "al_kharid_palace"
     out = run(cmd_talk, p, "")
     assert quest_stage(p, "prince_ali") == "started", ("osman starts quest", out)
     out = run(cmd_talk, p, "")
     assert "balls of wool" in out, ("osman lists needs", out)
-    p.add("ball of wool", 3); p.add("clay", 2); p.add("bronze bar")
-    p.add("ball of wool", 3); p.add("clay", 2); p.add("bronze bar")
-    p.add("ball of wool", 3); p.add("clay", 2); p.add("bronze bar")
+    p.add("ball of wool", 3)
+    p.add("clay", 2)
+    p.add("bronze bar")
+    p.add("ball of wool", 3)
+    p.add("clay", 2)
+    p.add("bronze bar")
+    p.add("ball of wool", 3)
+    p.add("clay", 2)
+    p.add("bronze bar")
     out = run(cmd_talk, p, "")
     assert quest_stage(p, "prince_ali") == "rescue", ("stage rescue", out)
     assert p.has("blonde wig") and p.has("bronze key"), "got wig + key"
-    assert (not p.has("ball of wool") and not p.has("clay")
-          and not p.has("bronze bar")), "materials consumed"
+    assert not p.has("ball of wool") and not p.has("clay") and not p.has("bronze bar"), (
+        "materials consumed"
+    )
     # jail: search before/at the right place
     p.location = "draynor_village"
     out = run(cmd_go, p, "jail")
@@ -98,8 +104,10 @@ def test_quests2():
     p.location = "al_kharid_gate"
     c = p.count("coins")
     out = run(cmd_go, p, "east")
-    assert (p.location == "al_kharid_square"
-          and p.count("coins") == c), ("toll gate free after quest", out)
+    assert p.location == "al_kharid_square" and p.count("coins") == c, (
+        "toll gate free after quest",
+        out,
+    )
     assert "wave you through" in out, ("free-passage message", out)
     # toll still charged for a fresh player
     q = Player("Fresh")
@@ -114,7 +122,9 @@ def test_quests2():
     assert "Melzar's Maze" in out, ("hint for dragon slayer stage", out)
     assert "blurite" in out, ("hint for knight's sword stage", out)
     assert "Prince Ali Rescue" in out, "new quests in journal"
-    assert out.rindex("Dragon Slayer") > out.rindex("Prince Ali Rescue"), "dragon slayer listed last"
+    assert out.rindex("Dragon Slayer") > out.rindex("Prince Ali Rescue"), (
+        "dragon slayer listed last"
+    )
     # --- QP ECONOMY ---
     total = sum(QUEST_POINTS[k] for k in ALL_QUESTS if k != "dragon_slayer")
     assert total >= 27, ("pre-DS quest points >= 27 (12-QP gate stays reachable)", str(total))

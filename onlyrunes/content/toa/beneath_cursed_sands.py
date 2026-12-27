@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from onlyrunes.content.quests.misthalin import complete_banner
 from onlyrunes.content.toa.art import AKH_ART
+from onlyrunes.core.player import Player
 from onlyrunes.core.tables import (
     MONSTER_ART,
     QUEST_HINTS,
@@ -45,7 +46,7 @@ QUEST_SPAWNS.append(
 _DIAL = "435"
 
 
-def talk_maisa(p):
+def talk_maisa(p: Player) -> None:
     stage = quest_stage(p, "beneath_cursed_sands")
     if stage == "not_started":
         short = [f"{s} {n}" for s, n in _SANDS_SKILLS.items() if p.base_lvl(s) < n]
@@ -74,10 +75,10 @@ QUEST_TALK["beneath_cursed_sands"] = talk_maisa
 
 
 @command("dial")
-def cmd_dial(p, arg):
+def cmd_dial(p: Player, arg: str) -> bool | None:
     if p.location != "jaltevas" or quest_stage(p, "beneath_cursed_sands") != "door":
         say("There are no dials here to turn.", "grey")
-        return
+        return None
     code = "".join(c for c in arg if c.isdigit())
     if not code:
         banner("Three dials", color="gold", line_color="brown")
@@ -86,10 +87,10 @@ def cmd_dial(p, arg):
         say("    eye + asp = 8")
         say("    asp - hawk = 1")
         say("  'dial 123' sets the three dials.", "grey")
-        return
+        return None
     if code != _DIAL:
         say("The dials click back to zero.", "byellow")
-        return
+        return None
     p.quests["beneath_cursed_sands"] = "complete"
     complete_banner("Beneath Cursed Sands")
     say(

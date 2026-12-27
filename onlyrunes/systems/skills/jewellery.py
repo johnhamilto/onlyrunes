@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from onlyrunes.core.hooks import extensible
+from onlyrunes.core.player import Player
 from onlyrunes.core.tables import command
 from onlyrunes.core.term import say
 from onlyrunes.systems.combat.formulas import consume_runes
@@ -19,7 +20,7 @@ GEM_CUT = {
 }
 
 
-def gem_uncut(name):
+def gem_uncut(name: str) -> str | None:
     if name in GEM_CUT:
         return name
     if "uncut " + name in GEM_CUT:
@@ -28,22 +29,22 @@ def gem_uncut(name):
 
 
 @extensible
-def cmd_cutgem(p, arg):
+def cmd_cutgem(p: Player, arg: str) -> bool | None:
     name = arg.strip().lower()
     uncut = gem_uncut(name) if name else next((g for g in GEM_CUT if p.has(g)), None)
     if not uncut:
         say("Cut what? You have no uncut gems. (Mining sometimes strikes them.)", "grey")
-        return
+        return None
     if not p.has(uncut):
         say(f"You have no {uncut}.")
-        return
+        return None
     if not p.find_tool("chisel"):
         say("You need a chisel (general or crafting shop).")
-        return
+        return None
     cut, lvl, xp = GEM_CUT[uncut]
     if p.lvl("crafting") < lvl:
         say(f"You need crafting level {lvl} to cut a {uncut}.")
-        return
+        return None
     p.take(uncut)
     p.add(cut)
     say(f"You carefully chisel the {uncut} into a sparkling {cut}.", "bcyan")
@@ -67,20 +68,20 @@ JEWELLERY = {
 }
 
 
-def craft_jewellery(p, name):
+def craft_jewellery(p: Player, name: str) -> bool | None:
     gem, lvl, xp = JEWELLERY[name]
     if not room_view(p).get("furnace"):
         say("You need a furnace to work gold (Lumbridge, Falador, Al Kharid, Edgeville).")
-        return
+        return None
     if p.lvl("crafting") < lvl:
         say(f"You need crafting level {lvl} to make a {name}.")
-        return
+        return None
     if not p.has("gold bar"):
         say("You need a gold bar (smelt gold ore).")
-        return
+        return None
     if gem and not p.has(gem):
         say(f"You need a {gem} (cut an uncut {gem} with a chisel).")
-        return
+        return None
     p.take("gold bar")
     if gem:
         p.take(gem)
@@ -100,7 +101,7 @@ ENCHANT = {
 
 
 @command("enchant", repeats=True)
-def cmd_enchant(p, arg):
+def cmd_enchant(p: Player, arg: str) -> bool | None:
     name = arg.strip().lower()
     if not name:
         say(
@@ -109,7 +110,7 @@ def cmd_enchant(p, arg):
             "bcyan",
         )
         say("  Each needs cosmic + elemental runes (rune shop, or craft them).", "grey")
-        return
+        return None
     base = (
         name
         if name in ENCHANT
@@ -117,17 +118,17 @@ def cmd_enchant(p, arg):
     )
     if not base:
         say("You can't enchant that. ('enchant' lists them.)", "grey")
-        return
+        return None
     enchanted, lvl, xp, runes = ENCHANT[base]
     if not p.has(base):
         say(f"You have no {base} (craft one at a furnace).", "byellow")
-        return
+        return None
     if p.lvl("magic") < lvl:
         say(f"You need magic level {lvl} to enchant a {base}.", "byellow")
-        return
+        return None
     if not consume_runes(p, runes):
         say("You need: " + ", ".join(f"{q}x {r}" for r, q in runes.items()) + ".", "byellow")
-        return
+        return None
     p.take(base)
     p.add(enchanted)
     say(f"The gem flares with power — your {base} is now a {enchanted}!", "bmagenta", "bold")

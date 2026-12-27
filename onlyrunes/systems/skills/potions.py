@@ -3,7 +3,8 @@
 from __future__ import annotations
 
 from onlyrunes.core.hooks import extensible
-from onlyrunes.core.tables import ITEMS, POTIONS, command
+from onlyrunes.core.player import Player
+from onlyrunes.core.tables import ITEMS, POTIONS, Monster, command
 from onlyrunes.core.term import say
 from onlyrunes.systems.character.consumables import (
     BREW_HEAL,
@@ -14,7 +15,7 @@ from onlyrunes.systems.character.consumables import (
 )
 
 
-def _boost_amount(p, skill, tier):
+def _boost_amount(p: Player, skill: str, tier: int) -> int:
     base = p.base_lvl(skill)
     if skill in ("ranged", "magic"):
         return 4 + int(base * 0.10)
@@ -23,7 +24,7 @@ def _boost_amount(p, skill, tier):
 
 @command("drink")
 @extensible
-def cmd_drink(p, arg):
+def cmd_drink(p: Player, arg: str) -> None:
     name = arg.strip().lower()
     pots = [i for i in p.inventory if ITEMS.get(i, {}).get("potion")]
     if not name:
@@ -168,12 +169,12 @@ HIGH_POTIONS = {
 }
 
 
-def brew_needs(name):
+def brew_needs(name: str) -> dict[str, int]:
     r = POTIONS[name]
     return r.get("needs") or {r["herb"]: 1, r["second"]: 1, "vial of water": 1}
 
 
-def _drink_effect(p, name, kind, target, tier):
+def _drink_effect(p: Player, name: str, kind: str, target: str, tier: int) -> bool:
     """The effects that came with the higher potions. Returns False, with the
     bottle still full, when it would do nothing."""
     if kind == "restore":
@@ -213,7 +214,7 @@ def _drink_effect(p, name, kind, target, tier):
     return True
 
 
-def handy_potion(p, m):
+def handy_potion(p: Player, m: Monster) -> str | None:
     """The potion worth a button in this fight, or the first one carried."""
     pots = [i for i in p.inventory if ITEMS.get(i, {}).get("potion") and "heal" not in ITEMS[i]]
     first = lambda *names: next((n for n in names if n in pots), None)

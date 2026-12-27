@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import os
+from typing import Any
 
 from onlyrunes.core.banners import LOGO
 from onlyrunes.core.player import Player
@@ -14,7 +15,7 @@ from onlyrunes.systems.world.look import cmd_look
 from onlyrunes.web.api import resume_summary
 
 
-def run(player, greet=True):
+def run(player: Player, greet: Any = True) -> None:
     if greet:
         print(
             paint(f"\nWelcome to Gielinor, {player.name}! ", "bgreen", "bold")
@@ -33,7 +34,7 @@ def run(player, greet=True):
             break
 
 
-def main():
+def main() -> None:
     show_art(LOGO, "gold")
     print(paint("        Adventures in Gielinor".center(78), "bgreen"))
     print(paint("   A love letter to Old School RuneScape".center(78), "grey"))

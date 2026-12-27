@@ -64,97 +64,97 @@ flee	3901515c4cea	d25f20bfa383	a1ac8ef6ff93
 pickpocket man	e92ea99f87ac	bf9d2e5ecaaf	e30dfa251c70
 shop	ebf2e4222462	bf9d2e5ecaaf	c28ef0d91eb4
 shop	ebf2e4222462	bf9d2e5ecaaf	fb1a20404169
-firemake	f3ada0f065a9	5f694862218c	8604ab1a8b54
-tan	d4132ddd1715	5f694862218c	2df90b8b94a8
-goto bank	14284498e1ca	5f694862218c	43d007a0d0ea
-farm tarromin 3	e15bd132d3b6	5f694862218c	ef0a4a1d5d71
-firemake	f3ada0f065a9	5f694862218c	3a34a867d823
-enchant diamond amulet 3	b986a40b9d05	5f694862218c	8415d44f16fe
-mill	ac9c602d0423	5f694862218c	066b90be06fd
-sell bread	84ea0ee31a99	6d60f9cfebaf	bcdb0c8583e3
-autoeat on all	3a1948a5129a	8d19986c7f94	763852ddc11a
-smelt	e8b1538e53c0	8d19986c7f94	abb6c9190ed0
-examine scorpion	0205a941cb22	6d60f9cfebaf	8234a41f0d52
-shop	fa6fb436f6df	6d60f9cfebaf	6b5e3a192be9
-dial	427b7ec7b099	8d19986c7f94	3587a1112793
-examine scorpion	0205a941cb22	6d60f9cfebaf	3c8ecd354979
-shop	fa6fb436f6df	6d60f9cfebaf	fce4ec7a2b85
-	723c4e7834d8	6d60f9cfebaf	660032b452a8
-pickpocket man	524551f11dc7	1cef0918d909	cfa5cc49bed4
-fight scorpion	c652fe2e0eb6	4d12fdc58cc2	c458fafd04db
-e	50989384adb0	a9e09377bdb2	338d47fbdda0
-automap compass 3	50989384adb0	4d12fdc58cc2	870a29d57788
-attack	33058f62c6b8	4d12fdc58cc2	e6629d10affb
-pray	bdee547c48fb	4d12fdc58cc2	7a426f58806d
-examine scorpion	0205a941cb22	4d12fdc58cc2	48d749f90e53
-eat shark	4451e97af094	a9e09377bdb2	3e4d4344bb23
-pray	bdee547c48fb	4d12fdc58cc2	9a428b0917ea
-talk	50989384adb0	4d12fdc58cc2	0f8ed3bbdb62
-attack	ea6a69cbba71	4d12fdc58cc2	04b23b4acd37
-pray	bdee547c48fb	4d12fdc58cc2	41830e52f5d8
-wield purple cape auto 2	50989384adb0	4d12fdc58cc2	71da041fa61f
-pray	bdee547c48fb	4d12fdc58cc2	f703d36390d6
-examine scorpion	0205a941cb22	4d12fdc58cc2	0bdf9d92f929
-flee	3901515c4cea	1cef0918d909	df5f7e10200b
-s	fe5f4b749887	4191db047e0e	19455feba619
-train shared all	120d1bc5f841	0f93fd0bb09a	076c44430196
-attack	b4b742e7429a	0f93fd0bb09a	ed5a7ac9e0fe
-firemake	f3ada0f065a9	0f93fd0bb09a	162a1025edce
-automap full all	e33790d0bff6	4191db047e0e	44d4b6ced738
-shop	42f403fd6d73	4191db047e0e	11be00b37f97
-equip knight's sword 3	07bd2a23ea43	0f93fd0bb09a	e0671f715fa5
-shop	e3e08f7fab16	4191db047e0e	4418a1f346c8
-look	fe5f4b749887	4191db047e0e	299fb95bad2a
-shop	42f403fd6d73	4191db047e0e	27c1336808ff
-rack all all	7a0cdb6b6019	0f93fd0bb09a	5f4a078215db
-shop	42f403fd6d73	4191db047e0e	4e0d54b11329
-shop	42f403fd6d73	4191db047e0e	92a28e4ee9c0
-goto range	ffeca7f07e76	f15018327789	b126800fc50a
-s	fe5f4b749887	428eba327ff8	2acac8819a04
-shop	42f403fd6d73	bc91ab66d474	eb367a4cef22
-smith bronze scimitar 3	b07c0eec8752	b1b43158a812	ce5bd1ce2db6
-shop	42f403fd6d73	5379d8c1db72	7e7da334d271
-pour	016055342499	0f93fd0bb09a	46c1b890474e
-shop	42f403fd6d73	4191db047e0e	d0ade6678cfa
-intro	c1f05645ad0a	4191db047e0e	e6faf817af39
-xyzzy	2bd21eb7a4ad	0f93fd0bb09a	648528bd003a
-shop	42f403fd6d73	4191db047e0e	49e92c4af940
-shop	42f403fd6d73	4191db047e0e	41f14e771ec1
-shop	b9326bd98213	4191db047e0e	5d1f4fbe98a2
-shop	42f403fd6d73	4191db047e0e	35b6d920583e
-shop	42f403fd6d73	4191db047e0e	abc6f66e1448
-wield black platelegs all	dc5f031baa32	0f93fd0bb09a	919007bc62e6
-style stab all	5757302ce6d1	0f93fd0bb09a	7d7c916f5131
-shop	42f403fd6d73	4191db047e0e	8ae36c2f0c41
-shop	42f403fd6d73	4191db047e0e	ab895c56e557
-shop	42f403fd6d73	4191db047e0e	59c2a1bfbc0f
-shop	5ce7d9cc5340	4191db047e0e	18971f1b0e3c
-shop	42f403fd6d73	4191db047e0e	dce0cce1ed66
-gear ranged all	fc5ad4059513	0f93fd0bb09a	6aa0771f7514
-shop	42f403fd6d73	4191db047e0e	ce11cf64d6ec
-worn	4fa7ba9fab0e	4191db047e0e	45284ddbba96
-bury big bones all	c7f5681544f2	6b2ec94e8fc3	1f108e4cc8e3
-gardener	c138052ce8cb	4191db047e0e	e7a514206f15
-shop	42f403fd6d73	4191db047e0e	854edf776d7d
-bury superior dragon bones	42beeccd1397	0f93fd0bb09a	a9aa90fef574
-shop	42f403fd6d73	4191db047e0e	05c3a5338918
-shop	86f96a530299	74d28d76b806	a3eb59af8a74
-shop	42f403fd6d73	74d28d76b806	1a8e93c9846d
-home	0ce53f4df857	5b72f1809366	37fa5a08bac9
-shop	42f403fd6d73	74d28d76b806	d27a6533b35c
-shop	42f403fd6d73	74d28d76b806	ef385e13a9dd
-exits	fe5f4b749887	74d28d76b806	7c05c17a8dd8
-settrap copper longtail	af1a21aa772b	5b72f1809366	0990f04618a2
-goto range	ffeca7f07e76	8ea970695aaf	d36d00595d70
-goto ge	2be1562120b7	45a21dad9039	9391bd38b888
-talk	b68e7e7a5cdb	d2792464c75e	9ec3faf26165
-agility	b8a04718c569	e6b58224f434	8ed48625fa44
-pickpocket woman	765ec55c8f8e	3355bb895049	87d934a1bc33
-shop	4be5ceec9e8e	9366471aea90	660f857d4f86
-goto furnace	415c52cbac62	b2297dbc4aa5	6475c45fbbcc
-patches sweetcorn all	e15bd132d3b6	41efeea40efd	ddf5f2f2b077
-fuse	08b3fbfbcee8	32e14d716851	5b3ee585c268
-killlog	b9c41ab9c439	5580d29f4f30	da0b684f610c
-portal dagannoth rex	fb58fac74b74	ca4b405975de	5b180f860aa6
-talk	6533797feef7	83e87ab223d6	fd1a69d6999c
-use black platelegs	e9ad779b38fc	66c597f0966d	c6a0fd197093
+firemake oak logs	5ed580050d53	5f694862218c	8604ab1a8b54
+focus attack	1abe64a12fbb	bf9d2e5ecaaf	a9b6ec708034
+shop	ebf2e4222462	bf9d2e5ecaaf	1f8c51b7c28a
+wear purple cape 3	10aa6f4cdf2b	5f694862218c	2a47454c038c
+enchant diamond amulet 3	b986a40b9d05	5f694862218c	20c300716b6a
+mill	ac9c602d0423	5f694862218c	8e3f070242e9
+sell bread	84ea0ee31a99	6d60f9cfebaf	54186bd6c14c
+autoeat on all	3a1948a5129a	8d19986c7f94	ccb280839e34
+smelt	e8b1538e53c0	8d19986c7f94	5e756376cc70
+examine scorpion	0205a941cb22	6d60f9cfebaf	18cf7e632504
+shop	fa6fb436f6df	6d60f9cfebaf	4b23af35a9cc
+dial	427b7ec7b099	8d19986c7f94	481cf846cca1
+examine scorpion	0205a941cb22	6d60f9cfebaf	7858e0661bea
+shop	fa6fb436f6df	6d60f9cfebaf	c509aa02e92b
+	723c4e7834d8	6d60f9cfebaf	34465a61485a
+pickpocket man	524551f11dc7	1cef0918d909	d09b34b2bd6e
+fight scorpion	c652fe2e0eb6	4d12fdc58cc2	8a5477548b0f
+e	50989384adb0	a9e09377bdb2	dd16585e739a
+automap compass 3	50989384adb0	4d12fdc58cc2	6ab46137961f
+attack	33058f62c6b8	4d12fdc58cc2	745fa9f3d11f
+pray	bdee547c48fb	4d12fdc58cc2	6f9fe746657e
+examine scorpion	0205a941cb22	4d12fdc58cc2	d9d0110c9e37
+eat shark	4451e97af094	a9e09377bdb2	6b88a5488af9
+pray	bdee547c48fb	4d12fdc58cc2	0cd14714729d
+talk	50989384adb0	4d12fdc58cc2	1bb87a1fdea8
+attack	ea6a69cbba71	4d12fdc58cc2	da247ca4639e
+pray	bdee547c48fb	4d12fdc58cc2	8d9af4fec926
+wield purple cape auto 2	50989384adb0	4d12fdc58cc2	5bcde71d3e32
+pray	bdee547c48fb	4d12fdc58cc2	408df513ced2
+examine scorpion	0205a941cb22	4d12fdc58cc2	7ac05059fa15
+flee	3901515c4cea	1cef0918d909	ce3b0cdd6af1
+s	fe5f4b749887	4191db047e0e	bc6b45344ed8
+train shared all	120d1bc5f841	0f93fd0bb09a	03aed2fcd758
+attack	b4b742e7429a	0f93fd0bb09a	49cd48a1ea26
+firemake willow logs	23cda7e71786	0f93fd0bb09a	799f4ff119c3
+quests	85e5d8ddab86	4191db047e0e	6ee04abd2747
+exchange	7d40cc7746ca	0f93fd0bb09a	5b7ed3472ba1
+equip knight's sword 3	07bd2a23ea43	0f93fd0bb09a	1fa14d3f325b
+shop	e3e08f7fab16	4191db047e0e	37e4aed77c17
+look	fe5f4b749887	4191db047e0e	cbf31cab3459
+shop	42f403fd6d73	4191db047e0e	48e82b1a23b1
+rack all all	7a0cdb6b6019	0f93fd0bb09a	bef456b4f704
+shop	42f403fd6d73	4191db047e0e	4141b409f049
+shop	42f403fd6d73	4191db047e0e	416668659a99
+goto range	ffeca7f07e76	f15018327789	cbe692b92f6a
+s	fe5f4b749887	428eba327ff8	5a1ce0758f1f
+shop	42f403fd6d73	bc91ab66d474	8f07fc58d5be
+smith bronze scimitar 3	b07c0eec8752	b1b43158a812	0893ee134159
+shop	42f403fd6d73	5379d8c1db72	d9d110375b0d
+pour	016055342499	0f93fd0bb09a	785fdbfc0dbf
+shop	42f403fd6d73	4191db047e0e	27dba9380a0c
+intro	c1f05645ad0a	4191db047e0e	a0e7c8331086
+xyzzy	2bd21eb7a4ad	0f93fd0bb09a	81c00be44592
+shop	42f403fd6d73	4191db047e0e	e5b67f298609
+shop	42f403fd6d73	4191db047e0e	c34f42ba0213
+shop	b9326bd98213	4191db047e0e	c275e62a4857
+shop	42f403fd6d73	4191db047e0e	f55c4035623a
+shop	42f403fd6d73	4191db047e0e	b7745895cd78
+wield black platelegs all	dc5f031baa32	0f93fd0bb09a	1f3b95b8342c
+style stab all	5757302ce6d1	0f93fd0bb09a	6e0027c84ed8
+shop	42f403fd6d73	4191db047e0e	0e85e24da541
+shop	42f403fd6d73	4191db047e0e	3a3858830287
+shop	42f403fd6d73	4191db047e0e	9a62aa1e4b27
+shop	5ce7d9cc5340	4191db047e0e	27dc8cf03803
+shop	42f403fd6d73	4191db047e0e	d81f744767f1
+gear ranged all	fc5ad4059513	0f93fd0bb09a	fcd6f0141832
+shop	42f403fd6d73	4191db047e0e	0d9e6c9f3772
+worn	4fa7ba9fab0e	4191db047e0e	477aab9c9478
+bury big bones all	c7f5681544f2	6b2ec94e8fc3	c3e82dd6d486
+gardener	c138052ce8cb	4191db047e0e	b258389be0f3
+shop	42f403fd6d73	4191db047e0e	9ff727f71921
+bury superior dragon bones	42beeccd1397	0f93fd0bb09a	17974b9c6083
+shop	42f403fd6d73	4191db047e0e	fb14c17f5dc1
+shop	86f96a530299	74d28d76b806	f84a58f94876
+shop	42f403fd6d73	74d28d76b806	58bf6d1efc98
+home	0ce53f4df857	5b72f1809366	5828ca042573
+shop	42f403fd6d73	74d28d76b806	5e476a0a08a0
+shop	42f403fd6d73	74d28d76b806	c0e46d8a3359
+exits	fe5f4b749887	74d28d76b806	4fba253c2d6d
+settrap copper longtail	af1a21aa772b	5b72f1809366	c2cac5638a1e
+goto range	ffeca7f07e76	8ea970695aaf	77c645d51903
+goto ge	2be1562120b7	45a21dad9039	f3d3c306ce9b
+talk	b68e7e7a5cdb	d2792464c75e	ceea35f06ddd
+agility	b8a04718c569	e6b58224f434	7cf40adb6ff0
+pickpocket woman	765ec55c8f8e	3355bb895049	6581842b331e
+shop	4be5ceec9e8e	9366471aea90	dd928a9a210d
+goto furnace	415c52cbac62	b2297dbc4aa5	bc9d4ffcf6cf
+patches sweetcorn all	e15bd132d3b6	41efeea40efd	4a67393dde15
+fuse	08b3fbfbcee8	32e14d716851	ee1de6def1b7
+killlog	b9c41ab9c439	5580d29f4f30	d4f96c2c61b4
+portal dagannoth rex	fb58fac74b74	ca4b405975de	bcd21caa32ff
+talk	6533797feef7	83e87ab223d6	d96d722e3654
+use black platelegs	e9ad779b38fc	66c597f0966d	397876ddc040
+portal giant mole auto 2	fb58fac74b74	8dbf18965d98	a1b355edc457

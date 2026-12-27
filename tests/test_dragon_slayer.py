@@ -28,7 +28,7 @@ def run(fn, *args):
 
 def test_dragon_slayer():
     p = Player("Tester")
-    for s in SKILLS:                       # endgame stats so gear reqs pass
+    for s in SKILLS:  # endgame stats so gear reqs pass
         p.skills[s] = XP_TABLE[80]
     p.hp = p.max_hp
     # --- 0. equip gate on a fresh player ---
@@ -44,7 +44,7 @@ def test_dragon_slayer():
     assert "quest points" in out.lower(), ("guildmaster refuses at 0 qp", out)
     assert quest_stage(p, "dragon_slayer") == "not_started", "quest not started"
     # --- 2. earn 12 qp, start the quest ---
-    for q in ["romeo_juliet", "vampyre_slayer", "ernest_chicken"]:   # 5+3+4 = 12
+    for q in ["romeo_juliet", "vampyre_slayer", "ernest_chicken"]:  # 5+3+4 = 12
         p.quests[q] = "complete"
     assert quest_points(p) == 12, ("quest_points == 12", str(quest_points(p)))
     out = run(cmd_talk, p, "")
@@ -76,9 +76,15 @@ def test_dragon_slayer():
     out = run(cmd_talk, p, "")
     assert "2,000 coins" in out, ("klarense lists needs", out)
     assert quest_stage(p, "dragon_slayer") == "maps", "still stage maps"
-    p.add("coins", 2500); p.add("steel bar", 2); p.add("hammer")
-    p.add("coins", 2500); p.add("steel bar", 2); p.add("hammer")
-    p.add("coins", 2500); p.add("steel bar", 2); p.add("hammer")
+    p.add("coins", 2500)
+    p.add("steel bar", 2)
+    p.add("hammer")
+    p.add("coins", 2500)
+    p.add("steel bar", 2)
+    p.add("hammer")
+    p.add("coins", 2500)
+    p.add("steel bar", 2)
+    p.add("hammer")
     out = run(cmd_talk, p, "")
     assert quest_stage(p, "dragon_slayer") == "sail", ("stage -> sail", out)
     assert not any(p.has(i) for i in MAP_PIECES), "map pieces consumed"
@@ -97,9 +103,9 @@ def test_dragon_slayer():
     for slot, item in best_gear_for_style("melee").items():
         p.add(item)
         run(p.equip_item, item, True)
-    run(p.equip_item, "anti-dragon shield", True)   # swap in the ADS
-    p.add("abyssal whip")                # the ADS evicts a 2h godsword —
-    run(p.equip_item, "abyssal whip", True)   # wield a 1h like a real player
+    run(p.equip_item, "anti-dragon shield", True)  # swap in the ADS
+    p.add("abyssal whip")  # the ADS evicts a 2h godsword —
+    run(p.equip_item, "abyssal whip", True)  # wield a 1h like a real player
     p.add("swordfish", 28)
     str_before, def_before = p.skills["strength"], p.skills["defence"]
     out = run(dispatch, p, "fight elvarg")
@@ -110,8 +116,14 @@ def test_dragon_slayer():
         else:
             out += run(dispatch, p, "attack")
         n += 1
-    assert quest_stage(p, "dragon_slayer") == "complete", ("elvarg killed & quest complete", out[-600:])
-    assert "anti-dragon shield deflects" in out or "dragonfire" not in out.lower(), ("dragonfire shield message seen", "")
+    assert quest_stage(p, "dragon_slayer") == "complete", (
+        "elvarg killed & quest complete",
+        out[-600:],
+    )
+    assert "anti-dragon shield deflects" in out or "dragonfire" not in out.lower(), (
+        "dragonfire shield message seen",
+        "",
+    )
     assert p.skills["strength"] - str_before >= 18650, "18650 str xp"
     assert p.skills["defence"] - def_before >= 18650, "18650 def xp"
     # --- 8. rewards unlocked ---

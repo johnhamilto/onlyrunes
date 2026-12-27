@@ -4,13 +4,14 @@ from __future__ import annotations
 
 from onlyrunes.core.banners import ART_DEATH
 from onlyrunes.core.hooks import extensible
+from onlyrunes.core.player import Player
 from onlyrunes.core.term import banner, say, show_art
 from onlyrunes.systems.combat.status import clear_status
 
 
 # --- combat & farm actions ------------------------------------------------
 @extensible
-def handle_death(p):
+def handle_death(p: Player) -> None:
     if p.god:  # [dev] god mode refuses death
         p.hp = p.max_hp
         say("[dev] God mode shrugs off the killing blow.", "bmagenta", "bold")
@@ -29,7 +30,7 @@ def handle_death(p):
     p.location = "lumbridge_castle"
 
 
-def duel_loss(p):
+def duel_loss(p: Player) -> bool:
     duel = p.duel
     p.duel = None
     p.combat = None

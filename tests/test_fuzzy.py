@@ -28,18 +28,23 @@ def test_equip_unequip_by_partial_name():
     out = do(p, "equip amulet")
     assert p.equipment["amulet"] == "amulet of strength", ("'equip amulet' finds the amulet", out)
     out = do(p, "unequip scim")
-    assert p.equipment["weapon"] is None and p.has("rune scimitar"), ("'unequip scim' works by item name", out)
+    assert p.equipment["weapon"] is None and p.has("rune scimitar"), (
+        "'unequip scim' works by item name",
+        out,
+    )
     p.add("bronze scimitar")
     out = do(p, "equip scim")
-    assert ("Which one?" in out
-          and "rune scimitar" in out), ("ambiguous equip asks which", out)
+    assert "Which one?" in out and "rune scimitar" in out, ("ambiguous equip asks which", out)
     # --- bank fuzz ---
     p.location = "draynor_village"
     p.add("cooked trout", 6)
     out = do(p, "deposit trout 4")
     assert p.bank.get("cooked trout") == 4, ("'deposit trout' finds cooked trout", out)
     out = do(p, "withdraw trout 2")
-    assert p.bank.get("cooked trout") == 2 and p.count("cooked trout") == 4, ("'withdraw trout' finds it in the bank", out)
+    assert p.bank.get("cooked trout") == 2 and p.count("cooked trout") == 4, (
+        "'withdraw trout' finds it in the bank",
+        out,
+    )
     # --- drop fuzz ---
     p.add("raw beef", 3)
     out = do(p, "drop beef 2")
@@ -48,7 +53,7 @@ def test_equip_unequip_by_partial_name():
 
 def test_shop_buy_sell_fuzz_honest_shortfall():
     q = Player("Shopper")
-    q.location = "al_kharid_square"          # scimitar shop
+    q.location = "al_kharid_square"  # scimitar shop
     q.inventory["coins"] = 2
     out = do(q, "buy bronze scim")
     assert "You have 2" in out, ("shop shortfall shows held coins", out)
@@ -80,9 +85,12 @@ def test_ge_fuzz_typo_suggestion_shortfall():
 def test_autocast_is_level_gated():
     s = Player("Sparks")
     out = do(s, "autocast fire blast")
-    assert s.autocast != "fire blast" and "need magic level" in out.lower(), ("autocast refuses spells above your level", out)
+    assert s.autocast != "fire blast" and "need magic level" in out.lower(), (
+        "autocast refuses spells above your level",
+        out,
+    )
     assert "wind strike" in out, ("refusal lists what you CAN cast", out)
-    s.skills["magic"] = XP_TABLE[60]      # fire blast needs 59
+    s.skills["magic"] = XP_TABLE[60]  # fire blast needs 59
     out = do(s, "autocast fire blast")
     assert s.autocast == "fire blast", ("autocast allows it once levelled", out)
 
@@ -90,10 +98,16 @@ def test_autocast_is_level_gated():
 def test_goto_takes_the_road_to_unvisited_cities():
     t = Player("Roadie")
     out = do(t, "goto varrock")
-    assert t.location == TRAVEL_HUBS["varrock"] and "road" in out, ("'goto varrock' travels there on a fresh character", out[:300])
+    assert t.location == TRAVEL_HUBS["varrock"] and "road" in out, (
+        "'goto varrock' travels there on a fresh character",
+        out[:300],
+    )
     t.combat = None
     out = do(t, "goto ardougne")
-    assert t.location != TRAVEL_HUBS.get("ardougne", "x") or t.members, ("members city stays gated via travel rules", out)
+    assert t.location != TRAVEL_HUBS.get("ardougne", "x") or t.members, (
+        "members city stays gated via travel rules",
+        out,
+    )
 
 
 def test_refusals_teach_goto():

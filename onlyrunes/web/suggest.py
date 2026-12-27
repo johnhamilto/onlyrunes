@@ -6,12 +6,14 @@ import copy
 import difflib
 import json
 import re
+from collections.abc import Callable
+from typing import Any
 
 from onlyrunes.content.quests.animal_magnetism import AVA_DEVICES, ava_short
 from onlyrunes.content.toa.puzzles import BABOONS, puzzle
 from onlyrunes.content.toa.state import INVOCATIONS, toa
 from onlyrunes.core.parsing import DIRECTIONS
-from onlyrunes.core.player import house_perk, racked
+from onlyrunes.core.player import Player, house_perk, racked
 from onlyrunes.core.tables import (
     BATCHABLE,
     COOK_XP,
@@ -77,7 +79,7 @@ from onlyrunes.web.status import HIDDEN_VERBS
 from onlyrunes.web.verbs import COMBAT_VERBS, READ_ONLY, VERB_HELP, VERB_PLACE, canonical_verb
 
 
-def _recipe(p, skill, level, mats, xp):
+def _recipe(p: Player, skill: str, level: int, mats: dict[str, int], xp: float) -> tuple[str, bool]:
     """(note, usable) for something made from materials you carry."""
     if p.lvl(skill) < level:
         return f"Needs {skill} {level}", False
@@ -89,7 +91,9 @@ def _recipe(p, skill, level, mats, xp):
     return (f"Uses {uses}. You can make {times:,}. {int(xp * XP_RATE):,} XP each", True)
 
 
-def _have(p, names, note=None):
+def _have(
+    p: Player, names: dict[str, Any] | list[str], note: Callable[..., Any] | None = None
+) -> list[tuple[str, str, bool]]:
     return [
         (i, note(i) if note else f"You have {p.count(i):,}", True)
         for i in sorted(names)
@@ -97,7 +101,7 @@ def _have(p, names, note=None):
     ]
 
 
-def _alch_pool(p, name=None):
+def _alch_pool(p: Player, name: str | None = None) -> list[tuple[str, str, bool]]:
     """What you could turn into coins, and for how much each."""
     s = SPELLS[name or ("high alchemy" if p.lvl("magic") >= 55 else "low alchemy")]
     return [
@@ -111,7 +115,7 @@ def _alch_pool(p, name=None):
     ]
 
 
-def _spell_pool(p, combat_only):
+def _spell_pool(p: Player, combat_only: bool) -> list[tuple[str, str, bool]]:
     out = []
     for n, s in SPELLS.items():
         if s.get("book", "standard") != p.spellbook or (combat_only and s["type"] != "combat"):
@@ -125,7 +129,7 @@ def _spell_pool(p, combat_only):
     return out
 
 
-def _monster_note(m):
+def _monster_note(m: str) -> str:
     d = MONSTERS[m]
     weak = d.get("weakness") or d.get("weak")
     return f"Level {d.get('level', '?')}, {d['hp']} hitpoints, max hit {d['max_hit']}" + (
@@ -133,7 +137,7 @@ def _monster_note(m):
     )
 
 
-def command_pool(p, verb):
+def command_pool(p: Player, verb: str) -> list[tuple[str, str, bool]] | None:
     """What can follow this verb, or None if it takes nothing."""
     r = room_view(p)
     inv = p.inventory
@@ -365,7 +369,7 @@ def command_pool(p, verb):
             for n, (c, d) in SLAYER_REWARDS.items()
         ]
 
-    def gather(rows, skill):
+    def gather(rows: list[tuple[str, int, int]], skill: str) -> list[tuple[str, str, bool]]:
         return [
             (
                 n,
@@ -635,7 +639,7 @@ def command_pool(p, verb):
     return None
 
 
-def _amounts_for(verb):
+def _amounts_for(verb: str) -> tuple[bool, bool, bool]:
     """(takes a number, takes 'all', amount may come first)"""
     if verb in BATCHABLE:
         return True, True, True
@@ -646,7 +650,7 @@ def _amounts_for(verb):
     return verb in ("ge buy", "buy", "sell"), False, False
 
 
-def _suggest(p, text):
+def _suggest(p: Player, text: str) -> dict[str, Any]:
     spans, out = [], {"spans": [], "suggest": [], "hint": "", "ghost": ""}
     whole = " ".join(text.lower().split())
     if " " in whole and whole in ROOMS[p.location]["exits"]:  # 'frozen door'
@@ -659,7 +663,9 @@ def _suggest(p, text):
     if not body:
         return out
 
-    def finish(cands, base, hint, more="", ghost=True):
+    def finish(
+        cands: list[tuple[str, str, bool]], base: str, hint: str, more: str = "", ghost: bool = True
+    ) -> dict[str, Any]:
         """cands: [(name, note, ok)]; base: the text they replace."""
         out["spans"] = [[text[a:b], k] for a, b, k in spans if b > a]
         out["hint"] = hint
@@ -774,7 +780,7 @@ def _suggest(p, text):
         return finish([], "", VERB_HELP.get(base_verb, ""))
     number, everything, leading = _amounts_for(base_verb)
 
-    def amount(w):
+    def amount(w: str) -> bool:
         return (number and w.isdigit()) or (everything and w == "all")
 
     rest = low[pos:]
@@ -883,7 +889,7 @@ def _suggest(p, text):
     return finish(hits, before, hint, ghost=bool(obj) and base_verb != "inventory")
 
 
-def _after_step(p, line):
+def _after_step(p: Player, line: str) -> tuple[Player, bool]:
     """(a stand-in player placed where a movement command would lead, True),
     or (p, False) for any other command. Only for reading, never for saving."""
     words = line.lower().split()
@@ -921,7 +927,7 @@ def _after_step(p, line):
     return ghost, True
 
 
-def _suggest_chain(p, text):
+def _suggest_chain(p: Player, text: str) -> dict[str, Any]:
     """Like _suggest, for 'one command; then another'. Each command is read
     where the ones before it would leave you."""
     parts = text.split(";")
@@ -956,14 +962,14 @@ def _suggest_chain(p, text):
     }
 
 
-def web_macros(player, new=None):
+def web_macros(player: Player, new: str | None = None) -> str:
     """The player's own buttons as JSON; pass JSON to replace them."""
     if new is not None:
         player.macros = clean_macros(json.loads(new))
     return json.dumps(player.macros)
 
 
-def web_suggest(player, text):
+def web_suggest(player: Player, text: str) -> str:
     """JSON for the command box: {spans, suggest, hint, ghost}. spans always
     join back to the exact text; suggest rows are [full command, label, usable]."""
     try:

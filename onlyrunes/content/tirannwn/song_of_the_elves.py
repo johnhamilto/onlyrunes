@@ -6,6 +6,7 @@ import random
 
 from onlyrunes.content.art.superbosses import fx, fx_bolt_blue, fx_slag
 from onlyrunes.core.banners import ART_QUEST
+from onlyrunes.core.player import Player
 from onlyrunes.core.tables import (
     BOSS_DEATH,
     BOSS_INTRO,
@@ -16,6 +17,7 @@ from onlyrunes.core.tables import (
     MONSTERS,
     QUEST_SPAWNS,
     QUEST_TALK,
+    Monster,
     add_item,
     add_mob,
 )
@@ -131,7 +133,7 @@ SEREN_ART = r"""
 """
 
 
-def _seren_heal(p, m, dmg):
+def _seren_heal(p: Player, m: Monster, dmg: int) -> None:
     if m["cur"] > 0 and m["cur"] < m["hp"] and random.random() < 0.35:
         heal = min(random.randint(4, 10), m["hp"] - m["cur"])
         m["cur"] += heal
@@ -161,11 +163,11 @@ SEREN_ATTACKS = [
 ]
 
 
-def _seren_intro(name):
+def _seren_intro(name: str) -> list[str]:
     return fx((SEREN_ART, "grey", "dim"), (SEREN_ART, "bcyan"), (SEREN_ART, "bwhite", "bold"))
 
 
-def _seren_death(name):
+def _seren_death(name: str) -> list[str]:
     return fx((SEREN_ART, "bcyan"), (SEREN_ART, "grey", "dim"))
 
 
@@ -199,7 +201,7 @@ BOSS_DEATH["fragment of seren"] = _seren_death
 MONSTER_ART["fragment of seren"] = SEREN_ART
 
 
-def talk_eluned(p):
+def talk_eluned(p: Player) -> None:
     stage = quest_stage(p, "song_of_the_elves")
     if stage == "not_started":
         banner("Quest Start: Song of the Elves", color="purple", line_color="bmagenta")
@@ -236,7 +238,7 @@ QUEST_SPAWNS.append(
 
 # --- kill hooks: Seren's fall opens the city; Zalcano pays in xp ------------------
 @on_kill.listen(order=AFTER_SLAYER)
-def _tirannwn_kill(p, target):
+def _tirannwn_kill(p: Player, target: str) -> None:
     if target == "fragment of seren" and quest_stage(p, "song_of_the_elves") == "seren":
         show_art(ART_QUEST, "gold", center=True)
         banner("QUEST COMPLETE: Song of the Elves", color="byellow", line_color="gold")

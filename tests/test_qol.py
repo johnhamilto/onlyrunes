@@ -28,17 +28,15 @@ def test_qol():
     p = Player("Batcher")
     for s in SKILLS:
         p.skills[s] = XP_TABLE[60]
-    p.location = "al_kharid_mine"if "al_kharid_mine" in ROOMS else "sw_mine"
+    p.location = "al_kharid_mine" if "al_kharid_mine" in ROOMS else "sw_mine"
     # find any room with copper
-    mine_room = next(r for r, d in ROOMS.items()
-                     if "copper" in d.get("rocks", []))
+    mine_room = next(r for r, d in ROOMS.items() if "copper" in d.get("rocks", []))
     p.location = mine_room
     # batch: n actions, one summary
     c0 = p.count("copper ore")
     out = do(p, "mine copper 5")
     assert p.count("copper ore") - c0 >= 2, ("batch mines up to 5", out)
-    assert (out.count("+") >= 1
-          and "xp" in out.lower()), ("batch prints one summary", out[-200:])
+    assert out.count("+") >= 1 and "xp" in out.lower(), ("batch prints one summary", out[-200:])
     # 'all' caps at 28
     out = do(p, "mine copper all")
     assert "xp" in out.lower() or "chip" in out, ("'all' runs without error", out[-150:])
@@ -53,8 +51,7 @@ def test_qol():
     # typo hints
     p3 = Player("Fumble")
     out = do(p3, "chp")
-    assert ("chop" in out.lower()
-          or "mean" in out.lower()), ("typo suggests the verb", out)
+    assert "chop" in out.lower() or "mean" in out.lower(), ("typo suggests the verb", out)
     # hp regen out of combat, none in combat
     p4 = Player("Healer")
     p4.hp = p4.max_hp - 3
@@ -79,7 +76,11 @@ def test_qol():
     p7.location = next(r for r, d in ROOMS.items() if "oak" in d.get("trees", []))
     p7.skills["woodcutting"] = 0
     out = run(cmd_chop, p7, "oak")
-    assert ("you can chop" in out.lower()
-          or "need woodcutting" in out), ("chop refusal lists usable trees", out)
+    assert "you can chop" in out.lower() or "need woodcutting" in out, (
+        "chop refusal lists usable trees",
+        out,
+    )
     # batchable set covers the classics
-    assert {"chop", "mine", "fish", "cook", "bury", "worship"} <= BATCHABLE, "batchable verbs registered"
+    assert {"chop", "mine", "fish", "cook", "bury", "worship"} <= BATCHABLE, (
+        "batchable verbs registered"
+    )

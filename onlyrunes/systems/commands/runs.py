@@ -6,6 +6,7 @@ import sys
 import time
 from collections.abc import Callable
 from dataclasses import dataclass
+from typing import Any
 
 from onlyrunes.core.player import Player
 from onlyrunes.core.term import session
@@ -27,22 +28,22 @@ class RunKind:
 RUNS: dict[str, RunKind] = {}  # "steady", "repeat" or "fight"
 
 
-def run_kind(p):
+def run_kind(p: Player) -> RunKind:
     a = p.auto or {}
     return RUNS["steady" if a.get("steady") else "repeat" if a.get("repeat") else "fight"]
 
 
-def auto_step(p):
+def auto_step(p: Player) -> None:
     """One kill, room or repeated action. Clears p.auto when the run ends."""
     if p.auto:
         run_kind(p).step(p)
 
 
-def run_beat(p):
+def run_beat(p: Player) -> float:
     return run_kind(p).beat(p)
 
 
-def play_run(p, crowded=None):
+def play_run(p: Player, crowded: Callable[..., Any] | None = None) -> None:
     """Go on with a new run. The page paces its own steps; a terminal waits here.
 
     `crowded` ends a run that has no limit when nobody is there to stop it."""

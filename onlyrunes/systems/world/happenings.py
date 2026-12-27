@@ -4,13 +4,14 @@ from __future__ import annotations
 
 import random
 
+from onlyrunes.core.player import Player
 from onlyrunes.core.tables import MONSTERS, REGIONS, ROOMS
 from onlyrunes.core.term import say
 from onlyrunes.systems.combat.fight import start_combat
 from onlyrunes.systems.quests.spawns import room_monsters
 
 
-def maybe_ambush(p):
+def maybe_ambush(p: Player) -> None:
     """Entering hostile ground can start a fight on THEIR terms. Strong
     adventurers get left alone (double a monster's level and it ignores
     you), and bosses never lurk."""
@@ -56,7 +57,7 @@ REGION_AMBIENT = {
 }
 
 
-def ambient(p):
+def ambient(p: Player) -> None:
     lines = REGION_AMBIENT.get(REGIONS.get(p.location, ""))
     if lines and random.random() < 0.22:
         say(random.choice(lines), "grey")

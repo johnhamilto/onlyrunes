@@ -2,15 +2,16 @@
 
 from __future__ import annotations
 
-from onlyrunes.core.tables import MONSTER_EFFECTS, MONSTERS, REGIONS, ROOMS, add_mob
+from onlyrunes.core.player import Player
+from onlyrunes.core.tables import MONSTER_EFFECTS, MONSTERS, REGIONS, ROOMS, Monster, add_mob
 from onlyrunes.core.term import paint
 
 
-def _has_slayer_helm(p):
+def _has_slayer_helm(p: Player) -> bool:
     return p.equipment.get("head") == "slayer helmet"
 
 
-def _banshee_scream(p, m, dmg):
+def _banshee_scream(p: Player, m: Monster, dmg: int) -> None:
     if _has_slayer_helm(p) or p.equipment.get("head") == "earmuffs":
         return
     for s in ("attack", "strength"):
@@ -25,7 +26,7 @@ def _banshee_scream(p, m, dmg):
     )
 
 
-def _basilisk_gaze(p, m, dmg):
+def _basilisk_gaze(p: Player, m: Monster, dmg: int) -> None:
     if p.equipment.get("shield") == "mirror shield":
         return
     for s in ("attack", "defence"):
@@ -40,7 +41,7 @@ def _basilisk_gaze(p, m, dmg):
     )
 
 
-def _spectre_stench(p, m, dmg):
+def _spectre_stench(p: Player, m: Monster, dmg: int) -> None:
     if _has_slayer_helm(p):
         return
     for s in ("attack", "strength", "defence"):

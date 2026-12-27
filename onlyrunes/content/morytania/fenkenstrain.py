@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from onlyrunes.content.quests.misthalin import complete_banner
+from onlyrunes.core.player import Player
 from onlyrunes.core.tables import EFFECT_NOTES, QUEST_TALK, ROOMS, add_item, command
 from onlyrunes.core.term import banner, say
 from onlyrunes.systems.combat.victory import on_kill
@@ -10,7 +11,7 @@ from onlyrunes.systems.quests.journal import quest_stage
 from onlyrunes.systems.skills.crafting import CRAFT_RECIPES
 
 
-def talk_fenkenstrain(p):
+def talk_fenkenstrain(p: Player) -> None:
     stage = quest_stage(p, "fenkenstrain")
     if stage == "not_started":
         banner("Quest Start: Creature of Fenkenstrain", color="purple", line_color="bmagenta")
@@ -63,7 +64,7 @@ def talk_fenkenstrain(p):
 
 
 @on_kill.listen()
-def _experiment_kill(p, target):
+def _experiment_kill(p: Player, target: str) -> None:
     if target == "the experiment" and quest_stage(p, "fenkenstrain") == "creature":
         p.quests["fenkenstrain"] = "loose"
         say("The creature slumps, contained at last. The doctor will want a word.", "bgreen")
@@ -179,17 +180,17 @@ add_item(
 
 
 @command("bless")
-def cmd_bless(p, arg):
+def cmd_bless(p: Player, arg: str) -> bool | None:
     """Spirit shield + holy elixir at an altar -> blessed spirit shield."""
     if not ROOMS[p.location].get("prayer_altar"):
         say("You need an altar to bless anything.")
-        return
+        return None
     if not (p.has("spirit shield") and p.has("holy elixir")):
         say("Blessing takes a spirit shield and a holy elixir — the Corporeal Beast guards both.")
-        return
+        return None
     if p.lvl("prayer") < 85:
         say("You need prayer level 85 to channel the blessing.")
-        return
+        return None
     p.take("spirit shield")
     p.take("holy elixir")
     p.add("blessed spirit shield")

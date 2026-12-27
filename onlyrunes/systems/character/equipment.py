@@ -5,13 +5,14 @@ from __future__ import annotations
 from onlyrunes.core.gear import AKEY, EQUIP_SLOTS
 from onlyrunes.core.hooks import extensible
 from onlyrunes.core.parsing import ASKED, resolve_named
+from onlyrunes.core.player import Player
 from onlyrunes.core.tables import ITEMS, SPELLS, command
 from onlyrunes.core.term import paint, say
 
 
 @command("equip", "wield", "wear")
 @extensible
-def cmd_equip(p, arg):
+def cmd_equip(p: Player, arg: str) -> None:
     item = arg.strip().lower()
     if not item:
         say("Equip what?")
@@ -27,7 +28,7 @@ def cmd_equip(p, arg):
 
 
 @command("unequip", "remove")
-def cmd_unequip(p, arg):
+def cmd_unequip(p: Player, arg: str) -> None:
     slot = arg.strip().lower()
     if slot not in EQUIP_SLOTS:
         # accept the worn item's name too: 'unequip scimitar'
@@ -44,7 +45,7 @@ def cmd_unequip(p, arg):
 
 
 @command("style")
-def cmd_style(p, arg):
+def cmd_style(p: Player, arg: str) -> None:
     s = arg.strip().lower()
     if s in ("stab", "slash", "crush"):  # melee attack stance
         p.attack_type = s
@@ -92,7 +93,7 @@ def cmd_style(p, arg):
 
 
 @command("autocast")
-def cmd_autocast(p, arg):
+def cmd_autocast(p: Player, arg: str) -> None:
     spell = arg.strip().lower()
     book = p.spellbook
     if spell not in SPELLS or SPELLS[spell]["type"] != "combat":

@@ -59,102 +59,102 @@ bank	2cbef14bc028	639ae78df423	9fa70b7407af
 ge	90c9130869d8	639ae78df423	58a274e6c82c
 mount culinaromancer all	bcd72018f28e	480171b15901	f1e564ddd47c
 ge	90c9130869d8	639ae78df423	79fea24448f5
-firemake	f3ada0f065a9	480171b15901	9ec43d69740f
-ge	90c9130869d8	639ae78df423	280950230b9d
-bank	2cbef14bc028	639ae78df423	01e7f06a1513
-ge	90c9130869d8	639ae78df423	cc0818e73be0
-wear god cape 3	42ba3ce43e8d	480171b15901	7e08dd387c80
-enchant diamond amulet 3	b986a40b9d05	480171b15901	12ad71507759
-mill	8b3dfd362bb5	aec6a770567d	8979006ca417
-sell bones	3edc159fe837	8052f9e0109e	d3415e3d2560
-autoeat on all	3a1948a5129a	8052f9e0109e	7aab2de153b2
-smith bronze dagger	32675a2c610c	8052f9e0109e	93881dcf2e79
-pray burst of strength	4d0aaf0816dc	aec6a770567d	c837187d92f6
-dungeon	be893e2651cd	aec6a770567d	4eb17106804f
-patches guam	e15bd132d3b6	8052f9e0109e	7d002ab6daf2
-fish	b9451b984572	8052f9e0109e	c4a0a8b0f047
-withdraw cake	808c0c3fe76c	8052f9e0109e	20d0a7862be0
-goals	594ba0bd64c4	aec6a770567d	fecee9758951
-accuse	016055342499	8052f9e0109e	f44276f8bfa4
-pet off	d961aa311fec	8052f9e0109e	c61f66ac1795
-prayers rock skin	8da21ebf7a61	aec6a770567d	2106630d5431
-tan	91ad028d6355	8052f9e0109e	5b7f55a0a428
-talk	9ba53e5c715d	8052f9e0109e	2113e2dd9976
-collection recent auto 2	1ce2bd638f01	8052f9e0109e	8e4ab63a3b3f
-tan	91ad028d6355	8052f9e0109e	583848fb00f9
-search	d13bfb370ad3	aec6a770567d	81024ecbaeb2
-sow guam seed all	f64b5ec3e862	8052f9e0109e	8617d0fd88c4
-skillcape	7ca575339f60	8052f9e0109e	f5fbbeb3ad35
-turn	016055342499	8052f9e0109e	7610a2bfeb64
-s	c4dc8d9b165a	639ae78df423	0295023e889b
-train shared all	120d1bc5f841	480171b15901	07b2c6348317
-attack	b4b742e7429a	480171b15901	93f65c3e4689
-firemake	f3ada0f065a9	480171b15901	943ecb4367b7
-automap full all	b104600643ed	639ae78df423	258bee74b7fe
-bank	2cbef14bc028	639ae78df423	42cbe6a384f0
-equip dragon med helm 3	2fa97a16cf64	480171b15901	95e1d8338382
-ge	90c9130869d8	639ae78df423	f8c46019b3ea
-look	c4dc8d9b165a	639ae78df423	c69e031716eb
-ge	90c9130869d8	639ae78df423	79b0400aab56
-rack farming all	7a0cdb6b6019	480171b15901	64fca2563439
-bank	2cbef14bc028	639ae78df423	d0c4b8a4d8e5
-ge	90c9130869d8	639ae78df423	563303fc24a7
-goto range	11c9bc0097f4	b0ec277de319	430f199ad913
-s	2e17a741be0c	cbcf221ffc83	08f70529acd2
-mine copper	f3df6483f4a7	cbcf221ffc83	d7fec9f3ecf5
-smith bronze scimitar 3	32675a2c610c	a665b428e8f8	6d0ed97f9bdd
-mine clay	f8db6eeaab60	cbcf221ffc83	e3d618788a42
-turn	016055342499	a665b428e8f8	bf753e297056
-xyzzy	2bd21eb7a4ad	a665b428e8f8	b4259d04b80b
-mine copper all	940672eea5c4	07ca6ea4174d	61628b47e5e0
-saw	82e08fbb8ac2	cbcf221ffc83	50702ca54727
-mine tin	4812c777e95a	cbcf221ffc83	dbbf12fe57c8
-kills	336c9830e241	cbcf221ffc83	3e252f518a0e
-mine clay	f9d8ee4345bf	cbcf221ffc83	4d190278c656
-equipment	ba65e86b5fd5	cbcf221ffc83	b4e681bbf23a
-mine clay	0023899d9944	cbcf221ffc83	0bd03ff425a5
-mine tin	170e8f8700bf	cbcf221ffc83	370c1936b4ac
-slayer	1fd8110ad495	a665b428e8f8	7935ee5aebf4
-pet off 3	e607c9254bff	a665b428e8f8	a9f73658c02b
-wield amulet of glory all	f4c5c2c4dcb7	a665b428e8f8	b7f11dcffc37
-style stab all	53cf5f3cb22f	a665b428e8f8	40a7af928521
-mine tin all	ba45bfa42166	07ca6ea4174d	16961e571318
-mine clay all	8acefe390aff	07ca6ea4174d	4d9c7a7e9e4e
-diary	b0c20e2224c5	cbcf221ffc83	88e56bcc6bc5
-1	2bd21eb7a4ad	a665b428e8f8	f6c8f28e97f2
-fight	b4b742e7429a	a665b428e8f8	3bf7409f3ebe
-thieve	38d4ba823c27	a665b428e8f8	843c30cfa516
-gear ranged all	fc5ad4059513	a665b428e8f8	191c1a4f1897
-mine clay	849fe21488d3	cbcf221ffc83	b5a869a3b30b
-mine clay all	a4e1338ce382	07ca6ea4174d	3affa13143bc
-bury bones all	e3f006ddcc9f	c15d261a0977	95421dee23b4
-gardener	daeedafeb38a	cbcf221ffc83	1203893a656e
-mine tin	77b6c3076090	cbcf221ffc83	db3b2047cb4c
-bury superior dragon bones	42beeccd1397	a665b428e8f8	2492f06a6fe8
-mine tin	c3461582426d	cbcf221ffc83	63f28da04878
-mine copper	26d30a931d6e	cbcf221ffc83	2ee99afc5735
-mine clay	03f97f162782	cbcf221ffc83	39d786997d85
-mine clay all	f9bc06051756	07ca6ea4174d	0019ed3af6c6
-mine tin	5ce8edde9edd	cbcf221ffc83	4731801e6fb6
-mine clay all	066093135c8e	07ca6ea4174d	bee743215c0d
-mine copper all	795f8fb78acb	07ca6ea4174d	24bc52233afb
-tutorial	bca3ced3b5b8	cbcf221ffc83	c8dde9c5efac
-feedback	ca8be8b5aca5	cbcf221ffc83	64123947ffb0
-patches cabbage auto 2	e15bd132d3b6	a665b428e8f8	4a0295257d89
-mine copper all	6f56ce69bf51	07ca6ea4174d	b84e4b2e7fbf
-light oak logs	25714cf27e3e	cbcf221ffc83	723558cd7b29
-dig	174f24e8a9e4	a665b428e8f8	e4bc2ece4216
-mine tin all	fb89eee45050	07ca6ea4174d	72ae9aa8ce30
-mine tin all	706320a30b89	07ca6ea4174d	b06d27025502
-fuse	cdf668ec60fc	cbcf221ffc83	939b4b05e40f
-killlog	336c9830e241	cbcf221ffc83	d21f4a8fc0be
-portal k'ril tsutsaroth	fb58fac74b74	a665b428e8f8	9871d7c2e66c
-mine copper all	10b9407faacb	07ca6ea4174d	430dfd3dbb8d
-use baby mole	3584d50c7bfe	cbcf221ffc83	1db9a358c90a
-portal chaos elemental	fb58fac74b74	a665b428e8f8	1a9d40a8ff92
-slayerbuy slayer tome	a1b3fe07ae49	a665b428e8f8	db6f857d8795
-mine tin	ebd2f0a0a381	cbcf221ffc83	ce50f80b60f4
-mine tin all	3f82e36d1ff3	07ca6ea4174d	b276bbc1edcd
-mine tin	27a66d584f61	cbcf221ffc83	5796874f3380
-n	c9737f18d2d2	41263d429398	102b19a4e4b9
-fill	016055342499	0bbcdb03ee0a	1e4d70b82d21
+firemake logs	f3ada0f065a9	480171b15901	9ec43d69740f
+focus attack	1abe64a12fbb	639ae78df423	a7497414b393
+ge	90c9130869d8	639ae78df423	b3a7d281435d
+wear god cape 3	42ba3ce43e8d	480171b15901	44b08b4fd4d6
+enchant diamond amulet 3	b986a40b9d05	480171b15901	d2da698c9011
+mill	8b3dfd362bb5	aec6a770567d	59468e9aeb5a
+sell bones	3edc159fe837	8052f9e0109e	ecc2709b89a1
+autoeat on all	3a1948a5129a	8052f9e0109e	94ee01b129d2
+smith bronze dagger	32675a2c610c	8052f9e0109e	6e4de31c3ae3
+pray burst of strength	4d0aaf0816dc	aec6a770567d	1fda7f53041b
+dungeon	be893e2651cd	aec6a770567d	cd36e516dbc4
+patches guam	e15bd132d3b6	8052f9e0109e	3ccf4dc892eb
+fish	b9451b984572	8052f9e0109e	73f9a12de674
+withdraw cake	808c0c3fe76c	8052f9e0109e	568c9e4b0b81
+goals	594ba0bd64c4	aec6a770567d	68d1a4f805d2
+accuse	016055342499	8052f9e0109e	fd17abf5f047
+pet off	d961aa311fec	8052f9e0109e	b7499971cb6c
+prayers rock skin	8da21ebf7a61	aec6a770567d	d32c7987c20e
+tan	91ad028d6355	8052f9e0109e	75521aa6f2a7
+talk	9ba53e5c715d	8052f9e0109e	b6f3b94a2cfd
+collection recent auto 2	1ce2bd638f01	8052f9e0109e	1d73190b762d
+tan	91ad028d6355	8052f9e0109e	d21a8357e9af
+search	d13bfb370ad3	aec6a770567d	224f125c6c7c
+sow guam seed all	f64b5ec3e862	8052f9e0109e	0e6fcf470cea
+skillcape	7ca575339f60	8052f9e0109e	f1797b09af85
+turn	016055342499	8052f9e0109e	16011ca5e764
+s	c4dc8d9b165a	639ae78df423	b13fca5692ef
+train shared all	120d1bc5f841	480171b15901	e006ab4952ef
+attack	b4b742e7429a	480171b15901	edf407964164
+firemake oak logs	5ed580050d53	480171b15901	76c4b1eabb80
+quests	bef35e68f878	639ae78df423	95d64c334a9f
+exchange	7d40cc7746ca	480171b15901	b094f5959831
+equip dragon med helm 3	2fa97a16cf64	480171b15901	59096f89968d
+ge	90c9130869d8	639ae78df423	1df4298af9f2
+look	c4dc8d9b165a	639ae78df423	b7c1533af16e
+ge	90c9130869d8	639ae78df423	55939553bf8b
+rack farming all	7a0cdb6b6019	480171b15901	a9a9d67d8020
+bank	2cbef14bc028	639ae78df423	f7b9a5ac88c7
+ge	90c9130869d8	639ae78df423	3670d56376ba
+goto range	11c9bc0097f4	b0ec277de319	699d5e8a7faa
+s	2e17a741be0c	cbcf221ffc83	b46cb87e9030
+mine copper	f3df6483f4a7	cbcf221ffc83	cf3920995839
+smith bronze scimitar 3	32675a2c610c	a665b428e8f8	49011564538a
+mine clay	f8db6eeaab60	cbcf221ffc83	ffb7b3feef1e
+turn	016055342499	a665b428e8f8	a2f1f9437c86
+xyzzy	2bd21eb7a4ad	a665b428e8f8	8912cc90ca5c
+mine copper all	940672eea5c4	07ca6ea4174d	5b44de9ff7d6
+saw	82e08fbb8ac2	cbcf221ffc83	8763416ba6fa
+mine tin	4812c777e95a	cbcf221ffc83	1ca60e15701c
+kills	336c9830e241	cbcf221ffc83	cee5d1fcb8fd
+mine clay	f9d8ee4345bf	cbcf221ffc83	156bfb868b6f
+equipment	ba65e86b5fd5	cbcf221ffc83	4265e1f306ac
+mine clay	0023899d9944	cbcf221ffc83	723d57d88968
+mine tin	170e8f8700bf	cbcf221ffc83	b298a6f9eca9
+slayer	1fd8110ad495	a665b428e8f8	515c95ef4fe4
+pet off 3	e607c9254bff	a665b428e8f8	dbb022c6c9cf
+wield amulet of glory all	f4c5c2c4dcb7	a665b428e8f8	d58fe5642d49
+style stab all	53cf5f3cb22f	a665b428e8f8	5558be945c43
+mine tin all	ba45bfa42166	07ca6ea4174d	a317081543c9
+mine clay all	8acefe390aff	07ca6ea4174d	0ad120ed0ef6
+diary	b0c20e2224c5	cbcf221ffc83	2b7a69121407
+1	2bd21eb7a4ad	a665b428e8f8	a1686db22c40
+fight	b4b742e7429a	a665b428e8f8	61dbfceb375f
+thieve	38d4ba823c27	a665b428e8f8	d4668f838de6
+gear ranged all	fc5ad4059513	a665b428e8f8	93c3c3300b2d
+mine clay	849fe21488d3	cbcf221ffc83	670a5a7a79f7
+mine clay all	a4e1338ce382	07ca6ea4174d	ff60d99bfc2b
+bury bones all	e3f006ddcc9f	c15d261a0977	e81eba1a8267
+gardener	daeedafeb38a	cbcf221ffc83	05567a6a8ec6
+mine tin	77b6c3076090	cbcf221ffc83	294d5cad560d
+bury superior dragon bones	42beeccd1397	a665b428e8f8	252b3e2a52db
+mine tin	c3461582426d	cbcf221ffc83	9c40bc71367c
+mine copper	26d30a931d6e	cbcf221ffc83	c5895716a556
+mine clay	03f97f162782	cbcf221ffc83	2df01dcd6ead
+mine clay all	f9bc06051756	07ca6ea4174d	2fb6b07cba46
+mine tin	5ce8edde9edd	cbcf221ffc83	1037e84cf3e4
+mine clay all	066093135c8e	07ca6ea4174d	4c6a0f21ce5a
+mine copper all	795f8fb78acb	07ca6ea4174d	e21fb84545d6
+tutorial	bca3ced3b5b8	cbcf221ffc83	aa8dc3c85f46
+feedback	ca8be8b5aca5	cbcf221ffc83	08ba03dcdb6b
+patches cabbage auto 2	e15bd132d3b6	a665b428e8f8	bce6d5d7a298
+mine copper all	6f56ce69bf51	07ca6ea4174d	a385daa62e4c
+light oak logs	25714cf27e3e	cbcf221ffc83	7c2fc36c91a3
+dig	174f24e8a9e4	a665b428e8f8	ff77ed5837d4
+mine tin all	fb89eee45050	07ca6ea4174d	07f557e5d861
+mine tin all	706320a30b89	07ca6ea4174d	4e5ccfb1f830
+fuse	cdf668ec60fc	cbcf221ffc83	56d283d04c40
+killlog	336c9830e241	cbcf221ffc83	1ba9c25220a8
+portal k'ril tsutsaroth	fb58fac74b74	a665b428e8f8	3c628f7a4f93
+mine copper all	10b9407faacb	07ca6ea4174d	7806c28c1bf1
+use baby mole	3584d50c7bfe	cbcf221ffc83	0ff128dc4498
+portal chaos elemental	fb58fac74b74	a665b428e8f8	52ed2dd9a3b9
+slayerbuy slayer tome	a1b3fe07ae49	a665b428e8f8	c972492feff1
+mine tin	ebd2f0a0a381	cbcf221ffc83	6001d34dc450
+mine tin all	3f82e36d1ff3	07ca6ea4174d	e8e637813204
+mine tin	27a66d584f61	cbcf221ffc83	c207938ea9ab
+n	c9737f18d2d2	41263d429398	dd66c37a1f53
+fill	016055342499	0bbcdb03ee0a	773f8ce1a0df
+cook	bded2f994eaf	41263d429398	5df7b897427f

@@ -5,8 +5,8 @@ from __future__ import annotations
 import random
 
 from onlyrunes.core.hooks import extensible
-from onlyrunes.core.player import cape_perk, spend_ring, wears_ring
-from onlyrunes.core.tables import BOSS_TURN, MONSTER_EFFECTS
+from onlyrunes.core.player import Player, cape_perk, spend_ring, wears_ring
+from onlyrunes.core.tables import BOSS_TURN, MONSTER_EFFECTS, Monster
 from onlyrunes.core.term import banner, bar_meter, paint, say
 from onlyrunes.systems.combat.foes import the
 from onlyrunes.systems.combat.formulas import (
@@ -20,7 +20,7 @@ from onlyrunes.systems.combat.status import clear_status, end_monster_turn
 
 # monsters with a signature move register it here: name -> fn(p, m, dmg),
 # fired after the monster lands a successful hit (dmg may be 0)
-def player_recoil(p, m, dmg):
+def player_recoil(p: Player, m: Monster, dmg: int) -> None:
     """Ring of recoil: bite back 1 damage when you take a hit (can't kill)."""
     if dmg > 0 and wears_ring(p, "ring of recoil") and m["cur"] > 1:
         m["cur"] -= 1
@@ -28,7 +28,7 @@ def player_recoil(p, m, dmg):
 
 
 @extensible
-def ring_of_life(p):
+def ring_of_life(p: Player) -> bool:
     """At a tenth of your health, a ring of life whisks you to safety."""
     cape = cape_perk(p, "defence")
     if not cape and not wears_ring(p, "ring of life"):
@@ -52,7 +52,7 @@ def ring_of_life(p):
 
 
 @extensible
-def resolve_monster_hit(p, m):
+def resolve_monster_hit(p: Player, m: Monster) -> str | None:
     """Monster swings at the player. Prints, drains prayer. Returns 'died' or None."""
     if m.pop("stunned", None):  # dazed by Torag's hammers etc.
         print("  " + paint(f"The {m['name']} reels, dazed — it misses its turn!", "teal"))

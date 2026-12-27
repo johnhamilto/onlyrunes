@@ -25,8 +25,7 @@ def run(fn, *args):
 
 
 def test_construction():
-    assert ("construction" in SKILLS
-          and len(SKILLS) >= 22), "construction registered"
+    assert "construction" in SKILLS and len(SKILLS) >= 22, "construction registered"
     assert "construction cape" in ITEMS, "construction cape"
     p = Player("Tester")
     p.members = True
@@ -37,9 +36,15 @@ def test_construction():
     p.location = "grand_exchange"
     run(cmd_go, p, "mill")
     assert p.location == "sawmill", "sawmill reachable"
-    p.add("logs", 6); p.add("oak logs", 25); p.add("coins", 3000)
-    p.add("logs", 6); p.add("oak logs", 25); p.add("coins", 3000)
-    p.add("logs", 6); p.add("oak logs", 25); p.add("coins", 3000)
+    p.add("logs", 6)
+    p.add("oak logs", 25)
+    p.add("coins", 3000)
+    p.add("logs", 6)
+    p.add("oak logs", 25)
+    p.add("coins", 3000)
+    p.add("logs", 6)
+    p.add("oak logs", 25)
+    p.add("coins", 3000)
     out = run(dispatch, p, "saw logs 6")
     assert p.count("plank") == 6, ("batch sawing planks", out)
     run(dispatch, p, "saw oak logs 25")
@@ -53,32 +58,40 @@ def test_construction():
     out = run(cmd_build, p, "")
     assert "portal chamber" in out and "oak bed" in out, ("build menu lists perks", out)
     while p.has("hammer"):
-        p.take("hammer")                      # starter kit includes one
+        p.take("hammer")  # starter kit includes one
     out = run(cmd_build, p, "crude chair")
     assert "You need a hammer" in out, ("build needs hammer", out)
     p.add("hammer")
     xp0 = p.skills["construction"]
     run(cmd_build, p, "crude chair")
-    assert ("crude chair" in p.house
-          and p.skills["construction"] > xp0), "chair built + xp"
+    assert "crude chair" in p.house and p.skills["construction"] > xp0, "chair built + xp"
     xp0 = p.skills["construction"]
     p.add("plank", 2)
     out = run(cmd_build, p, "crude chair")
-    assert (p.house.count("crude chair") == 1
-          and p.skills["construction"] > xp0), ("rebuilding gives xp, not a second chair", out)
-    p.add("steel bar", 2); p.add("gold bar", 2); p.add("law rune", 25)
-    p.add("steel bar", 2); p.add("gold bar", 2); p.add("law rune", 25)
-    p.add("steel bar", 2); p.add("gold bar", 2); p.add("law rune", 25)
-    for f in ("oak bed", "workbench", "kitchen range", "chapel altar",
-              "portal chamber"):
+    assert p.house.count("crude chair") == 1 and p.skills["construction"] > xp0, (
+        "rebuilding gives xp, not a second chair",
+        out,
+    )
+    p.add("steel bar", 2)
+    p.add("gold bar", 2)
+    p.add("law rune", 25)
+    p.add("steel bar", 2)
+    p.add("gold bar", 2)
+    p.add("law rune", 25)
+    p.add("steel bar", 2)
+    p.add("gold bar", 2)
+    p.add("law rune", 25)
+    for f in ("oak bed", "workbench", "kitchen range", "chapel altar", "portal chamber"):
         run(cmd_build, p, f)
     assert len(p.house) == 6, ("all furniture built", str(p.house))
     # --- perks ---
     p.hp = 5
     p.prayer_points = 1
     out = run(cmd_rest, p, "")
-    assert (p.hp == p.max_hp
-          and p.prayer_points == p.prayer_max()), ("home bed full rest incl prayer", out)
+    assert p.hp == p.max_hp and p.prayer_points == p.prayer_max(), (
+        "home bed full rest incl prayer",
+        out,
+    )
     p.add("raw trout")
     out = run(cmd_cook, p, "raw trout")
     assert not p.has("raw trout"), ("cook at home", out)
@@ -101,8 +114,10 @@ def test_construction():
     q2 = Player("Low")
     q2.members = True
     q2.location = "your_house"
-    q2.add("hammer"); q2.add("oak plank", 10)
-    q2.add("hammer"); q2.add("oak plank", 10)
+    q2.add("hammer")
+    q2.add("oak plank", 10)
+    q2.add("hammer")
+    q2.add("oak plank", 10)
     out = run(cmd_build, q2, "oak bed")
     assert "level 10" in out, ("level gate", out)
     q2.location = "lumbridge_castle"

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import random
+from typing import Any
 
 from onlyrunes.content.art.classic_bosses import (
     BAT_CALM,
@@ -23,7 +24,15 @@ from onlyrunes.content.art.classic_bosses import (
     OBOR_ART,
 )
 from onlyrunes.core.animation import animate, tint
-from onlyrunes.core.tables import BOSS_DEATH, BOSS_INTRO, BOSS_TURN, FAMILY_ART, MONSTER_ART
+from onlyrunes.core.player import Player
+from onlyrunes.core.tables import (
+    BOSS_DEATH,
+    BOSS_INTRO,
+    BOSS_TURN,
+    FAMILY_ART,
+    MONSTER_ART,
+    Monster,
+)
 from onlyrunes.core.term import bar_meter, paint, say
 from onlyrunes.systems.combat.auto_care import note_threat
 from onlyrunes.systems.combat.bosses import boss_take_turn
@@ -31,7 +40,7 @@ from onlyrunes.systems.combat.formulas import accuracy, dragonfire_adjust, playe
 from onlyrunes.systems.combat.status import end_monster_turn
 
 
-def _kbd_intro(name):
+def _kbd_intro(name: str) -> list[str]:
     return [
         tint(KBD_ART, "grey"),
         tint(KBD_ART, "bred"),
@@ -41,11 +50,11 @@ def _kbd_intro(name):
     ]
 
 
-def _kbd_death(name):
+def _kbd_death(name: str) -> Any:
     return [tint(KBD_ART, "bred"), tint(KBD_ART, "grey"), tint(KBD_ART, "grey", "dim")]
 
 
-def _kbd_br_fire(_=None):
+def _kbd_br_fire(_: Any = None) -> list[str]:
     return [
         tint(KBD_BR_FIRE1, "orange", "bold"),
         tint(KBD_BR_FIRE2, "byellow", "bold"),
@@ -53,11 +62,11 @@ def _kbd_br_fire(_=None):
     ]
 
 
-def _kbd_br_bite(_=None):
+def _kbd_br_bite(_: Any = None) -> list[str]:
     return [tint(KBD_BR_BITE1, "grey"), tint(KBD_BR_BITE2, "bred", "bold")]
 
 
-def _kbd_br_shock(_=None):
+def _kbd_br_shock(_: Any = None) -> list[str]:
     return [
         tint(KBD_BR_SHOCK1, "bblue", "bold"),
         tint(KBD_BR_SHOCK2, "bcyan", "bold"),
@@ -65,7 +74,7 @@ def _kbd_br_shock(_=None):
     ]
 
 
-def _kbd_br_ice(_=None):
+def _kbd_br_ice(_: Any = None) -> list[str]:
     return [
         tint(KBD_BR_ICE1, "bcyan"),
         tint(KBD_BR_ICE2, "bwhite", "bold"),
@@ -73,7 +82,7 @@ def _kbd_br_ice(_=None):
     ]
 
 
-def _kbd_br_poison(_=None):
+def _kbd_br_poison(_: Any = None) -> list[str]:
     return [
         tint(KBD_BR_POISON1, "green"),
         tint(KBD_BR_POISON2, "bgreen", "bold"),
@@ -133,7 +142,7 @@ KBD_ATTACKS = [
 ]
 
 
-def _count_intro(name):
+def _count_intro(name: str) -> list[str]:
     return [
         tint(BAT_CALM, "grey"),
         tint(BAT_FANG, "bred", "bold"),
@@ -143,11 +152,11 @@ def _count_intro(name):
     ]
 
 
-def _count_death(name):
+def _count_death(name: str) -> list[str]:
     return [tint(BAT_DIE1, "bred"), tint(BAT_DIE1, "grey"), tint(BAT_DIE2, "bmagenta", "dim")]
 
 
-def _obor_intro(name):
+def _obor_intro(name: str) -> list[str]:
     return [
         tint(OBOR_ART, "byellow"),
         tint(OBOR_ART, "gold", "bold"),
@@ -157,36 +166,36 @@ def _obor_intro(name):
     ]
 
 
-def _obor_death(name):
+def _obor_death(name: str) -> list[str]:
     return [tint(OBOR_ART, "gold"), tint(OBOR_ART, "brown"), tint(OBOR_ART, "grey", "dim")]
 
 
-def _obor_smash(_=None):
+def _obor_smash(_: Any = None) -> list[str]:
     return [tint(OBOR_ART, "gold", "bold"), tint(OBOR_ART, "byellow", "bold")]
 
 
-def _obor_slam_fx(_=None):
+def _obor_slam_fx(_: Any = None) -> list[str]:
     return [tint(OBOR_ART, "byellow", "bold"), tint(OBOR_ART, "gold", "bold")]
 
 
-def _obor_rock_fx(_=None):
+def _obor_rock_fx(_: Any = None) -> list[str]:
     return [tint(OBOR_ART, "gold", "bold"), tint(OBOR_ART, "orange", "bold")]
 
 
-def _count_claw(_=None):
+def _count_claw(_: Any = None) -> list[str]:
     return [tint(BAT_CALM, "bmagenta"), tint(BAT_FANG, "bred", "bold")]
 
 
-def _count_bite(_=None):
+def _count_bite(_: Any = None) -> list[str]:
     return [tint(BAT_FANG, "bmagenta", "bold"), tint(BAT_FANG, "bred", "bold")]
 
 
-def _count_swarm(_=None):
+def _count_swarm(_: Any = None) -> list[str]:
     return [tint(BAT_DIE2, "bmagenta", "bold"), tint(BAT_DIE2, "bred", "bold")]
 
 
 # Boss-attack effects (called with the player, monster, and damage dealt).
-def _obor_stagger(p, m, dmg):
+def _obor_stagger(p: Player, m: Monster, dmg: int) -> None:
     sd = p.stat_drain
     if sd is None:
         sd = p.stat_drain = {}
@@ -194,7 +203,7 @@ def _obor_stagger(p, m, dmg):
     print("  " + paint("The impact rattles your guard! (-3 defence)", "orange"))
 
 
-def _count_lifesteal(p, m, dmg):
+def _count_lifesteal(p: Player, m: Monster, dmg: int) -> None:
     heal = max(1, dmg // 2)
     m["cur"] = min(m["hp"], m["cur"] + heal)
     print(
@@ -205,7 +214,7 @@ def _count_lifesteal(p, m, dmg):
     )
 
 
-def _count_disorient(p, m, dmg):
+def _count_disorient(p: Player, m: Monster, dmg: Any) -> None:
     sd = p.stat_drain
     if sd is None:
         sd = p.stat_drain = {}
@@ -680,7 +689,7 @@ FAMILY_ART.extend(
 )
 
 
-def _apply_kbd_effect(p, key):
+def _apply_kbd_effect(p: Player, key: str) -> None:
     """The lingering effect of a KBD breath that lands on you."""
     if key == "poison":
         p.poison = 4
@@ -694,7 +703,7 @@ def _apply_kbd_effect(p, key):
         print("  " + paint("Crackling energy saps your stats! (-2 combat levels)", "bblue"))
 
 
-def _kbd_take_turn(p, m):
+def _kbd_take_turn(p: Player, m: Monster) -> str | None:
     """The King Black Dragon's turn: pick one of its varied attacks."""
     atk = random.choices(KBD_ATTACKS, weights=[a["w"] for a in KBD_ATTACKS])[0]
     animate(atk["builder"](), delay=0.1, center=True)
@@ -725,11 +734,11 @@ def _kbd_take_turn(p, m):
     return end_monster_turn(p)
 
 
-def _obor_take_turn(p, m):
+def _obor_take_turn(p: Player, m: Monster) -> Any:
     return boss_take_turn(p, m, OBOR_ATTACKS)
 
 
-def _count_take_turn(p, m):
+def _count_take_turn(p: Player, m: Monster) -> Any:
     return boss_take_turn(p, m, COUNT_ATTACKS)
 
 

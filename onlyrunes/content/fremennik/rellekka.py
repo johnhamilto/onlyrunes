@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from onlyrunes.content.quests.misthalin import complete_banner
+from onlyrunes.core.player import Player
 from onlyrunes.core.tables import QUEST_TALK
 from onlyrunes.core.term import banner, say
 from onlyrunes.systems.combat.victory import on_kill
@@ -22,11 +23,11 @@ _FREM_NAMES = [
 ]
 
 
-def _frem_name(p):
+def _frem_name(p: Player) -> str:
     return _FREM_NAMES[sum(ord(c) for c in p.name) % len(_FREM_NAMES)]
 
 
-def talk_brundt(p):
+def talk_brundt(p: Player) -> None:
     stage = quest_stage(p, "fremennik_trials")
     if stage == "not_started":
         banner("Quest Start: The Fremennik Trials", color="purple", line_color="bmagenta")
@@ -94,7 +95,7 @@ def talk_brundt(p):
         )
 
 
-def talk_olaf(p):
+def talk_olaf(p: Player) -> None:
     stage = quest_stage(p, "fremennik_trials")
     if stage == "lyre":
         if p.has("maple logs") and p.count("ball of wool") >= 2:
@@ -125,7 +126,7 @@ def talk_olaf(p):
 
 
 @on_kill.listen()
-def _draugen_kill(p, target):
+def _draugen_kill(p: Player, target: str) -> None:
     if target == "the draugen" and quest_stage(p, "fremennik_trials") == "hunt":
         p.quests["fremennik_trials"] = "hunted"
         say("The Draugen unravels into cold sea-mist. Brundt will want to hear of this!", "bgreen")

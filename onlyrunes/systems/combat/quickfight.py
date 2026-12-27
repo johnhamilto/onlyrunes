@@ -3,9 +3,11 @@
 from __future__ import annotations
 
 import random
+from typing import Any
 
 from onlyrunes.core.banners import ART_SWORDS
 from onlyrunes.core.hooks import extensible
+from onlyrunes.core.player import Player
 from onlyrunes.core.tables import MONSTER_ART, MONSTERS
 from onlyrunes.core.term import banner, bar_meter, paint, show_art
 from onlyrunes.systems.character.consumables import foods_carried
@@ -22,7 +24,7 @@ from onlyrunes.systems.combat.victory import victory
 
 
 @extensible
-def fight_auto(p, mname, ate=None):
+def fight_auto(p: Player, mname: str, ate: dict[str, Any] | None = None) -> str:
     """_fight_auto, with the auto-fight prayer rules around it: bosses drain
     prayer faster, and your own choice of prayers comes back afterwards."""
     prayers = list(p.active_prayers)
@@ -36,7 +38,7 @@ def fight_auto(p, mname, ate=None):
             p.active_prayers = prayers if p.prayer_points > 0 else []
 
 
-def _fight_auto(p, mname, ate=None):
+def _fight_auto(p: Player, mname: str, ate: dict[str, Any] | None = None) -> str:
     """Auto-resolve a whole fight, eating when badly hurt unless autoeat is
     off, and praying or drinking if those unlocks are on. Food eaten is counted in `ate`, if given.
     Bosses poison and freeze you here just as they do in a manual fight.

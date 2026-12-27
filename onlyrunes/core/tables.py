@@ -56,7 +56,7 @@ PETS: dict[str, str] = {}  # boss -> pet
 HOUSE_UPGRADES: dict[str, Any] = {}  # upgrade -> level, other skills, materials, xp, what it does
 
 
-def add_item(name, value=1, **kw):
+def add_item(name: str, value: int = 1, **kw: Any) -> None:
     ITEMS[name] = {"value": value, **kw}
 
 
@@ -65,12 +65,12 @@ HANDLERS: dict[str, Callable[..., Any]] = {}  # verb -> what it does
 BATCHABLE: set[str] = set()  # verbs that take a count, or 'all'
 
 
-def command(*verbs, repeats=False):
+def command(*verbs: Any, repeats: bool | tuple[str] = False) -> Callable[..., Any]:
     """Register a function (player, argument) under each verb.
 
     `repeats` lets a count follow the command: True, or the verbs it holds for."""
 
-    def register(fn):
+    def register(fn: Callable[..., Any]) -> Callable[..., Any]:
         for verb in verbs:
             if verb in HANDLERS:
                 raise ValueError(f"two commands are called '{verb}'")
@@ -81,12 +81,21 @@ def command(*verbs, repeats=False):
     return register
 
 
-def npcs_in(room):
+def npcs_in(room: str) -> list[str]:
     now = ROOMS[room].get("npc") or []
     return now if isinstance(now, list) else [now]
 
 
-def mob(hp, attack, defence, max_hit, drops, weak=None, members=False, boss=False):
+def mob(
+    hp: int,
+    attack: int,
+    defence: int,
+    max_hit: int,
+    drops: list[tuple[str, int, int, float]],
+    weak: str | None = None,
+    members: bool = False,
+    boss: bool = False,
+) -> dict[str, Any]:
     return {
         "hp": hp,
         "attack": attack,
@@ -99,7 +108,13 @@ def mob(hp, attack, defence, max_hit, drops, weak=None, members=False, boss=Fals
     }
 
 
-def add_mob(name, s, drops, members=False, rank="hard"):
+def add_mob(
+    name: str,
+    s: dict[str, Any],
+    drops: list[tuple[str, int, int, float]],
+    members: bool = False,
+    rank: str = "hard",
+) -> None:
     m = mob(s["hp"], s["att"], s["def"], s["maxhit"], drops, members=members)
     m["rank"] = rank
     m["level"] = s.get("cb")

@@ -7,7 +7,7 @@ import random
 from onlyrunes.core.banners import ART_VICTORY
 from onlyrunes.core.hooks import Event, extensible
 from onlyrunes.core.player import Player, cape_perk, wears_ring
-from onlyrunes.core.tables import ITEMS, SPELLS
+from onlyrunes.core.tables import ITEMS, SPELLS, Monster
 from onlyrunes.core.term import paint, say, show_art
 from onlyrunes.systems.character.consumables import potions_wear_off
 from onlyrunes.systems.combat.boss_access import BOSS_AUTO_KILLS, has_unlock
@@ -21,7 +21,7 @@ on_kill: Event[[Player, str]] = Event()  # a monster has died (player, monster)
 
 
 @extensible
-def victory(p, m):
+def victory(p: Player, m: Monster) -> None:
     if m.get("boss"):
         play_boss_death(m["name"])
     else:
@@ -62,7 +62,7 @@ def victory(p, m):
         print("  " + paint(f"You recover {heal} HP from the victory.", "grey"))
 
 
-def _award_combat_xp(p, mhp):
+def _award_combat_xp(p: Player, mhp: int) -> None:
     cxp = mhp * 4
     if p.style == "melee":
         focus = p.train
@@ -80,7 +80,7 @@ def _award_combat_xp(p, mhp):
     p.gain_xp("hitpoints", cxp / 3)
 
 
-def _roll_drops(p, m):
+def _roll_drops(p: Player, m: Monster) -> None:
     got = False
     total = 0
     for item, lo, hi, chance in m["drops"]:

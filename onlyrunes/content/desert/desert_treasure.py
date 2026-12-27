@@ -3,8 +3,11 @@
 from __future__ import annotations
 
 import random
+from collections.abc import Callable
+from typing import Any
 
 from onlyrunes.content.quests.misthalin import complete_banner
+from onlyrunes.core.player import Player
 from onlyrunes.core.tables import (
     ALL_QUESTS,
     BOSSES,
@@ -19,6 +22,7 @@ from onlyrunes.core.tables import (
     REGIONS,
     ROOMS,
     SPELLS,
+    Monster,
     add_item,
     add_mob,
 )
@@ -30,25 +34,25 @@ from onlyrunes.systems.world.membership import ALTARS
 
 
 # --- ancient magicks -----------------------------------------------------------
-def anc_ice(p, m, dmg):
+def anc_ice(p: Player, m: Monster, dmg: int) -> None:
     if not m.get("boss") or random.random() < 0.5:
         m["stunned"] = True
         print("  " + paint("Ice locks its limbs — FROZEN for a turn!", "bcyan"))
 
 
-def anc_blood(p, m, dmg):
+def anc_blood(p: Player, m: Monster, dmg: int) -> None:
     heal = max(1, dmg // 4)
     p.hp = max(p.hp, min(p.max_hp, p.hp + heal))
     print("  " + paint(f"Blood magic feeds you. (+{heal} hp)", "bred"))
 
 
-def anc_shadow(p, m, dmg):
+def anc_shadow(p: Player, m: Monster, dmg: int) -> None:
     if m["attack"] > 10:
         m["attack"] = max(10, m["attack"] - 3)
         print("  " + paint("Shadow saps its aim. (-3 attack)", "purple"))
 
 
-def anc_smoke(p, m, dmg):
+def anc_smoke(p: Player, m: Monster, dmg: int) -> None:
     if m["cur"] > 1:
         extra = min(random.randint(1, 4), m["cur"] - 1)
         m["cur"] -= extra
@@ -133,7 +137,7 @@ SPELLS.update(
 )
 
 
-def _jaldraocht_altar(p):
+def _jaldraocht_altar(p: Player) -> None:
     stage = quest_stage(p, "desert_treasure")
     if stage == "pyramid":
         complete_banner("Desert Treasure")
@@ -255,12 +259,12 @@ _DT_GUARDIANS = {
 }
 
 
-def _dt_guardian_alive(gem):
+def _dt_guardian_alive(gem: str) -> Callable[..., Any]:
     return lambda p: quest_stage(p, "desert_treasure") == "diamonds" and not p.has(gem)
 
 
 @on_kill.listen()
-def _diamond_kill(p, target):
+def _diamond_kill(p: Player, target: str) -> None:
     if quest_stage(p, "desert_treasure") == "diamonds" and target in _DT_GUARDIANS:
         gem, _room, _s = _DT_GUARDIANS[target]
         if not p.has(gem):
@@ -327,7 +331,7 @@ QUEST_HINTS["desert_treasure"] = {
 }
 
 
-def talk_archaeologist(p):
+def talk_archaeologist(p: Player) -> None:
     stage = quest_stage(p, "desert_treasure")
     if stage == "not_started":
         banner("Quest Start: Desert Treasure", color="purple", line_color="bmagenta")

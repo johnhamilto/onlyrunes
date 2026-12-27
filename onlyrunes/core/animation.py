@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import sys
 import time
+from typing import Any
 
 from onlyrunes.core.term import paint, session, visible_len
 
@@ -19,12 +20,20 @@ ANIM_OPEN = "\x00\x00ONLYRUNES_ANIM\x00"  # sentinels never appear in game text
 ANIM_CLOSE = "\x00ONLYRUNES_ANIM\x00\x00"
 
 
-def tint(art, *styles):
+def tint(art: str, *styles: str) -> str:
     """Paint every line of an art block (so a frame can be one solid colour)."""
     return "\n".join(paint(ln, *styles) for ln in art.strip("\n").splitlines())
 
 
-def animate(frames, delay=0.14, loops=1, color=None, center=True, hold=0.0, still=None):
+def animate(
+    frames: list[str],
+    delay: float = 0.14,
+    loops: int = 1,
+    color: Any = None,
+    center: bool = True,
+    hold: float = 0.0,
+    still: Any = None,
+) -> None:
     """Play `frames` (list of multi-line art strings) as an animation.
 
     Frames are *block*-centered with one shared offset (so the art stays
@@ -87,7 +96,7 @@ def animate(frames, delay=0.14, loops=1, color=None, center=True, hold=0.0, stil
         time.sleep(hold)
 
 
-def _is_tty():
+def _is_tty() -> Any:
     try:
         return sys.stdout.isatty()
     except Exception:

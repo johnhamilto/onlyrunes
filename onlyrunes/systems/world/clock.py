@@ -12,13 +12,13 @@ from onlyrunes.core.term import paint, say
 time_passes: Event[[Player]] = Event()  # one action's worth of time
 
 
-def pass_time(p):
+def pass_time(p: Player) -> None:
     p.actions += 1
     time_passes(p)
 
 
 @time_passes.listen(order=20)
-def _recover(p):
+def _recover(p: Player) -> None:
     """Special energy and hitpoints come back slowly, out of combat, but nothing
     recovers under the desert sun."""
     if p.combat is not None:
@@ -31,7 +31,7 @@ def _recover(p):
 
 
 @time_passes.listen(order=30)
-def _desert_sun(p):
+def _desert_sun(p: Player) -> None:
     if not ROOMS[p.location].get("desert"):
         return
     p.heat += 1
@@ -58,7 +58,7 @@ def _desert_sun(p):
 
 
 @time_passes.listen(order=40)
-def _campfire_burns(p):
+def _campfire_burns(p: Player) -> None:
     if not p.fire:
         return
     p.fire["left"] -= 1

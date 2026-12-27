@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from onlyrunes.core.player import Player
 from onlyrunes.core.tables import ALL_QUESTS, command
 from onlyrunes.core.term import banner, say
 from onlyrunes.core.xp import SKILLS
@@ -9,7 +10,7 @@ from onlyrunes.systems.quests.journal import quest_points, quest_stage
 from onlyrunes.systems.records.defenders import DEFENDER_ORDER
 
 
-def next_goal(p):
+def next_goal(p: Player) -> str:
     """The game's living compass: one suggestion matched to where you are.
     Ordered from first steps to the end of everything."""
     qp = quest_points(p)
@@ -203,12 +204,12 @@ def next_goal(p):
 
 
 @command("goal", "goals", "hint")
-def cmd_goal(p, _a):
+def cmd_goal(p: Player, _a: str) -> None:
     banner("Next Up", color="bcyan", line_color="teal")
     say("  " + next_goal(p), "bcyan")
     say("  ('quests', 'me' and 'stats' for the full picture)", "grey")
 
 
 @command("stop")
-def cmd_stop(p, _a):
+def cmd_stop(p: Player, _a: str) -> None:
     say("Nothing left to stop.", "grey")

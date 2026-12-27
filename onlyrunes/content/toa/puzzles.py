@@ -3,8 +3,11 @@
 from __future__ import annotations
 
 import random
+from collections.abc import Callable
+from typing import Any
 
 from onlyrunes.content.toa.state import TOA_AUTO_CLEARS, TOA_PATHS, raid, toa
+from onlyrunes.core.player import Player
 from onlyrunes.core.tables import command
 from onlyrunes.core.term import banner, paint, say
 
@@ -15,7 +18,7 @@ _BOUNCE = {
 }
 
 
-def _light_path(z):
+def _light_path(z: dict[str, Any]) -> tuple[list[tuple[int, int, str]], list[int]]:
     """Follow Het's beam: ([(row, col, direction)], where it leaves)."""
     row, col, d, seen = z["row"], 0, "e", []
     spots = {tuple(v[:2]): v[2] for v in z["mirrors"].values()}
@@ -27,7 +30,7 @@ def _light_path(z):
     return seen, [row, col]
 
 
-def _new_light():
+def _new_light() -> dict[str, Any]:
     while True:
         cells = random.sample([(r, c) for r in range(5) for c in range(5)], 6)
         z = {
@@ -45,7 +48,7 @@ def _new_light():
             return z
 
 
-def _show_light(p, z):
+def _show_light(p: Player, z: dict[str, Any]) -> None:
     path, _end = _light_path(z)
     lit = {(r, c): "-" if d in "ew" else "|" for r, c, d in path}
     marks = {tuple(v[:2]): (v[2], n) for n, v in z["mirrors"].items()}
@@ -79,7 +82,7 @@ _WATER_SETS = (
 )
 
 
-def _new_water():
+def _new_water() -> dict[str, Any]:
     small, big, goals = random.choice(_WATER_SETS)
     return {
         "size": {"small": small, "big": big},
@@ -88,7 +91,7 @@ def _new_water():
     }
 
 
-def _show_water(p, z):
+def _show_water(p: Player, z: dict[str, Any]) -> None:
     say(f"  The palm of Crondis needs exactly {z['goal']} measures, all in one jar.", "white")
     for jar in ("small", "big"):
         full = z["has"][jar]
@@ -100,21 +103,21 @@ def _show_water(p, z):
     say("  'fill small', 'empty big', 'pour small' (into the other jar), then 'water'.", "grey")
 
 
-def _new_tiles():
+def _new_tiles() -> dict[str, list[bool]]:
     z = {"lit": [True] * 9}
     for n in random.sample(range(9), random.randint(3, 5)):
         _press(z, n)
     return z if not all(z["lit"]) else _new_tiles()
 
 
-def _press(z, n):
+def _press(z: dict[str, list[bool]], n: int) -> None:
     r, c = divmod(n, 3)
     for rr, cc in ((r, c), (r - 1, c), (r + 1, c), (r, c - 1), (r, c + 1)):
         if 0 <= rr < 3 and 0 <= cc < 3:
             z["lit"][rr * 3 + cc] = not z["lit"][rr * 3 + cc]
 
 
-def _show_tiles(p, z):
+def _show_tiles(p: Player, z: dict[str, list[bool]]) -> None:
     say("  Light all nine tiles. A tile changes itself and the ones beside it.", "white")
     for r in range(3):
         print(
@@ -133,14 +136,14 @@ def _show_tiles(p, z):
 BABOONS = ("red", "grey", "gold")
 
 
-def _baboon_says(kind, who, speaker):
+def _baboon_says(kind: str, who: str, speaker: str) -> str:
     if kind == "lies":
         return f"The {who} one is lying."
     subject = "I am" if who == speaker else f"The {who} one is"
     return subject + (" cursed." if kind == "is" else " not cursed.")
 
 
-def _baboon_worlds(z):
+def _baboon_worlds(z: dict[str, dict[str, list[str]]]) -> list[str]:
     """Which baboon can be cursed, if exactly one of them tells the truth?"""
     out = []
     for cursed in BABOONS:
@@ -154,7 +157,7 @@ def _baboon_worlds(z):
     return out
 
 
-def _new_baboons():
+def _new_baboons() -> dict[str, dict[str, list[str]]]:
     while True:
         z = {
             "said": {
@@ -169,7 +172,7 @@ def _new_baboons():
             return z
 
 
-def _show_baboons(p, z):
+def _show_baboons(p: Player, z: dict[str, dict[str, list[str]]]) -> None:
     say(
         "  Apmeken's sight shows you three baboons. One is cursed. Exactly ONE of the three "
         "tells the truth.",
@@ -192,11 +195,11 @@ TOA_PUZZLES = {
 }
 
 
-def _toa_path(p):
+def _toa_path(p: Player) -> str | None:
     return p.location[4:] if p.location[4:] in TOA_PATHS and p.location.startswith("toa_") else None
 
 
-def puzzle(p):
+def puzzle(p: Player) -> tuple[str | None, dict[str, Any] | None]:
     """(path, puzzle) if there is an unsolved one here."""
     r, path = raid(p), _toa_path(p)
     if not r or not path or path in r["solved"]:
@@ -206,7 +209,7 @@ def puzzle(p):
     return path, r["puzzle"][path]
 
 
-def puzzle_shown(p):
+def puzzle_shown(p: Player) -> None:
     path, z = puzzle(p)
     if path:
         banner(f"The Path of {path.capitalize()}", color="gold", line_color="brown")
@@ -215,7 +218,7 @@ def puzzle_shown(p):
             say("  You know these tombs now: 'solve' does it for you.", "grey")
 
 
-def _puzzle_done(p, path):
+def _puzzle_done(p: Player, path: str) -> bool:
     r = p.raid
     r["solved"].append(path)
     r["puzzle"].pop(path, None)
@@ -228,8 +231,8 @@ def _puzzle_done(p, path):
     return True
 
 
-def cmd_toa_puzzle(verb):
-    def command(p, arg):
+def cmd_toa_puzzle(verb: str) -> Callable[..., Any]:
+    def command(p: Player, arg: str) -> bool | None:
         path, z = puzzle(p)
         want = {
             "turn": "het",
@@ -243,30 +246,30 @@ def cmd_toa_puzzle(verb):
         }[verb]
         if not path or path != want:
             say("There is nothing here to do that to.", "grey")
-            return
+            return None
         word = arg.strip().lower()
         if verb == "solve":
             if toa(p)["clears"] < TOA_AUTO_CLEARS:
                 say(f"You can skip the puzzles after {TOA_AUTO_CLEARS} finished raids.", "byellow")
-                return
+                return None
             return _puzzle_done(p, path)
         if verb == "turn":
             if word not in z["mirrors"]:
                 say("Turn which mirror? " + ", ".join(n.upper() for n in z["mirrors"]))
-                return
+                return None
             v = z["mirrors"][word]
             v[2] = "/" if v[2] == "\\" else "\\"
             solved = _light_path(z)[1] == z["seal"]
         elif verb == "press":
             if not word.isdigit() or not 1 <= int(word) <= 9:
                 say("Press which tile, 1 to 9?")
-                return
+                return None
             _press(z, int(word) - 1)
             solved = all(z["lit"])
         elif verb == "accuse":
             if word not in BABOONS:
                 say("Accuse red, grey or gold.")
-                return
+                return None
             solved = word in _baboon_worlds(z)
             if not solved:
                 p.hp = max(1, p.hp - p.max_hp // 5)
@@ -280,11 +283,11 @@ def cmd_toa_puzzle(verb):
             solved = z["goal"] in z["has"].values()
             if not solved:
                 say(f"The palm needs {z['goal']} measures in one jar.", "byellow")
-                return
+                return None
         else:
             if word not in z["has"]:
                 say("Which jar, small or big?")
-                return
+                return None
             other = "big" if word == "small" else "small"
             if verb == "fill":
                 z["has"][word] = z["size"][word]

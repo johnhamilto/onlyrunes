@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import difflib
 
-from onlyrunes.core.player import house_perk
+from onlyrunes.core.player import Player, house_perk
 from onlyrunes.core.tables import ROOMS, SPELLS, TRAVEL_HUBS, command
 from onlyrunes.core.term import say
 from onlyrunes.systems.combat.formulas import consume_runes
@@ -15,7 +15,7 @@ from onlyrunes.systems.world.maps import TRAVEL_NAMES, teleport_for
 
 
 @command("travel")
-def cmd_travel(p, arg):
+def cmd_travel(p: Player, arg: str) -> None:
     dest = arg.strip().lower()
     if not dest:
         say("Travel to which city? " + ", ".join(TRAVEL_NAMES), "bcyan")
@@ -61,7 +61,7 @@ def cmd_travel(p, arg):
 
 
 @command("rest")
-def cmd_rest(p, _a):
+def cmd_rest(p: Player, _a: str) -> None:
     in_bed = house_perk(p, "oak bed")
     if p.location not in set(TRAVEL_HUBS.values()) and not in_bed:
         say("You can only rest in a major city — or your own bed at home.", "grey")

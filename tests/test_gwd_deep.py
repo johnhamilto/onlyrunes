@@ -63,12 +63,12 @@ def fight(p, mname, style_pray=None, max_turns=600):
     while p.combat is not None and p.hp > 0 and n < max_turns:
         n += 1
         if p.prayer_points < 12:
-            p.prayer_points = p.prayer_max()      # simulate prayer pots
+            p.prayer_points = p.prayer_max()  # simulate prayer pots
         if style_pray and not p.prayer_protects(style_pray):
             nm = {"ranged": "missiles"}.get(style_pray, style_pray)
             run(dispatch, p, f"pray protect from {nm}")
             if not p.prayer_protects(style_pray):
-                run(dispatch, p, "attack")   # never stall on a bad prayer
+                run(dispatch, p, "attack")  # never stall on a bad prayer
             continue
         if p.hp < 55 and p.has("swordfish"):
             run(dispatch, p, "eat swordfish")
@@ -104,14 +104,15 @@ def test_gwd_deep():
         run(on_kill, p, "spiritual warrior")
     assert p.gwd_kc["bandos"] == 13, "kc accumulates past 10"
     out = run(cmd_go, p, "door")
-    assert (p.gwd_kc["bandos"] == 3
-          and p.location == "graardor_arena"), ("door consumes exactly 10", out)
+    assert p.gwd_kc["bandos"] == 3 and p.location == "graardor_arena", (
+        "door consumes exactly 10",
+        out,
+    )
     run(cmd_go, p, "out")
-    settle(p)                       # ambush kills may add kc; pin it for the check
+    settle(p)  # ambush kills may add kc; pin it for the check
     p.gwd_kc["bandos"] = 3
     out = run(cmd_go, p, "door")
-    assert (p.location == "bandos_stronghold"
-          and "3/10" in out), ("re-entry costs another 10", out)
+    assert p.location == "bandos_stronghold" and "3/10" in out, ("re-entry costs another 10", out)
     p.hp = p.max_hp
     settle(p)
     out = run(dispatch, p, "fight spiritual warrior 3")
@@ -137,9 +138,12 @@ def test_gwd_deep():
         if style == "ranged":
             q.style = "ranged"
         q.gwd_kc = {god: 10}
-        wing = {"bandos": "bandos_stronghold", "armadyl": "armadyl_eyrie",
-                "zamorak": "zamorak_fortress",
-                "saradomin": "saradomin_encampment"}[god]
+        wing = {
+            "bandos": "bandos_stronghold",
+            "armadyl": "armadyl_eyrie",
+            "zamorak": "zamorak_fortress",
+            "saradomin": "saradomin_encampment",
+        }[god]
         q.location = wing
         settle(q)
         run(cmd_go, q, "door")
@@ -158,7 +162,10 @@ def test_gwd_deep():
     qr = fresh_max("ranged")
     qr.style = "ranged"
     ranged_max = max_hit_seen(qr, kree)
-    assert melee_max <= ranged_max * 0.75, ("flying halves melee vs kree", f"melee max {melee_max} vs ranged max {ranged_max}")
+    assert melee_max <= ranged_max * 0.75, (
+        "flying halves melee vs kree",
+        f"melee max {melee_max} vs ranged max {ranged_max}",
+    )
     # grounded monster unaffected
     g = new_monster(Player(), "hill giant")
     grounded = max_hit_seen(q, g)
@@ -187,18 +194,17 @@ def test_gwd_deep():
     q.skills["smithing"] = XP_TABLE[79]
     q.add("godsword shard", 3)
     out = run(cmd_smith, q, "godsword")
-    assert ("level 80" in out
-          and not q.has("godsword blade")), ("blade gated at 80 smithing", out)
+    assert "level 80" in out and not q.has("godsword blade"), ("blade gated at 80 smithing", out)
     q.skills["smithing"] = XP_TABLE[80]
     run(cmd_smith, q, "godsword")
     assert q.has("godsword blade"), "blade at exactly 80"
     out = run(cmd_smith, q, "armadyl godsword")
-    assert ("armadyl hilt" in out
-          and q.has("godsword blade")), ("assembly needs the right hilt", out)
+    assert "armadyl hilt" in out and q.has("godsword blade"), ("assembly needs the right hilt", out)
     q.add("armadyl hilt")
     run(cmd_smith, q, "armadyl godsword")
-    assert (q.has("armadyl godsword")
-          and not q.has("godsword blade") and not q.has("armadyl hilt")), "ags assembled, parts consumed"
+    assert (
+        q.has("armadyl godsword") and not q.has("godsword blade") and not q.has("armadyl hilt")
+    ), "ags assembled, parts consumed"
     q.location = "lumbridge_forest"
     q.add("godsword shard", 3)
     out = run(cmd_smith, q, "godsword")
@@ -211,8 +217,7 @@ def test_gwd_deep():
     weak = new_monster(Player(), "chicken")
     weak["cur"] = 1
     out = run(do_special, q, weak)
-    assert ("frozen solid" not in out
-          or weak["cur"] > 0), ("spec kill skips after-effect", out)
+    assert "frozen solid" not in out or weak["cur"] > 0, ("spec kill skips after-effect", out)
     # AGS hits hardest
     q.spec_energy = 100
     run(q.equip_item, "armadyl godsword", True)
@@ -228,10 +233,18 @@ def test_gwd_deep():
             except Exception:
                 pass
     normal_best = max_hit_seen(q, tgt, 300)
-    assert best_ags > normal_best, ("AGS judgement out-hits normal swings", f"ags {best_ags} vs normal {normal_best}")
+    assert best_ags > normal_best, (
+        "AGS judgement out-hits normal swings",
+        f"ags {best_ags} vs normal {normal_best}",
+    )
     q = fresh_max()
-    counts = {"godsword shard": 0, "bandos hilt": 0, "bandos chestplate": 0,
-              "bandos tassets": 0, "big bones": 0}
+    counts = {
+        "godsword shard": 0,
+        "bandos hilt": 0,
+        "bandos chestplate": 0,
+        "bandos tassets": 0,
+        "big bones": 0,
+    }
     m = MONSTERS["general graardor"]
     fake = {"drops": m["drops"], "name": "general graardor"}
     for _ in range(400):
@@ -254,22 +267,33 @@ def test_gwd_deep():
     assert "ranged level 70" in out, ("armadyl needs ranged 70", out)
     melee_bis = best_gear_for_style("melee")
     ranged_bis = best_gear_for_style("ranged")
-    assert ITEMS[melee_bis.get("weapon", "")]["equip"].get("two_handed"), ("melee BIS weapon is a top-tier 2h", melee_bis.get("weapon"))
-    assert ranged_bis.get("body") == "masori body", ("masori is ranged BIS body", ranged_bis.get("body"))
+    assert ITEMS[melee_bis.get("weapon", "")]["equip"].get("two_handed"), (
+        "melee BIS weapon is a top-tier 2h",
+        melee_bis.get("weapon"),
+    )
+    assert ranged_bis.get("body") == "masori body", (
+        "masori is ranged BIS body",
+        ranged_bis.get("body"),
+    )
     for mname, style, pray, god in plans:
         wins, turnlist, foodlist = 0, [], []
         for trial in range(10):
             q = fresh_max(style)
             if style == "ranged":
                 q.style = "ranged"
-            q.location = {"bandos": "graardor_arena", "armadyl": "kree_arena",
-                          "zamorak": "kril_arena",
-                          "saradomin": "zilyana_arena"}[god]
+            q.location = {
+                "bandos": "graardor_arena",
+                "armadyl": "kree_arena",
+                "zamorak": "kril_arena",
+                "saradomin": "zilyana_arena",
+            }[god]
             won, turns, food = fight(q, mname, style_pray=pray)
             wins += won
             turnlist.append(turns)
             foodlist.append(food)
         assert wins >= 7, (f"{mname}: winnable but not free", f"{wins}/10 wins")
-        print(f"      {mname:22} {wins}/10 wins | median turns "
-              f"{statistics.median(turnlist):.0f} | median food "
-              f"{statistics.median(foodlist):.0f}")
+        print(
+            f"      {mname:22} {wins}/10 wins | median turns "
+            f"{statistics.median(turnlist):.0f} | median food "
+            f"{statistics.median(foodlist):.0f}"
+        )

@@ -60,9 +60,15 @@ def test_regions():
     run(cmd_pick, p, "")
     assert p.has("grain"), "wheat still picks grain"
     # --- fishing: new spots + tool choice ---
-    p.add("lobster pot"); p.add("harpoon"); p.add("small fishing net")
-    p.add("lobster pot"); p.add("harpoon"); p.add("small fishing net")
-    p.add("lobster pot"); p.add("harpoon"); p.add("small fishing net")
+    p.add("lobster pot")
+    p.add("harpoon")
+    p.add("small fishing net")
+    p.add("lobster pot")
+    p.add("harpoon")
+    p.add("small fishing net")
+    p.add("lobster pot")
+    p.add("harpoon")
+    p.add("small fishing net")
     p.location = "karamja_port"
     got = False
     for _ in range(40):
@@ -101,7 +107,10 @@ def test_regions():
     p.add("big bones")
     xp0 = p.skills["prayer"]
     out = run(cmd_bury, p, "big bones")
-    assert p.skills["prayer"] - xp0 == int(15 * 1.5) * XP_RATE, ("chaos altar +50%", f"gained {p.skills['prayer'] - xp0}")
+    assert p.skills["prayer"] - xp0 == int(15 * 1.5) * XP_RATE, (
+        "chaos altar +50%",
+        f"gained {p.skills['prayer'] - xp0}",
+    )
     assert "green dragon" in ROOMS["deep_wilderness"]["monsters"], "green dragons in deep wild"
     # --- giant mole ---
     p.location = "falador_square"
@@ -116,8 +125,7 @@ def test_regions():
     n = 0
     saw_burrow = False
     while p.combat is not None and p.hp > 0 and n < 300:
-        out = run(dispatch, p, "attack" if p.hp > 40 or not p.has("swordfish")
-                  else "eat swordfish")
+        out = run(dispatch, p, "attack" if p.hp > 40 or not p.has("swordfish") else "eat swordfish")
         saw_burrow = saw_burrow or "burrows away" in out
         n += 1
     assert p.combat is None and p.hp > 0, ("giant mole slain", f"hp={p.hp} n={n}")
@@ -129,4 +137,7 @@ def test_regions():
     out = run(cmd_look, p, "")
     assert "'pick': banana" in out, ("look lists picks", out)
     chips = json.loads(web_room_actions(p))
-    assert any(c["actions"][0]["label"] == "Pick" for c in chips), ("web Pick chip", str([c["name"] for c in chips]))
+    assert any(c["actions"][0]["label"] == "Pick" for c in chips), (
+        "web Pick chip",
+        str([c["name"] for c in chips]),
+    )

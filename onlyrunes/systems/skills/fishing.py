@@ -5,6 +5,7 @@ from __future__ import annotations
 import random
 
 from onlyrunes.core.hooks import extensible
+from onlyrunes.core.player import Player
 from onlyrunes.core.tables import (
     COOK_XP,
     EFFECT_NOTES,
@@ -34,7 +35,7 @@ FISH_SPOTS = {
 }
 
 
-def add_fish():
+def add_fish() -> None:
     for name, spot, lvl, xp, cook, cook_xp, heal, value, room in (
         ("monkfish", "reef", 62, 120, 62, 150, 16, 220, "fishing_guild"),
         ("karambwan", "vessel", 65, 50, 30, 190, 18, 260, "tai_bwo_wannai"),
@@ -50,7 +51,7 @@ def add_fish():
     EFFECT_NOTES["anglerfish"] = "can take you over your maximum hitpoints"
 
 
-def _fish_pick(p, want):
+def _fish_pick(p: Player, want: str) -> str | tuple[str, tuple[str, int, int]]:
     """(spot, (fish, level, xp)) for 'fish <want>' here, or a refusal as text."""
     spots = room_view(p).get("fish_tools", [])
     if not spots:
@@ -80,11 +81,11 @@ def _fish_pick(p, want):
 
 @command("fish", repeats=True)
 @extensible
-def cmd_fish(p, arg):
+def cmd_fish(p: Player, arg: str) -> bool | None:
     pick = _fish_pick(p, arg.strip().lower())
     if isinstance(pick, str):
         say(pick)
-        return
+        return None
     fish, lvl, xp = pick[1]
     say("You cast out your line...")
     if random.random() < gather_chance(p.lvl("fishing"), lvl):
@@ -104,7 +105,7 @@ HARPOONS = {
 }
 
 
-def harpoon_seconds(p, arg):
+def harpoon_seconds(p: Player, arg: str) -> float:
     pick = _fish_pick(p, arg)
     if isinstance(pick, str) or pick[0] != "harpoon":
         return REPEAT_SECONDS

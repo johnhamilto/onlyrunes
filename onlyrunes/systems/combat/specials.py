@@ -2,9 +2,11 @@
 
 from __future__ import annotations
 
+from typing import Any
+
 from onlyrunes.core.hooks import extensible
-from onlyrunes.core.player import cape_perk
-from onlyrunes.core.tables import command
+from onlyrunes.core.player import Player, cape_perk
+from onlyrunes.core.tables import Monster, command
 from onlyrunes.core.term import bar_meter, paint, say
 from onlyrunes.systems.combat.player_turn import resolve_player_hit
 
@@ -81,12 +83,12 @@ SPECIAL_ATTACKS = {
 
 
 @extensible
-def spec_cost(p, sp):
+def spec_cost(p: Player, sp: dict[str, Any]) -> int:
     return round(sp["cost"] * (0.9 if cape_perk(p, "attack") else 1))
 
 
 @command("spec", "special")
-def cmd_spec(p, _a):
+def cmd_spec(p: Player, _a: str) -> None:
     """Show your weapon's special attack + energy (use 'spec' in combat)."""
     w = p.equipment.get("weapon")
     sp = SPECIAL_ATTACKS.get(w)
@@ -107,7 +109,7 @@ def cmd_spec(p, _a):
         say("  Weapons with specials: " + ", ".join(sorted(SPECIAL_ATTACKS)), "grey")
 
 
-def do_special(p, m):
+def do_special(p: Player, m: Monster) -> str | None:
     """Unleash the equipped weapon's special attack. Returns like an attack:
     'won', 'noattack' (turn not spent), or None."""
     w = p.equipment.get("weapon")

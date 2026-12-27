@@ -3,8 +3,10 @@
 from __future__ import annotations
 
 import random
+from typing import Any
 
 from onlyrunes.core.animation import tint
+from onlyrunes.core.player import Player
 from onlyrunes.core.tables import (
     BOSS_DEATH,
     BOSS_INTRO,
@@ -15,6 +17,7 @@ from onlyrunes.core.tables import (
     REGIONS,
     ROOMS,
     TRAVEL_HUBS,
+    Monster,
     add_mob,
 )
 from onlyrunes.core.term import bar_meter, paint, say
@@ -58,13 +61,13 @@ _ZULRAH_FORMS = {
 _ZULRAH_ORDER = ["green", "red", "blue"]
 
 
-def _zulrah_poison(p, m, dmg):
+def _zulrah_poison(p: Player, m: Monster, dmg: int) -> None:
     if dmg > 0 and not p.poison and random.random() < 0.4:
         p.poison = 3
         print("  " + paint("Zulrah's venom takes hold — POISONED!", "green"))
 
 
-def _zulrah_take_turn(p, m):
+def _zulrah_take_turn(p: Player, m: Monster) -> Any:
     turn = m.get("zul_turn", 0)
     m["zul_turn"] = turn + 1
     if turn % 3 == 0:  # a new form every three turns
@@ -99,11 +102,11 @@ def _zulrah_take_turn(p, m):
     return end_monster_turn(p)
 
 
-def _zulrah_intro(name):
+def _zulrah_intro(name: str) -> list[str]:
     return [tint(ZULRAH_ART, "grey"), tint(ZULRAH_ART, "bgreen", "bold")]
 
 
-def _zulrah_death(name):
+def _zulrah_death(name: str) -> list[str]:
     return [tint(ZULRAH_ART, "bgreen"), tint(ZULRAH_ART, "grey", "dim")]
 
 

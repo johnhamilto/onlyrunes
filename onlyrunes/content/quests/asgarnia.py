@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from onlyrunes.content.base.items import METALS, TIER_VALUE
 from onlyrunes.content.quests.misthalin import complete_banner, need_msg
+from onlyrunes.core.player import Player
 from onlyrunes.core.tables import (
     ALL_QUESTS,
     QUEST_HINTS,
@@ -20,7 +21,7 @@ from onlyrunes.core.term import banner, say
 from onlyrunes.systems.quests.journal import GUILD_QP, quest_points, quest_stage
 
 
-def talk_squire(p):
+def talk_squire(p: Player) -> None:
     stage = quest_stage(p, "knights_sword")
     if stage == "not_started":
         banner("Quest Start: The Knight's Sword", color="purple", line_color="bmagenta")
@@ -57,7 +58,7 @@ def talk_squire(p):
         )
 
 
-def talk_thurgo(p):
+def talk_thurgo(p: Player) -> None:
     stage = quest_stage(p, "knights_sword")
     if stage == "started":
         if p.has("redberry pie"):
@@ -102,7 +103,7 @@ def talk_thurgo(p):
         say('Thurgo: "Mmm. I do love a good redberry pie."')
 
 
-def talk_osman(p):
+def talk_osman(p: Player) -> None:
     stage = quest_stage(p, "prince_ali")
     if stage == "not_started":
         banner("Quest Start: Prince Ali Rescue", color="purple", line_color="bmagenta")
@@ -296,7 +297,7 @@ ALL_QUESTS["dragon_slayer"] = ALL_QUESTS.pop("dragon_slayer")  # capstone last
 QUEST_POINTS["black_knights"] = 3
 
 
-def talk_amik(p):
+def talk_amik(p: Player) -> None:
     stage = quest_stage(p, "black_knights")
     if stage == "not_started":
         qp = quest_points(p)

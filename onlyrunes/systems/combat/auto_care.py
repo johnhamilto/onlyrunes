@@ -2,7 +2,8 @@
 
 from __future__ import annotations
 
-from onlyrunes.core.tables import BROTHERS, POTIONS, PRAYERS
+from onlyrunes.core.player import Player
+from onlyrunes.core.tables import BROTHERS, POTIONS, PRAYERS, Monster
 from onlyrunes.systems.character.consumables import potion_on
 from onlyrunes.systems.combat.boss_access import auto_on
 from onlyrunes.systems.combat.formulas import monster_atk_type
@@ -12,18 +13,18 @@ from onlyrunes.systems.skills.slayer_unlocks import AUTO_RESTORE_AT
 
 
 # --- auto prayer and auto potions (called from _fight_auto) -----------------
-def _worth_it(p, m):
+def _worth_it(p: Player, m: Monster) -> bool:
     """Weak monsters are not worth prayer points or potions."""
     return m.get("boss") or m["max_hit"] * 10 >= p.max_hp
 
 
-def note_threat(m, kind, weight):
+def note_threat(m: Monster, kind: str, weight: float) -> None:
     """Remember which attack styles a boss has shown in this fight."""
     seen = m.setdefault("threat", {})
     seen[kind] = seen.get(kind, 0) + weight
 
 
-def threat(m):
+def threat(m: Monster) -> str:
     """The attack style to protect against, from what a player could see."""
     if m["name"].startswith("verac"):
         return None  # his flail goes through prayer
@@ -38,7 +39,7 @@ def threat(m):
     return t if t in ("magic", "ranged") else "melee"
 
 
-def auto_pray(p, m):
+def auto_pray(p: Player, m: Monster) -> None:
     if not auto_on(p, "auto prayer") or p.prayer_points <= 0 or not _worth_it(p, m):
         return
     want = next(
@@ -56,14 +57,14 @@ def auto_pray(p, m):
     p.active_prayers = keep + ([want] if want else [])
 
 
-def _auto_drink(p, pot):
+def _auto_drink(p: Player, pot: str) -> None:
     cmd_drink(p, pot)
     drank = p.auto_drank
     if drank is not None:
         drank[pot] = drank.get(pot, 0) + 1
 
 
-def auto_boost(p, m):
+def auto_boost(p: Player, m: Monster) -> None:
     """Before the fight: one boost per combat skill that has none."""
     if not auto_on(p, "auto potions"):
         return
@@ -105,7 +106,7 @@ def auto_boost(p, m):
                 _auto_drink(p, pot)
 
 
-def auto_sip(p, m):
+def auto_sip(p: Player, m: Monster) -> bool:
     """During the fight. True if the turn went on a drink, as it does when you
     drink by hand."""
     if not auto_on(p, "auto potions"):

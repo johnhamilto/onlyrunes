@@ -2,6 +2,9 @@
 
 from __future__ import annotations
 
+from collections.abc import Callable
+from typing import Any
+
 from onlyrunes.core.tables import EFFECT_NOTES, PETS, add_item
 from onlyrunes.systems.combat.specials import SPECIAL_ATTACKS
 from onlyrunes.systems.records.collection_log import LOG_PAGES, log_pages
@@ -17,7 +20,7 @@ from onlyrunes.systems.records.collection_log import LOG_PAGES, log_pages
 
 
 # --- treasures -----------------------------------------------------------------
-def _toa_items():
+def _toa_items() -> None:
     fang = {"slot": "weapon", "astab": 105, "aslash": 75, "str": 103, "req": {"attack": 82}}
     add_item("osmumten's fang", 12_000_000, members=True, equip=fang)
     add_item(
@@ -101,7 +104,7 @@ EFFECT_NOTES["tumeken's guardian"] = "a pet from the wardens. 'pet guardian' let
 
 # --- the log, and the buttons ------------------------------------------------------------
 @log_pages.around
-def _toa_log_pages(inner):
+def _toa_log_pages(inner: Callable[..., Any]) -> dict[str, dict[str, Any]]:
     if not LOG_PAGES:
         pets = inner().pop("boss pets")
         total = sum(TOA_UNIQUES.values())

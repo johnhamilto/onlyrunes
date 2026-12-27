@@ -7,7 +7,8 @@ import copy
 import io
 
 from onlyrunes.core.parsing import pick_boss
-from onlyrunes.core.tables import MONSTERS, ROOMS, command
+from onlyrunes.core.player import Player
+from onlyrunes.core.tables import MONSTERS, ROOMS, Monster, command
 from onlyrunes.core.term import say, strip_ansi
 from onlyrunes.systems.combat.boss_access import boss_kills
 from onlyrunes.systems.combat.foes import new_monster
@@ -23,7 +24,7 @@ from onlyrunes.systems.house.upgrades import (
 
 
 # --- training dummies -----------------------------------------------------------
-def _hit_odds(p, m):
+def _hit_odds(p: Player, m: Monster) -> tuple[float | None, int | str]:
     """(hit chance, max hit) for the player as they stand, using nothing up."""
     q = copy.copy(p)
     q.inventory, q.equipment, q.skills = dict(p.inventory), dict(p.equipment), dict(p.skills)
@@ -39,7 +40,7 @@ def _hit_odds(p, m):
 
 
 @command("dummy")
-def cmd_dummy(p, arg):
+def cmd_dummy(p: Player, arg: str) -> None:
     if need_home(p, "training dummies"):
         return
     want = arg.strip().lower()
@@ -63,7 +64,7 @@ def cmd_dummy(p, arg):
 
 
 @command("mount")
-def cmd_mount(p, arg):
+def cmd_mount(p: Player, arg: str) -> None:
     if need_home(p, "trophy hall"):
         return
     mounted = p.home["mounted"]
@@ -95,7 +96,7 @@ def cmd_mount(p, arg):
     say(f"The {boss} goes up on the wall. +3% damage to it from now on.", "gold", "bold")
 
 
-def keepable(p):
+def keepable(p: Player) -> list[str]:
     wild = {m for r in ROOMS.values() for m in r.get("monsters", [])}
     log = p.kill_log
     return [
@@ -108,7 +109,7 @@ def keepable(p):
 
 
 @command("dungeon")
-def cmd_dungeon(p, arg):
+def cmd_dungeon(p: Player, arg: str) -> None:
     if need_home(p, "dungeon"):
         return
     kept, want = p.home["monsters"], arg.strip().lower()

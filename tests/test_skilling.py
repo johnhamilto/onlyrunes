@@ -54,7 +54,7 @@ def test_skilling():
     # --- jewellery ---
     out = run(cmd_craft, p, "sapphire amulet")
     assert "furnace" in out, ("jewellery needs furnace", out)
-    p.location = "al_kharid_square"      # has furnace
+    p.location = "al_kharid_square"  # has furnace
     out = run(cmd_craft, p, "sapphire amulet")
     assert "gold bar" in out, ("jewellery needs gold bar", out)
     p.add("gold bar", 5)
@@ -62,9 +62,11 @@ def test_skilling():
     assert p.has("sapphire amulet"), ("sapphire amulet crafted", out)
     out = run(cmd_craft, p, "gold ring")
     assert p.has("gold ring"), ("gold ring crafted (no gem)", out)
-    out = run(dispatch, p, "craft ruby ring 5")   # only 3 rubies/gold bars left
-    assert (p.count("ruby ring") == 3
-          and ("need a ruby" in out or "need a gold bar" in out)), ("batch jewellery stops when out", f"rings={p.count('ruby ring')} {out[-200:]}")
+    out = run(dispatch, p, "craft ruby ring 5")  # only 3 rubies/gold bars left
+    assert p.count("ruby ring") == 3 and ("need a ruby" in out or "need a gold bar" in out), (
+        "batch jewellery stops when out",
+        f"rings={p.count('ruby ring')} {out[-200:]}",
+    )
     run(p.equip_item, "sapphire amulet", True)
     assert p.equipment["amulet"] == "sapphire amulet", "amulet wearable"
     assert ITEMS["sapphire amulet"]["equip"]["amagic"] == 2, "amulet carries stats"
@@ -77,19 +79,24 @@ def test_skilling():
     assert not p.has("rune essence"), ("all the essence went", out)
     assert p.count("fire rune") >= 10, ("fire runes crafted", out)
     assert p.count("fire rune") >= 20, ("mastery multiplier fired", out)
-    for room, rune in [("mind_altar", "mind rune"), ("water_altar", "water rune"),
-                       ("earth_altar", "earth rune"), ("body_altar", "body rune")]:
+    for room, rune in [
+        ("mind_altar", "mind rune"),
+        ("water_altar", "water rune"),
+        ("earth_altar", "earth rune"),
+        ("body_altar", "body rune"),
+    ]:
         p.location = room
         p.add("rune essence", 2)
         out = run(cmd_craftrune, p, "")
         assert p.has(rune), (f"{rune} craftable", out)
     # altars are connected both ways
-    for hub, ex, altar in [("monastery", "altar", "mind_altar"),
-                           ("swamp", "altar", "water_altar"),
-                           ("varrock_east_bank", "altar", "earth_altar"),
-                           ("barbarian_village", "altar", "body_altar")]:
-        ok = ROOMS[hub]["exits"].get(ex) == altar and \
-             ROOMS[altar]["exits"].get("out") == hub
+    for hub, ex, altar in [
+        ("monastery", "altar", "mind_altar"),
+        ("swamp", "altar", "water_altar"),
+        ("varrock_east_bank", "altar", "earth_altar"),
+        ("barbarian_village", "altar", "body_altar"),
+    ]:
+        ok = ROOMS[hub]["exits"].get(ex) == altar and ROOMS[altar]["exits"].get("out") == hub
         assert ok, f"{altar} wired"
     # --- yew & magic trees + fletching ---
     p.location = "lumbridge_church"

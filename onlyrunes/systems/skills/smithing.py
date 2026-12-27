@@ -7,14 +7,14 @@ from collections.abc import Callable
 from typing import Any
 
 from onlyrunes.core.hooks import extensible
-from onlyrunes.core.player import cape_perk, house_perk, wears_ring
+from onlyrunes.core.player import Player, cape_perk, house_perk, wears_ring
 from onlyrunes.core.tables import ITEMS, ROOMS, SMELT, SMITH_BARS, SMITH_METAL_LVL, command
 from onlyrunes.core.term import say
 from onlyrunes.systems.house.upgrades import room_view
 from onlyrunes.systems.skills.tools import smith_level
 
 
-def smelt_needs(p, bar):
+def smelt_needs(p: Player, bar: str) -> dict[str, int]:
     """The ores for a bar: half the coal with the smithing cape's perk."""
     return {
         o: (q + 1) // 2 if o == "coal" and cape_perk(p, "smithing") else q
@@ -23,25 +23,25 @@ def smelt_needs(p, bar):
 
 
 @command("smelt", repeats=True)
-def cmd_smelt(p, arg):
+def cmd_smelt(p: Player, arg: str) -> bool | None:
     r = room_view(p)
     if not r.get("furnace"):
         say("You need a furnace. ('goto furnace' knows the way.)")
-        return
+        return None
     bar = arg.strip().lower()
     if not bar.endswith("bar"):
         bar = bar + " bar" if bar else ""
     if bar not in SMELT:
         say("Smeltable bars: " + ", ".join(SMELT))
-        return
+        return None
     ores, req, xp = smelt_needs(p, bar), *SMELT[bar][1:]
     if p.lvl("smithing") < req:
         say(f"You need smithing level {req} to smelt {bar}.")
-        return
+        return None
     for ore, q in ores.items():
         if not p.has(ore, q):
             say(f"You need {q}x {ore}.")
-            return
+            return None
     for ore, q in ores.items():
         p.take(ore, q)
     # iron has a 50% chance to fail (a ring of forging never fails)
@@ -63,14 +63,14 @@ SMITH_SPECIAL: dict[str, Callable[..., Any]] = {}  # word in the name -> its own
 
 @command("smith", repeats=True)
 @extensible
-def cmd_smith(p, arg):
+def cmd_smith(p: Player, arg: str) -> bool | None:
     r = ROOMS[p.location]
     if not (r.get("anvil") or house_perk(p, "workbench")):
         say("You need an anvil. ('goto anvil' knows the way.)")
-        return
+        return None
     if not p.find_tool("hammer"):
         say("You need a hammer.")
-        return
+        return None
     arg = arg.strip().lower()
     for word, forge in SMITH_SPECIAL.items():
         if word in arg:
@@ -78,26 +78,26 @@ def cmd_smith(p, arg):
     parts = arg.split()
     if len(parts) < 2:
         say("Smith what? e.g. 'smith iron platebody'. Items: " + ", ".join(SMITH_BARS))
-        return
+        return None
     metal = parts[0]
     item_type = " ".join(parts[1:])
     if metal not in SMITH_METAL_LVL or item_type not in SMITH_BARS:
         say(f"Metals: {', '.join(SMITH_METAL_LVL)}. Items: {', '.join(SMITH_BARS)}")
-        return
+        return None
     nbars = SMITH_BARS[item_type]
     bar = f"{metal} bar"
     base_lvl = SMITH_METAL_LVL[metal]
     req = smith_level(metal, item_type)
     if p.lvl("smithing") < req:
         say(f"You need smithing level {req} to smith a {metal} {item_type}.")
-        return
+        return None
     if not p.has(bar, nbars):
         say(f"You need {nbars}x {bar}.")
-        return
+        return None
     result = f"{metal} {item_type}"
     if result not in ITEMS:
         say(f"You don't know how to smith a {result}.")
-        return
+        return None
     p.take(bar, nbars)
     if house_perk(p, "forge") and random.random() < 0.10:
         p.add(bar)

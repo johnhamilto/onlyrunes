@@ -17,7 +17,13 @@ from onlyrunes.systems.combat.foes import new_monster
 from onlyrunes.systems.combat.quickfight import fight_auto
 from onlyrunes.systems.skills.slayer_trips import _reachable, door_open
 from onlyrunes.web.actions import web_room_actions
-from onlyrunes.web.api import enable_web, player_from_json, player_to_json, web_autostep, web_command
+from onlyrunes.web.api import (
+    enable_web,
+    player_from_json,
+    player_to_json,
+    web_autostep,
+    web_command,
+)
 from onlyrunes.web.lookup import web_lookup
 from onlyrunes.web.suggest import _suggest, _suggest_chain, web_macros
 
@@ -42,7 +48,7 @@ def run(p, cmd):
 
 
 def sug(p, text):
-    r = _suggest(p, text)             # the unguarded version, so errors show
+    r = _suggest(p, text)  # the unguarded version, so errors show
     assert "".join(s[0] for s in r["spans"]) == text, f"spans rejoin {text!r}"
     return r
 
@@ -121,33 +127,47 @@ def test_fork():
         p = player("grand_exchange", bronze_bar=5000, iron_bar=7)
         coins = p.coins
         run(p, cmd)
-        assert (p.count("bronze bar") == 0 and p.count("iron bar") == 7
-              and p.coins == coins + 5000 * int(ITEMS["bronze bar"]["value"] * .4)), cmd
+        assert (
+            p.count("bronze bar") == 0
+            and p.count("iron bar") == 7
+            and p.coins == coins + 5000 * int(ITEMS["bronze bar"]["value"] * 0.4)
+        ), cmd
     p = player("grand_exchange", bronze_bar=50, iron_bar=7)
     before = dict(p.inventory)
-    for cmd in ("ge sell all", "ge sell all bar", "ge sell steel bar all",
-                "ge sell nonsense all", "ge buy bronze bar all"):
+    for cmd in (
+        "ge sell all",
+        "ge sell all bar",
+        "ge sell steel bar all",
+        "ge sell nonsense all",
+        "ge buy bronze bar all",
+    ):
         out = run(p, cmd)
         assert p.inventory == before, (cmd + " changes nothing", out)
     run(p, "ge sell bronze bar 3")
     assert p.count("bronze bar") == 47, "counts still work"
     p = player("grand_exchange", bronze_bar=50, iron_bar=7, bronze_dagger=2)
-    for cmd, yes, no in (("inventory bar", ["bronze bar", "iron bar"], ["dagger", "hammer"]),
-                         ("inv bronze bar", ["bronze bar"], ["iron bar", "dagger"]),
-                         ("i BRONZE", ["bronze bar", "bronze dagger"], ["iron bar"]),
-                         ("inventory", ["bronze bar", "iron bar", "hammer"], [])):
+    for cmd, yes, no in (
+        ("inventory bar", ["bronze bar", "iron bar"], ["dagger", "hammer"]),
+        ("inv bronze bar", ["bronze bar"], ["iron bar", "dagger"]),
+        ("i BRONZE", ["bronze bar", "bronze dagger"], ["iron bar"]),
+        ("inventory", ["bronze bar", "iron bar", "hammer"], []),
+    ):
         out = run(p, cmd)
         assert all(x in out for x in yes) and not any(x in out for x in no), (cmd, out)
     assert "Nothing you carry" in run(p, "inventory rune"), "no match"
     # --- command box: every suggestion must read back as valid, spans must rejoin ---
     p = player("grand_exchange", mithril_bar=40, bronze_bar=5)
-    for text, want in (("ge sell mithril bar all", ["verb", "key", "ok", "num"]),
-                       ("ge sell all mithril bar", ["verb", "key", "num", "ok"]),
-                       ("ge sell mith", ["verb", "key", "part"]),
-                       ("ge sell mithril bar 99", ["verb", "key", "ok", "warn"]),
-                       ("ge sell gold bar", ["verb", "key", "bad"]),
-                       ("  Inv  BAR ", ["verb", "ok"]), ("xyzzy", ["bad"]),
-                       ("smith mithril dagger", ["warn", "ok"]), ("sme", ["part"])):
+    for text, want in (
+        ("ge sell mithril bar all", ["verb", "key", "ok", "num"]),
+        ("ge sell all mithril bar", ["verb", "key", "num", "ok"]),
+        ("ge sell mith", ["verb", "key", "part"]),
+        ("ge sell mithril bar 99", ["verb", "key", "ok", "warn"]),
+        ("ge sell gold bar", ["verb", "key", "bad"]),
+        ("  Inv  BAR ", ["verb", "ok"]),
+        ("xyzzy", ["bad"]),
+        ("smith mithril dagger", ["warn", "ok"]),
+        ("sme", ["part"]),
+    ):
         r = sug(p, text)
         assert kinds(r) == want, (f"colors {text!r}", str(r["spans"]))
     assert sug(p, "ge sell mith")["ghost"] == "ril bar", "completion"
@@ -158,12 +178,24 @@ def test_fork():
             for full, _label, _ok in _suggest(p, verb + " ")["suggest"]:
                 if "bad" in kinds(_suggest(p, full)):
                     assert False, f"suggestion {full!r} in {room}"
-    for cmd, want in (("xyzzy", True), ("ge sell gold bar", True), ("smith x", True),
-                      ("ge sell bar", True), ("examine zzz", True), ("mine", True),
-                      ("inventory zzz", True), ("look", False), ("inventory bar", False),
-                      ("stats", False), ("ge sell bronze bar", False), ("", False),
-                      ("style melee", False), ("equip bronze sword", False),
-                      ("examine bronze bar", False), ("south", False)):
+    for cmd, want in (
+        ("xyzzy", True),
+        ("ge sell gold bar", True),
+        ("smith x", True),
+        ("ge sell bar", True),
+        ("examine zzz", True),
+        ("mine", True),
+        ("inventory zzz", True),
+        ("look", False),
+        ("inventory bar", False),
+        ("stats", False),
+        ("ge sell bronze bar", False),
+        ("", False),
+        ("style melee", False),
+        ("equip bronze sword", False),
+        ("examine bronze bar", False),
+        ("south", False),
+    ):
         p = player("grand_exchange", mithril_bar=40, bronze_bar=5, bronze_sword=1)
         assert failed(p, cmd) is want, f"failed({cmd!r}) is {want}"
     forest = next(k for k, r in ROOMS.items() if "tree" in r.get("trees", []))
@@ -172,8 +204,18 @@ def test_fork():
     # --- the player's own buttons, and several commands in one line ---
     p = player("grand_exchange")
     p.members = True
-    web_macros(p, json.dumps([["Duradel", ["travel brimhaven", "talk duradel"]],
-                                ["", [" look "]], ["empty", []], "junk", 7]))
+    web_macros(
+        p,
+        json.dumps(
+            [
+                ["Duradel", ["travel brimhaven", "talk duradel"]],
+                ["", [" look "]],
+                ["empty", []],
+                "junk",
+                7,
+            ]
+        ),
+    )
     want = [["Duradel", ["travel brimhaven", "talk duradel"]], ["look", ["look"]]]
     assert json.loads(web_macros(p)) == want, ("buttons are cleaned", web_macros(p))
     assert json.loads(web_macros(player_from_json(player_to_json(p)))) == want, "buttons are saved"
@@ -181,17 +223,28 @@ def test_fork():
     del old["macros"]
     q = player("cow_field")
     web_macros(q, json.dumps([["Go", ["look"], True], ["Stop", ["look"], False]]))
-    assert (json.loads(web_macros(player_from_json(
-        player_to_json(q)))) == [["Go", ["look"], True], ["Stop", ["look"]]]), "keep-going setting is saved"
+    assert json.loads(web_macros(player_from_json(player_to_json(q)))) == [
+        ["Go", ["look"], True],
+        ["Stop", ["look"]],
+    ], "keep-going setting is saved"
     assert web_macros(player_from_json(json.dumps(old))) == "[]", "older saves load"
     where = p.location
     r = chain(p, "travel brimhaven; talk dur")
-    assert [s[0] for s in r["suggest"]] == ["travel brimhaven; talk duradel"], ("second command is read at the destination", str(r))
+    assert [s[0] for s in r["suggest"]] == ["travel brimhaven; talk duradel"], (
+        "second command is read at the destination",
+        str(r),
+    )
     assert "bad" not in kinds(chain(p, "travel brimhaven; talk duradel")), "no bad colors"
     assert "bad" in kinds(chain(p, "look; xyzzy")), "unknown command still shows"
-    chain(p, "goto bank;;"); chain(p, ";"); chain(p, "north; chop ")
-    chain(p, "goto bank;;"); chain(p, ";"); chain(p, "north; chop ")
-    chain(p, "goto bank;;"); chain(p, ";"); chain(p, "north; chop ")
+    chain(p, "goto bank;;")
+    chain(p, ";")
+    chain(p, "north; chop ")
+    chain(p, "goto bank;;")
+    chain(p, ";")
+    chain(p, "north; chop ")
+    chain(p, "goto bank;;")
+    chain(p, ";")
+    chain(p, "north; chop ")
     assert p.location == where, "typing moves nobody"
     # --- food: best first, everywhere ---
     p = player("cow_field")
@@ -205,7 +258,10 @@ def test_fork():
     assert p.count("cooked shrimp") == 4, "a named food still wins"
     web_command(p, "fight cow")
     acts = json.loads(web_room_actions(p))[0]["actions"]
-    assert any(x["cmd"] == "eat shark" for x in acts), ("eat button offers the best food", str(acts))
+    assert any(x["cmd"] == "eat shark" for x in acts), (
+        "eat button offers the best food",
+        str(acts),
+    )
     p.hp = 5
     web_command(p, "eat")
     assert p.count("shark") == 3, ("eat in a fight picks the best food", str(p.inventory))
@@ -219,21 +275,44 @@ def test_fork():
     runs = [auto("hellhound", where, 5, {"lobster": 200}, off=True) for _ in range(20)]
     assert not any("ate " in t for _p, t in runs), "autoeat off is respected in fights"
     # --- bosses: auto-fight after ten kills of that boss ---
-    p, t = auto("giant mole", "mole_lair" if "mole_lair" in ROOMS else next(
-        r for r in ROOMS if "giant mole" in ROOMS[r].get("monsters", [])), 5, {"shark": 20}, 99, kills=9)
+    p, t = auto(
+        "giant mole",
+        "mole_lair"
+        if "mole_lair" in ROOMS
+        else next(r for r in ROOMS if "giant mole" in ROOMS[r].get("monsters", [])),
+        5,
+        {"shark": 20},
+        99,
+        kills=9,
+    )
     assert "9/10" in t and p.combat is not None, ("nine kills: still a manual fight", t[:300])
     labels = lambda p: [x["label"] for x in json.loads(web_room_actions(p))[0]["actions"]]
     p.combat["cur"] = 1
     while p.combat:
         t = json.loads(web_command(p, "attack"))["text"]
-    assert "can be auto-fought!" in t and p.kill_log["giant mole"] == 10, ("tenth kill unlocks it", t[-300:])
-    assert "Auto ×5" in labels(p) and "Auto all" in labels(p), ("the button appears", str(labels(p)))
+    assert "can be auto-fought!" in t and p.kill_log["giant mole"] == 10, (
+        "tenth kill unlocks it",
+        t[-300:],
+    )
+    assert "Auto ×5" in labels(p) and "Auto all" in labels(p), (
+        "the button appears",
+        str(labels(p)),
+    )
     p.kill_log["giant mole"] = 9
     assert "Auto ×5" not in labels(p), "and not before"
     p, t = auto("giant mole", p.location, 7, {"shark": 60}, 99, kills=10)
-    assert p.kill_log["giant mole"] == 17 and p.combat is None, ("boss runs go on for as long as asked", str(p.kill_log))
-    q, t = auto("scorpia", next(r for r in ROOMS if "scorpia" in ROOMS[r].get("monsters", [])),
-                5, {"shark": 40}, 99, kills=10)
+    assert p.kill_log["giant mole"] == 17 and p.combat is None, (
+        "boss runs go on for as long as asked",
+        str(p.kill_log),
+    )
+    q, t = auto(
+        "scorpia",
+        next(r for r in ROOMS if "scorpia" in ROOMS[r].get("monsters", [])),
+        5,
+        {"shark": 40},
+        99,
+        kills=10,
+    )
     assert not q.poison and not q.frozen, "no poison left over"
     # --- slayer unlocks ---
     p = player("edgeville")
@@ -265,7 +344,10 @@ def test_fork():
     assert p.location == "cow_field" and not bad, ("task go", t)
     assert not cmd(p, "task go")[1], "task go when there is not a failure"
     t, _ = cmd(p, "fight task all")
-    assert "Defeated 3 cow" in t and "TASK COMPLETE" in t, ("fight task stops with the task", t[-500:])
+    assert "Defeated 3 cow" in t and "TASK COMPLETE" in t, (
+        "fight task stops with the task",
+        t[-500:],
+    )
     p.slayer_task = {"monster": "bloodveld", "amount": 5, "remaining": 5}
     fees = _reachable(p)
     assert all(door_open(p, r) for r in fees if r != "lumbridge_castle"), "quest doors stay shut"
@@ -277,21 +359,35 @@ def test_fork():
         p.skills[s_] = XP_TABLE[85]
     p.unlocks = ["auto gear"]
     p.inventory.clear()
-    for it in ("dragon hunter lance", "anti-dragon shield", "mirror shield", "slayer helmet",
-               "earmuffs", "zamorakian spear", "dragon scimitar", "rune kiteshield"):
+    for it in (
+        "dragon hunter lance",
+        "anti-dragon shield",
+        "mirror shield",
+        "slayer helmet",
+        "earmuffs",
+        "zamorakian spear",
+        "dragon scimitar",
+        "rune kiteshield",
+    ):
         p.add(it)
     cmd_equip(p, "dragon scimitar")
     cmd_equip(p, "rune kiteshield")
     mine = (dict(p.equipment), p.attack_type)
-    items = lambda p: sorted([i for i, n in p.inventory.items() for _ in range(n)]
-                             + [i for i in p.equipment.values() if i])
+    items = lambda p: sorted(
+        [i for i, n in p.inventory.items() for _ in range(n)]
+        + [i for i in p.equipment.values() if i]
+    )
     had = items(p)
     kit("steel dragon")
-    assert (p.equipment["weapon"] == "dragon hunter lance"
-          and p.equipment["shield"] == "anti-dragon shield" and p.attack_type == "stab"), "dragon kit"
+    assert (
+        p.equipment["weapon"] == "dragon hunter lance"
+        and p.equipment["shield"] == "anti-dragon shield"
+        and p.attack_type == "stab"
+    ), "dragon kit"
     kit("basilisk")
-    assert (p.equipment["shield"] == "mirror shield"
-          and p.equipment["weapon"] == "dragon scimitar"), "basilisk kit"
+    assert (
+        p.equipment["shield"] == "mirror shield" and p.equipment["weapon"] == "dragon scimitar"
+    ), "basilisk kit"
     for _ in range(300):
         foe = random.choice(list(MONSTERS))
         p.style = random.choice(["melee", "ranged", "magic"])
@@ -300,11 +396,14 @@ def test_fork():
         if items(p) != had or (_two_handed(p.equipment["weapon"]) and p.equipment["shield"]):
             assert False, (f"swap for {foe}", str(p.equipment))
             break
-        if random.random() < .1:
+        if random.random() < 0.1:
             p = player_from_json(player_to_json(p))
     p.style, p.slayer_task = "melee", None
     kit("cow")
-    assert (dict(p.equipment), p.attack_type) == mine, ("your own outfit comes back", str(p.equipment))
+    assert (dict(p.equipment), p.attack_type) == mine, (
+        "your own outfit comes back",
+        str(p.equipment),
+    )
     # prayer and potions
     p, t = auto("hellhound", where, 5, {"lobster": 50, "prayer potion": 5, "super strength": 3}, 70)
     assert p.count("super strength") == 3, "nothing is drunk without the unlock"
@@ -336,7 +435,12 @@ def test_fork():
     assert len(p.barrows) == 6 and "loot" in t, ("dig auto clears the mounds", t[-300:])
     assert "CHEST" in cmd(p, "loot")[0], "then the chest opens"
     # --- on task, an open-ended auto-fight ends with the task ---
-    for left, ask, want in ((28, "auto all", 28), (28, "auto", 28), (28, "auto 50", 50), (28, "10", 10)):
+    for left, ask, want in (
+        (28, "auto all", 28),
+        (28, "auto", 28),
+        (28, "auto 50", 50),
+        (28, "10", 10),
+    ):
         p = player(where)
         p.members = True
         for s_ in SKILLS:
@@ -367,10 +471,16 @@ def test_fork():
     placed = {m for r in ROOMS.values() for m in r.get("monsters") or []}
     assert {m[0] for m in d["monsters"]} == placed & set(MONSTERS), "placed monsters listed"
     listed = {s for k in d["skills"] for s in k.split(", ")}
-    assert listed == set(SKILLS) - {"hitpoints"}, ("every trainable skill", str(set(SKILLS) ^ listed))
-    assert (all(len(r) == 4 and r[2] > 0
-                               for _n, rows in d["skills"].values() for r in rows)), "rows complete"
+    assert listed == set(SKILLS) - {"hitpoints"}, (
+        "every trainable skill",
+        str(set(SKILLS) ^ listed),
+    )
+    assert all(len(r) == 4 and r[2] > 0 for _n, rows in d["skills"].values() for r in rows), (
+        "rows complete"
+    )
     ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
     for f in ("index.html", "favicon.png", "favicon-32.png"):
-        assert (open(os.path.join(ROOT, f), "rb").read()
-              == open(os.path.join(ROOT, "site", f), "rb").read()), f"top-level {f} matches site/ (run build_site.sh)"
+        assert (
+            open(os.path.join(ROOT, f), "rb").read()
+            == open(os.path.join(ROOT, "site", f), "rb").read()
+        ), f"top-level {f} matches site/ (run build_site.sh)"

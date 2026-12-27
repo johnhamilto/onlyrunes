@@ -2,11 +2,11 @@
 
 from __future__ import annotations
 
-from onlyrunes.core.player import cape_perk, has_upgrade, house_perk
+from onlyrunes.core.player import Player, cape_perk, has_upgrade, house_perk
 from onlyrunes.systems.world.clock import time_passes
 
 
-def step_energy(p):
+def step_energy(p: Player) -> float:
     """Run energy for one room: 8 at Agility 1, 3 at 99."""
     return (
         (8 - 5 * (min(99, p.lvl("agility")) - 1) / 98)
@@ -16,22 +16,22 @@ def step_energy(p):
     )
 
 
-def _energy_regen(p):
+def _energy_regen(p: Player) -> float:
     """Run energy back per action: 1 at Agility 1, 3 at 99."""
     return (1 + 2 * (min(99, p.lvl("agility")) - 1) / 98) * (1 + graceful(p))
 
 
 @time_passes.listen(order=10)
-def _catch_breath(p):
+def _catch_breath(p: Player) -> None:
     if p.run_energy < 100:
         p.run_energy = min(100, p.run_energy + _energy_regen(p))
 
 
-def free_travel(p):
+def free_travel(p: Player) -> bool:
     return house_perk(p, "jewellery box")
 
 
-def can_run(p):
+def can_run(p: Player) -> bool:
     return p.run_energy >= step_energy(p)
 
 
@@ -47,7 +47,7 @@ GRACE = {
 }
 
 
-def graceful(p):
+def graceful(p: Player) -> float:
     """The share of the graceful bonus worn: 0 to 0.30, a third of it for the set."""
     n = sum(p.equipment.get(slot) == f"graceful {s}" for s, (_n, slot) in GRACE.items())
     return n / len(GRACE) * 0.20 + (0.10 if n == len(GRACE) else 0)

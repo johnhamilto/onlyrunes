@@ -5,27 +5,27 @@ from __future__ import annotations
 import math
 
 from onlyrunes.core.hooks import extensible
-from onlyrunes.core.player import cape_perk, house_perk
+from onlyrunes.core.player import Player, cape_perk, house_perk
 from onlyrunes.core.tables import FIRE_LEVELS, ITEMS, command
 from onlyrunes.core.term import paint, say
 
 
 @command("light", "firemake", repeats=("light",))
 @extensible
-def cmd_light(p, arg):
+def cmd_light(p: Player, arg: str) -> bool | None:
     if not p.find_tool("tinderbox"):
         say("You need a tinderbox.")
-        return
+        return None
     logs = arg.strip().lower() or "logs"
     if logs not in ITEMS or "log_fm_xp" not in ITEMS[logs]:
         say("You can't light that.")
-        return
+        return None
     if not p.has(logs):
         say(f"You have no {logs}.")
-        return
+        return None
     if p.lvl("firemaking") < FIRE_LEVELS.get(logs, 1):
         say(f"You need firemaking level {FIRE_LEVELS[logs]} to light {logs}.", "byellow")
-        return
+        return None
     p.take(logs)
     p.fire = {"room": p.location, "left": 25}
     say(
@@ -52,7 +52,7 @@ BONFIRE_KILLS = {
 }
 
 
-def _bonfire_hp(p):
+def _bonfire_hp(p: Player) -> int:
     return max(
         1,
         math.ceil(
@@ -62,7 +62,7 @@ def _bonfire_hp(p):
 
 
 @command("bonfire")
-def cmd_bonfire(p, arg):
+def cmd_bonfire(p: Player, arg: str) -> bool | None:
     fire = p.bonfire
     logs = arg.strip().lower()
     if not logs:
@@ -79,21 +79,21 @@ def cmd_bonfire(p, arg):
             + ".",
             "grey",
         )
-        return
+        return None
     if logs not in BONFIRE_KILLS:
         logs = next((i for i in BONFIRE_KILLS if i.startswith(logs)), logs)
     if logs not in BONFIRE_KILLS:
         say("You can't make a bonfire of that.")
-        return
+        return None
     if not p.find_tool("tinderbox"):
         say("You need a tinderbox.")
-        return
+        return None
     if p.lvl("firemaking") < FIRE_LEVELS.get(logs, 1):
         say(f"You need firemaking level {FIRE_LEVELS[logs]} to light {logs}.", "byellow")
-        return
+        return None
     if not p.take(logs, BONFIRE_LOGS):
         say(f"A bonfire takes {BONFIRE_LOGS} {logs}. You have {p.count(logs)}.", "byellow")
-        return
+        return None
     p.bonfire = None
     more = _bonfire_hp(p)
     p.bonfire = {"hp": more, "left": _bonfire_kills(p, logs)}
@@ -111,11 +111,11 @@ def cmd_bonfire(p, arg):
     return True
 
 
-def _bonfire_kills(p, logs):
+def _bonfire_kills(p: Player, logs: str) -> int:
     return int(BONFIRE_KILLS[logs] * (1.5 if cape_perk(p, "firemaking") else 1))
 
 
-def bonfire_burns(p):
+def bonfire_burns(p: Player) -> None:
     """Called once per kill."""
     fire = p.bonfire
     if fire:

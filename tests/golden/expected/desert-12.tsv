@@ -73,88 +73,88 @@ rest	03cda7fcc1ed	34810da8de0e	8aef4c0c853b
 goto ge	9b0579dcfeb7	a1c5bfdea327	b9774f9c2ff7
 shop	a81dbdcb589e	0bbed8886e43	de2d7e099abc
 use adamant dagger	3d8532f468f9	603e977d5aa0	bf808c7273a5
-firemake	f3ada0f065a9	92539791963d	0216c5a0258c
-withdraw dark crab	808c0c3fe76c	92539791963d	a1f7421a1843
+firemake mahogany logs	4943d2ec4fda	92539791963d	0216c5a0258c
+shop	72df77736b9d	603e977d5aa0	a1f7421a1843
 shop	72df77736b9d	603e977d5aa0	2160ae28bef8
-shop	72df77736b9d	603e977d5aa0	1b0b89c529f9
-servant	19528712d5c8	92539791963d	9a58056bf24f
+servant	19528712d5c8	92539791963d	1b0b89c529f9
+shop	72df77736b9d	603e977d5aa0	9a58056bf24f
 shop	72df77736b9d	603e977d5aa0	4690ed4210c6
-shop	72df77736b9d	603e977d5aa0	e1f12a4393ee
-mount the wardens all	bcd72018f28e	92539791963d	adfb938a43fa
-shop	72df77736b9d	603e977d5aa0	0ce35fa9f2cc
-milk	b1fc92908858	92539791963d	cd8bb695200d
+mount the wardens all	bcd72018f28e	92539791963d	e1f12a4393ee
+shop	72df77736b9d	603e977d5aa0	adfb938a43fa
+milk	b1fc92908858	92539791963d	0ce35fa9f2cc
+shop	72df77736b9d	603e977d5aa0	cd8bb695200d
 shop	72df77736b9d	603e977d5aa0	a5f654d4f3fa
 shop	72df77736b9d	603e977d5aa0	cca8c774eb1b
-shop	72df77736b9d	603e977d5aa0	ab407ac12e3f
-journal	e3e1f9cbef3c	603e977d5aa0	e9d64b259378
-shop	72df77736b9d	603e977d5aa0	d6330b469ad4
-withdraw dagannoth rex jr all	808c0c3fe76c	92539791963d	248575a7a1d8
-goto ge	7c9b874f54c1	005d17d810ff	6888b52c9c76
-bank	dfae1cb67da8	87a6412c3e68	cbc008f13a28
-ge	90c9130869d8	dc91e4ed4fca	15da334e7787
-bank	dfae1cb67da8	dc91e4ed4fca	33e01b0d89b1
-prayers sap mage all	eae34af16735	bbc71df61fea	d959c12cc1f0
+journal	e3e1f9cbef3c	603e977d5aa0	ab407ac12e3f
+shop	72df77736b9d	603e977d5aa0	e9d64b259378
+withdraw dagannoth rex jr all	808c0c3fe76c	92539791963d	d6330b469ad4
+goto ge	7c9b874f54c1	005d17d810ff	1ba0cabbf55b
+bank	dfae1cb67da8	87a6412c3e68	4a9fdeefde72
+ge	90c9130869d8	dc91e4ed4fca	18e4cdb37bc7
+bank	dfae1cb67da8	dc91e4ed4fca	15da334e7787
+prayers sap mage all	eae34af16735	bbc71df61fea	33e01b0d89b1
+bank	dfae1cb67da8	dc91e4ed4fca	d959c12cc1f0
 bank	dfae1cb67da8	dc91e4ed4fca	9d038530988d
-bank	dfae1cb67da8	dc91e4ed4fca	7d6d9185e53d
-duel	6bb6caf1590e	bbc71df61fea	8127f406aca6
+duel	6bb6caf1590e	bbc71df61fea	7d6d9185e53d
+bank	dfae1cb67da8	dc91e4ed4fca	8127f406aca6
 bank	dfae1cb67da8	dc91e4ed4fca	170e746400d3
-bank	dfae1cb67da8	dc91e4ed4fca	32482873acc3
-	ac80a60cb276	dc91e4ed4fca	027e2a36a92e
-ge	90c9130869d8	dc91e4ed4fca	18a772e99170
-go south 3	57be341ecb8c	bbc71df61fea	b9a2175cf2df
-ge	90c9130869d8	dc91e4ed4fca	a4b639f39013
-course	adb39ff6ac2f	bbc71df61fea	a95f9cc754cb
-claim	108dc82e9d0e	bbc71df61fea	87a49d363886
+	ac80a60cb276	dc91e4ed4fca	32482873acc3
+ge	90c9130869d8	dc91e4ed4fca	027e2a36a92e
+go south 3	57be341ecb8c	bbc71df61fea	18a772e99170
+ge	90c9130869d8	dc91e4ed4fca	b9a2175cf2df
+course	adb39ff6ac2f	bbc71df61fea	a4b639f39013
+claim	108dc82e9d0e	bbc71df61fea	a95f9cc754cb
+ge	90c9130869d8	dc91e4ed4fca	87a49d363886
 ge	90c9130869d8	dc91e4ed4fca	45981afa2d4b
-ge	90c9130869d8	dc91e4ed4fca	65a072097b3a
-1	2bd21eb7a4ad	bbc71df61fea	9f474d590dc6
-bank	dfae1cb67da8	dc91e4ed4fca	966cb9381cff
-dungeon	be893e2651cd	dc91e4ed4fca	6970686f5ebd
-home	ee40c102da17	1ea35bf4a666	a17b8764a8af
-cook	d7efe70464e9	1ea35bf4a666	6f1273494d38
-intro	c1f05645ad0a	1ea35bf4a666	5aacf2d39aa4
-auto gear off all	e6748d36b27b	2982b0e8d44f	561326da9c31
-nests	cf6f2966d5e7	2653a2a56977	a043a44c4a9c
-discard ahrim's robetop	28a53e200305	2653a2a56977	ee34761c8f5a
-upgrades	72fe4e5e8840	2653a2a56977	bb087186bed7
-upgrades	72fe4e5e8840	2653a2a56977	c75c64a9c4dc
-lap	adb39ff6ac2f	9c3cac132f9d	9f5300395289
-l	0350dbfa1b60	2653a2a56977	9b91fe8e4880
-build	6fe9ffee5160	2653a2a56977	4dbfc5f61ced
-fish	8ed6b0658281	2653a2a56977	93ac7c88fe5a
-rest	2d1ec2844016	2653a2a56977	93ac7c88fe5a
-unfuse	08b3fbfbcee8	9c3cac132f9d	482bf3c02e71
-s	57be341ecb8c	9c3cac132f9d	877fb4850464
-feast	28002ea21ea0	9c3cac132f9d	040b877c50f4
-fish all	9dba685950e1	230f7a7a1d35	419b12264e1f
-farm onion all	40cb34d00b5b	507171c69a63	9b3a00fc4e13
-style crush	c44e1d0b9280	6f5c1d37c604	18b4cf5d61ab
-pray recharge	7860049d0b21	a25eff6d1807	088b3bde7f07
-upgrade practice beams 3	29ff9fc00bd8	078430fba705	b07c70877619
-farm allotment all	8d6406dc33e7	f8900ed424ae	434ad09c7d57
-xyzzy	bf8650ed7f28	6ced1500c322	5060f6bb2b18
-farm harralander	d2893cde2930	0dcfc3a5e1bc	acca45c3259c
-farm harralander all	bebc60a50745	53b0ecdd6d82	b98080506386
-build	98b8a3fb0eb1	7eb421d108b0	d1113c21a087
-hire	2a3122a08b94	3b64d70112db	507434458aba
-tan	91ad028d6355	d18ad4bd49b8	bd72a371c4eb
-farm allotment all	041bd8bbf9d5	1462f9858f28	c823a6ec436b
-farm harralander	d75fb7d24900	0bfbad737894	20117ea4f5c1
-goto range	b0562e4ea084	1fa87f289e61	1c171c6f530c
-shop	bec816501093	bee4cc6e9028	467b5ac27a3b
-sell adamant dagger	c574976a5b06	64b95a04779e	f06cc337e2b3
-pickpocket man	4fd36dab38a1	ae44f2afe8b0	1fd0039bbfbb
-steal tea stall	be5740aff022	1000595343ec	8ffd1a284708
-goto ge	573e352f98db	b16fb3ee5aa3	7991ed2bdb05
-shop	3edc159fe837	19874dbbc301	c957cab1d557
-goto range	d65dc69beba5	ce603a8acc20	7ec7447614e8
-rest	1d4a754c9cde	8bc3116afa83	3cfd03e3ba1d
-farm onion auto 2	e15bd132d3b6	5f292bbdb17e	4d90327ea945
-cook	3a51ebbd346f	7dd6a35bd3d6	0aa96a6771bd
-cook	c57d8b29b331	edc936b19635	f154f96fa72f
-task new	4db8b010ab60	8fcc6be733cf	4437d3201cb6
-report	ca8be8b5aca5	0cedb4522116	966227708585
-grace hood	7539c5241968	b9825ef9d773	ae68bbe540ff
-withdraw chaos elemental jr 3	ea3bdf1148ff	3be02b1003aa	5eb9df26d78c
-spin	9caf8f21e364	95769ac27cfe	c5d2315d182f
-spin	9caf8f21e364	8851b29fc60f	0c5035787b1d
+1	2bd21eb7a4ad	bbc71df61fea	65a072097b3a
+bank	dfae1cb67da8	dc91e4ed4fca	9f474d590dc6
+dungeon	be893e2651cd	dc91e4ed4fca	966cb9381cff
+home	ee40c102da17	1ea35bf4a666	ea85e4c0e830
+cook	d7efe70464e9	1ea35bf4a666	6e62bef744c3
+intro	c1f05645ad0a	1ea35bf4a666	6f1273494d38
+auto gear off all	e6748d36b27b	2982b0e8d44f	5aacf2d39aa4
+nests	cf6f2966d5e7	2653a2a56977	e8eb04d540d4
+discard ahrim's robetop	28a53e200305	2653a2a56977	ebcbc8bd4ff0
+upgrades	72fe4e5e8840	2653a2a56977	33bdee5ba3a6
+upgrades	72fe4e5e8840	2653a2a56977	7b09560ffd9c
+lap	adb39ff6ac2f	9c3cac132f9d	70d971823a9b
+l	0350dbfa1b60	2653a2a56977	58f2d5371ea5
+build	6fe9ffee5160	2653a2a56977	f267d17c52d6
+fish	8ed6b0658281	2653a2a56977	7fd92a6ce386
+rest	2d1ec2844016	2653a2a56977	7fd92a6ce386
+unfuse	08b3fbfbcee8	9c3cac132f9d	d1fc66163d34
+s	57be341ecb8c	9c3cac132f9d	9d391bca4f5c
+feast	28002ea21ea0	9c3cac132f9d	8d55709e63ae
+fish all	9dba685950e1	230f7a7a1d35	f96a3a8a3c0a
+farm onion all	40cb34d00b5b	507171c69a63	4294ed1ee23a
+style crush	c44e1d0b9280	6f5c1d37c604	1f1c1e43233e
+pray recharge	7860049d0b21	a25eff6d1807	5d27c8f98f10
+upgrade practice beams 3	29ff9fc00bd8	078430fba705	be20d2fe0d7c
+farm allotment all	8d6406dc33e7	f8900ed424ae	b2d2a382cf08
+xyzzy	bf8650ed7f28	6ced1500c322	89a1afe698fd
+farm harralander	d2893cde2930	0dcfc3a5e1bc	4244283db728
+farm harralander all	bebc60a50745	53b0ecdd6d82	44cf48dfeae4
+build	98b8a3fb0eb1	7eb421d108b0	3feeadc839c6
+hire	2a3122a08b94	3b64d70112db	9bf51d63f9fb
+tan	91ad028d6355	d18ad4bd49b8	0e7e664ba802
+farm allotment all	041bd8bbf9d5	1462f9858f28	84e37b906c6c
+farm harralander	d75fb7d24900	0bfbad737894	d283463d8602
+goto range	b0562e4ea084	1fa87f289e61	35f22763c1ec
+shop	bec816501093	bee4cc6e9028	5e14ff17bcdb
+sell adamant dagger	c574976a5b06	64b95a04779e	493c6c152b0c
+pickpocket man	4fd36dab38a1	ae44f2afe8b0	e195f0827603
+steal tea stall	be5740aff022	1000595343ec	5e602f53e7de
+goto ge	573e352f98db	b16fb3ee5aa3	1f0e9838197d
+shop	3edc159fe837	19874dbbc301	56e5e40edc52
+goto range	d65dc69beba5	ce603a8acc20	e683df5657be
+rest	1d4a754c9cde	8bc3116afa83	c302c43fe883
+farm onion auto 2	e15bd132d3b6	5f292bbdb17e	511d8b0d4e0b
+cook	3a51ebbd346f	7dd6a35bd3d6	4c1da8db4655
+cook	c57d8b29b331	edc936b19635	081086ff5fb6
+task new	4db8b010ab60	8fcc6be733cf	0abf4bc67648
+report	ca8be8b5aca5	0cedb4522116	65a538c9e7b7
+grace hood	7539c5241968	b9825ef9d773	130637cc4613
+withdraw chaos elemental jr 3	ea3bdf1148ff	3be02b1003aa	9308c69310f2
+spin	9caf8f21e364	95769ac27cfe	fc1aca9aa231
+spin	9caf8f21e364	8851b29fc60f	5862d8c61063
+talk the Cook	172543825c1d	0502a950016d	1dc05cac967b

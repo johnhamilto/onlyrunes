@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from onlyrunes.core.hooks import extensible
-from onlyrunes.core.player import house_perk
+from onlyrunes.core.player import Player, house_perk
 from onlyrunes.core.tables import RUNECRAFT, command
 from onlyrunes.core.term import say
 from onlyrunes.systems.house.upgrades import room_view
@@ -11,7 +11,7 @@ from onlyrunes.systems.house.upgrades import room_view
 
 @command("craftrune", repeats=True)
 @extensible
-def cmd_craftrune(p, _a):
+def cmd_craftrune(p: Player, _a: str) -> bool | None:
     r = room_view(p)
     altar = r.get("altar")
     if house_perk(p, "rune altar"):  # any rune you know; best by default
@@ -24,22 +24,22 @@ def cmd_craftrune(p, _a):
                 + ".",
                 "byellow",
             )
-            return
+            return None
         altar = max(known, key=lambda x: RUNECRAFT[x][0])[:-5]
     if not altar:
         say("You need a runecrafting altar.")
-        return
+        return None
     rune = altar + " rune"
     if rune not in RUNECRAFT:
         say("You can't craft that rune here.")
-        return
+        return None
     if not p.has("rune essence"):
         say("You need rune essence.")
-        return
+        return None
     req, xp = RUNECRAFT[rune]
     if p.lvl("runecrafting") < req:
         say(f"You need runecrafting level {req}.")
-        return
+        return None
     n = min(28, p.count("rune essence"))  # an inventory at a time
     p.take("rune essence", n)
     mult = 1 + min(2, max(0, (p.lvl("runecrafting") - req) // 11))

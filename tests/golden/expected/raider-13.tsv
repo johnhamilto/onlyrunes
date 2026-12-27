@@ -60,101 +60,101 @@ pickpocket woman	a2485b8b62b0	052b2b1ee0d3	d3ce9d4ce285
 contract new	49cb052960ee	ac348d44b0de	4e08e0faa4f0
 mount xarpus all	f975c9e3cc5f	5d7b64dda6da	679c51458164
 contract	1300ba701f45	ac348d44b0de	f4925d428200
-firemake	f3ada0f065a9	5d7b64dda6da	ab6bd786ba1d
-farm	84f26b8b54dd	ac348d44b0de	f6f2c726b4cd
-pickpocket man	4687d9a75278	9d7a2c55d50c	98149d0ee2a2
-contract	1300ba701f45	9d7a2c55d50c	a27bedb998ef
-wear rune pickaxe 3	bbf9cf6cad96	2c0ac695d1e6	74e4b901ad39
-enchant diamond amulet 3	b986a40b9d05	2c0ac695d1e6	350a639bad7c
-mill	ac9c602d0423	2c0ac695d1e6	44f64b7eb716
-sell bronze pickaxe	258453f71e39	fe01eacf1f77	6c5f0d62bf2d
-autoeat on all	3a1948a5129a	367212b1ef8b	8c3bc0be745f
-rest	2d1ec2844016	fe01eacf1f77	8c3bc0be745f
-steal tea stall	c84c40674ba3	fe01eacf1f77	14266f296377
-contract	1300ba701f45	fe01eacf1f77	7117903a465e
-dial	427b7ec7b099	367212b1ef8b	d2146a58b1ee
-steal tea stall	0f646c048164	fe01eacf1f77	783a11b8328a
-contract	1300ba701f45	fe01eacf1f77	4c044760002e
-	8504e759dddd	fe01eacf1f77	f35ae10e44c3
-farm	84f26b8b54dd	fe01eacf1f77	b3103fd81603
-talk	82841f6b964f	fe01eacf1f77	1292308edba2
-e	b5f57eeb5eb4	62d5922c5117	1ab6b5f01380
-automap compass 3	7c380684349b	62d5922c5117	aff7be942f43
-bank	5bcb168961be	62d5922c5117	03e9cf54337e
-bank	5bcb168961be	62d5922c5117	03c20e60ac59
-bank	5bcb168961be	62d5922c5117	2c744ad4d8ba
-bank	5bcb168961be	62d5922c5117	6fd8d5345bbb
-tan	91ad028d6355	e19a1cd88f16	0d5c63e68758
-bank	5bcb168961be	62d5922c5117	6b34963ebf0f
-bank	5bcb168961be	62d5922c5117	dd1a12126b53
-wield yew shortbow auto 2	ed378288b83b	e19a1cd88f16	e14bdbfa8dbe
-bank	5bcb168961be	62d5922c5117	8abd566c36b3
-bank	5bcb168961be	62d5922c5117	3e3293cf69fc
-bank	5bcb168961be	62d5922c5117	e9fcf2f7f785
-wave	7b6683f92d1e	e19a1cd88f16	21c2bd9ed1f2
-mill	ac9c602d0423	e19a1cd88f16	743e9d8ab714
-attack	b4b742e7429a	e19a1cd88f16	edf31febf794
-firemake	f3ada0f065a9	e19a1cd88f16	cdd373549964
-automap full all	7c380684349b	62d5922c5117	08309255f547
-bank	5bcb168961be	62d5922c5117	1a7a406db6aa
-equip rune pickaxe 3	bbf9cf6cad96	e19a1cd88f16	fe68035dcbea
-bank	5bcb168961be	62d5922c5117	237e707521eb
-look	b5f57eeb5eb4	62d5922c5117	82eeab97ad8e
-bank	5bcb168961be	62d5922c5117	b05d05175479
-rack all all	9bec009fec4a	e19a1cd88f16	e568d465cc12
-bank	5bcb168961be	62d5922c5117	8f8e51ae5485
-bank	5bcb168961be	62d5922c5117	d26fc088e499
-goto range	6a0fcd8fa07e	19e5a426950f	77579c49d1bb
-s	2e17a741be0c	1e68417c0664	e8333a04d398
-mine copper	e2552ac28868	1e68417c0664	efc450df59e8
-smith bronze scimitar 3	32675a2c610c	218f8dcb46a7	4126fc189a48
-mine clay	756bd9123b47	1e68417c0664	89535e57511e
-turn	016055342499	218f8dcb46a7	c903182d2d99
-xyzzy	2bd21eb7a4ad	218f8dcb46a7	6d71ae8e1db1
-mine copper all	7a39274d7837	6db6aae4d91e	813f8a46c928
-saw	9d587c47647e	1e68417c0664	a6c1c677c0cf
-mine tin	d7a1ee81cf3d	1e68417c0664	c47f7c431475
-kills	78e155f6128e	1e68417c0664	1f84888cccea
-mine clay	1519f7d927ce	1e68417c0664	7ad1d8137ad3
-equipment	d0ed22597d59	1e68417c0664	f800f410530d
-mine clay	46a3e8e0e6f6	1e68417c0664	17004f0aa122
-mine tin	8bfb8f57fe85	1e68417c0664	551a9b869c7e
-slayer	38c12805d752	218f8dcb46a7	80f16d5daf25
-pet off 3	2e83324c6a79	218f8dcb46a7	6240efb4e1b6
-wield dragon chainbody all	00e3484cc6e1	218f8dcb46a7	25c116e5e351
-style stab all	5757302ce6d1	218f8dcb46a7	84dc1cd7c5ee
-mine tin all	c73d37f6629f	6db6aae4d91e	2f5fee348229
-mine clay all	00e5edc791c0	6db6aae4d91e	84c3225cb343
-diary	9a9da599524a	1e68417c0664	39215e7d2fa5
-1	2bd21eb7a4ad	218f8dcb46a7	38a21f265a87
-fight	b4b742e7429a	218f8dcb46a7	d7895b524412
-thieve	38d4ba823c27	218f8dcb46a7	dd370a59cb42
-gear ranged all	fc5ad4059513	218f8dcb46a7	9b0c95174784
-mine clay	fb7bb646590e	1e68417c0664	46ddcb2ab966
-mine clay all	d4202c83b961	6db6aae4d91e	f7c8857d0fa8
-bury bones all	b1c145d7ffc5	1e68417c0664	3f4e9816518a
-gardener	83fde3053996	1e68417c0664	040a198827d7
-mine tin	9107d2c2845c	1e68417c0664	1649d12862fe
-bury superior dragon bones	42beeccd1397	218f8dcb46a7	9f04c24b379d
-mine tin	f9923c1119c4	1e68417c0664	ded3adc5dcdb
-mine copper	fea7162e804e	1e68417c0664	cfa639ddb955
-mine clay	6ce2a48caa24	1e68417c0664	efdf33c4d0c7
-mine clay all	689e5a94f56a	6db6aae4d91e	6ef916ac2067
-mine tin	c2b8790d6aac	1e68417c0664	431d029a0f74
-mine clay all	cd39d2b10a98	6db6aae4d91e	6d28f9f9f981
-mine copper all	0db326b46f70	6db6aae4d91e	a56d931b2052
-tutorial	b86a72052e52	1e68417c0664	7639403b6ab2
-feedback	ca8be8b5aca5	1e68417c0664	d4fa521ee653
-patches sweetcorn auto 2	e15bd132d3b6	218f8dcb46a7	ec70ea7b7098
-mine copper all	b701aa3ecd3d	6db6aae4d91e	5f9f879f1f76
-light willow logs	c733d0ed2aff	1e68417c0664	28ff91482bba
-dig	174f24e8a9e4	218f8dcb46a7	5c6d61f35ea3
-mine tin all	9c4eef7eb8f6	6db6aae4d91e	563d0a86552b
-mine tin all	e5703d6973fd	6db6aae4d91e	2a9fceec320c
-fuse	b358b07dc33f	1e68417c0664	284a6d8c824a
-killlog	78e155f6128e	1e68417c0664	417b4e9beac1
-portal giant mole	eab72de3c125	218f8dcb46a7	7dd4788f7b1c
-mine copper all	fa42121ea978	6db6aae4d91e	b0c15850edb6
-use bronze axe	566cd214d720	1e68417c0664	1e641c92b968
-portal thermonuclear smoke devil	eab72de3c125	218f8dcb46a7	ff2c97f2eb25
-slayerbuy slayer tome	a1b3fe07ae49	218f8dcb46a7	f0280e16124b
+firemake oak logs	5ed580050d53	5d7b64dda6da	ab6bd786ba1d
+focus attack	1abe64a12fbb	ac348d44b0de	78119b9c516d
+contract	1300ba701f45	ac348d44b0de	70cc690c1d2c
+wear rune pickaxe 3	bbf9cf6cad96	5d7b64dda6da	252aa593eb31
+enchant diamond amulet 3	b986a40b9d05	5d7b64dda6da	d83fdcbfafd2
+mill	ac9c602d0423	5d7b64dda6da	60e3ecd35c05
+sell bronze pickaxe	258453f71e39	89e9f10c8deb	5887ef38bd63
+autoeat on all	3a1948a5129a	147e259d74a4	4e594b7cb8df
+rest	2d1ec2844016	89e9f10c8deb	4e594b7cb8df
+steal tea stall	c84c40674ba3	89e9f10c8deb	a4599157d1cb
+contract	1300ba701f45	89e9f10c8deb	1b7fa7b674e0
+dial	427b7ec7b099	147e259d74a4	8ec15a3bddf2
+steal tea stall	0f646c048164	89e9f10c8deb	6db2287be4d4
+contract	1300ba701f45	89e9f10c8deb	a1f13e086902
+	8504e759dddd	89e9f10c8deb	053ee8d3e893
+farm	84f26b8b54dd	89e9f10c8deb	c397e1741852
+talk	82841f6b964f	89e9f10c8deb	967a2ee67f05
+e	b5f57eeb5eb4	937594fe228c	423079e50740
+automap compass 3	7c380684349b	937594fe228c	fb3db9d7afe0
+bank	5bcb168961be	937594fe228c	df6d4f5d5679
+bank	5bcb168961be	937594fe228c	0ca4ce356116
+bank	5bcb168961be	937594fe228c	0e863c986db8
+bank	5bcb168961be	937594fe228c	0a9e70c46d18
+tan	91ad028d6355	d73f373cabd9	daa38bc2e933
+bank	5bcb168961be	937594fe228c	96067e9a1fd0
+bank	5bcb168961be	937594fe228c	f3bf0bf7fa6b
+wield yew shortbow auto 2	ed378288b83b	d73f373cabd9	963cbd647a3f
+bank	5bcb168961be	937594fe228c	1a570f7ce5e4
+bank	5bcb168961be	937594fe228c	b1cd3a48eabe
+bank	5bcb168961be	937594fe228c	00d208a2025e
+wave	7b6683f92d1e	d73f373cabd9	397b580539ed
+mill	ac9c602d0423	d73f373cabd9	bac0120e8a99
+attack	b4b742e7429a	d73f373cabd9	418fa5e21f1e
+firemake willow logs	23cda7e71786	d73f373cabd9	14cbd07d08ed
+quests	1c014f4a1065	937594fe228c	bbddc67f5ccc
+exchange	7d40cc7746ca	d73f373cabd9	d5b00b97164a
+equip rune pickaxe 3	bbf9cf6cad96	d73f373cabd9	bd2ac528d637
+bank	5bcb168961be	937594fe228c	00d75c8178dc
+look	b5f57eeb5eb4	937594fe228c	af4d0418ed4c
+bank	5bcb168961be	937594fe228c	7a50470cb7e4
+rack all all	9bec009fec4a	d73f373cabd9	2079002d9ec1
+bank	5bcb168961be	937594fe228c	8faf402d1814
+bank	5bcb168961be	937594fe228c	3824466afed1
+goto range	6a0fcd8fa07e	ecf2e8016fa3	9c0f12dc76bd
+s	2e17a741be0c	1edf42dc392a	4aead6751d87
+mine copper	e2552ac28868	1edf42dc392a	c847c93c33bc
+smith bronze scimitar 3	32675a2c610c	dd2dc9ab0f63	1be5e28d4f9c
+mine clay	756bd9123b47	1edf42dc392a	42e4d3c519d1
+turn	016055342499	dd2dc9ab0f63	f2455bf40b7d
+xyzzy	2bd21eb7a4ad	dd2dc9ab0f63	e2e579777d35
+mine copper all	7a39274d7837	a8715ccf1816	555ae3b6ce1a
+saw	9d587c47647e	1edf42dc392a	e4e86c9b872f
+mine tin	d7a1ee81cf3d	1edf42dc392a	4b2121ca96a3
+kills	78e155f6128e	1edf42dc392a	62b8a77cc426
+mine clay	1519f7d927ce	1edf42dc392a	1224e4bb9900
+equipment	d0ed22597d59	1edf42dc392a	3dd4240e1437
+mine clay	cc1831fe17fc	1edf42dc392a	bf752124d77f
+mine tin	8bfb8f57fe85	1edf42dc392a	67a92429b605
+slayer	38c12805d752	dd2dc9ab0f63	6819a003c1f8
+pet off 3	2e83324c6a79	dd2dc9ab0f63	bca0c1365591
+wield dragon chainbody all	00e3484cc6e1	dd2dc9ab0f63	0eaf32325ef5
+style stab all	5757302ce6d1	dd2dc9ab0f63	0fc46e038ed1
+mine tin all	c73d37f6629f	a8715ccf1816	1411edcf2c00
+mine clay all	8b3a94e8b958	a8715ccf1816	784cab55a203
+diary	9a9da599524a	1edf42dc392a	d7a08c1043b1
+1	2bd21eb7a4ad	dd2dc9ab0f63	c5a2f4db374b
+fight	b4b742e7429a	dd2dc9ab0f63	282ac99905d8
+thieve	38d4ba823c27	dd2dc9ab0f63	69d6fac8629d
+gear ranged all	fc5ad4059513	dd2dc9ab0f63	00b7733952fc
+mine clay	c7ca5c19329a	1edf42dc392a	6af180165a23
+mine clay all	ca2fb13b84f4	a8715ccf1816	1eabc3acf22a
+bury bones all	b1c145d7ffc5	1edf42dc392a	5ff26ea5cf68
+gardener	83fde3053996	1edf42dc392a	a718dfb26b37
+mine tin	9107d2c2845c	1edf42dc392a	101ee0a57cd2
+bury superior dragon bones	42beeccd1397	dd2dc9ab0f63	a7e223df422b
+mine tin	f9923c1119c4	1edf42dc392a	b56bf14c3280
+mine copper	fea7162e804e	1edf42dc392a	fe62232250ce
+mine clay	58f1c41dab7d	1edf42dc392a	fd012530beff
+mine clay all	a1c61926a702	a8715ccf1816	e8504e14a56a
+mine tin	d686f7016192	1edf42dc392a	b28c030ffe30
+mine clay all	8e44c85133df	a8715ccf1816	97b41300b848
+mine copper all	cc2269ac2e4c	a8715ccf1816	886e3bba6b36
+tutorial	b86a72052e52	1edf42dc392a	17d47c6ae025
+feedback	ca8be8b5aca5	1edf42dc392a	950d938b35d0
+patches sweetcorn auto 2	e15bd132d3b6	dd2dc9ab0f63	55fa6a9e528c
+mine copper all	b701aa3ecd3d	a8715ccf1816	dafe921ca889
+light willow logs	c733d0ed2aff	1edf42dc392a	a83d9f5a54e2
+dig	174f24e8a9e4	dd2dc9ab0f63	1593be348c1e
+mine tin all	490633b4f1a5	a8715ccf1816	237b762ea228
+mine tin all	cb885c17a13d	a8715ccf1816	c992fdd85143
+fuse	bbfd8b07cc32	1edf42dc392a	c33ec2a2a03e
+killlog	78e155f6128e	1edf42dc392a	dc72111bac02
+portal giant mole	eab72de3c125	dd2dc9ab0f63	a8c8fc625c09
+mine copper all	f696c25ca965	a8715ccf1816	7a38588b50bd
+use bronze axe	0bd367bb8a1f	1edf42dc392a	99e243663cc4
+portal thermonuclear smoke devil	eab72de3c125	dd2dc9ab0f63	e60f9dd47a65
+slayerbuy slayer tome	a1b3fe07ae49	dd2dc9ab0f63	5d6bcc8acb9a
+mine tin	a712e1f58750	1edf42dc392a	928643817318

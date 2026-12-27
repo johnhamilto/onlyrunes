@@ -2,7 +2,10 @@
 
 from __future__ import annotations
 
-from onlyrunes.core.player import has_upgrade
+from collections.abc import Callable
+from typing import Any
+
+from onlyrunes.core.player import Player, has_upgrade
 from onlyrunes.core.tables import HOUSE_UPGRADES
 from onlyrunes.core.term import banner, say, session
 from onlyrunes.systems.house.building import FURNITURE, cmd_build
@@ -10,7 +13,7 @@ from onlyrunes.systems.house.upgrades import plank_xp, upgrade_short
 
 
 @cmd_build.around
-def _workshop_build(inner, p, arg):
+def _workshop_build(inner: Callable[..., Any], p: Player, arg: str) -> bool | None:
     want = arg.strip().lower()
     name = want if want in HOUSE_UPGRADES else None
     if want and not name and not any(want in f for f in FURNITURE):
@@ -24,14 +27,14 @@ def _workshop_build(inner, p, arg):
         return inner(p, "crude chair")  # says why not
     if has_upgrade(p, name):
         say(f"You already have the {name}.", "grey")
-        return
+        return None
     need, short = upgrade_short(p, name)
     if need or short:
         say(f"For the {name} you still need: " + ", ".join(need + short) + ".", "byellow")
-        return
+        return None
     if not p.find_tool("hammer"):
         say("You need a hammer.", "byellow")
-        return
+        return None
     _lvl, _skills, mats, xp, perk = HOUSE_UPGRADES[name]
     for i, q in mats.items():
         p.take(i, q)

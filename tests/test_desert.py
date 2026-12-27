@@ -80,15 +80,15 @@ def test_heat():
         run(dispatch, q0, "look")
     assert q0.hp > 5, "no heat outside the desert"
     # --- region wiring + travel ---
-    assert (ROOMS["al_kharid_square"]["exits"].get("south")
-          == "shantay_pass"), "pass off al kharid"
+    assert ROOMS["al_kharid_square"]["exits"].get("south") == "shantay_pass", "pass off al kharid"
     p.add("waterskin", 60)
     p.location = "al_kharid_square"
     run(cmd_go, p, "south")
     run(cmd_go, p, "south")
     settle(p)
-    assert (p.location == "desert_road"
-          and ROOMS["desert_road"].get("hostile")), "dunes reachable + hostile"
+    assert p.location == "desert_road" and ROOMS["desert_road"].get("hostile"), (
+        "dunes reachable + hostile"
+    )
     run(cmd_go, p, "south")
     assert p.location == "pollnivneach", "pollnivneach"
     got = False
@@ -104,8 +104,10 @@ def test_heat():
     p.poison = 3
     p.prayer_points = 0
     out = run(cmd_pray, p, "altar")
-    assert (p.hp == p.max_hp and p.poison == 0
-          and p.prayer_points == p.prayer_max()), ("nardah fountain full blessing", out)
+    assert p.hp == p.max_hp and p.poison == 0 and p.prayer_points == p.prayer_max(), (
+        "nardah fountain full blessing",
+        out,
+    )
 
 
 def test_duel_arena():
@@ -125,8 +127,9 @@ def test_duel_arena():
     assert "Minimum stake" in out, ("minimum stake enforced", out)
     coins0 = d.count("coins")
     run(cmd_duel, d, "1000")
-    assert (d.count("coins") == coins0 - 1000
-          and d.combat is not None and d.duel is not None), "stake taken + duel starts"
+    assert d.count("coins") == coins0 - 1000 and d.combat is not None and d.duel is not None, (
+        "stake taken + duel starts"
+    )
     assert d.combat["level"] == d.combat_level(), "opponent scaled to player"
     rule = d.duel["rule"]
     if rule == "no food":
@@ -146,7 +149,10 @@ def test_duel_arena():
         run(dispatch, d, "attack")
     assert d.combat is None, "duel resolves"
     if d.duel is None and d.count("coins") > coins0 - 1000:
-        assert d.count("coins") == coins0 + 1000, ("victory pays double", str(d.count("coins") - coins0))
+        assert d.count("coins") == coins0 + 1000, (
+            "victory pays double",
+            str(d.count("coins") - coins0),
+        )
     else:
         assert True, "victory pays double"  # lost this seed; loss covered below
     # forced loss: hopeless underdog forfeits stake but survives
@@ -159,8 +165,10 @@ def test_duel_arena():
     while u.combat is not None and guard < 300:
         guard += 1
         run(dispatch, u, "attack")
-    assert (u.hp >= 1 and u.duel is None
-          and u.count("coins") == 25 + 500 - 200), ("loss forfeits stake, not life", f"hp={u.hp} coins={u.count('coins')}")
+    assert u.hp >= 1 and u.duel is None and u.count("coins") == 25 + 500 - 200, (
+        "loss forfeits stake, not life",
+        f"hp={u.hp} coins={u.count('coins')}",
+    )
     assert u.location == "duel_arena", "loser wakes at the arena"
     # yield = forfeit
     y = Player("Coward")
@@ -172,8 +180,10 @@ def test_duel_arena():
     while y.combat is not None and guard < 60:
         guard += 1
         run(dispatch, y, "flee")
-    assert (y.duel is None
-          and y.count("coins") == 25 + 300 - 100), ("yielding forfeits the stake", str(y.count("coins")))
+    assert y.duel is None and y.count("coins") == 25 + 300 - 100, (
+        "yielding forfeits the stake",
+        str(y.count("coins")),
+    )
     # --- the Kalphite Queen ---
     kq = new_monster(Player(), "kalphite queen")
     assert kq.get("carapace") and kq.get("transform"), "kq flagged two-phase"
@@ -192,7 +202,10 @@ def test_duel_arena():
     kq1 = new_monster(Player(), "kalphite queen")
     slash_best = best_hit(k, kq1, "slash")
     crush_best = best_hit(k, kq1, "crush")
-    assert slash_best <= crush_best * 0.75, ("carapace punishes non-crush", f"slash {slash_best} vs crush {crush_best}")
+    assert slash_best <= crush_best * 0.75, (
+        "carapace punishes non-crush",
+        f"slash {slash_best} vs crush {crush_best}",
+    )
     # full fight: phase 1 -> transform -> phase 2 -> dead
     k.location = "kq_lair"
     run(dispatch, k, "style crush")

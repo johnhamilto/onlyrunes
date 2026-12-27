@@ -9,7 +9,7 @@ for _lvl in range(1, 99):
     XP_TABLE[_lvl + 1] = _pts // 4
 
 
-def level_from_xp(xp):
+def level_from_xp(xp: int) -> int:
     level = 1
     for lvl in range(1, 100):
         if XP_TABLE[lvl] <= xp:
@@ -19,7 +19,7 @@ def level_from_xp(xp):
     return level
 
 
-def xp_progress(xp):
+def xp_progress(xp: int) -> tuple[int, int, int, int]:
     """Progress toward the next level for a skill's total xp.
 
     Returns (level, xp_into_level, xp_for_this_level, xp_to_next). At level 99

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from onlyrunes.core.player import Player
 from onlyrunes.core.tables import ITEMS, command
 from onlyrunes.core.term import say
 from onlyrunes.systems.character.consumables import foods_carried
@@ -9,12 +10,12 @@ from onlyrunes.systems.house.building import SAW
 from onlyrunes.systems.house.upgrades import need_home
 
 
-def meals_ready(p):
+def meals_ready(p: Player) -> list[str]:
     return [f for f in foods_carried(p) if ITEMS[f]["heal"] >= 12 and not ITEMS[f].get("potion")]
 
 
 @command("feast")
-def cmd_feast(p, _a):
+def cmd_feast(p: Player, _a: str) -> None:
     if need_home(p, "pantry"):
         return
     if p.hp >= p.max_hp + 10:
@@ -34,7 +35,7 @@ def cmd_feast(p, _a):
 
 
 @command("bathe")
-def cmd_bathe(p, _a):
+def cmd_bathe(p: Player, _a: str) -> None:
     if need_home(p, "restoration pool"):
         return
     p.hp = max(p.hp, p.max_hp)
@@ -50,14 +51,14 @@ def cmd_bathe(p, _a):
 
 
 @command("servant")
-def cmd_servant(p, arg):
+def cmd_servant(p: Player, arg: str) -> bool | None:
     if need_home(p, "servant"):
-        return
+        return None
     want = arg.strip().lower()
     logs = [l for l in SAW if p.has(l) and (want in ("", "all") or want in l)]
     if not logs:
         say("Your servant saws: " + ", ".join(SAW) + ". You have none of those.", "byellow")
-        return
+        return None
     done = False
     for l in logs:
         plank, fee = SAW[l]

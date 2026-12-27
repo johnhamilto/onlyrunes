@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import random
 
-from onlyrunes.core.player import cape_perk
+from onlyrunes.core.player import Player, cape_perk
 from onlyrunes.core.tables import PICKPOCKET, ROOMS, command
 from onlyrunes.core.term import clamp, say
 from onlyrunes.systems.combat.defeat import handle_death
@@ -12,22 +12,22 @@ from onlyrunes.systems.skills.tools import gather_chance
 
 
 @command("pickpocket", "thieve", repeats=True)
-def cmd_pickpocket(p, arg):
+def cmd_pickpocket(p: Player, arg: str) -> bool | None:
     if not p.members:
         say("Thieving is a members skill. Type 'membership' to unlock it.", "bmagenta")
-        return
+        return None
     targets = ROOMS[p.location].get("pickpocket", [])
     if not targets:
         say("There's no one here worth pickpocketing.")
-        return
+        return None
     target = arg.strip().lower() or targets[0]
     if target not in targets:
         say(f"You can't pickpocket a {target} here. Targets: {', '.join(targets)}")
-        return
+        return None
     lvl, xp, maxc, dmg = PICKPOCKET[target]
     if p.lvl("thieving") < lvl:
         say(f"You need thieving level {lvl} to pickpocket the {target}.")
-        return
+        return None
     chance = clamp(0.5 + (p.lvl("thieving") - lvl) * 0.02, 0.4, 0.95) * (
         1.1 if cape_perk(p, "thieving") else 1
     )
@@ -72,23 +72,23 @@ STALLS = {
 
 
 @command("steal", repeats=True)
-def cmd_steal(p, arg):
+def cmd_steal(p: Player, arg: str) -> bool | None:
     if not p.members:
         say("Thieving is a members skill. Type 'membership' to unlock it.", "bmagenta")
-        return
+        return None
     stalls = ROOMS[p.location].get("stalls", [])
     if not stalls:
         say("There are no stalls to steal from here.")
-        return
+        return None
     want = arg.strip().lower()
     stall = next((s for s in stalls if want and want in s), None if want else stalls[0])
     if not stall:
         say(f"No such stall. Here: {', '.join(stalls)}")
-        return
+        return None
     lvl, xp, loot = STALLS[stall]
     if p.lvl("thieving") < lvl:
         say(f"You need thieving level {lvl} for the {stall}.", "byellow")
-        return
+        return None
     say(f"You wait for the stallkeeper to look away...")
     if random.random() < gather_chance(p.lvl("thieving"), lvl) * (
         1.1 if cape_perk(p, "thieving") else 1

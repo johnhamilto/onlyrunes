@@ -39,11 +39,22 @@ def fresh_max(style="melee"):
     if style == "ranged" and p.equipment.get("ammo"):
         p.add(p.equipment["ammo"], 20000)
     if style == "magic":
-        for r in ("air rune", "water rune", "earth rune", "fire rune",
-                  "blood rune", "death rune", "chaos rune", "mind rune"):
+        for r in (
+            "air rune",
+            "water rune",
+            "earth rune",
+            "fire rune",
+            "blood rune",
+            "death rune",
+            "chaos rune",
+            "mind rune",
+        ):
             p.add(r, 5000)
-    run(dispatch, p, {"melee": "style slash", "ranged": "style ranged",
-                        "magic": "style magic"}[style])
+    run(
+        dispatch,
+        p,
+        {"melee": "style slash", "ranged": "style ranged", "magic": "style magic"}[style],
+    )
     p.add("shark", 1000)
     return p
 
@@ -51,8 +62,7 @@ def fresh_max(style="melee"):
 def test_zulrah():
     for rm in ("zul_andra", "zulrah_shrine"):
         assert rm in ROOMS and rm in REGIONS, f"room {rm} exists"
-    assert (ROOMS["shilo_village"]["exits"].get("river")
-          == "zul_andra"), "shilo river boat"
+    assert ROOMS["shilo_village"]["exits"].get("river") == "zul_andra", "shilo river boat"
     assert TRAVEL_HUBS.get("zul-andra") == "zul_andra", "zul-andra travel hub"
     mon = dict(MONSTERS["zulrah"])
     mon["name"] = "zulrah"
@@ -69,13 +79,13 @@ def test_zulrah():
             forms.append(("red", dict(mon["dbonus"])))
         elif "BLUE" in out:
             forms.append(("blue", dict(mon["dbonus"])))
-    assert [f[0] for f in forms] == ["green", "red", "blue"], ("three forms in nine turns", str([f[0] for f in forms]))
-    assert (forms[0][1]["magic"] == 10
-          and forms[0][1]["slash"] == 120), "green opens to magic"
-    assert (forms[1][1]["slash"] == 10
-          and forms[1][1]["magic"] == 120), "red opens to steel"
-    assert (forms[2][1]["ranged"] == 10
-          and forms[2][1]["magic"] == 120), "blue opens to arrows"
+    assert [f[0] for f in forms] == ["green", "red", "blue"], (
+        "three forms in nine turns",
+        str([f[0] for f in forms]),
+    )
+    assert forms[0][1]["magic"] == 10 and forms[0][1]["slash"] == 120, "green opens to magic"
+    assert forms[1][1]["slash"] == 10 and forms[1][1]["magic"] == 120, "red opens to steel"
+    assert forms[2][1]["ranged"] == 10 and forms[2][1]["magic"] == 120, "blue opens to arrows"
     orig_r = random.random
     random.random = lambda: 0.1
     pv = fresh_max()
@@ -86,17 +96,17 @@ def test_zulrah():
     pv.add("serpentine helm")
     run(pv.equip_item, "serpentine helm", True)
     out = run(tick_poison, pv)
-    assert (pv.poison == 0
-          and "harmlessly" in out), ("serpentine helm drinks the venom", out)
+    assert pv.poison == 0 and "harmlessly" in out, ("serpentine helm drinks the venom", out)
     pb = fresh_max("ranged")
     pb.add("toxic blowpipe")
     run(pb.equip_item, "toxic blowpipe", True)
-    pb.equipment["ammo"] = None             # no ammo at all
-    dummy = dict(MONSTERS["goblin"]); dummy["name"] = "goblin"
-    dummy = dict(MONSTERS["goblin"]); dummy["name"] = "goblin"
+    pb.equipment["ammo"] = None  # no ammo at all
+    dummy = dict(MONSTERS["goblin"])
+    dummy["name"] = "goblin"
+    dummy = dict(MONSTERS["goblin"])
+    dummy["name"] = "goblin"
     atk = player_attack(pb, dummy)
-    assert (atk is not None
-          and atk[0] == "ranged"), ("blowpipe shoots without ammo", str(atk))
+    assert atk is not None and atk[0] == "ranged", ("blowpipe shoots without ammo", str(atk))
     pc = fresh_max()
     pc.add("tanzanite fang")
     pc.add("needle")
@@ -111,9 +121,13 @@ def test_zulrah():
     assert not pc.has("trident of the swamp"), ("swamp trident needs the sea trident too", out)
     pc.add("trident of the seas")
     out = run(cmd_craft, pc, "trident of the swamp")
-    assert (pc.has("trident of the swamp")
-          and not pc.has("trident of the seas")), ("fang + trident forge the swamp trident", out)
-    assert ITEMS["trident of the swamp"]["equip"]["powered"] == 25, "swamp trident is the stronger staff"
+    assert pc.has("trident of the swamp") and not pc.has("trident of the seas"), (
+        "fang + trident forge the swamp trident",
+        out,
+    )
+    assert ITEMS["trident of the swamp"]["equip"]["powered"] == 25, (
+        "swamp trident is the stronger staff"
+    )
     pk = fresh_max("magic")
     pk.add("trident of the swamp")
     run(pk.equip_item, "trident of the swamp", True)
@@ -146,5 +160,4 @@ def test_zulrah():
     ps.bosses = ["zulrah"]
     blob = player_to_json(ps)
     ps2 = player_from_json(blob)
-    assert (ps2.has("toxic blowpipe")
-          and "zulrah" in ps2.bosses), "blowpipe + boss survive"
+    assert ps2.has("toxic blowpipe") and "zulrah" in ps2.bosses, "blowpipe + boss survive"

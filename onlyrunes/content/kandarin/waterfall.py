@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from onlyrunes.core.player import Player
 from onlyrunes.core.tables import (
     ALL_QUESTS,
     NPC_NAMES,
@@ -14,7 +15,7 @@ from onlyrunes.core.term import banner, say
 from onlyrunes.systems.quests.journal import quest_stage
 
 
-def talk_almera(p):
+def talk_almera(p: Player) -> None:
     stage = quest_stage(p, "waterfall_quest")
     if stage == "not_started":
         banner("Quest Start: Waterfall Quest", color="purple", line_color="bmagenta")

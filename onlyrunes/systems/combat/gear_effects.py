@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import random
 
+from onlyrunes.core.player import Player
+from onlyrunes.core.tables import Monster
 from onlyrunes.core.term import paint
 
 BARROWS_SET_NOTES = {
@@ -17,7 +19,7 @@ BARROWS_SET_NOTES = {
 }
 
 
-def barrows_set(p):
+def barrows_set(p: Player) -> str | None:
     """The brother whose weapon AND body you wear (else None)."""
     w = p.equipment.get("weapon") or ""
     b = p.equipment.get("body") or ""
@@ -27,7 +29,7 @@ def barrows_set(p):
     return None
 
 
-def barrows_set_proc(p, m, bro, kind, dmg):
+def barrows_set_proc(p: Player, m: Monster, bro: str, kind: str, dmg: int) -> None:
     """On-hit set effects (dharok & verac are handled in the hit roll)."""
     if bro == "guthan" and random.random() < 0.25 and p.hp < p.max_hp:
         heal = max(1, dmg // 2)

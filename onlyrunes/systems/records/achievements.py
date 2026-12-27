@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from onlyrunes.core.hooks import extensible
+from onlyrunes.core.player import Player
 from onlyrunes.core.tables import ALL_QUESTS, command
 from onlyrunes.core.term import banner, paint
 from onlyrunes.core.xp import SKILLS
@@ -52,7 +53,7 @@ ACHIEVEMENTS = {
 
 
 @extensible
-def earned_achievements(p):
+def earned_achievements(p: Player) -> set[str]:
     got = set()
     total = sum(p.base_lvl(s) for s in SKILLS)
     if p.kills >= 1:
@@ -144,7 +145,7 @@ def earned_achievements(p):
     return got
 
 
-def check_achievements(p):
+def check_achievements(p: Player) -> None:
     """Unlock + announce any newly earned achievements."""
     have = p.achievements
     earned = earned_achievements(p)
@@ -158,7 +159,7 @@ def check_achievements(p):
 
 
 @command("achievements", "achievement", "diary")
-def cmd_achievements(p, _a):
+def cmd_achievements(p: Player, _a: str) -> None:
     have = set(p.achievements)
     banner(f"Achievements  ({len(have)}/{len(ACHIEVEMENTS)})", color="gold")
     for key, (title, desc) in ACHIEVEMENTS.items():

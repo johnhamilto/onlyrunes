@@ -5,7 +5,9 @@ from __future__ import annotations
 import contextlib
 import io
 import sys
+from typing import Any
 
+from onlyrunes.core.player import Player
 from onlyrunes.core.tables import HANDLERS, ROOMS, SPELLS
 from onlyrunes.core.term import paint, say, session
 from onlyrunes.systems.commands.runs import REPEAT_SECONDS, RUNS, RunKind, play_run
@@ -22,7 +24,7 @@ WALK_SECONDS = 1.0
 REST_PER_BEAT = 10
 
 
-def _road_length(start, end):
+def _road_length(start: str, end: str) -> int:
     """Rooms between two places by the shortest road, locked or not."""
     dist, todo = {start: 0}, [start]
     for room in todo:
@@ -33,7 +35,7 @@ def _road_length(start, end):
     return dist.get(end, 12)
 
 
-def leave_runs(p):
+def leave_runs(p: Player) -> None:
     """Walking away from a wave fight abandons it."""
     if p.location == "fight_caves" and p.cave_wave:
         p.cave_wave = 0
@@ -43,20 +45,20 @@ def leave_runs(p):
         say("You leave the Inferno — your run is abandoned.", "byellow")
 
 
-def arrive(p, room):
+def arrive(p: Player, room: str) -> None:
     p.location = room
     cmd_look(p, "")
     ambient(p)
     maybe_ambush(p)
 
 
-def steady_run(p, job):
+def steady_run(p: Player, job: dict[str, Any]) -> None:
     """Start something that goes at its own pace: Enter does not hurry it."""
     p.auto = dict(job, steady=True)
     play_run(p)
 
 
-def start_journey(p, path=None, hub=None):
+def start_journey(p: Player, path: list[str] | None = None, hub: str | None = None) -> None:
     left = len(path) if path else _road_length(p.location, hub)
     end = hub
     if path:
@@ -78,7 +80,7 @@ def start_journey(p, path=None, hub=None):
     )
 
 
-def _journey_step(p):
+def _journey_step(p: Player) -> None:
     a = p.auto
     ran = can_run(p)
     if ran:
@@ -117,7 +119,7 @@ def _journey_step(p):
         cmd_look(p, "")
 
 
-def _journey_line(p, a, ran, where):
+def _journey_line(p: Player, a: dict[str, Any], ran: bool, where: str) -> None:
     if session.web or sys.stdout.isatty():
         print(
             "  "
@@ -129,18 +131,18 @@ def _journey_line(p, a, ran, where):
         )
 
 
-def _rest_step(p):
+def _rest_step(p: Player) -> None:
     p.run_energy = min(100, p.run_energy + REST_PER_BEAT * (1 + graceful(p)))
     if p.run_energy >= 100:
         p.auto = None
         say("You are rested: run energy is back to 100.", "bgreen")
 
 
-def _steady_step(p):
+def _steady_step(p: Player) -> None:
     (_journey_step if p.auto.get("journey") else _rest_step)(p)
 
 
-def _steady_stop(p):
+def _steady_stop(p: Player) -> None:
     a, p.auto = p.auto, None
     if a.get("journey") and a["hub"]:
         say(f"You turn back. You are still in {ROOMS[p.location]['name']}.", "byellow")
@@ -150,7 +152,7 @@ def _steady_stop(p):
         say(f"You get up. Run energy: {int(p.run_energy)}/100.", "byellow")
 
 
-def _steady_beat(p):
+def _steady_beat(p: Player) -> float:
     if not p.auto.get("journey"):
         return REPEAT_SECONDS
     return RUN_SECONDS if can_run(p) else WALK_SECONDS

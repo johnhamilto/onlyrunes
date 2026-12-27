@@ -3,7 +3,9 @@
 from __future__ import annotations
 
 import random
+from typing import Any
 
+from onlyrunes.core.player import Player
 from onlyrunes.core.tables import ROOMS, command
 from onlyrunes.core.term import XP_RATE, banner, paint, say
 from onlyrunes.systems.house.upgrades import plank_xp
@@ -29,11 +31,11 @@ CARPENTER_SHOP = {
 }
 
 
-def _best_contract(p):
+def _best_contract(p: Player) -> str:
     return [t for t, d in CONTRACTS.items() if p.lvl("construction") >= d[0]][-1]
 
 
-def job_text(job):
+def job_text(job: dict[str, Any]) -> str:
     return (
         f"{job['client']} in {ROOMS[job['town']]['name']} needs "
         f"{job['planks']} {CONTRACTS[job['tier']][1]}s"
@@ -41,7 +43,7 @@ def job_text(job):
     )
 
 
-def _contract_status(p):
+def _contract_status(p: Player) -> None:
     c = p.carpentry
     banner("Carpentry contracts", color="brown", line_color="brown")
     if c["job"]:
@@ -68,7 +70,7 @@ def _contract_status(p):
     say(f"  {c['done']} finished, {c['points']} points. 'contract shop' spends them.", "grey")
 
 
-def _contract_new(p, want):
+def _contract_new(p: Player, want: str) -> None:
     c = p.carpentry
     if c["job"]:
         say(f"You already have a job: {job_text(c['job'])}.", "byellow")
@@ -97,7 +99,7 @@ def _contract_new(p, want):
     say("  'contract go' travels there, then 'contract fix'.", "grey")
 
 
-def _contract_fix(p):
+def _contract_fix(p: Player) -> None:
     c = p.carpentry
     job = c["job"]
     if not job:
@@ -136,7 +138,7 @@ def _contract_fix(p):
     p.run_energy = 100
 
 
-def _contract_shop(p, want):
+def _contract_shop(p: Player, want: str) -> None:
     c = p.carpentry
     item = next((i for i in CARPENTER_SHOP if want and want in i), None)
     if not item:
@@ -166,10 +168,10 @@ def _contract_shop(p, want):
 
 
 @command("contract", "contracts")
-def cmd_contract(p, arg):
+def cmd_contract(p: Player, arg: str) -> bool | None:
     if not p.members:
         say("Construction is a members skill. Type 'membership' to unlock it.", "bmagenta")
-        return
+        return None
     parts = arg.strip().lower().split(maxsplit=1)
     act, rest = (parts + ["", ""])[:2]
     if not act:
@@ -194,3 +196,4 @@ def cmd_contract(p, arg):
             "'contract drop' or 'contract shop'.",
             "grey",
         )
+    return None

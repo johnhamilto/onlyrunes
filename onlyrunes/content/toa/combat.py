@@ -2,6 +2,9 @@
 
 from __future__ import annotations
 
+from collections.abc import Callable
+from typing import Any
+
 from onlyrunes.content.art.superbosses import fx
 from onlyrunes.content.toa.art import (
     AKKHA_DEAD,
@@ -30,6 +33,7 @@ from onlyrunes.content.toa.state import (
 )
 from onlyrunes.content.toa.tells import RAID_BOSSES, toa_turn
 from onlyrunes.core.banners import ART_DEATH
+from onlyrunes.core.player import Player
 from onlyrunes.core.tables import (
     BOSS_DEATH,
     BOSS_INTRO,
@@ -37,6 +41,7 @@ from onlyrunes.core.tables import (
     BOSSES,
     MONSTER_ART,
     MONSTERS,
+    Monster,
     add_mob,
 )
 from onlyrunes.core.term import banner, paint, say, show_art
@@ -55,7 +60,9 @@ from onlyrunes.systems.skills.potions import cmd_drink
 
 # --- your hits: guards, wards and thresholds -----------------------------------
 @resolve_player_hit.around
-def _toa_resolve_player_hit(inner, p, m, acc_mult=1.0, dmg_mult=1.0):
+def _toa_resolve_player_hit(
+    inner: Callable[..., Any], p: Player, m: Monster, acc_mult: float = 1.0, dmg_mult: float = 1.0
+) -> str | None:
     if not m.get("toa"):
         return inner(p, m, acc_mult, dmg_mult)
     before = m["cur"]
@@ -98,7 +105,7 @@ def _toa_resolve_player_hit(inner, p, m, acc_mult=1.0, dmg_mult=1.0):
     return "won" if m["cur"] <= 0 else None
 
 
-def _toa_bosses():
+def _toa_bosses() -> None:
     # hp, attack, max hit, combat level, defence, bonuses: stab slash crush magic ranged
     for name, hp, att, hit, cb, dfn, bonus, weak in (
         ("kephri", 200, 130, 17, 341, 80, (60, 160, 100, 160, 200), "stab"),
@@ -148,7 +155,7 @@ _toa_bosses()
 
 
 @new_monster.around
-def _toa_new_monster(inner, p, mname):
+def _toa_new_monster(inner: Callable[..., Any], p: Player, mname: str) -> dict[str, Any]:
     m = inner(p, mname)
     if m.get("toa"):
         m["gates"] = list(RAID_BOSSES[m["toa"]].gates)
@@ -166,7 +173,7 @@ def _toa_new_monster(inner, p, mname):
 
 # --- the fight around it: answers, buttons, rules --------------------------------------
 @takes_answer.around
-def _toa_accept(inner, p, m, raw):
+def _toa_accept(inner: Callable[..., Any], p: Player, m: Monster, raw: str) -> bool:
     """In a manual fight: is this one of the answers on offer? Remember it."""
     if not m.get("toa"):
         return inner(p, m, raw)
@@ -179,7 +186,7 @@ def _toa_accept(inner, p, m, raw):
 
 
 @combat_prompt.around
-def _toa_combat_prompt(inner, p):
+def _toa_combat_prompt(inner: Callable[..., Any], p: Player) -> None:
     inner(p)
     m = p.combat
     if not m or not m.get("toa"):
@@ -204,7 +211,7 @@ def _toa_combat_prompt(inner, p):
 
 
 @boss_auto_block.around
-def _toa_boss_auto_block(inner, p, boss):
+def _toa_boss_auto_block(inner: Callable[..., Any], p: Player, boss: str) -> str | None:
     if not MONSTERS[boss].get("toa"):
         return inner(p, boss)
     t = toa(p)
@@ -221,7 +228,7 @@ def _toa_boss_auto_block(inner, p, boss):
 
 
 @foods_carried.around
-def _toa_foods(inner, p):
+def _toa_foods(inner: Callable[..., Any], p: Player) -> list[str]:
     food = inner(p)
     if p.raid:
         food = [
@@ -233,13 +240,13 @@ def _toa_foods(inner, p):
 
 
 @cmd_eat.around
-def _toa_eat(inner, p, arg):
+def _toa_eat(inner: Callable[..., Any], p: Player, arg: str) -> Any:
     if raid(p) and (invoked(p, "on a diet") or invoked(p, "dehydration")):
         want = arg.strip().lower()
         held = [i for i in foods_carried.base(p) if want in i]
         if held and not [i for i in foods_carried(p) if want in i]:
             say("Your invocations forbid that.", "byellow")
-            return
+            return None
     ambrosia = p.count("ambrosia")
     r = inner(p, arg)
     if p.count("ambrosia") < ambrosia:
@@ -249,25 +256,25 @@ def _toa_eat(inner, p, arg):
 
 
 @cmd_drink.around
-def _toa_drink(inner, p, arg):
+def _toa_drink(inner: Callable[..., Any], p: Player, arg: str) -> Any:
     if raid(p) and invoked(p, "dehydration") and "brew" in (arg or "").lower():
         say("Your invocations forbid that.", "byellow")
-        return
+        return None
     return inner(p, arg)
 
 
 @spec_cost.around
-def _toa_spec_cost(inner, p, sp):
+def _toa_spec_cost(inner: Callable[..., Any], p: Player, sp: dict[str, Any]) -> int:
     return 100 if invoked(p, "overly draining") else inner(p, sp)
 
 
 @ring_of_life.around
-def _toa_ring_of_life(inner, p):
+def _toa_ring_of_life(inner: Callable[..., Any], p: Player) -> bool:
     return False if raid(p) else inner(p)
 
 
 @handle_death.around
-def _toa_handle_death(inner, p):
+def _toa_handle_death(inner: Callable[..., Any], p: Player) -> Any:
     r = raid(p)
     if not r or p.god:
         return inner(p)

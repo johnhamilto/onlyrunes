@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import re
 
+from onlyrunes.core.player import Player
 from onlyrunes.core.tables import HANDLERS, ROOMS
 from onlyrunes.core.term import strip_ansi
 from onlyrunes.systems.house.upgrades import room_view
@@ -19,7 +20,7 @@ _REFUSAL = re.compile(
 )
 
 
-def progress(p):
+def progress(p: Player) -> str:
     """What a successful command changes, without what time changes."""
     d = serialize(p)
     for k in (
@@ -39,7 +40,9 @@ def progress(p):
     )
 
 
-def command_failed(p, line, before, hp, fighting, attempted, text):
+def command_failed(
+    p: Player, line: str, before: str, hp: int, fighting: bool, attempted: bool, text: str
+) -> bool:
     parts = line.split()
     if not parts:
         return False

@@ -3,15 +3,19 @@
 from __future__ import annotations
 
 import json
+from collections.abc import Callable
+from typing import Any
 
 from onlyrunes.content.toa.puzzles import BABOONS, puzzle
 from onlyrunes.content.toa.raid import toa_level
 from onlyrunes.content.toa.state import TOA_AUTO_CLEARS, raid, toa
+from onlyrunes.core.player import Player
+from onlyrunes.core.tables import Monster
 from onlyrunes.systems.quests.journal import quest_stage
 from onlyrunes.web.actions import web_room_actions
 
 
-def _toa_fight_buttons(m):
+def _toa_fight_buttons(m: Monster) -> list[dict[str, str]]:
     return [
         {"label": label, "cmd": c}
         for label, c in (m.get("tell") or {}).get("choices", [])
@@ -20,7 +24,7 @@ def _toa_fight_buttons(m):
 
 
 @web_room_actions.around
-def _toa_web_room_actions(inner, player):
+def _toa_web_room_actions(inner: Callable[..., Any], player: Player) -> str:
     out = json.loads(inner(player))
     if player.combat is not None:
         extra = _toa_fight_buttons(player.combat) if player.combat.get("toa") else []

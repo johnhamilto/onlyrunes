@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from onlyrunes.core.parsing import ASKED, resolve_named
+from onlyrunes.core.player import Player
 from onlyrunes.core.tables import ITEMS, ROOMS, SPELLS, command
 from onlyrunes.core.term import say
 from onlyrunes.systems.character.equipment import cmd_autocast
@@ -11,7 +12,7 @@ from onlyrunes.systems.world.look import cmd_look
 
 
 @command("cast")
-def cmd_cast(p, arg):
+def cmd_cast(p: Player, arg: str) -> None:
     spell = arg.strip().lower()
     if spell not in SPELLS:
         say("Known spells: " + ", ".join(SPELLS))
@@ -60,7 +61,7 @@ def cmd_cast(p, arg):
 
 
 @command("alch", repeats=True)
-def cmd_alch(p, arg):
+def cmd_alch(p: Player, arg: str) -> bool | None:
     """'alch <item>': high alchemy if you can cast it, else low. A first word of
     'high' or 'low' picks the spell."""
     words = arg.strip().lower().split()
@@ -70,34 +71,34 @@ def cmd_alch(p, arg):
     item = " ".join(words)
     if p.spellbook != "standard":
         say("Alchemy belongs to the standard spellbook. Swap books at your altar.", "byellow")
-        return
+        return None
     spell = next((n for n in spells if p.lvl("magic") >= SPELLS[n]["lvl"]), None)
     if not spell:
         say(f"You need magic level {SPELLS[spells[-1]]['lvl']} to cast {spells[-1]}.")
-        return
+        return None
     if not item:
         say(
             f"Cast it on what? For example 'cast {spell} steel bar'. It never picks an "
             "item for you.",
             "byellow",
         )
-        return
+        return None
     if item not in p.inventory:
         found = resolve_named(item, p.inventory)
         if found is ASKED:
-            return
+            return None
         if not found:
             say(f"You don't have any {item}.")
-            return
+            return None
         item = found
     if item == "coins" or not ITEMS.get(item, {}).get("value"):
         say(f"Alchemy does nothing to {item}.", "byellow")
-        return
+        return None
     s = SPELLS[spell]
     spare = p.count(item) - s["runes"].get(item, 0)
     if spare < 1 or not consume_runes(p, s["runes"]):
         say(f"You don't have the runes for {spell}.")
-        return
+        return None
     gold = max(1, int(ITEMS[item]["value"] * s["ratio"]))
     p.take(item)
     p.add("coins", gold)

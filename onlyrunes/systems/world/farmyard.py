@@ -3,13 +3,14 @@
 from __future__ import annotations
 
 from onlyrunes.core.hooks import extensible
+from onlyrunes.core.player import Player
 from onlyrunes.core.tables import ROOMS, command
 from onlyrunes.core.term import say
 
 
 @command("collect")
 @extensible
-def cmd_collect(p, _a):
+def cmd_collect(p: Player, _a: str) -> None:
     if p.location != "lumbridge_farm":
         say("There are no eggs here.")
         return
@@ -18,7 +19,7 @@ def cmd_collect(p, _a):
 
 
 @command("milk")
-def cmd_milk(p, _a):
+def cmd_milk(p: Player, _a: str) -> None:
     if p.location not in ("lumbridge_farm",):
         say("There's no cow to milk here.")
         return
@@ -31,23 +32,23 @@ def cmd_milk(p, _a):
 
 
 @command("pick", repeats=True)
-def cmd_pick(p, arg):
+def cmd_pick(p: Player, arg: str) -> bool | None:
     picks = ROOMS[p.location].get("pick", [])
     if not picks:
         say("There's nothing to pick here.")
-        return
+        return None
     want = arg.strip().lower()
     item = next((i for i in picks if want and want in i), None if want else picks[0])
     if not item:
         say(f"No {want} to pick here. You can pick: {', '.join(picks)}")
-        return
+        return None
     p.add(item)
     say("You pick some wheat, gathering grain." if item == "grain" else f"You pick some {item}.")
     return True
 
 
 @command("mill")
-def cmd_mill(p, _a):
+def cmd_mill(p: Player, _a: str) -> None:
     if p.location != "windmill":
         say("You need a windmill.")
         return
@@ -64,7 +65,7 @@ def cmd_mill(p, _a):
 
 
 @command("shear")
-def cmd_shear(p, _a):
+def cmd_shear(p: Player, _a: str) -> None:
     if p.location not in ("lumbridge_farm", "cow_field"):
         say("There are no sheep here.")
         return

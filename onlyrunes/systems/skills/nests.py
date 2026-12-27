@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import random
 
-from onlyrunes.core.player import has_upgrade
+from onlyrunes.core.player import Player, has_upgrade
 from onlyrunes.core.tables import command
 from onlyrunes.core.term import paint, say
 from onlyrunes.systems.house.upgrades import NEST_ACTIONS, NEST_CAP, need_home
@@ -26,7 +26,7 @@ NEST_LOOT = [
 ]
 
 
-def birds_nest(p):
+def birds_nest(p: Player) -> None:
     prize = random.choices([i for i, _ in NEST_LOOT], weights=[w for _, w in NEST_LOOT])[0]
     p.add(prize)
     p.add("bird's nest")
@@ -41,14 +41,14 @@ def birds_nest(p):
 
 
 # --- bird table, pantry, pool, servant ----------------------------------------
-def nests_ready(p):
+def nests_ready(p: Player) -> int:
     if not has_upgrade(p, "bird table"):
         return 0
     return min(NEST_CAP, (p.actions - p.home["nests_at"]) // NEST_ACTIONS)
 
 
 @command("nests")
-def cmd_nests(p, _a):
+def cmd_nests(p: Player, _a: str) -> None:
     if need_home(p, "bird table"):
         return
     n = nests_ready(p)

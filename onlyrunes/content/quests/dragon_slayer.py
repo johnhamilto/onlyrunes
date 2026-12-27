@@ -2,9 +2,12 @@
 
 from __future__ import annotations
 
+from typing import Any
+
 from onlyrunes.content.quests.misthalin import need_msg
 from onlyrunes.core.animation import tint
 from onlyrunes.core.banners import ART_QUEST
+from onlyrunes.core.player import Player
 from onlyrunes.core.tables import (
     ALL_QUESTS,
     BOSS_DEATH,
@@ -73,7 +76,7 @@ ELVARG_FIRE = ELVARG_CALM
 ELVARG_DIE = ELVARG_CALM
 
 
-def _elvarg_intro(name):
+def _elvarg_intro(name: str) -> list[str]:
     return [
         tint(ELVARG_CALM, "green"),
         tint(ELVARG_CALM, "bgreen", "bold"),
@@ -83,11 +86,11 @@ def _elvarg_intro(name):
     ]
 
 
-def _elvarg_death(name):
+def _elvarg_death(name: str) -> list[str]:
     return [tint(ELVARG_CALM, "bred"), tint(ELVARG_CALM, "grey"), tint(ELVARG_DIE, "grey", "dim")]
 
 
-def _elvarg_fire(_=None):
+def _elvarg_fire(_: Any = None) -> list[str]:
     return [
         tint(ELVARG_FIRE, "orange", "bold"),
         tint(ELVARG_FIRE, "byellow", "bold"),
@@ -95,7 +98,7 @@ def _elvarg_fire(_=None):
     ]
 
 
-def _elvarg_bite(_=None):
+def _elvarg_bite(_: Any = None) -> list[str]:
     return [tint(ELVARG_CALM, "bgreen", "bold"), tint(ELVARG_FIRE, "bred", "bold")]
 
 
@@ -291,7 +294,7 @@ ROOMS["crandor"]["qlock"] = (
 )
 
 
-def talk_guildmaster(p):
+def talk_guildmaster(p: Player) -> None:
     stage = quest_stage(p, "dragon_slayer")
     if stage == "not_started":
         qp = quest_points(p)
@@ -318,7 +321,7 @@ def talk_guildmaster(p):
         say("Guildmaster: \"Oziach's hut is west of Edgeville ('hut'). Elvarg awaits.\"")
 
 
-def talk_oziach(p):
+def talk_oziach(p: Player) -> None:
     stage = quest_stage(p, "dragon_slayer")
     if stage == "started":
         banner("Dragon Slayer", color="purple", line_color="bmagenta")
@@ -358,7 +361,7 @@ def talk_oziach(p):
         )
 
 
-def talk_klarense(p):
+def talk_klarense(p: Player) -> None:
     stage = quest_stage(p, "dragon_slayer")
     if stage in ("sail", "complete"):
         say("Klarense: \"She's your ship now. Fair winds to Crandor! ('go crandor')\"")
@@ -402,7 +405,7 @@ def talk_klarense(p):
 
 
 @on_kill.listen()
-def _dragon_slayer_kill(p, target):
+def _dragon_slayer_kill(p: Player, target: str) -> None:
     if (
         target == "goblin"
         and quest_stage(p, "dragon_slayer") == "maps"

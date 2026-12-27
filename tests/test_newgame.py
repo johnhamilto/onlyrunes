@@ -33,7 +33,7 @@ def test_newgame():
     assert "first fight" in g, ("fresh goal = first fight", g)
     # --- first fights (goal 1) ---
     do(p, "travel lumbridge")
-    do(p, "go west")                      # cow field
+    do(p, "go west")  # cow field
     kills = 0
     guard = 0
     while kills < 3 and guard < 300:
@@ -51,15 +51,15 @@ def test_newgame():
     g = next_goal(p)
     assert "Cook" in g, ("goal moves to Cook's Assistant", g)
     # --- Cook's Assistant, done properly (goal 2) ---
-    do(p, "go east")                      # lumbridge castle
+    do(p, "go east")  # lumbridge castle
     out = do(p, "talk")
     assert quest_stage(p, "cooks_assistant") == "started", ("quest started", out)
     assert p.has("bucket") and p.has("pot"), "given bucket and pot"
     # egg + milk at the farm, east of the river
-    do(p, "go east")                      # river lum
+    do(p, "go east")  # river lum
     do(p, "go north") if "north" in ROOMS[p.location]["exits"] else None
     # route: find the farm via known map (river_lum -> lumbridge_forest? use travel)
-    p.location = "lumbridge_farm"         # (bot shortcut: pathing isn't the test)
+    p.location = "lumbridge_farm"  # (bot shortcut: pathing isn't the test)
     out = do(p, "collect")
     assert p.has("egg"), ("egg collected", out)
     out = do(p, "milk")
@@ -89,7 +89,7 @@ def test_newgame():
     while p.combat_level() < 12 and guard < 120:
         guard += 1
         if p.hp < 12:
-            p.hp = p.max_hp               # simulate eating the cooked beef
+            p.hp = p.max_hp  # simulate eating the cooked beef
         do(p, "fight goblin auto")
     assert p.combat_level() >= 12, ("combat level reached 12", str(p.combat_level()))
     g = next_goal(p)
@@ -97,34 +97,42 @@ def test_newgame():
     # --- journal shows starts for the unstarted ---
     out = run(cmd_quests, p, "")
     assert "start: Farmer Fred" in out, ("journal shows start hints", out)
-    assert "the Guildmaster, Champions' Guild (12 qp)" in out, ("journal shows dragon slayer gate", out)
+    assert "the Guildmaster, Champions' Guild (12 qp)" in out, (
+        "journal shows dragon slayer gate",
+        out,
+    )
     # --- no wasted turns on full-hp eating ---
     p.hp = p.max_hp
     p.add("bread")
     out = run(cmd_eat, p, "bread")
-    assert (p.has("bread")
-          and "full health" in out), ("full-hp eat refused, food kept", out)
+    assert p.has("bread") and "full health" in out, ("full-hp eat refused, food kept", out)
     p.location = "wilderness_edge"
     do(p, "fight skeleton")
     if p.combat is not None:
         p.hp = p.max_hp
         m0 = p.combat["cur"]
         out = do(p, "eat bread")
-        assert (p.combat is None
-              or p.combat["cur"] == m0), ("combat full-hp eat keeps your turn", out)
+        assert p.combat is None or p.combat["cur"] == m0, (
+            "combat full-hp eat keeps your turn",
+            out,
+        )
         while p.combat is not None and p.hp > 0:
             do(p, "attack")
     # --- goal ladder spot-checks at later stages ---
     q = Player("Mid")
     q.kills = 50
-    q.quests = {"cooks_assistant": "complete", "sheep_shearer": "complete",
-                "dorics_quest": "complete"}
+    q.quests = {
+        "cooks_assistant": "complete",
+        "sheep_shearer": "complete",
+        "dorics_quest": "complete",
+    }
     for s in SKILLS:
         q.skills[s] = XP_TABLE[30]
     g = next_goal(q)
     assert "12 quest points" in g, ("mid goal mentions quest points", g)
-    q.quests.update({"romeo_juliet": "complete", "vampyre_slayer": "complete",
-                     "ernest_chicken": "complete"})
+    q.quests.update(
+        {"romeo_juliet": "complete", "vampyre_slayer": "complete", "ernest_chicken": "complete"}
+    )
     g = next_goal(q)
     assert "DRAGON SLAYER" in g, ("post-12qp goal = dragon slayer", g)
     q.quests["dragon_slayer"] = "complete"
@@ -142,8 +150,13 @@ def test_newgame():
     g = next_goal(q)
     assert "Barrows" in g, ("endgame ladder reaches barrows", g)
     q.barrows_loots = 2
-    q.bosses += ["tztok-jad", "general graardor", "kree'arra",
-                 "k'ril tsutsaroth", "commander zilyana"]
+    q.bosses += [
+        "tztok-jad",
+        "general graardor",
+        "kree'arra",
+        "k'ril tsutsaroth",
+        "commander zilyana",
+    ]
     g = next_goal(q)
     assert "Slayer Tower" in g, ("tower rung before the 99 chase", g)
     q.skills["slayer"] = XP_TABLE[70]

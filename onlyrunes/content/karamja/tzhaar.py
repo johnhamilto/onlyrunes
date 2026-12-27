@@ -4,7 +4,8 @@ from __future__ import annotations
 
 import random
 
-from onlyrunes.core.tables import MONSTER_EFFECTS, add_mob, command
+from onlyrunes.core.player import Player
+from onlyrunes.core.tables import MONSTER_EFFECTS, Monster, add_mob, command
 from onlyrunes.core.term import paint, say
 from onlyrunes.systems.records.guide import guide_rows
 
@@ -12,28 +13,28 @@ TOKKUL_SHOP = {"obsidian cape": 9000, "toktz-ket-xil": 12000, "toktz-xil-ak": 15
 
 
 @command("redeem", "exchange")
-def cmd_redeem(p, arg):
+def cmd_redeem(p: Player, arg: str) -> bool | None:
     if p.location != "mor_ul_rek":
         say("Only the TzHaar of Mor Ul Rek trade in tokkul.", "grey")
-        return
+        return None
     want = arg.strip().lower()
     if not want:
         say("The TzHaar armoury (pay in tokkul — 'redeem <item>'):", "orange", "bold")
         for it, cost in TOKKUL_SHOP.items():
             say(f"  {it:<16} {cost:,} tokkul", "grey")
         say(f"  (You carry {p.count('tokkul'):,} tokkul.)", "grey")
-        return
+        return None
     match = next((it for it in TOKKUL_SHOP if want in it), None)
     if not match:
         say("The TzHaar shrugs: no such ware. ('redeem' lists the armoury.)")
-        return
+        return None
     cost = TOKKUL_SHOP[match]
     if p.count("tokkul") < cost:
         say(
             f'TzHaar-Hur: "{cost:,} tokkul. You carry {p.count("tokkul"):,}. Go fight, JalYt."',
             "byellow",
         )
-        return
+        return None
     p.take("tokkul", cost)
     p.add(match)
     say(f"You trade {cost:,} tokkul for the {match.upper()}.", "bgreen", "bold")
@@ -41,14 +42,14 @@ def cmd_redeem(p, arg):
 
 
 @guide_rows.listen(order=60)
-def _guide_tokkul(guide):
+def _guide_tokkul(guide: ItemGuide) -> None:
     for i, cost in TOKKUL_SHOP.items():
         guide.put(i, "get", f"'redeem {i}' in Mor Ul Rek, {cost:,} tokkul")
         guide.put("tokkul", "use", f"{i}: 'redeem {i}' in Mor Ul Rek, {cost:,}")
 
 
 # --- jungle creatures + dragons -----------------------------------------------
-def _tribes_poison(p, m, dmg):
+def _tribes_poison(p: Player, m: Monster, dmg: int) -> None:
     if dmg > 0 and not p.poison and random.random() < 0.4:
         p.poison = 2
         print("  " + paint("The spear's coating burns — you are POISONED!", "green"))

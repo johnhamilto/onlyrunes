@@ -16,6 +16,7 @@ def do(p, cmd):
     with contextlib.redirect_stdout(b):
         dispatch(p, cmd)
     import re
+
     return re.sub(r"\x1b\[[0-9;]*m", "", b.getvalue())
 
 
@@ -57,7 +58,7 @@ def fight_to_death(p, mon, focus=None):
 
 
 def test_skills_all():
-    _CHECKED = []      # first word of every check label (for the coverage guard)
+    _CHECKED = []  # first word of every check label (for the coverage guard)
     # --- gathering ---
     p = newp("wc")
     p.location = next(r for r, d in ROOMS.items() if "tree" in d.get("trees", []))
@@ -89,7 +90,7 @@ def test_skills_all():
     p = newp("cook")
     p.location = "lumbridge_castle"
     p.add("raw shrimp", 12)
-    trained("cooking", p, "cook raw shrimp 12")   # batch dodges single-attempt burn
+    trained("cooking", p, "cook raw shrimp 12")  # batch dodges single-attempt burn
     p = newp("fm")
     p.location = "lumbridge_forest"
     p.add("logs", 5)
@@ -104,7 +105,7 @@ def test_skills_all():
     p.location = "varrock_west_bank"
     p.add("bronze bar", 3)
     p.add("hammer")
-    trained("smithing", p, "smith bronze dagger")   # (again — the anvil path)
+    trained("smithing", p, "smith bronze dagger")  # (again — the anvil path)
     p = newp("craft")
     p.location = "lumbridge_castle"
     p.add("flax", 3)
@@ -131,7 +132,7 @@ def test_skills_all():
     p.location = "agility_course"
     trained("agility", p, "agility", tries=20)
     p = newp("thief")
-    p.location = "varrock_square"       # has a level-1 'man'
+    p.location = "varrock_square"  # has a level-1 'man'
     trained("thieving", p, "pickpocket man", tries=40)
     p = newp("pray")
     p.add("bones", 3)
@@ -147,7 +148,10 @@ def test_skills_all():
     p.location = "cow_field"
     xs = xp(p, "strength")
     fight_to_death(p, "cow", focus="strength")
-    assert xp(p, "strength") > xs, ("strength trains (train strength)", f"+{xp(p, 'strength') - xs}")
+    assert xp(p, "strength") > xs, (
+        "strength trains (train strength)",
+        f"+{xp(p, 'strength') - xs}",
+    )
     p = newp("def", attack=20, strength=20, defence=20)
     p.location = "cow_field"
     xd = xp(p, "defence")
@@ -186,8 +190,7 @@ def test_skills_all():
     task = getattr(p, "slayer_task", None)
     if task:
         mon = task["monster"]
-        spot = next((r for r, d in ROOMS.items()
-                     if mon in d.get("monsters", [])), None)
+        spot = next((r for r, d in ROOMS.items() if mon in d.get("monsters", [])), None)
         if spot:
             p.location = spot
             for _ in range(8):
@@ -200,7 +203,10 @@ def test_skills_all():
                     n += 1
                 if xp(p, "slayer") > xsl:
                     break
-    assert xp(p, "slayer") > xsl, ("slayer trains (on-task kill)", f"+{xp(p, 'slayer') - xsl} xp; task={task['monster'] if task else None}")
+    assert xp(p, "slayer") > xsl, (
+        "slayer trains (on-task kill)",
+        f"+{xp(p, 'slayer') - xsl} xp; task={task['monster'] if task else None}",
+    )
     # --- coverage guard: every skill in SKILLS was exercised above ---
     missing = [s for s in SKILLS if s not in _CHECKED]
     assert not missing, ("all 23 skills exercised", str(missing))

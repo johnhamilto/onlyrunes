@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from onlyrunes.core.gear import EQUIP_SLOTS
 from onlyrunes.core.parsing import resolve_skill
+from onlyrunes.core.player import Player
 from onlyrunes.core.tables import ALL_QUESTS, BOSSES, ITEMS, ROOMS, command
 from onlyrunes.core.term import banner, bar_meter, paint, say
 from onlyrunes.core.xp import MEMBERS_SKILLS, SKILLS, xp_progress
@@ -42,7 +43,7 @@ SKILL_COLOR = {
 }
 
 
-def _show_skill_detail(p, skill):
+def _show_skill_detail(p: Player, skill: str) -> None:
     xp = p.skills[skill]
     lvl, into, span, to_next = xp_progress(xp)
     color = SKILL_COLOR.get(skill, "white")
@@ -71,14 +72,13 @@ def _show_skill_detail(p, skill):
 
 
 @command("stats", "skills")
-def cmd_stats(p, arg=""):
+def cmd_stats(p: Player, arg: str = "") -> bool | None:
     skill = resolve_skill(arg)
     if (arg or "").strip():
         if skill:
             return _show_skill_detail(p, skill)
-        return say(
-            "No such skill. Type 'stats' for the overview, or 'stats <skill>' for detail.", "grey"
-        )
+        say("No such skill. Type 'stats' for the overview, or 'stats <skill>' for detail.", "grey")
+        return None
     banner(f"{p.name} — Combat level {p.combat_level()}", color="gold")
     print(
         "  "
@@ -114,10 +114,11 @@ def cmd_stats(p, arg=""):
         + paint(f"    Total XP: {total_xp:,}", "white")
     )
     print("  " + paint("Tip: 'stats <skill>' shows xp and progress to the next level.", "grey"))
+    return None
 
 
 @command("inventory", "inv", "i")
-def cmd_inventory(p, arg):
+def cmd_inventory(p: Player, arg: str) -> None:
     banner("Inventory", color="bgreen")
     if not p.inventory:
         say("Empty.")
@@ -148,7 +149,7 @@ def cmd_inventory(p, arg):
 
 
 @command("equipment", "worn")
-def cmd_equipment(p, _a):
+def cmd_equipment(p: Player, _a: str) -> None:
     banner("Worn Equipment")
     for slot in EQUIP_SLOTS:
         say(f"  {slot:7}: {p.equipment[slot] or '(empty)'}")
@@ -190,7 +191,7 @@ def cmd_equipment(p, _a):
 
 
 @command("me", "character", "profile")
-def cmd_me(p, _a):
+def cmd_me(p: Player, _a: str) -> None:
     """One-screen character dashboard."""
     banner(f"{p.name} — Combat level {p.combat_level()}", color="gold")
     total = sum(p.lvl(s) for s in SKILLS)

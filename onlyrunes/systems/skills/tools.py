@@ -2,11 +2,12 @@
 
 from __future__ import annotations
 
+from onlyrunes.core.player import Player
 from onlyrunes.core.tables import ITEMS, SMITH_BARS, SMITH_METAL_LVL
 from onlyrunes.core.term import clamp
 
 
-def gather_chance(level, req):
+def gather_chance(level: int, req: int) -> float:
     return clamp(0.45 + (level - req) * 0.03, 0.45, 0.95)
 
 
@@ -17,7 +18,7 @@ TOOL_LEVEL = (1, 1, 6, 11, 21, 31, 41, 61)
 TOOL_SKILL = {"axe": "woodcutting", "pickaxe": "mining"}
 
 
-def best_tool(p, kind):
+def best_tool(p: Player, kind: str) -> str | None:
     """The fastest axe or pickaxe you carry or wield and have the level for."""
     own = [
         i
@@ -58,5 +59,5 @@ SMITH_LEVELS = {
 }
 
 
-def smith_level(metal, kind):
+def smith_level(metal: str, kind: str) -> int:
     return SMITH_LEVELS.get(f"{metal} {kind}", SMITH_METAL_LVL[metal] + SMITH_BARS[kind])

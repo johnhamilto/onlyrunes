@@ -3,10 +3,13 @@
 from __future__ import annotations
 
 import random
+from collections.abc import Callable
+from typing import Any
 
 from onlyrunes.core.animation import tint
 from onlyrunes.core.banners import ART_QUEST
 from onlyrunes.core.hooks import extensible
+from onlyrunes.core.player import Player
 from onlyrunes.core.tables import (
     BARROWS_GEAR,
     BOSS_DEATH,
@@ -16,6 +19,7 @@ from onlyrunes.core.tables import (
     BROTHERS,
     MONSTER_ART,
     MONSTERS,
+    Monster,
     add_item,
     add_mob,
     command,
@@ -62,7 +66,7 @@ BARROWS_ART = r"""
 """
 
 
-def _brother_intro(name):
+def _brother_intro(name: str) -> list[str]:
     return [
         tint(BARROWS_ART, "grey", "dim"),
         tint(BARROWS_ART, "grey"),
@@ -71,7 +75,7 @@ def _brother_intro(name):
     ]
 
 
-def _brother_death(name):
+def _brother_death(name: str) -> list[str]:
     return [
         tint(BARROWS_ART, "purple"),
         tint(BARROWS_ART, "grey"),
@@ -85,7 +89,7 @@ for _b in BROTHERS:
     BOSS_DEATH[_b] = _brother_death
 
 
-def _brother_take_turn(p, m):
+def _brother_take_turn(p: Player, m: Monster) -> Any:
     """Each wight fights with its brother's old power."""
     name = m["name"].split(" ")[0]
     style = BROTHERS[m["name"]]
@@ -147,11 +151,11 @@ for _b in BROTHERS:
 # --- dig / loot ------------------------------------------------------------------------
 @command("dig")
 @extensible
-def cmd_dig(p, arg):
+def cmd_dig(p: Player, arg: str) -> bool | None:
     if p.location == "falador_park":
         if not p.find_tool("spade"):
             say("You need a spade (general store).", "byellow")
-            return
+            return None
         say(
             "You dig into the great molehill and tumble into a dark, earth-smelling burrow...",
             "brown",
@@ -160,15 +164,15 @@ def cmd_dig(p, arg):
         return cmd_look(p, "")
     if p.location != "barrows_mounds":
         say("There's nothing worth digging here.", "grey")
-        return
+        return None
     if not p.find_tool("spade"):
         say("You need a spade (general store).", "byellow")
-        return
+        return None
     slain = set(p.barrows)
     left = [b for b in BROTHERS if b not in slain]
     if not left:
         say("All six mounds lie quiet. The tunnel below is open — 'loot' the chest!", "bgreen")
-        return
+        return None
     want = arg.strip().lower()
     target = next((b for b in left if want and want in b), left[0])
     say(
@@ -177,10 +181,11 @@ def cmd_dig(p, arg):
         "purple",
     )
     start_combat(p, target)
+    return None
 
 
 @command("loot")
-def cmd_loot(p, _a):
+def cmd_loot(p: Player, _a: str) -> None:
     if p.location != "barrows_mounds":
         say("There's no chest to loot here.", "grey")
         return
@@ -214,7 +219,7 @@ def cmd_loot(p, _a):
 
 
 @on_kill.listen()
-def _barrows_on_kill(p, target):
+def _barrows_on_kill(p: Player, target: str) -> None:
     if target not in BROTHERS or p.location != "barrows_mounds":
         return
     if target not in p.barrows:
@@ -386,7 +391,7 @@ add_item(
 
 
 @cmd_dig.around
-def _auto_dig(inner, p, arg):
+def _auto_dig(inner: Callable[..., Any], p: Player, arg: str) -> Any:
     words = arg.lower().split()
     if p.location != "barrows_mounds" or not (set(words) & {"auto", "all"}):
         return inner(p, arg)

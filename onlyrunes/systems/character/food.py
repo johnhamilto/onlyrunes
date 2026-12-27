@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from onlyrunes.core.hooks import extensible
+from onlyrunes.core.player import Player
 from onlyrunes.core.tables import ITEMS, command
 from onlyrunes.core.term import paint, say
 from onlyrunes.systems.character.consumables import foods_carried, heal_top, swallow
@@ -10,7 +11,7 @@ from onlyrunes.systems.character.consumables import foods_carried, heal_top, swa
 
 @command("eat")
 @extensible
-def cmd_eat(p, arg):
+def cmd_eat(p: Player, arg: str) -> None:
     item = arg.strip().lower()
     foods = foods_carried(p)
     if not item:
@@ -36,13 +37,13 @@ def cmd_eat(p, arg):
     say(f"You eat the {item}. (HP: {p.hp}/{p.max_hp})")
 
 
-def autoeat_bite(p):
+def autoeat_bite(p: Player) -> str | None:
     """Reflex-eat when badly hurt in interactive combat ('autoeat' toggles)."""
     if p.duel and p.duel["rule"] == "no food":
-        return
+        return None
     food = next(iter(foods_carried(p)), None)
     if not food:
-        return
+        return None
     swallow(p, food)
     note = ""
     seen = p.tips_seen
@@ -56,7 +57,7 @@ def autoeat_bite(p):
 
 
 @command("autoeat")
-def cmd_autoeat(p, arg):
+def cmd_autoeat(p: Player, arg: str) -> None:
     a = arg.strip().lower()
     if a in ("on", "off"):
         p.autoeat = a == "on"

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from onlyrunes.core.parsing import resolve_skill
+from onlyrunes.core.player import Player
 from onlyrunes.core.tables import command
 from onlyrunes.core.term import banner, say
 from onlyrunes.core.xp import SKILLS
@@ -11,7 +12,7 @@ from onlyrunes.core.xp import SKILLS
 SKILLCAPE_PRICE = 99000
 
 
-def talk_wise_old_man(p):
+def talk_wise_old_man(p: Player) -> None:
     mastered = [s for s in SKILLS if p.base_lvl(s) >= 99]
     if not mastered:
         say(
@@ -31,10 +32,10 @@ def talk_wise_old_man(p):
 
 
 @command("skillcape")
-def cmd_skillcape(p, arg):
+def cmd_skillcape(p: Player, arg: str) -> bool | None:
     if p.location != "draynor_village":
         say("The Wise Old Man sells skill capes in Draynor Village.", "grey")
-        return
+        return None
     skill = resolve_skill(arg)
     if not skill:
         return talk_wise_old_man(p)
@@ -44,14 +45,14 @@ def cmd_skillcape(p, arg):
             f'{p.base_lvl(skill)} now."',
             "byellow",
         )
-        return
+        return None
     if not p.has("coins", SKILLCAPE_PRICE):
         say(
             f'Wise Old Man: "The cape costs {SKILLCAPE_PRICE:,} coins — '
             'mastery must be celebrated properly."',
             "byellow",
         )
-        return
+        return None
     p.take("coins", SKILLCAPE_PRICE)
     p.add(f"{skill} cape")
     banner("CAPE OF ACCOMPLISHMENT", color="gold", line_color="gold")
@@ -61,3 +62,4 @@ def cmd_skillcape(p, arg):
         "gold",
         "bold",
     )
+    return None

@@ -59,8 +59,9 @@ def test_barrows():
     assert p.location == "paterdomus", ("canifis locked pre-quest", out)
     assert "Priest in Peril" in out, ("lock names the quest", out)
     out = run(cmd_talk, p, "")
-    assert (quest_stage(p, "priest_in_peril") == "guardian"
-          and "temple guardian" in room_monsters(p, "paterdomus")), ("drezel spawns guardian", out)
+    assert quest_stage(p, "priest_in_peril") == "guardian" and "temple guardian" in room_monsters(
+        p, "paterdomus"
+    ), ("drezel spawns guardian", out)
     prayer0 = p.skills["prayer"]
     run(dispatch, p, "fight temple guardian")
     n = 0
@@ -114,7 +115,10 @@ def test_barrows():
             run(dispatch, p, "attack")
         if p.hp <= 0:
             break
-    assert len(p.barrows) == 6, ("all six brothers slain", f"slain={p.barrows} hp={p.hp} turns={guard}")
+    assert len(p.barrows) == 6, (
+        "all six brothers slain",
+        f"slain={p.barrows} hp={p.hp} turns={guard}",
+    )
     assert all(b in p.bosses for b in BROTHERS), "brothers in boss log"
     coins0 = p.count("coins")
     out = run(cmd_loot, p, "")
@@ -133,13 +137,15 @@ def test_barrows():
             break
     assert bool(got_piece), ("barrows gear drops from chest", str(got_piece))
     # --- SET EFFECTS ---
-    p.add("dharok's greataxe"); p.add("dharok's platebody")
-    p.add("dharok's greataxe"); p.add("dharok's platebody")
+    p.add("dharok's greataxe")
+    p.add("dharok's platebody")
+    p.add("dharok's greataxe")
+    p.add("dharok's platebody")
     run(p.equip_item, "dharok's greataxe", True)
     run(p.equip_item, "dharok's platebody", True)
     assert barrows_set(p) == "dharok", "dharok set detected"
     m = new_monster(Player(), "cow")
-    p.hp = 1                                   # max dharok rage
+    p.hp = 1  # max dharok rage
     hits = []
     for _ in range(200):
         m["cur"] = m["hp"]
@@ -149,22 +155,29 @@ def test_barrows():
                 hits.append(int(buf.split("for ")[1].split("!")[0].split(".")[0]))
             except Exception:
                 pass
-    assert max(hits) > 40, ("dharok low-hp hits exceed normal max", f"max hit seen: {max(hits) if hits else 0}")
+    assert max(hits) > 40, (
+        "dharok low-hp hits exceed normal max",
+        f"max hit seen: {max(hits) if hits else 0}",
+    )
     p.hp = p.max_hp
-    p.add("verac's flail"); p.add("verac's brassard")
-    p.add("verac's flail"); p.add("verac's brassard")
+    p.add("verac's flail")
+    p.add("verac's brassard")
+    p.add("verac's flail")
+    p.add("verac's brassard")
     run(p.equip_item, "verac's flail", True)
     run(p.equip_item, "verac's brassard", True)
     assert barrows_set(p) == "verac", "verac set detected"
     buf = ""
-    tough = new_monster(Player(), "tztok-jad")        # def 100 — misses will happen
+    tough = new_monster(Player(), "tztok-jad")  # def 100 — misses will happen
     for _ in range(300):
         buf += run(resolve_player_hit, p, tough)
         if "pierces its guard" in buf:
             break
     assert "pierces its guard" in buf, "verac pierces defence"
-    p.add("guthan's warspear"); p.add("guthan's platebody")
-    p.add("guthan's warspear"); p.add("guthan's platebody")
+    p.add("guthan's warspear")
+    p.add("guthan's platebody")
+    p.add("guthan's warspear")
+    p.add("guthan's platebody")
     run(p.equip_item, "guthan's warspear", True)
     run(p.equip_item, "guthan's platebody", True)
     p.hp = 20
@@ -176,8 +189,10 @@ def test_barrows():
         if "siphons life" in buf:
             break
     assert "siphons life" in buf and p.hp > 20, "guthan heals on hit"
-    p.add("torag's hammers"); p.add("torag's platebody")
-    p.add("torag's hammers"); p.add("torag's platebody")
+    p.add("torag's hammers")
+    p.add("torag's platebody")
+    p.add("torag's hammers")
+    p.add("torag's platebody")
     run(p.equip_item, "torag's hammers", True)
     run(p.equip_item, "torag's platebody", True)
     buf = ""

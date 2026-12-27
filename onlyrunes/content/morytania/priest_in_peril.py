@@ -5,6 +5,7 @@ from __future__ import annotations
 import random
 
 from onlyrunes.content.quests.misthalin import complete_banner
+from onlyrunes.core.player import Player
 from onlyrunes.core.tables import (
     ALL_QUESTS,
     BROTHERS,
@@ -18,6 +19,7 @@ from onlyrunes.core.tables import (
     ROOMS,
     SHOPS,
     TRAVEL_HUBS,
+    Monster,
     add_item,
     add_mob,
 )
@@ -103,7 +105,7 @@ add_mob(
 )
 
 
-def _ghast_rot(p, m, dmg):
+def _ghast_rot(p: Player, m: Monster, dmg: int) -> None:
     foods = [i for i in p.inventory if "heal" in ITEMS.get(i, {}) and not ITEMS[i].get("potion")]
     if foods:
         food = random.choice(foods)
@@ -180,7 +182,7 @@ NPC_NAMES["priest_in_peril"] = "King Roald"
 NPC_NAMES["drezel"] = "Drezel"
 
 
-def talk_roald(p):
+def talk_roald(p: Player) -> None:
     stage = quest_stage(p, "priest_in_peril")
     if stage == "not_started":
         banner("Quest Start: Priest in Peril", color="purple", line_color="bmagenta")
@@ -196,7 +198,7 @@ def talk_roald(p):
         say('King Roald: "The temple lies east of the east bank. See to Drezel!"')
 
 
-def talk_drezel(p):
+def talk_drezel(p: Player) -> None:
     stage = quest_stage(p, "priest_in_peril")
     if stage == "started":
         say(
@@ -224,7 +226,7 @@ def talk_drezel(p):
 
 
 @on_kill.listen()
-def _guardian_kill(p, target):
+def _guardian_kill(p: Player, target: str) -> None:
     if target == "temple guardian" and quest_stage(p, "priest_in_peril") == "guardian":
         p.quests["priest_in_peril"] = "cleansed"
         say("The guardian collapses into grave-dust. Tell Drezel the crypt is safe!", "bgreen")

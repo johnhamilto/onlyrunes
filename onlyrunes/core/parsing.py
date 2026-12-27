@@ -2,11 +2,13 @@
 
 from __future__ import annotations
 
+from typing import Any
+
 from onlyrunes.core.term import say
 from onlyrunes.core.xp import SKILLS
 
 
-def resolve_skill(name):
+def resolve_skill(name: str) -> str | None:
     """Match a (possibly abbreviated) skill name; return the skill or None."""
     name = (name or "").strip().lower()
     if name in SKILLS:
@@ -15,7 +17,7 @@ def resolve_skill(name):
     return matches[0] if len(matches) == 1 else None
 
 
-def parse_item_qty(arg):
+def parse_item_qty(arg: str) -> tuple[str, int]:
     parts = arg.strip().lower().rsplit(" ", 1)
     if len(parts) == 2 and parts[1].isdigit():
         return parts[0], int(parts[1])
@@ -25,7 +27,7 @@ def parse_item_qty(arg):
 ASKED = object()  # sentinel: resolve_named already asked "which one?"
 
 
-def resolve_named(name, pool):
+def resolve_named(name: str, pool: dict[str, Any] | list[str]) -> Any:
     """Resolve a (possibly partial) item name against a pool of names, the
     way 'eat trout' finds cooked trout. Returns the resolved name, None
     (nothing close — the caller prints its own refusal), or ASKED (it was
@@ -45,5 +47,5 @@ DIRECTIONS = {"n": "north", "s": "south", "e": "east", "w": "west", "u": "up", "
 
 
 # --- trophy hall, dungeon, boss portals --------------------------------------------
-def pick_boss(want, pool):
+def pick_boss(want: str, pool: dict[str, Any] | list[str]) -> str | None:
     return want if want in pool else next((b for b in pool if want and want in b), None)

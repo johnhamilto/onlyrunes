@@ -5,13 +5,14 @@ from __future__ import annotations
 import re
 
 from onlyrunes.core.parsing import pick_boss
+from onlyrunes.core.player import Player
 from onlyrunes.core.tables import ITEMS, command
 from onlyrunes.core.term import say
 from onlyrunes.systems.house.upgrades import FUSE_COST, need_home
 
 
 @command("fuse")
-def cmd_fuse(p, arg):
+def cmd_fuse(p: Player, arg: str) -> None:
     if need_home(p, "ring workbench"):
         return
     rings = [
@@ -45,7 +46,7 @@ def cmd_fuse(p, arg):
 
 
 @command("unfuse")
-def cmd_unfuse(p, _a):
+def cmd_unfuse(p: Player, _a: str) -> None:
     if need_home(p, "ring workbench"):
         return
     rings = p.home["fused"]

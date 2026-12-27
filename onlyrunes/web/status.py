@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 
 from onlyrunes.core.parsing import DIRECTIONS
+from onlyrunes.core.player import Player
 from onlyrunes.core.tables import HANDLERS, ROOMS
 from onlyrunes.core.xp import SKILLS
 from onlyrunes.systems.records.goals import next_goal
@@ -15,7 +16,7 @@ from onlyrunes.systems.skills.hunter import HUNT
 HIDDEN_VERBS = {"maxme", "devmax", "dev", "spawn", "god", "godmode"}
 
 
-def web_status(player):
+def web_status(player: Player) -> str:
     """Compact live status for the browser status bar (HUD)."""
     drain = player.stat_drain
     m = player.combat
@@ -48,14 +49,14 @@ def web_status(player):
     )
 
 
-def _room_exits(player):
+def _room_exits(player: Player) -> list[str]:
     """Ordered list of the current room's exits, for clickable nav buttons."""
     ex = ROOMS[player.location].get("exits", {})
     order = ["north", "east", "south", "west", "up", "down"]
     return [d for d in order if d in ex] + [d for d in ex if d not in order]
 
 
-def web_commands():
+def web_commands() -> str:
     """Sorted command verbs for the browser's tab-completion / history."""
     verbs = set(HANDLERS) | set(DIRECTIONS)
     # dev tools stay runnable on beta but are hidden from autocomplete/help
@@ -64,7 +65,7 @@ def web_commands():
     return json.dumps(sorted(verbs))
 
 
-def web_panel(player):
+def web_panel(player: Player) -> str:
     """Live sidebar data: goal, slayer standing, farm patches, traps."""
     task = player.slayer_task
     patches = []

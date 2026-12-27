@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from onlyrunes.core.hooks import extensible
+from onlyrunes.core.player import Player
 from onlyrunes.core.tables import ROOMS, command
 from onlyrunes.core.term import banner, paint, say
 from onlyrunes.systems.quests.spawns import room_monsters
@@ -12,7 +13,7 @@ from onlyrunes.systems.world.maps import show_automap
 
 @command("look", "l", "exits")
 @extensible
-def cmd_look(p, _a):
+def cmd_look(p: Player, _a: str) -> None:
     r = ROOMS[p.location]
     banner(r["name"], color="bcyan", line_color="teal")
     say(r["desc"], "white")

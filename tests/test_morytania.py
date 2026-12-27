@@ -8,7 +8,16 @@ import random
 from onlyrunes.content.morytania.canifis import cmd_worship
 from onlyrunes.content.morytania.nightmare import _nightmare_spores
 from onlyrunes.core.player import Player
-from onlyrunes.core.tables import ALL_QUESTS, BATCHABLE, BOSS_TURN, ITEMS, MONSTERS, REGIONS, ROOMS, TRAVEL_HUBS
+from onlyrunes.core.tables import (
+    ALL_QUESTS,
+    BATCHABLE,
+    BOSS_TURN,
+    ITEMS,
+    MONSTERS,
+    REGIONS,
+    ROOMS,
+    TRAVEL_HUBS,
+)
 from onlyrunes.core.term import XP_RATE
 from onlyrunes.core.xp import SKILLS, XP_TABLE
 from onlyrunes.systems.character.outfits import best_gear_for_style
@@ -53,8 +62,11 @@ def fresh_max(style="melee"):
     for slot, item in best_gear_for_style(style).items():
         p.add(item)
         run(p.equip_item, item, True)
-    run(dispatch, p, {"melee": "style slash", "ranged": "style ranged",
-                        "magic": "style magic"}[style])
+    run(
+        dispatch,
+        p,
+        {"melee": "style slash", "ranged": "style ranged", "magic": "style magic"}[style],
+    )
     p.add("shark", 800)
     return p
 
@@ -78,13 +90,20 @@ def fight(p, mname, style_pray=None, max_turns=600):
 
 
 def test_morytania():
-    for rm in ("port_phasmatys", "fenkenstrain_castle", "mos_le_harmless",
-               "harmless_caves", "slepe", "nightmare_arena"):
+    for rm in (
+        "port_phasmatys",
+        "fenkenstrain_castle",
+        "mos_le_harmless",
+        "harmless_caves",
+        "slepe",
+        "nightmare_arena",
+    ):
         assert rm in ROOMS, f"room {rm} exists"
         assert REGIONS.get(rm) == "Morytania", f"{rm} in Morytania"
-    assert (ROOMS["canifis"]["exits"].get("east")
-          == "port_phasmatys"
-          and ROOMS["canifis"]["exits"].get("north") == "fenkenstrain_castle"), "canifis roads"
+    assert (
+        ROOMS["canifis"]["exits"].get("east") == "port_phasmatys"
+        and ROOMS["canifis"]["exits"].get("north") == "fenkenstrain_castle"
+    ), "canifis roads"
     assert TRAVEL_HUBS.get("phasmatys") == "port_phasmatys", "phasmatys hub"
     pe = fresh_max()
     pe.location = "lumbridge_castle"
@@ -96,8 +115,10 @@ def test_morytania():
     out = run(cmd_worship, pe, "dragon bones")
     gained = pe.skills["prayer"] - xp0
     bury_xp = ITEMS["dragon bones"]["bury"][1] * XP_RATE
-    assert (gained == int(bury_xp * 2.5)
-          or gained == int(ITEMS["dragon bones"]["bury"][1] * 2.5) * XP_RATE), ("worship beats burial 2.5x", f"gained={gained} bury={bury_xp}")
+    assert (
+        gained == int(bury_xp * 2.5)
+        or gained == int(ITEMS["dragon bones"]["bury"][1] * 2.5) * XP_RATE
+    ), ("worship beats burial 2.5x", f"gained={gained} bury={bury_xp}")
     assert pe.count("dragon bones") == 4, "one bone consumed"
     out = do(pe, "worship all")
     assert pe.count("dragon bones") == 0, ("worship batches", out)
@@ -113,20 +134,25 @@ def test_morytania():
     pf.add("needle")
     pf.add("thread")
     out = do(pf, "talk")
-    assert (quest_stage(pf, "fenkenstrain") == "creature"
-          and "the experiment" in room_monsters(pf, "fenkenstrain_castle")), ("creature stitched and loose", out)
+    assert quest_stage(pf, "fenkenstrain") == "creature" and "the experiment" in room_monsters(
+        pf, "fenkenstrain_castle"
+    ), ("creature stitched and loose", out)
     # save/load mid-stage: the creature derives from quest state, no respawn code
     blob = player_to_json(pf)
     pf = player_from_json(blob)
-    assert ("the experiment" in room_monsters(pf, "fenkenstrain_castle")
-          and "the experiment" not in
-          ROOMS["fenkenstrain_castle"]["monsters"]), "creature respawns on load"
+    assert (
+        "the experiment" in room_monsters(pf, "fenkenstrain_castle")
+        and "the experiment" not in ROOMS["fenkenstrain_castle"]["monsters"]
+    ), "creature respawns on load"
     won, _ = fight(pf, "the experiment")
     assert won and quest_stage(pf, "fenkenstrain") == "loose", "creature contained"
     qp0 = quest_points(pf)
     out = do(pf, "talk")
-    assert (quest_stage(pf, "fenkenstrain") == "complete"
-          and quest_points(pf) == qp0 + 1 and pf.has("ring of charos")), ("quest complete +1 QP", out)
+    assert (
+        quest_stage(pf, "fenkenstrain") == "complete"
+        and quest_points(pf) == qp0 + 1
+        and pf.has("ring of charos")
+    ), ("quest complete +1 QP", out)
     m = MONSTERS["experiment"]
     assert m["hp"] == 100 and m["max_hit"] == 3, "experiments are xp pinatas"
     lo = Player("Low")
@@ -162,27 +188,37 @@ def test_morytania():
         mon["cur"] = mon["hp"]
         run(resolve_player_hit, pm, mon)
         dmg_bare += mon["hp"] - mon["cur"]
-    assert dmg_mask > dmg_bare * 1.05, ("black mask ferocity on task", f"mask={dmg_mask} bare={dmg_bare}")
+    assert dmg_mask > dmg_bare * 1.05, (
+        "black mask ferocity on task",
+        f"mask={dmg_mask} bare={dmg_bare}",
+    )
     assert "cave horror" in DURADEL_TARGETS, "cave horror on duradel's list"
     ps = fresh_max("magic")
     ps.add("blood rune", 500)
     ps.add("air rune", 500)
     ps.add("fire rune", 500)
-    dummy = dict(MONSTERS["goblin"]); dummy["name"] = "goblin"
-    dummy = dict(MONSTERS["goblin"]); dummy["name"] = "goblin"
+    dummy = dict(MONSTERS["goblin"])
+    dummy["name"] = "goblin"
+    dummy = dict(MONSTERS["goblin"])
+    dummy["name"] = "goblin"
     base = player_attack(ps, dummy)
     ps.add("nightmare staff")
     run(ps.equip_item, "nightmare staff", True)
     boosted = player_attack(ps, dummy)
-    assert base[3] >= 21 and boosted[3] == base[3] + 2, ("mdmg raises the spell cap (+2 from the nightmare staff)", f"base={base[3]} staff={boosted[3]}")
+    assert base[3] >= 21 and boosted[3] == base[3] + 2, (
+        "mdmg raises the spell cap (+2 from the nightmare staff)",
+        f"base={base[3]} staff={boosted[3]}",
+    )
     mon = dict(MONSTERS["the nightmare"])
     mon["name"] = "the nightmare"
     mon["cur"] = 190
     pn = fresh_max()
     pn.hp = pn.max_hp
     out = run(BOSS_TURN["the nightmare"], pn, mon)
-    assert (mon["cur"] == 230
-          and mon.get("night_p2") and "drinks" in out.lower()), ("sleepwalkers feed her at 200", out)
+    assert mon["cur"] == 230 and mon.get("night_p2") and "drinks" in out.lower(), (
+        "sleepwalkers feed her at 200",
+        out,
+    )
     mon["cur"] = 90
     out = run(BOSS_TURN["the nightmare"], pn, mon)
     assert mon["cur"] == 130 and mon.get("night_p3"), "and again at 100"
@@ -204,8 +240,9 @@ def test_morytania():
     pk.location = "nightmare_arena"
     won, turns = fight(pk, "nightmare", style_pray="magic")
     assert won, ("the nightmare falls to crush", f"turns={turns}")
-    assert ("the nightmare" in pk.bosses
-          and "dreamless" in earned_achievements(pk)), "boss logged + achievement"
+    assert "the nightmare" in pk.bosses and "dreamless" in earned_achievements(pk), (
+        "boss logged + achievement"
+    )
     q = Player("Ladder")
     q.members = True
     q.kills = 500
@@ -215,16 +252,31 @@ def test_morytania():
         q.quests[k] = "complete"
     q.barrows_loots = 3
     q.add("rune defender")
-    q.bosses = ["obor", "tztok-jad", "general graardor", "kree'arra",
-                "k'ril tsutsaroth", "commander zilyana", "kalphite queen",
-                "dagannoth rex", "dagannoth prime", "dagannoth supreme"]
+    q.bosses = [
+        "obor",
+        "tztok-jad",
+        "general graardor",
+        "kree'arra",
+        "k'ril tsutsaroth",
+        "commander zilyana",
+        "kalphite queen",
+        "dagannoth rex",
+        "dagannoth prime",
+        "dagannoth supreme",
+    ]
     g = next_goal(q)
     assert "NIGHTMARE" in g, ("nightmare rung after the kings", g)
     q.bosses += ["the nightmare"]
     g = next_goal(q)
     assert "WARLORDS" in g, ("then the warlords", g)
-    q.bosses += ["callisto", "venenatis", "vet'ion", "corporeal beast",
-                 "vorkath", "crystalline hunllef"]
+    q.bosses += [
+        "callisto",
+        "venenatis",
+        "vet'ion",
+        "corporeal beast",
+        "vorkath",
+        "crystalline hunllef",
+    ]
     g = next_goal(q)
     assert "INFERNO" in g, ("then the inferno", g)
     pz = fresh_max()
@@ -232,9 +284,11 @@ def test_morytania():
     pz.add("black mask")
     blob = player_to_json(pz)
     pz2 = player_from_json(blob)
-    assert (pz2.quests.get("fenkenstrain") == "parts"
-          and pz2.has("black mask")), "stage + mask survive"
+    assert pz2.quests.get("fenkenstrain") == "parts" and pz2.has("black mask"), (
+        "stage + mask survive"
+    )
     j = Player("J")
     out = run(cmd_quests, j, "")
-    assert ("Creature of Fenkenstrain" in out
-          and "start: Dr Fenkenstrain" in out), "journal lists fenkenstrain"
+    assert "Creature of Fenkenstrain" in out and "start: Dr Fenkenstrain" in out, (
+        "journal lists fenkenstrain"
+    )

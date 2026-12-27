@@ -5,6 +5,7 @@ from __future__ import annotations
 import random
 
 from onlyrunes.core.hooks import extensible
+from onlyrunes.core.player import Player
 from onlyrunes.core.tables import ROOMS, command
 from onlyrunes.core.term import clamp, say, session
 from onlyrunes.systems.combat.defeat import handle_death
@@ -15,19 +16,19 @@ AGILITY_COURSE = (1, 8, 2)  # (min level, xp per lap, fall damage)
 
 @command("agility", "lap", "course", repeats=True)
 @extensible
-def cmd_agility(p, arg):
+def cmd_agility(p: Player, arg: str) -> bool | None:
     if not p.members:
         say("Agility is a members skill. Type 'membership' to unlock it.", "bmagenta")
-        return
+        return None
     course = ROOMS[p.location].get("agility_course")
     if not course:
         say("You need an agility course (the one at Barbarian Village).")
-        return
+        return None
     lvl, xp, dmg, *more = AGILITY_COURSE if course is True else course
     laps = more[0] if more else 1  # obstacles in a lap
     if p.lvl("agility") < lvl:
         say(f"You need agility level {lvl} for this course.", "byellow")
-        return
+        return None
     course, done = p.lap
     n = done + 1 if course == p.location else 1
     p.lap = (p.location, n % laps)

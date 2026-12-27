@@ -7,6 +7,7 @@ import random
 from onlyrunes.core.animation import animate, tint
 from onlyrunes.core.banners import ART_QUEST
 from onlyrunes.core.hooks import extensible
+from onlyrunes.core.player import Player
 from onlyrunes.core.tables import (
     BOSS_DEATH,
     BOSS_INTRO,
@@ -19,6 +20,7 @@ from onlyrunes.core.tables import (
     QUEST_TALK,
     REGIONS,
     ROOMS,
+    Monster,
     add_item,
     add_mob,
     command,
@@ -180,14 +182,14 @@ MONSTER_ART["ket-zek"] = r"""
 """
 
 
-def _kih_drain(p, m, dmg):
+def _kih_drain(p: Player, m: Monster, dmg: int) -> None:
     if p.prayer_points > 0:
         drain = dmg + 2
         p.prayer_points = max(0, p.prayer_points - drain)
         print("  " + paint(f"The Tz-Kih latches on and drains {drain} prayer points!", "bmagenta"))
 
 
-def _mejkot_heal(p, m, dmg):
+def _mejkot_heal(p: Player, m: Monster, dmg: int) -> None:
     if m["cur"] < m["hp"]:
         heal = random.randint(3, 8)
         m["cur"] = min(m["hp"], m["cur"] + heal)
@@ -233,7 +235,7 @@ JAD_ART = r"""
 """
 
 
-def _jad_intro(name):
+def _jad_intro(name: str) -> list[str]:
     return [
         tint(JAD_ART, "brown"),
         tint(JAD_ART, "orange", "bold"),
@@ -242,7 +244,7 @@ def _jad_intro(name):
     ]
 
 
-def _jad_death(name):
+def _jad_death(name: str) -> list[str]:
     return [tint(JAD_ART, "orange"), tint(JAD_ART, "grey"), tint(JAD_ART, "grey", "dim")]
 
 
@@ -283,7 +285,7 @@ JAD_CUES = {
 }
 
 
-def jad_take_turn(p, m):
+def jad_take_turn(p: Player, m: Monster) -> str | None:
     """Jad telegraphs each attack a turn ahead: pray right or be flattened."""
     style = m.get("jad_next")
     if style:
@@ -336,7 +338,7 @@ REGIONS["fight_caves"] = "Karamja"
 NPC_NAMES["tzhaar"] = "TzHaar-Mej-Jal"
 
 
-def talk_tzhaar(p):
+def talk_tzhaar(p: Player) -> None:
     wave = p.cave_wave
     if wave:
         say(
@@ -368,7 +370,7 @@ def talk_tzhaar(p):
 QUEST_TALK["tzhaar"] = talk_tzhaar
 
 
-def _cave_start_wave(p):
+def _cave_start_wave(p: Player) -> None:
     mon = CAVE_WAVES[p.cave_wave - 1]
     say(f"— Wave {p.cave_wave} of {len(CAVE_WAVES)} —", "byellow", "bold")
     start_combat(p, mon)
@@ -376,7 +378,7 @@ def _cave_start_wave(p):
 
 @command("challenge")
 @extensible
-def cmd_challenge(p, _a):
+def cmd_challenge(p: Player, _a: str) -> None:
     if p.location != "fight_caves":
         say("There's nothing to challenge here.", "grey")
         return
@@ -394,7 +396,7 @@ def cmd_challenge(p, _a):
 
 @command("next", "wave")
 @extensible
-def cmd_next(p, _a):
+def cmd_next(p: Player, _a: str) -> None:
     if p.location != "fight_caves" or not p.cave_wave:
         say("Nothing to continue. (In the Fight Caves, 'challenge' starts a run.)", "grey")
         return
@@ -402,7 +404,7 @@ def cmd_next(p, _a):
 
 
 @on_kill.listen()
-def _cave_on_kill(p, target):
+def _cave_on_kill(p: Player, target: str) -> None:
     """Advance the Fight Caves after each wave kill; crown the champion."""
     wave = p.cave_wave
     if not wave or p.location != "fight_caves" or target != CAVE_WAVES[wave - 1]:

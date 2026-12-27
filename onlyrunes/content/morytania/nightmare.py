@@ -3,8 +3,10 @@
 from __future__ import annotations
 
 import random
+from typing import Any
 
 from onlyrunes.core.animation import tint
+from onlyrunes.core.player import Player
 from onlyrunes.core.tables import (
     ALL_QUESTS,
     BOSS_DEATH,
@@ -20,6 +22,7 @@ from onlyrunes.core.tables import (
     REGIONS,
     ROOMS,
     TRAVEL_HUBS,
+    Monster,
     add_mob,
 )
 from onlyrunes.core.term import paint, say
@@ -39,7 +42,7 @@ NIGHTMARE_ART = r"""
 """
 
 
-def _nightmare_intro(name):
+def _nightmare_intro(name: str) -> list[str]:
     return [
         tint(NIGHTMARE_ART, "grey", "dim"),
         tint(NIGHTMARE_ART, "purple", "bold"),
@@ -47,11 +50,11 @@ def _nightmare_intro(name):
     ]
 
 
-def _nightmare_death(name):
+def _nightmare_death(name: str) -> list[str]:
     return [tint(NIGHTMARE_ART, "bmagenta"), tint(NIGHTMARE_ART, "grey", "dim")]
 
 
-def _nightmare_spores(p, m, dmg):
+def _nightmare_spores(p: Player, m: Monster, dmg: int) -> None:
     if random.random() < 0.35 and not p.frozen:
         p.frozen = True
         print(
@@ -95,7 +98,7 @@ NIGHTMARE_ATTACKS = [
 ]
 
 
-def _nightmare_take_turn(p, m):
+def _nightmare_take_turn(p: Player, m: Monster) -> Any:
     for thr, flag in ((200, "night_p2"), (100, "night_p3")):
         if m["cur"] <= thr and not m.get(flag):
             m[flag] = True

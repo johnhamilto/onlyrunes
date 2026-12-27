@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import re
+from typing import Any
 
 from onlyrunes.content.art.superbosses import fx
 from onlyrunes.core.animation import animate
@@ -239,7 +240,7 @@ AKKHA_ARMS = {  # what he holds, drawn at the right
 }
 
 
-def akkha_art(style="melee"):
+def akkha_art(style: str = "melee") -> str:
     return "\n".join((a + b).rstrip() for a, b in zip(AKKHA_BODY, AKKHA_ARMS[style]))
 
 
@@ -379,17 +380,17 @@ CHEST_OPEN = r"""
 """
 
 
-def layer_frames(*pairs, delay=0.14, still=None):
+def layer_frames(*pairs: Any, delay: float = 0.14, still: str | None = None) -> None:
     animate(fx(*pairs), delay=delay, center=True, still=still)
 
 
 SECTIONS = ("hawk", "eye", "asp", "lotus")
 
 
-def section_frame(lit=None):
+def section_frame(lit: str | None = None) -> str:
     """Akkha's floor: four sections, one of them alight."""
 
-    def cell(name):
+    def cell(name: str) -> list[str]:
         on = name == lit
         fill = "#" * 14 if on else " " * 14
         word = f" {name.upper()} ".center(14, "#" if on else " ")
@@ -402,7 +403,7 @@ def section_frame(lit=None):
     return "\n".join([*rows, rows[0]])
 
 
-def lane_frames(lanes, open_lane, thing):
+def lane_frames(lanes: int, open_lane: int, thing: str) -> list[str]:
     """Something rolling down every lane but one. The last frame still shows it."""
     solid, gap = {
         "boulder": ("(####)", "      "),

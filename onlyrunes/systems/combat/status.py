@@ -2,11 +2,12 @@
 
 from __future__ import annotations
 
+from onlyrunes.core.player import Player
 from onlyrunes.core.term import bar_meter, paint
 from onlyrunes.systems.character.consumables import potion_on
 
 
-def clear_status(p):
+def clear_status(p: Player) -> None:
     """Drop transient combat status effects (when a fight ends)."""
     p.poison = 0
     p.frozen = False
@@ -14,7 +15,7 @@ def clear_status(p):
     p.stat_boost = {}
 
 
-def drain_prayer(p):
+def drain_prayer(p: Player) -> None:
     """Prayers cost points every turn, and go out when none are left."""
     if not p.active_prayers:
         return
@@ -25,13 +26,13 @@ def drain_prayer(p):
         print("  " + paint("Your prayers flicker out (no prayer points).", "bmagenta"))
 
 
-def end_monster_turn(p):
+def end_monster_turn(p: Player) -> str | None:
     """The last line of every monster's turn: "died", or None when you still stand."""
     drain_prayer(p)
     return "died" if p.hp <= 0 else None
 
 
-def tick_poison(p):
+def tick_poison(p: Player) -> None:
     """Apply one tick of poison at the start of the player's turn."""
     if potion_on(p, "poison"):
         p.poison = 0

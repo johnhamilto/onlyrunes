@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import random
 
+from onlyrunes.core.player import Player
 from onlyrunes.core.tables import EFFECT_NOTES, add_item, add_mob
 from onlyrunes.core.term import say
 from onlyrunes.systems.combat.victory import on_kill
@@ -58,7 +59,7 @@ EFFECT_NOTES["rune defender"] = (
 )
 
 
-def _best_defender(p):
+def _best_defender(p: Player) -> int:
     """Index of the best defender the player owns anywhere, or -1."""
     best = -1
     for i, d in enumerate(DEFENDER_ORDER):
@@ -68,7 +69,7 @@ def _best_defender(p):
 
 
 @on_kill.listen()
-def _cyclops_kill(p, target):
+def _cyclops_kill(p: Player, target: str) -> None:
     if target == "cyclops":
         found = p.log_first
         nxt = next(

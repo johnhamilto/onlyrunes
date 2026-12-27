@@ -24,11 +24,13 @@ from onlyrunes.content.toa.tells import (
     toa_tell,
     toa_ward,
 )
+from onlyrunes.core.player import Player
+from onlyrunes.core.tables import Monster
 from onlyrunes.core.term import paint, say
 
 
 # --- Kephri: three rounds with a swarm between them ------------------------------
-def _kephri_swarm(p, m):
+def _kephri_swarm(p: Player, m: Monster) -> None:
     m.pop("tell", None)
     say(
         "Kephri folds under her wings and calls her SWARM. It shields and heals her until "
@@ -46,27 +48,27 @@ def _kephri_swarm(p, m):
     toa_ward(m, 0.18 * (1.5 if invoked(p, "medic") else 1), "the swarm", _kephri_back)
 
 
-def _kephri_back(p, m):
+def _kephri_back(p: Player, m: Monster) -> None:
     say("The swarm scatters and Kephri lands, exposed.", "bgreen", "bold")
     layer_frames((KEPHRI_BROOD, "grey", "dim"), (KEPHRI_WINGS, "orange"), (KEPHRI_ART, "byellow"))
     m["n"] = 0
 
 
-def _kephri_dung(p, m):
+def _kephri_dung(p: Player, m: Monster) -> None:
     p.frozen = True
     toa_big(p, m, 0.28, "The dung strike throws you across the room")
 
 
-def _kephri_hatch(p, m):
+def _kephri_hatch(p: Player, m: Monster) -> None:
     m["agile"] = 6 if invoked(p, "lively larvae") else 3
     say("The dark eggs split. Agile scarabs run at you!", "bred", "bold")
 
 
-def _kephri_burst(p, m):
+def _kephri_burst(p: Player, m: Monster) -> None:
     toa_big(p, m, 0.30, "The pale egg bursts")
 
 
-def _kephri_turn(p, m):
+def _kephri_turn(p: Player, m: Monster) -> None:
     if m.get("agile"):
         m["agile"] -= 1
         bite = random.randint(2, 5)

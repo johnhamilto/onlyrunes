@@ -5,8 +5,8 @@ from __future__ import annotations
 import random
 
 from onlyrunes.core.hooks import extensible
-from onlyrunes.core.player import trophy
-from onlyrunes.core.tables import ITEMS, SPELLS
+from onlyrunes.core.player import Player, trophy
+from onlyrunes.core.tables import ITEMS, SPELLS, Monster
 from onlyrunes.core.term import bar_meter, paint, say, session
 from onlyrunes.systems.combat.foes import the
 from onlyrunes.systems.combat.formulas import accuracy, player_attack
@@ -15,7 +15,7 @@ from onlyrunes.systems.combat.gear_effects import barrows_set, barrows_set_proc
 VERB = {"stab": "stab", "slash": "slash", "crush": "crush", "ranged": "shoot", "magic": "blast"}
 
 
-def attack_mods(p, m, kind, att_roll, max_hit):
+def attack_mods(p: Player, m: Monster, kind: str, att_roll: int, max_hit: int) -> tuple[int, int]:
     """Gear and task bonuses that depend on who you are fighting."""
     if barrows_set(p) == "dharok" and p.max_hp:  # the lower your hp, the harder you hit
         max_hit = int(max_hit * (1 + (1 - p.hp / p.max_hp)))
@@ -38,7 +38,9 @@ def attack_mods(p, m, kind, att_roll, max_hit):
 
 
 @extensible
-def resolve_player_hit(p, m, acc_mult=1.0, dmg_mult=1.0):
+def resolve_player_hit(
+    p: Player, m: Monster, acc_mult: float = 1.0, dmg_mult: float = 1.0
+) -> str | None:
     """One player swing at m. Prints. Returns 'won', 'noattack', or None.
     acc_mult/dmg_mult let special attacks boost the roll (default: normal)."""
     atk = player_attack(p, m)

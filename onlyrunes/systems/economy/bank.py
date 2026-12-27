@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from onlyrunes.core.parsing import ASKED, resolve_named
+from onlyrunes.core.player import Player
 from onlyrunes.core.tables import ITEMS, command
 from onlyrunes.core.term import banner, paint, say
 from onlyrunes.systems.house.upgrades import room_view
@@ -13,7 +14,7 @@ from onlyrunes.systems.skills.gardeners import gardener_haul
 
 # --- banking, shops, GE ---------------------------------------------------
 @command("bank")
-def cmd_bank(p, arg=""):
+def cmd_bank(p: Player, arg: str = "") -> None:
     if not room_view(p).get("bank"):
         say("There's no bank here. ('goto bank' knows the way.)")
         return
@@ -41,7 +42,7 @@ def cmd_bank(p, arg=""):
 
 
 @command("deposit")
-def cmd_deposit(p, arg):
+def cmd_deposit(p: Player, arg: str) -> None:
     if not room_view(p).get("bank"):
         say("There's no bank here. ('goto bank' knows the way.)")
         return
@@ -86,7 +87,7 @@ def cmd_deposit(p, arg):
 
 
 @command("withdraw")
-def cmd_withdraw(p, arg):
+def cmd_withdraw(p: Player, arg: str) -> None:
     if not room_view(p).get("bank"):
         say("There's no bank here. ('goto bank' knows the way.)")
         return
@@ -113,7 +114,7 @@ def cmd_withdraw(p, arg):
 
 
 @command("drop", "discard")
-def cmd_drop(p, arg):
+def cmd_drop(p: Player, arg: str) -> None:
     a = arg.strip().lower()
     if not a:
         say("Drop what? ('drop <item> [n|all]')")

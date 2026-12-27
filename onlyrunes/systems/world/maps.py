@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from onlyrunes.core.player import Player
 from onlyrunes.core.tables import REGIONS, ROOMS, SPELLS, command
 from onlyrunes.core.term import banner, paint, say
 
@@ -33,7 +34,7 @@ _REGION_TOKEN = {
 }
 
 
-def render_region_map(current_region):
+def render_region_map(current_region: str) -> str:
     m = REGION_MAP
     tok = _REGION_TOKEN.get(current_region)
     if tok and tok in m:
@@ -42,11 +43,11 @@ def render_region_map(current_region):
     return m
 
 
-def local_compass(p):
+def local_compass(p: Player) -> str:
     """A compact compass of the immediate exits — the always-on mini-map."""
     ex = ROOMS[p.location]["exits"]
 
-    def nm(d):
+    def nm(d: str) -> str:
         return ROOMS[ex[d]]["name"]
 
     out = []
@@ -64,7 +65,7 @@ def local_compass(p):
     return "\n".join(out)
 
 
-def show_automap(p):
+def show_automap(p: Player) -> None:
     mode = p.automap
     if mode == "compass":
         print(local_compass(p))
@@ -74,7 +75,7 @@ def show_automap(p):
 
 
 @command("map")
-def cmd_map(p, arg):
+def cmd_map(p: Player, arg: str) -> None:
     arg = arg.strip().lower()
     if arg in ("off", "compass", "full", "local", "on"):
         p.automap = {"on": "compass", "local": "compass"}.get(arg, arg)
@@ -95,7 +96,7 @@ def cmd_map(p, arg):
 
 
 @command("automap")
-def cmd_automap(p, arg):
+def cmd_automap(p: Player, arg: str) -> None:
     if not arg.strip():
         say(f"Mini-map mode: {p.automap}  (use 'automap off|compass|full')", "grey")
         return
@@ -116,7 +117,7 @@ TRAVEL_NAMES = [
 ]
 
 
-def teleport_for(dest_room):
+def teleport_for(dest_room: str) -> str | None:
     for name, s in SPELLS.items():
         if s.get("type") == "tele" and s.get("dest") == dest_room:
             return name

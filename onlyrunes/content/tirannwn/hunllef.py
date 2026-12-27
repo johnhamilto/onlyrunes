@@ -6,6 +6,7 @@ import random
 
 from onlyrunes.content.art.superbosses import FX_SMASH1, FX_SMASH2, fx
 from onlyrunes.core.animation import animate
+from onlyrunes.core.player import Player
 from onlyrunes.core.tables import (
     BOSS_DEATH,
     BOSS_INTRO,
@@ -13,6 +14,7 @@ from onlyrunes.core.tables import (
     BOSSES,
     MONSTER_ART,
     MONSTERS,
+    Monster,
     add_mob,
 )
 from onlyrunes.core.term import bar_meter, paint, say
@@ -38,7 +40,7 @@ _HUNLLEF_STYLES = {
 }
 
 
-def _hunllef_take_turn(p, m):
+def _hunllef_take_turn(p: Player, m: Monster) -> str | None:
     t = m.get("hun_turn", 0)
     m["hun_turn"] = t + 1
     if t % 4 == 0:  # swap attack style every 4 turns
@@ -79,7 +81,7 @@ def _hunllef_take_turn(p, m):
     return end_monster_turn(p)
 
 
-def _hunllef_intro(name):
+def _hunllef_intro(name: str) -> list[str]:
     return fx(
         (HUNLLEF_ART, "grey", "dim"),
         (HUNLLEF_ART, "bcyan"),
@@ -88,7 +90,7 @@ def _hunllef_intro(name):
     )
 
 
-def _hunllef_death(name):
+def _hunllef_death(name: str) -> list[str]:
     return fx((HUNLLEF_ART, "bred"), (HUNLLEF_ART, "bcyan", "dim"), (HUNLLEF_ART, "grey", "dim"))
 
 

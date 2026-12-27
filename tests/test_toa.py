@@ -4,10 +4,19 @@ import contextlib
 import io
 import itertools
 import json
+
 import pytest
 
 from onlyrunes.content.toa.beneath_cursed_sands import _DIAL, talk_maisa
-from onlyrunes.content.toa.puzzles import _WATER_SETS, _baboon_worlds, _light_path, _new_baboons, _new_light, _new_tiles, _press
+from onlyrunes.content.toa.puzzles import (
+    _WATER_SETS,
+    _baboon_worlds,
+    _light_path,
+    _new_baboons,
+    _new_light,
+    _new_tiles,
+    _press,
+)
 from onlyrunes.content.toa.raid import _toa_chance, toa_level
 from onlyrunes.content.toa.rewards import TOA_UNIQUES
 from onlyrunes.content.toa.state import TOA_PATHS, toa
@@ -85,9 +94,14 @@ def solve(p, path):
     for s, b in todo:
         if z["goal"] in (s, b):
             return seen[s, b] + ["water"]
-        for cmd, t in (("fill small", (S, b)), ("fill big", (s, B)), ("empty small", (0, b)), ("empty big", (s, 0)),
-                       ("pour small", (s - min(s, B - b), b + min(s, B - b))),
-                       ("pour big", (s + min(b, S - s), b - min(b, S - s)))):
+        for cmd, t in (
+            ("fill small", (S, b)),
+            ("fill big", (s, B)),
+            ("empty small", (0, b)),
+            ("empty big", (s, 0)),
+            ("pour small", (s - min(s, B - b), b + min(s, B - b))),
+            ("pour big", (s + min(b, S - s), b - min(b, S - s))),
+        ):
             if t not in seen:
                 seen[t] = seen[s, b] + [cmd]
                 todo.append(t)
@@ -106,16 +120,35 @@ def fight(p, boss, wise=True):
         if tell:
             kinds.add(tell["ask"].split(":")[0][:22])
             offered = buttons(p)
-            assert all(c in offered for _l, c in tell["choices"]), ("every answer has a button", tell)
+            assert all(c in offered for _l, c in tell["choices"]), (
+                "every answer has a button",
+                tell,
+            )
             if m.get("roar"):
                 line = "jug" if m["roar"]["jugs"] < m["roar"]["need"] else "hide"
             else:
                 line = next(iter(tell["safe"])) or "attack"
             before = p.max_hp
             t, _o = run(p, line if wise else "attack")
-            big = [w for w in ("throws you", "bursts for", "takes every", "burst around", "rolls over you",
-                               "shockwave hits", "rock hits you", "burns you", "drags you", "ROAR throws",
-                               "jaws close", "Lightning burns", "drink your light") if w in t]
+            big = [
+                w
+                for w in (
+                    "throws you",
+                    "bursts for",
+                    "takes every",
+                    "burst around",
+                    "rolls over you",
+                    "shockwave hits",
+                    "rock hits you",
+                    "burns you",
+                    "drags you",
+                    "ROAR throws",
+                    "jaws close",
+                    "Lightning burns",
+                    "drink your light",
+                )
+                if w in t
+            ]
             assert not (wise and big), (f"{boss}: the right answer avoids it", t[-300:])
             continue
         if m.get("always") and wise:
@@ -138,8 +171,11 @@ def test_the_quest():
     assert run(p, "go pyramid")[1]["failed"] or p.location == "jaltevas", "sealed"
     assert run(p, "dial " + _DIAL)[1]["failed"], "no dials yet"
     quiet(on_kill, p, "menaphite akh")
-    fit = ["".join(map(str, c)) for c in itertools.product(range(10), repeat=3)
-           if c[0] * 2 + c[1] == 11 and c[1] + c[2] == 8 and c[2] - c[0] == 1]
+    fit = [
+        "".join(map(str, c))
+        for c in itertools.product(range(10), repeat=3)
+        if c[0] * 2 + c[1] == 11 and c[1] + c[2] == 8 and c[2] - c[0] == 1
+    ]
     assert fit == [_DIAL], ("one code fits", fit)
     run(p, "dial " + _DIAL)
     run(p, "go pyramid")
@@ -157,7 +193,9 @@ def test_the_quest():
     p.inventory["shark"] = 19
     run(p, "raid start")
     assert p.location == "toa_nexus" and p.raid["level"] == 25, "28 are fine"
-    assert run(p, "invoke none")[1]["failed"] and p.raid["inv"] == ["hardcore run"], "no changing it inside"
+    assert run(p, "invoke none")[1]["failed"] and p.raid["inv"] == ["hardcore run"], (
+        "no changing it inside"
+    )
     assert run(p, "go wardens")[1]["failed"] and p.location == "toa_nexus", "the Wardens are shut"
     for _ in range(60):
         z = _new_light()
@@ -172,16 +210,27 @@ def test_the_quest():
         assert ok and found, ("light", keep)
         z = _new_tiles()
         lit = tuple(z["lit"])
-        assert (not all(lit) and any(all(_t["lit"]) for _t in (
-            (lambda t: ([_press(t, n) for n in c], t)[1])({"lit": list(lit)})
-            for r in range(6) for c in itertools.combinations(range(9), r)))), "tiles"
+        assert not all(lit) and any(
+            all(_t["lit"])
+            for _t in (
+                (lambda t: ([_press(t, n) for n in c], t)[1])({"lit": list(lit)})
+                for r in range(6)
+                for c in itertools.combinations(range(9), r)
+            )
+        ), "tiles"
         z = _new_baboons()
         assert len(set(_baboon_worlds(z))) == 1, ("baboons", z)
     for small, big, goals in _WATER_SETS:
         seen, todo = {(0, 0)}, [(0, 0)]
         for s, b in todo:
-            for t in ((small, b), (s, big), (0, b), (s, 0),
-                      (s - min(s, big - b), b + min(s, big - b)), (s + min(b, small - s), b - min(b, small - s))):
+            for t in (
+                (small, b),
+                (s, big),
+                (0, b),
+                (s, 0),
+                (s - min(s, big - b), b + min(s, big - b)),
+                (s + min(b, small - s), b - min(b, small - s)),
+            ):
                 if t not in seen:
                     seen.add(t)
                     todo.append(t)
@@ -193,21 +242,34 @@ def test_a_whole_raid_by_hand_reading_the_signs():
     run(p, "raid start")
     for path, boss in TOA_PATHS.items():
         run(p, "go " + path)
-        assert boss not in room_monsters(p) and path in p.raid["puzzle"], f"{boss} waits for the puzzle"
+        assert boss not in room_monsters(p) and path in p.raid["puzzle"], (
+            f"{boss} waits for the puzzle"
+        )
         for line in solve(p, path):
             assert line in buttons(p), (f"button: {line}", buttons(p))
             run(p, line)
         assert path in p.raid["solved"], (f"{path} solved", p.raid)
         kinds = fight(p, boss)
-        assert path in p.raid["done"] and p.location == "toa_nexus", (f"{boss} beaten", (p.location, kinds))
-        assert len(kinds) >= {"zebak": 3, "akkha": 3, "ba-ba": 4, "kephri": 2}[boss], (f"{boss} showed its signs", kinds)
+        assert path in p.raid["done"] and p.location == "toa_nexus", (
+            f"{boss} beaten",
+            (p.location, kinds),
+        )
+        assert len(kinds) >= {"zebak": 3, "akkha": 3, "ba-ba": 4, "kephri": 2}[boss], (
+            f"{boss} showed its signs",
+            kinds,
+        )
     assert p.count("honey locust") == 24 and p.count("ambrosia") == 4, ("supplies", p.inventory)
     p = player_from_json(player_to_json(p))
     assert p.raid and len(p.raid["done"]) == 4, "a raid survives a save"
     run(p, "go wardens")
     kinds = fight(p, "the wardens")
-    assert p.location == "toa_vault" and toa(p)["clears"] == 1, ("the Wardens fall", (p.location, kinds))
-    assert run(p, "go up")[1]["failed"] and p.location == "toa_vault", "the vault holds you until you claim"
+    assert p.location == "toa_vault" and toa(p)["clears"] == 1, (
+        "the Wardens fall",
+        (p.location, kinds),
+    )
+    assert run(p, "go up")[1]["failed"] and p.location == "toa_vault", (
+        "the vault holds you until you claim"
+    )
     real, _toa_chance = _toa_chance, lambda r: 1
     held = dict(p.inventory)
     run(p, "claim")
@@ -216,8 +278,13 @@ def test_a_whole_raid_by_hand_reading_the_signs():
     _toa_chance = real
     assert run(p, "claim")[1]["failed"], "once"
     run(p, "go up")
-    assert p.raid is None and not p.has("honey locust"), ("outside: raid over, dust gone", p.inventory)
-    assert "tombs of amascut" in log_pages() and "boss pets" in log_pages(), "the page is in the log"
+    assert p.raid is None and not p.has("honey locust"), (
+        "outside: raid over, dust gone",
+        p.inventory,
+    )
+    assert "tombs of amascut" in log_pages() and "boss pets" in log_pages(), (
+        "the page is in the log"
+    )
 
 
 def test_held_enter_still_finishes_at_a_price():
@@ -237,9 +304,15 @@ def test_dying():
         run(p, "fight akkha")
         p.hp, p.autoeat, p.combat["max_hit"], p.combat["attack"] = 1, False, 10**4, 10**6
         run(p, "attack")
-        assert (p.combat is None and p.hp == 99 and (
-            p.location == "toa_lobby" and p.raid is None if over else
-            p.location == "toa_nexus" and p.raid["deaths"] == 1 and p.raid["points"] == 800)), (f"death, limit {over}", (p.location, p.raid))
+        assert (
+            p.combat is None
+            and p.hp == 99
+            and (
+                p.location == "toa_lobby" and p.raid is None
+                if over
+                else p.location == "toa_nexus" and p.raid["deaths"] == 1 and p.raid["points"] == 800
+            )
+        ), (f"death, limit {over}", (p.location, p.raid))
         assert p.count("shark") == 3, "things kept"
     p = player(law_rune=5, air_rune=9, fire_rune=9)
     run(p, "raid start")
@@ -252,7 +325,9 @@ def test_rules():
     p = player(inv=("on a diet", "overly draining"), shark=3)
     run(p, "raid start")
     p.hp = 20
-    assert run(p, "eat shark")[1]["failed"] and p.count("shark") == 3 and not foods_carried(p), "no food on a diet"
+    assert run(p, "eat shark")[1]["failed"] and p.count("shark") == 3 and not foods_carried(p), (
+        "no food on a diet"
+    )
     assert spec_cost(p, {"cost": 25}) == 100, "specials cost it all"
     p = player(inv=("ancient haste",))
     p.unlocks = ["auto boss"]
@@ -274,7 +349,10 @@ def test_the_treasures():
     m = new_monster(Player(), "cow")
     bare = ITEMS["occult necklace"]["equip"].get("mdmg", 0)
     atk = quiet(player_attack, p, m)[0]
-    assert atk[3] == int(34 * (1 + bare * 3 / 100)) and not p.inventory, ("the shadow triples magic damage", (atk, bare))
+    assert atk[3] == int(34 * (1 + bare * 3 / 100)) and not p.inventory, (
+        "the shadow triples magic damage",
+        (atk, bare),
+    )
     assert quiet(player_attack, p, m)[0] is None, "no runes, no cast"
     p.style, p.equipment["weapon"], p.attack_type = "melee", "osmumten's fang", "stab"
     m["cur"] = m["hp"] = 10**6
@@ -285,11 +363,18 @@ def test_the_treasures():
         quiet(resolve_player_hit, p, m)
         if was > m["cur"]:
             hits.append(was - m["cur"])
-    assert int(top * .15) <= min(hits) and max(hits) <= int(top * .85), ("the fang hits 15% to 85%", (min(hits), max(hits), top))
+    assert int(top * 0.15) <= min(hits) and max(hits) <= int(top * 0.85), (
+        "the fang hits 15% to 85%",
+        (min(hits), max(hits), top),
+    )
 
 
 def test_art_fits_a_phone():
     for name, art in vars(a).items():
-        if isinstance(art, str) and name.isupper() and name.split("_")[0] in (
-                "KEPHRI", "ZEBAK", "BABA", "AKKHA", "WARDEN", "OBELISK", "SIPHON", "CHEST", "EGGS"):
+        if (
+            isinstance(art, str)
+            and name.isupper()
+            and name.split("_")[0]
+            in ("KEPHRI", "ZEBAK", "BABA", "AKKHA", "WARDEN", "OBELISK", "SIPHON", "CHEST", "EGGS")
+        ):
             assert max(map(len, art.split("\n"))) <= 42, f"{name} width"

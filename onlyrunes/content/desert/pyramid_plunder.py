@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import random
 
+from onlyrunes.core.player import Player
 from onlyrunes.core.tables import EFFECT_NOTES, add_item, command
 from onlyrunes.core.term import say
 from onlyrunes.systems.records.collection_log import log_loot
@@ -34,10 +35,10 @@ PLUNDER_TIERS = [
 
 
 @command("plunder", repeats=True)
-def cmd_plunder(p, arg):
+def cmd_plunder(p: Player, arg: str) -> bool | None:
     if p.location != "plunder_pyramid":
         say("The Sophanem pyramid is where the plundering happens.", "grey")
-        return
+        return None
     if p.lvl("thieving") < 21:
         say("You need thieving level 21 for even the first room.")
         return None

@@ -3,8 +3,11 @@
 from __future__ import annotations
 
 import random
+from collections.abc import Callable
+from typing import Any
 
 from onlyrunes.core.banners import ART_QUEST
+from onlyrunes.core.player import Player
 from onlyrunes.core.tables import (
     ALL_QUESTS,
     EFFECT_NOTES,
@@ -79,7 +82,7 @@ QUEST_HINTS["throne_of_miscellania"] = {
 }
 
 
-def talk_vargas(p):
+def talk_vargas(p: Player) -> None:
     stage = quest_stage(p, "throne_of_miscellania")
     if stage == "not_started":
         banner("Quest Start: Throne of Miscellania", color="purple", line_color="bmagenta")
@@ -134,7 +137,7 @@ _KINGDOM_RATE = 8  # actions per work unit
 _KINGDOM_MAX_UNITS = 30  # stockpile cap per collection
 
 
-def _kingdom_pending(p):
+def _kingdom_pending(p: Player) -> int:
     k = p.kingdom
     if not k:
         return 0
@@ -143,7 +146,7 @@ def _kingdom_pending(p):
 
 
 @command("kingdom", "rule")
-def cmd_kingdom(p, arg):
+def cmd_kingdom(p: Player, arg: str) -> None:
     if quest_stage(p, "throne_of_miscellania") != "complete" or p.kingdom is None:
         say(
             "You rule nothing — yet. King Vargas of Miscellania is "
@@ -184,13 +187,13 @@ def cmd_kingdom(p, arg):
 
 
 @guide_rows.listen(order=60)
-def _guide_kingdom(guide):
+def _guide_kingdom(guide: ItemGuide) -> None:
     for job, i in _KINGDOM_YIELD.items():
         guide.put(i, "get", f"your kingdom of Miscellania ('kingdom focus {job}')")
 
 
 @cmd_collect.around
-def _miscellania_collect(inner, p, _a):
+def _miscellania_collect(inner: Callable[..., Any], p: Player, _a: str) -> None:
     if (
         p.location == "miscellania"
         and quest_stage(p, "throne_of_miscellania") == "complete"

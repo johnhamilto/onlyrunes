@@ -5,6 +5,7 @@ from __future__ import annotations
 import copy
 import json
 import os
+from typing import Any
 
 from onlyrunes.core.gear import EQUIP_SLOTS
 from onlyrunes.core.player import Player
@@ -16,7 +17,7 @@ from onlyrunes.systems.records.guide import QUEST_GIVES
 SAVE_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "savegame.json")
 
 
-def serialize(p):
+def serialize(p: Player) -> dict[str, Any]:
     """Return a plain-dict snapshot of a player (for file or browser saves)."""
     return {
         "v": 1,  # save-format version, for future migrations
@@ -82,7 +83,7 @@ def serialize(p):
     }
 
 
-def clean_macros(raw):
+def clean_macros(raw: list[Any]) -> list[list[bool | list[str] | str]]:
     """The player's own buttons: [[name, [command, ...]], ...]
     A third item, True, means: carry on when a command fails."""
     out = []
@@ -101,7 +102,7 @@ def clean_macros(raw):
     return out[:40]
 
 
-def deserialize(data):
+def deserialize(data: dict[str, Any]) -> Player:
     """Rebuild a Player from a snapshot dict."""
     p = Player(data["name"])
     p.location = data["location"]
@@ -187,13 +188,13 @@ def deserialize(data):
 
 
 @command("save")
-def cmd_save(p, _a):
+def cmd_save(p: Player, _a: str) -> None:
     with open(SAVE_PATH, "w") as f:
         json.dump(serialize(p), f, indent=2)
     say(f"Game saved to {os.path.basename(SAVE_PATH)}.", "bgreen")
 
 
-def load_game():
+def load_game() -> Any:
     if not os.path.exists(SAVE_PATH):
         return None
     with open(SAVE_PATH) as f:
@@ -201,5 +202,5 @@ def load_game():
 
 
 @command("load")
-def cmd_load(p, _a):
+def cmd_load(p: Player, _a: str) -> None:
     say("Use 'load' from the title screen. (Loading mid-game not supported here.)")

@@ -2,15 +2,17 @@
 
 from __future__ import annotations
 
-from onlyrunes.core.gear import best_ammo
-from onlyrunes.core.tables import ITEMS
+from typing import Any
+
+from onlyrunes.core.player import Player, best_ammo
+from onlyrunes.core.tables import ITEMS, Monster
 from onlyrunes.core.term import say
 from onlyrunes.systems.combat.boss_access import auto_on
 from onlyrunes.systems.combat.formulas import accuracy, player_attack
 
 
 # --- auto gear --------------------------------------------------------------
-def _can_wear(p, item):
+def _can_wear(p: Player, item: str) -> bool:
     info = ITEMS.get(item, {})
     eq = info.get("equip")
     return (
@@ -21,11 +23,11 @@ def _can_wear(p, item):
     )
 
 
-def _two_handed(item):
+def _two_handed(item: str) -> bool:
     return bool(item and ITEMS[item]["equip"].get("two_handed"))
 
 
-def _melee_value(p, m, weapon):
+def _melee_value(p: Player, m: Monster, weapon: str) -> tuple[float, str]:
     """(average damage per swing before misses are rolled, best stance)"""
     worn, stance = p.equipment, p.attack_type
     p.equipment = dict(worn, weapon=weapon)
@@ -45,7 +47,9 @@ def _melee_value(p, m, weapon):
     return best
 
 
-def _suited_gear(p, m, base, stance):
+def _suited_gear(
+    p: Player, m: Monster, base: dict[str, Any], stance: str
+) -> tuple[dict[str, Any], str]:
     """The base outfit with pieces swapped for this monster, and the stance."""
     want = dict(base)
     pool = [
@@ -76,7 +80,7 @@ def _suited_gear(p, m, base, stance):
     )
     if p.style == "melee":
 
-        def value(w):
+        def value(w: str) -> float:
             return _melee_value(p, m, w)[0]
 
         arms = [i for i in pool if slot_of(i) == "weapon" and "arange" not in ITEMS[i]["equip"]]
@@ -115,7 +119,7 @@ def _suited_gear(p, m, base, stance):
     return want, stance
 
 
-def auto_kit(p, m):
+def auto_kit(p: Player, m: Monster) -> None:
     """Before a fight: undo the last swap, then swap for this monster. Your own
     outfit is remembered, so it comes back at the next fight."""
     if not auto_on(p, "auto gear") or p.duel:

@@ -50,11 +50,22 @@ def fresh_max(style="melee"):
         p.add(item)
         run(p.equip_item, item, True)
     if style == "magic":
-        for r in ("air rune", "water rune", "earth rune", "fire rune",
-                  "blood rune", "death rune", "chaos rune", "mind rune"):
+        for r in (
+            "air rune",
+            "water rune",
+            "earth rune",
+            "fire rune",
+            "blood rune",
+            "death rune",
+            "chaos rune",
+            "mind rune",
+        ):
             p.add(r, 5000)
-    run(dispatch, p, {"melee": "style slash", "ranged": "style ranged",
-                        "magic": "style magic"}[style])
+    run(
+        dispatch,
+        p,
+        {"melee": "style slash", "ranged": "style ranged", "magic": "style magic"}[style],
+    )
     p.add("shark", 800)
     return p
 
@@ -80,8 +91,7 @@ def fight(p, mname, style_pray=None, max_turns=600):
 def test_ancients():
     for rm in ("sophanem", "plunder_pyramid", "jaldraocht"):
         assert rm in ROOMS and rm in REGIONS, f"room {rm} exists"
-    assert (ROOMS["nardah"]["exits"].get("south")
-          == "sophanem"), "nardah road south"
+    assert ROOMS["nardah"]["exits"].get("south") == "sophanem", "nardah road south"
     assert ROOMS["sophanem"].get("desert") is True, "sophanem is desert (heat applies)"
     lo = Player("Butterfingers")
     lo.members = True
@@ -119,8 +129,7 @@ def test_ancients():
     p.quests.pop("desert_treasure", None)
     p.location = "jaldraocht"
     out = run(dispatch, p, "pray altar")
-    assert ("Archaeologist" in out
-          or "Desert Treasure" in out), ("altar inert pre-quest", out)
+    assert "Archaeologist" in out or "Desert Treasure" in out, ("altar inert pre-quest", out)
     p.location = "sophanem"
     out = do(p, "talk")
     assert quest_stage(p, "desert_treasure") == "diamonds", ("archaeologist starts the hunt", out)
@@ -130,15 +139,15 @@ def test_ancients():
     # and the shared map itself never holds them
     blob = player_to_json(p)
     p = player_from_json(blob)
-    assert (all(g in room_monsters(p, room)
-              and g not in ROOMS[room]["monsters"]
-              for g, (gem, room, _s) in _DT_GUARDIANS.items())), "guardians respawn on load"
+    assert all(
+        g in room_monsters(p, room) and g not in ROOMS[room]["monsters"]
+        for g, (gem, room, _s) in _DT_GUARDIANS.items()
+    ), "guardians respawn on load"
     for g, (gem, room, _s) in _DT_GUARDIANS.items():
         p.location = room
         settle(p)
         won, _ = fight(p, g, style_pray="magic")
-        assert (won and p.has(gem)
-              and g not in room_monsters(p, room)), f"{g} slain, {gem} taken"
+        assert won and p.has(gem) and g not in room_monsters(p, room), f"{g} slain, {gem} taken"
         p.hp = p.max_hp
     p.location = "sophanem"
     out = do(p, "talk")
@@ -146,18 +155,23 @@ def test_ancients():
     qp0 = quest_points(p)
     p.location = "jaldraocht"
     out = run(dispatch, p, "pray altar")
-    assert (quest_stage(p, "desert_treasure") == "complete"
-          and p.spellbook == "ancient"), ("the altar unlocks the ancients", out)
+    assert quest_stage(p, "desert_treasure") == "complete" and p.spellbook == "ancient", (
+        "the altar unlocks the ancients",
+        out,
+    )
     assert quest_points(p) == qp0 + 3, "+3 QP"
-    assert (not any(p.has(g)
-          for g in ("smoke diamond", "ice diamond", "blood diamond",
-                    "shadow diamond"))), "diamonds consumed"
+    assert not any(
+        p.has(g) for g in ("smoke diamond", "ice diamond", "blood diamond", "shadow diamond")
+    ), "diamonds consumed"
     out = run(cmd_autocast, p, "ice blitz")
     assert p.autocast == "ice blitz", ("ice blitz castable on ancients", out)
     out = run(dispatch, p, "pray altar")
     assert p.spellbook == "standard", ("altar swaps back to standard", out)
     out = run(cmd_autocast, p, "ice blitz")
-    assert p.autocast != "ice blitz" or "ancient" in out, ("standard book refuses ancient spells", out)
+    assert p.autocast != "ice blitz" or "ancient" in out, (
+        "standard book refuses ancient spells",
+        out,
+    )
     run(dispatch, p, "pray altar")
     assert p.spellbook == "ancient", "and swaps forward again"
     # a fresh character can't touch the book
@@ -172,7 +186,7 @@ def test_ancients():
     pz.spellbook = "ancient"
     run(cmd_autocast, pz, "ice blitz")
     orig_r = random.random
-    random.random = lambda: 0.01          # always hit, always proc
+    random.random = lambda: 0.01  # always hit, always proc
     out = run(resolve_player_hit, pz, mon)
     random.random = orig_r
     assert mon.get("stunned") is True, ("ice blitz freezes", out)
@@ -209,10 +223,13 @@ def test_ancients():
     ps.add("ice diamond")
     blob = player_to_json(ps)
     ps2 = player_from_json(blob)
-    assert (ps2.spellbook == "ancient"
-          and ps2.quests.get("desert_treasure") == "diamonds"
-          and ps2.has("ice diamond")), "spellbook + stage + diamond survive"
+    assert (
+        ps2.spellbook == "ancient"
+        and ps2.quests.get("desert_treasure") == "diamonds"
+        and ps2.has("ice diamond")
+    ), "spellbook + stage + diamond survive"
     j = Player("J")
     out = run(cmd_quests, j, "")
-    assert ("Desert Treasure" in out
-          and "start: the Archaeologist" in out), "journal lists desert treasure"
+    assert "Desert Treasure" in out and "start: the Archaeologist" in out, (
+        "journal lists desert treasure"
+    )

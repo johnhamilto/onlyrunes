@@ -2,13 +2,16 @@
 
 from __future__ import annotations
 
-from onlyrunes.core.gear import AMMO, EQUIP_SLOTS, ammo_fits, best_ammo, launcher, ranged_value
+from typing import Any
+
+from onlyrunes.core.gear import AMMO, EQUIP_SLOTS, ammo_fits, launcher, ranged_value
+from onlyrunes.core.player import Player, best_ammo
 from onlyrunes.core.tables import ITEMS, command
 from onlyrunes.core.term import say
 from onlyrunes.systems.character.equipment import cmd_style
 
 
-def _gear_score(eq, style):
+def _gear_score(eq: dict[str, Any], style: str) -> float:
     """How much an equip block helps a combat style (bigger = better)."""
     defsum = sum(eq.get(k, 0) for k in ("dstab", "dslash", "dcrush", "dmagic", "drange"))
     if style == "ranged":
@@ -24,7 +27,7 @@ def _gear_score(eq, style):
     return best_atk + eq.get("str", 0) * 2 + defsum * 0.05
 
 
-def best_gear_for_style(style):
+def best_gear_for_style(style: str) -> dict[str, str]:
     """Best-in-slot item per equipment slot for a combat style (ignores reqs)."""
     best, best_score = {}, {}
     for name, info in ITEMS.items():
@@ -57,7 +60,7 @@ def best_gear_for_style(style):
 
 
 @command("gear", "loadout", "outfit")
-def cmd_gear(p, arg):
+def cmd_gear(p: Player, arg: str) -> None:
     """Equip the best kit you're carrying for a style, and switch to it:
     'gear magic'. The one-command loadout swap (free mid-fight, as in OSRS)."""
     want = arg.strip().lower()
@@ -78,7 +81,7 @@ def cmd_gear(p, arg):
         return
     style = style or p.style
 
-    def wearable(item):
+    def wearable(item: str) -> dict[str, Any] | None:
         info = ITEMS.get(item, {})
         eq = info.get("equip")
         if not eq:
@@ -136,7 +139,7 @@ def cmd_gear(p, arg):
 
 # --- melee training focus ----------------------------------------------------
 @command("train", "focus")
-def cmd_train(p, arg):
+def cmd_train(p: Player, arg: str) -> None:
     """Aim your melee xp: attack (accurate), strength (aggressive),
     defence (defensive), or shared."""
     want = arg.strip().lower()

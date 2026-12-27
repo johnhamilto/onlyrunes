@@ -5,6 +5,7 @@ from __future__ import annotations
 import random
 
 from onlyrunes.core.animation import tint
+from onlyrunes.core.player import Player
 from onlyrunes.core.tables import (
     BOSS_DEATH,
     BOSS_INTRO,
@@ -13,6 +14,7 @@ from onlyrunes.core.tables import (
     MONSTERS,
     REGIONS,
     ROOMS,
+    Monster,
     add_item,
     add_mob,
 )
@@ -129,7 +131,7 @@ _GOD_ART = r"""
 """
 
 
-def _god_intro(name):
+def _god_intro(name: str) -> list[str]:
     return [
         tint(_GOD_ART, "grey"),
         tint(_GOD_ART, "byellow", "bold"),
@@ -137,11 +139,11 @@ def _god_intro(name):
     ]
 
 
-def _god_death(name):
+def _god_death(name: str) -> list[str]:
     return [tint(_GOD_ART, "bred"), tint(_GOD_ART, "grey", "dim")]
 
 
-def _stomp_drain(p, m, dmg):
+def _stomp_drain(p: Player, m: Monster, dmg: int) -> None:
     p.stat_drain["defence"] = p.stat_drain.get("defence", 0) + 2
     print("  " + paint("The stomp rattles your armour! (-2 defence)", "bblue"))
 
@@ -240,7 +242,7 @@ ZILYANA_MAGIC = [
 ]
 
 
-def _kril_take_turn(p, m):
+def _kril_take_turn(p: Player, m: Monster) -> str | None:
     # his scythe smashes THROUGH protection prayers a quarter of the time
     if p.prayer_protects("melee") and random.random() < 0.25:
         dmg = random.randint(10, m["max_hit"] + 6)
@@ -258,7 +260,7 @@ def _kril_take_turn(p, m):
     return boss_take_turn(p, m, KRIL_ATTACKS)
 
 
-def _zilyana_take_turn(p, m):
+def _zilyana_take_turn(p: Player, m: Monster) -> str | None:
     if boss_take_turn(p, m, ZILYANA_MELEE) == "died":
         return "died"
     say("She blurs with impossible speed — a second strike!", "bwhite")

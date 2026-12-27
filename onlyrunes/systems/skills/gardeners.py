@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import random
 
+from onlyrunes.core.player import Player
 from onlyrunes.core.tables import ROOMS, command
 from onlyrunes.core.term import banner, paint, say
 from onlyrunes.systems.house.upgrades import room_view
@@ -25,12 +26,12 @@ GARDENERS = {
 }
 
 
-def _gardener_beds(room):
+def _gardener_beds(room: str) -> list[str]:
     kinds = ["allotment", "herb"] if room == "your_house" else ROOMS[room]["patches"]
     return [t for t in kinds if t != "tree"]
 
 
-def _garden_work(p):
+def _garden_work(p: Player) -> None:
     now = p.actions
     for beds in p.gardeners.values():
         for ptype, crop in beds.items():
@@ -53,12 +54,12 @@ BANK_WORK = [_garden_work]
 
 
 @time_passes.listen(order=0)
-def _bank_work(p):
+def _bank_work(p: Player) -> None:
     for job in BANK_WORK:
         job(p)
 
 
-def gardener_haul(p):
+def gardener_haul(p: Player) -> None:
     """Say what came in since the last look."""
     haul = p.garden_haul
     if haul:
@@ -71,7 +72,7 @@ def gardener_haul(p):
         p.garden_haul = {}
 
 
-def gardener_report(p):
+def gardener_report(p: Player) -> None:
     mine = p.gardeners
     if not mine:
         say(
@@ -100,7 +101,7 @@ def gardener_report(p):
 
 
 @command("gardeners", "gardener")
-def cmd_gardeners(p, _a):
+def cmd_gardeners(p: Player, _a: str) -> None:
     if not farm_gate(p):
         return
     banner("Gardeners", color="green", line_color="green")
@@ -122,17 +123,17 @@ def cmd_gardeners(p, _a):
 
 
 @command("hire")
-def cmd_hire(p, arg):
+def cmd_hire(p: Player, arg: str) -> bool | None:
     if not farm_gate(p):
-        return
+        return None
     who = GARDENERS.get(p.location)
     if not who or not room_view(p).get("patches"):
         say("There's no gardener here to hire. 'gardeners' lists them.", "grey")
-        return
+        return None
     name, lvl, fee = who
     if p.location in p.gardeners:
         say(f"{name} already works for you.", "grey")
-        return
+        return None
     if not arg.strip():
         say(
             f'{name}: "{fee:,} coins, once, and farming {lvl} so you know good '
@@ -140,13 +141,13 @@ def cmd_hire(p, arg):
             f"beds and bank the harvest.\" ('hire gardener')",
             "bgreen",
         )
-        return
+        return None
     if p.lvl("farming") < lvl:
         say(f"{name} works for farmers of level {lvl} and up.", "byellow")
-        return
+        return None
     if not p.has("coins", fee):
         say(f"{name} asks {fee:,} coins. You have {p.coins:,}.", "byellow")
-        return
+        return None
     p.take("coins", fee)
     p.gardeners[p.location] = {t: None for t in _gardener_beds(p.location)}
     say(

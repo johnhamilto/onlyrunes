@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from onlyrunes.core.player import Player
 from onlyrunes.core.tables import ALL_QUESTS, EFFECT_NOTES, ITEMS, MONSTERS, command
 from onlyrunes.core.term import banner, paint, say
 from onlyrunes.systems.combat.specials import SPECIAL_ATTACKS
@@ -9,7 +10,7 @@ from onlyrunes.systems.records.collection_log import log_count, log_note, log_pa
 from onlyrunes.systems.records.guide import say_guide
 
 
-def item_rarity_color(name):
+def item_rarity_color(name: str) -> str:
     """Colour an item by its market value (loot-rarity flavour)."""
     v = ITEMS.get(name, {}).get("value", 0)
     if name == "coins":
@@ -25,7 +26,7 @@ def item_rarity_color(name):
     return "white"
 
 
-def drop_rarity(chance):
+def drop_rarity(chance: float) -> tuple[str, str]:
     """Bucket a drop chance into a coloured rarity label."""
     if chance >= 1.0:
         return ("always", "white")
@@ -38,7 +39,7 @@ def drop_rarity(chance):
     return ("very rare", "gold")
 
 
-def _examine_monster(p, name):
+def _examine_monster(p: Player, name: str) -> None:
     m = MONSTERS[name]
     log = p.kill_log
     killed = log.get(name, 0)
@@ -80,11 +81,11 @@ def _examine_monster(p, name):
 
 
 @command("examine", "inspect")
-def cmd_examine(p, arg):
+def cmd_examine(p: Player, arg: str) -> bool | None:
     name = arg.strip().lower()
     if not name:
         say("Examine what? (an item or a creature)")
-        return
+        return None
     if name not in MONSTERS and name not in ITEMS:
         # forgiving lookup: unique substring match (creatures first)
         hits = [m for m in MONSTERS if name in m] or [i for i in ITEMS if name in i]
@@ -92,12 +93,12 @@ def cmd_examine(p, arg):
             name = hits[0]
         elif len(hits) > 1:
             say("Which one? " + ", ".join(sorted(hits)[:8]))
-            return
+            return None
     if name in MONSTERS:
         return _examine_monster(p, name)
     if name not in ITEMS:
         say("No such item or creature to examine.")
-        return
+        return None
     info = ITEMS[name]
     bits = [f"value {info['value']}"]
     if "heal" in info:
@@ -143,10 +144,11 @@ def cmd_examine(p, arg):
         say("  " + log_note(p, name), "bcyan")
     if name != "coins":
         say_guide(name)
+    return None
 
 
 @command("bestiary", "kills", "killlog")
-def cmd_bestiary(p, _a):
+def cmd_bestiary(p: Player, _a: str) -> None:
     log = {k: v for k, v in p.kill_log.items() if v > 0}
     total = p.kills
     banner(f"Bestiary  —  {total:,} kills", color="bred", line_color="red")

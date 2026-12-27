@@ -2,6 +2,10 @@
 
 from __future__ import annotations
 
+from collections.abc import Callable
+from typing import Any
+
+from onlyrunes.core.player import Player
 from onlyrunes.core.tables import HANDLERS, ITEMS
 from onlyrunes.core.term import paint, say, session
 from onlyrunes.core.xp import SKILLS
@@ -16,7 +20,7 @@ from onlyrunes.systems.skills.tools import TOOL_SECONDS, best_tool
 INSTANT = {"saw", "tan"}  # paid services without XP: the whole order at once
 
 
-def _tool_kind(p, verb, arg):
+def _tool_kind(p: Player, verb: str, arg: str) -> str | None:
     if verb == "mine":
         return "pickaxe"
     if verb in ("chop", "cut") and not (arg and gem_uncut(arg)):
@@ -24,7 +28,7 @@ def _tool_kind(p, verb, arg):
     return None
 
 
-def _repeat_beat(p):
+def _repeat_beat(p: Player) -> float:
     """Seconds until the next action: a better tool is a faster one."""
     verb, arg = p.auto["repeat"], p.auto["arg"]
     if verb == "fish":
@@ -36,7 +40,7 @@ def _repeat_beat(p):
     return TOOL_SECONDS[ITEMS[tool]["tier"] if tool else 0]
 
 
-def split_count(arg):
+def split_count(arg: str) -> tuple[str, int | None]:
     """Split a count, 'all' or 'auto' off an argument: (rest, n). n is None for
     'all': repeat until something stops it."""
     parts = (arg or "").strip().lower().split()
@@ -49,7 +53,9 @@ def split_count(arg):
     return " ".join(parts), None if auto else 1
 
 
-def _quietly(p, handler, arg):
+def _quietly(
+    p: Player, handler: Callable[..., Any], arg: str
+) -> tuple[bool | None, dict[str, int], dict[str, int]]:
     """One action without its chatter: (result, what it used, what it made)."""
     before = dict(p.inventory)
     session.quiet = True
@@ -60,13 +66,15 @@ def _quietly(p, handler, arg):
     return (r, *changes(p, before))
 
 
-def changes(p, before):
+def changes(p: Player, before: dict[str, int]) -> tuple[dict[str, int], dict[str, int]]:
     used = {i: q - p.count(i) for i, q in before.items() if p.count(i) < q}
     made = {i: q - before.get(i, 0) for i, q in p.inventory.items() if q > before.get(i, 0)}
     return used, made
 
 
-def tally_line(p, used, made, planned=None):
+def tally_line(
+    p: Player, used: dict[str, int], made: dict[str, int], planned: int | None = None
+) -> str:
     """'9 left, 214 held': actions until the materials or the planned number
     run out, and how many of the product you own. '' when neither applies."""
     left = [p.count(i) // q for i, q in used.items()]
@@ -80,7 +88,7 @@ def tally_line(p, used, made, planned=None):
     return ", ".join(out)
 
 
-def _summary(p, done, inv0, sk0):
+def _summary(p: Player, done: int, inv0: dict[str, int], sk0: dict[str, int]) -> None:
     parts = []
     for item in sorted(set(p.inventory) | set(inv0)):
         d = p.inventory.get(item, 0) - inv0.get(item, 0)
@@ -97,7 +105,7 @@ def _summary(p, done, inv0, sk0):
     )
 
 
-def run_instant(p, handler, arg, n):
+def run_instant(p: Player, handler: Callable[..., Any], arg: str, n: int | None) -> None:
     """A service that fills the whole order at once."""
     inv0, sk0, done = dict(p.inventory), dict(p.skills), 0
     while n is None or done < n:
@@ -110,7 +118,7 @@ def run_instant(p, handler, arg, n):
         _summary(p, done, inv0, sk0)
 
 
-def start_repeat(p, verb, arg, n):
+def start_repeat(p: Player, verb: str, arg: str, n: int | None) -> None:
     p.auto = {
         "repeat": verb,
         "arg": arg,
@@ -126,7 +134,7 @@ def start_repeat(p, verb, arg, n):
     play_run(p, crowded=_repeat_finish if n is None else None)
 
 
-def _repeat_finish(p, why=""):
+def _repeat_finish(p: Player, why: str = "") -> None:
     a, p.auto = p.auto, None
     if a["tries"]:
         _summary(p, a["done"] or a["tries"], a["inv"], a["xp"])
@@ -134,7 +142,7 @@ def _repeat_finish(p, why=""):
         say(why, "byellow")
 
 
-def _repeat_step(p):
+def _repeat_step(p: Player) -> None:
     """One action of a repeated skilling command. An action counts when it
     worked or used something up, so 'chop magic 10' ends with ten logs."""
     a = p.auto
@@ -171,7 +179,9 @@ def _repeat_step(p):
         _repeat_finish(p)
 
 
-def _say_repeat_step(p, made, planned, xp, lost):
+def _say_repeat_step(
+    p: Player, made: dict[str, int], planned: int | None, xp: int, lost: int
+) -> None:
     """The one line that a step of a run prints."""
     got = [session.step_note] if session.step_note else []
     got += [f"+{q:,} {i}" for i, q in made.items()]

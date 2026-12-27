@@ -3,8 +3,10 @@
 from __future__ import annotations
 
 import random
+from typing import Any
 
 from onlyrunes.core.animation import tint
+from onlyrunes.core.player import Player
 from onlyrunes.core.tables import (
     ALL_QUESTS,
     BOSS_DEATH,
@@ -23,6 +25,7 @@ from onlyrunes.core.tables import (
     SHOPS,
     SPELLS,
     TRAVEL_HUBS,
+    Monster,
     add_item,
     add_mob,
 )
@@ -224,12 +227,12 @@ DK_ART = r"""
 _DK_TINT = {"dagannoth rex": "bred", "dagannoth prime": "bcyan", "dagannoth supreme": "bgreen"}
 
 
-def _dk_intro(name):
+def _dk_intro(name: str) -> list[str]:
     c = _DK_TINT.get(name, "bcyan")
     return [tint(DK_ART, "grey"), tint(DK_ART, c, "bold")]
 
 
-def _dk_death(name):
+def _dk_death(name: str) -> Any:
     c = _DK_TINT.get(name, "bcyan")
     return [tint(DK_ART, c), tint(DK_ART, "grey", "dim")]
 
@@ -248,7 +251,7 @@ _DK_SNIPE = {
 }
 
 
-def _dk_take_turn(p, m, attacks):
+def _dk_take_turn(p: Player, m: Monster, attacks: list[dict[str, Any]]) -> str | None:
     if random.random() < 0.22:
         name = random.choice([k for k in _DK_SNIPE if k != m["name"]])
         style, flavor = _DK_SNIPE[name]

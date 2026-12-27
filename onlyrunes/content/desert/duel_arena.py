@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import random
 
+from onlyrunes.core.player import Player
 from onlyrunes.core.tables import NPC_NAMES, QUEST_TALK, add_item, command
 from onlyrunes.core.term import banner, say
 from onlyrunes.systems.combat.fight import start_combat
@@ -13,7 +14,7 @@ from onlyrunes.systems.skills.slayer import SLAYER_REWARDS
 DUEL_RULES = ["no food", "no prayer", "no specials", "anything goes"]
 
 
-def talk_duelmaster(p):
+def talk_duelmaster(p: Player) -> None:
     say(
         'Duelmaster: "Stake your coins and fight my champions \u2014 '
         "matched to your measure, under the rules of the house. Win and "
@@ -28,7 +29,7 @@ NPC_NAMES["duelmaster"] = "the Duelmaster"
 
 
 @command("duel")
-def cmd_duel(p, arg):
+def cmd_duel(p: Player, arg: str) -> None:
     if not p.members:
         say("The Duel Arena is members-only. Type 'membership'.", "bmagenta")
         return
@@ -66,7 +67,7 @@ def cmd_duel(p, arg):
 
 
 @on_kill.listen()
-def _duel_won(p, target):
+def _duel_won(p: Player, target: str) -> None:
     duel = p.duel
     if duel and target == "arena duelist":
         winnings = duel["stake"] * 2

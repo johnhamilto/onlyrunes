@@ -1,160 +1,160 @@
 check	379e32060161	45ac169169bc	93583252715d
 pray recharge	e3a67de88e57	4d9558d124be	bb06080bab11
-firemake	f3ada0f065a9	4d9558d124be	0b1ce5b0e2e2
-autoeat on all	3a1948a5129a	4d9558d124be	9e6161221061
-duel	6bb6caf1590e	4d9558d124be	aa292dce2154
-1	2bd21eb7a4ad	4d9558d124be	bb5d3930760f
-pray recharge	e3a67de88e57	4d9558d124be	d89a5ecf564b
-talk	f4f60452b601	1ae3dd5c2213	4e9add7276cc
-inv black cape 3	fdec8daa3f3f	be69e3f561d2	c5b22ee46fe9
-goto furnace	33a8f6c9256f	d4d24a29e484	0625d9940bb0
-drop adamant dagger 3	b49d7eb1ff27	b1c830a199de	4951be474a5f
-examine scorpion	6cf4a4fd788c	bbea1aa2e020	c3783a0f2e3b
-dummy commander zilyana all	ff9887d720f9	bb7e17e3a409	0a8e0ee68b0b
-smelt	e8b1538e53c0	bb7e17e3a409	53528f5b8c61
-redeem	7d40cc7746ca	bb7e17e3a409	e0d83e03100c
-fight scorpion auto all	66cfb9bb4c15	72ad529af8eb	89a12ee17ce2
-translate	d6695bfe383d	d59813ab8c6a	17a855703437
-light oak logs auto 2	5ed580050d53	8ff4f06a4a67	8cf834490437
-shop	115fc4cd5a87	02828e83bba0	5155166627bb
-exchange	7d40cc7746ca	4f492b5defa0	6cb95ef7d598
-fight scorpion auto 5	df6df83d6dc1	667d4fefc415	6e18c7df07dd
-examine scorpion	a75120440841	cd1a2d98e6c2	6299ad2d6b5a
-translate	13439d50e63d	d59813ab8c6a	0f3da307d40a
-smelt	e8b1538e53c0	8ff4f06a4a67	7abf42545a1f
-harvest	0225ef6372da	d469446d6c5d	1a9ab23d1e17
-rule	4e96337466fa	eff79ec6dcd8	4ba7b2858c2a
-tan	d4132ddd1715	00e7e1464722	3cf5b3b14094
-store	115fc4cd5a87	46054e5634d2	c5f28b8265d2
-bank	dfae1cb67da8	14b98d0899c8	ade601939226
-fight scorpion	0173fd3008ce	1b2c2e66b8e4	0ac58eb8fd61
-attack	b3c7572a9768	15781d5ba057	6eee6767252c
-drink prayer potion	b314b29fbfa4	15781d5ba057	fe4ce695cd60
-goto bank	50989384adb0	15781d5ba057	4a65270f29ac
-drink prayer potion	b314b29fbfa4	15781d5ba057	4041f68e399a
-quest	50989384adb0	15781d5ba057	11d68df7901f
-drink prayer potion	b314b29fbfa4	15781d5ba057	468d5bee7523
-spec	b1baa2da5647	c250b53d18f2	e3459c924dac
-mine	50989384adb0	c250b53d18f2	621b0544ca20
-drink prayer potion	878d450fba96	c250b53d18f2	44251cea2304
-spec	bf4891c3a7be	c250b53d18f2	0f4fc6c7d448
-guide	50989384adb0	c250b53d18f2	56b125d5d3c6
-flee	e1100eb0ef8b	c250b53d18f2	8e632688444e
-eat shark	4451e97af094	15d4f01e7041	1c5a9f5ba9e6
-tan	50989384adb0	c250b53d18f2	370fe7efdbce
-attack	b5e0a3469b50	02828e83bba0	f9ada0a9aab4
-fight scorpion auto 5	df6df83d6dc1	a61d57159dac	a65a92f18aaf
-autocast earth bolt	deec453e5d6a	7d4f076011b7	23e701cda22c
-agility	8696963b2847	b51e3dc6d152	247b48a8c582
-exits	c615e794c72d	8904b2fc9607	54135518e24b
-bank	dfae1cb67da8	49b429d672ae	2383b3d6315e
-fight scorpion auto all	653b6fc15d0f	d1cd2388a983	9654337e43f5
-shop	115fc4cd5a87	dee16f00d7d6	6765eb22ecf8
-portal grotesque guardians 3	fb58fac74b74	d1cd2388a983	4c3ed00c2ff5
-shop	115fc4cd5a87	dee16f00d7d6	243e854c1d51
-fight scorpion auto all	653b6fc15d0f	d1cd2388a983	79e325e2a05d
-shop	115fc4cd5a87	dee16f00d7d6	6fe0016b5006
-fight scorpion	21dbbff756e6	575e0c5be42c	cacfb06ca63d
-flee	df5b86666924	575e0c5be42c	24b205ae203d
-bury dagannoth bones auto 2	50989384adb0	575e0c5be42c	77575353b3ac
-i black mask auto 2	7d5fe96e33f7	575e0c5be42c	dda713fbffe9
-spec	6dea0a76941d	575e0c5be42c	c39815f9deef
-examine scorpion	9c233f566079	575e0c5be42c	562bf7eb4bf1
-attack	0ede33afcfc8	575e0c5be42c	ba9b5864149b
-fletch willow longbow (u) all	50989384adb0	575e0c5be42c	e4620c59ef7b
-examine scorpion	9c233f566079	575e0c5be42c	2b60feeee663
-search	50989384adb0	575e0c5be42c	2dc58a78ad15
-rack hunter all	50989384adb0	575e0c5be42c	a91081b42d32
-solve	50989384adb0	575e0c5be42c	ce6a61ad3026
-search	50989384adb0	575e0c5be42c	6b6c9bbf2b12
-goal	e9622d27543f	575e0c5be42c	be09955c0ea3
-drink prayer potion	d8a5b6f07040	b81d8aa9f027	06a368362629
-harvest	50989384adb0	b81d8aa9f027	15a4b93525a3
-commands	05660f87c465	b81d8aa9f027	0221e84b1e4c
-eat shark	4451e97af094	99d07eeb06a4	876e19e0bf24
-flee	80a8359d4714	b81d8aa9f027	92001c143591
-eat shark	4451e97af094	99d07eeb06a4	83768938da82
-pick	50989384adb0	b81d8aa9f027	5c3139ff728a
-talk	50989384adb0	b81d8aa9f027	3d02d79777fe
-kill scorpion	50989384adb0	b81d8aa9f027	a5745a7ecc0d
-bug	50989384adb0	b81d8aa9f027	c60f1bd71790
-examine scorpion	9c233f566079	b81d8aa9f027	7ab5e890b0f1
-spin	50989384adb0	b81d8aa9f027	ec663182d7bf
-	0ede33afcfc8	b81d8aa9f027	35145b026c42
-next	50989384adb0	b81d8aa9f027	12d6af4adbe8
-goto shop	50989384adb0	b81d8aa9f027	dbb3e2c1f063
-flee	80a8359d4714	b81d8aa9f027	b6d496e5e177
-examine scorpion	9c233f566079	b81d8aa9f027	9bbee98d7e0a
-spec	6dea0a76941d	b81d8aa9f027	d10c7d2c9a98
-journal	50989384adb0	b81d8aa9f027	1a9c22aee094
-flee	3901515c4cea	dee16f00d7d6	bf93496f6ad2
-worship dagannoth bones all	18d6728e600a	d1cd2388a983	009c586c0f1e
-cook	d7efe70464e9	dee16f00d7d6	2c3b9e4f32f2
-cook	3a51ebbd346f	dee16f00d7d6	7c2bb5f157a0
-fight scorpion 3	951265786210	d1cd2388a983	2547664ab05d
-fight scorpion auto 5	4561e715f005	d1cd2388a983	4baf6a9e608e
-agility	abbc51240ed8	dee16f00d7d6	1946579ddbcd
-smith bronze full helm all	32675a2c610c	d1cd2388a983	ddf3882f88e0
-agility	8b5d2212d7ca	dee16f00d7d6	f518546b6609
-invocations pathseeker all	a000460c9938	d1cd2388a983	f8d07f625386
-fight scorpion auto 5	4561e715f005	d1cd2388a983	abdc251817ad
-cook	c57d8b29b331	dee16f00d7d6	baebf2d3430c
-contract go 3	70daf5b6a0fe	d1cd2388a983	524bd7b22697
-fight scorpion	f4c59b0cc8c7	b81d8aa9f027	21868f2b4f03
-i bird's nest all	04f409221e9a	b81d8aa9f027	846cf0240af4
-me	50989384adb0	b81d8aa9f027	1007f4fa4487
-goal	e9622d27543f	b81d8aa9f027	13de5d83896a
-spec	6dea0a76941d	b81d8aa9f027	ae9c272d8518
-plunder	50989384adb0	b81d8aa9f027	a3414c881beb
-search	50989384adb0	b81d8aa9f027	d372d0410478
-sell black cape	50989384adb0	b81d8aa9f027	739ac4a10b68
-bury bones auto 2	50989384adb0	b81d8aa9f027	3e50f145c537
-feast	50989384adb0	b81d8aa9f027	02c0d1d53833
-steal	50989384adb0	b81d8aa9f027	d3e9b85ca039
+firemake teak logs	f7f1095a8b2e	4d9558d124be	0b1ce5b0e2e2
+talk ali the wise	03ecd5604e62	45ac169169bc	9e6161221061
+1	2bd21eb7a4ad	4d9558d124be	aa292dce2154
+pray recharge	e3a67de88e57	4d9558d124be	bb5d3930760f
+talk	03ecd5604e62	45ac169169bc	d89a5ecf564b
+inv black cape 3	4dae85dbef61	be69e3f561d2	4e9add7276cc
+goto furnace	33a8f6c9256f	d4d24a29e484	63a2e7ede311
+drop adamant dagger 3	b49d7eb1ff27	b1c830a199de	e2ca3c6bba02
+examine scorpion	6cf4a4fd788c	bbea1aa2e020	f354a8b1a25b
+dummy commander zilyana all	ff9887d720f9	bb7e17e3a409	c3783a0f2e3b
+smelt	e8b1538e53c0	bb7e17e3a409	0a8e0ee68b0b
+redeem	7d40cc7746ca	bb7e17e3a409	53528f5b8c61
+fight scorpion auto all	66cfb9bb4c15	72ad529af8eb	abb1a4874b56
+translate	d6695bfe383d	d59813ab8c6a	f36c24057586
+light oak logs auto 2	5ed580050d53	8ff4f06a4a67	b9751144f1b8
+shop	115fc4cd5a87	02828e83bba0	08235f64b77f
+exchange	7d40cc7746ca	4f492b5defa0	f8ed45be8ea1
+fight scorpion auto 5	df6df83d6dc1	667d4fefc415	de83ac4b98d5
+examine scorpion	a75120440841	cd1a2d98e6c2	507215b62baf
+translate	13439d50e63d	d59813ab8c6a	be5b261f8038
+smelt	e8b1538e53c0	8ff4f06a4a67	3f1799b2aecd
+harvest	0225ef6372da	d469446d6c5d	43eb95bc772a
+rule	4e96337466fa	eff79ec6dcd8	4903523b74a5
+tan	d4132ddd1715	00e7e1464722	7327e6138480
+store	115fc4cd5a87	46054e5634d2	0da7810ab06b
+bank	dfae1cb67da8	14b98d0899c8	e7b9add8344b
+fight scorpion	0173fd3008ce	1b2c2e66b8e4	ade601939226
+attack	b3c7572a9768	15781d5ba057	0ac58eb8fd61
+drink prayer potion	b314b29fbfa4	15781d5ba057	9b4911bab529
+goto bank	50989384adb0	15781d5ba057	fe4ce695cd60
+drink prayer potion	b314b29fbfa4	15781d5ba057	09286e1cd33a
+quest	50989384adb0	15781d5ba057	4041f68e399a
+drink prayer potion	b314b29fbfa4	15781d5ba057	e1a3418ce5cc
+spec	b1baa2da5647	c250b53d18f2	67707cf57242
+mine	50989384adb0	c250b53d18f2	e3459c924dac
+drink prayer potion	878d450fba96	c250b53d18f2	041a020bbf17
+spec	bf4891c3a7be	c250b53d18f2	44251cea2304
+guide	50989384adb0	c250b53d18f2	0f4fc6c7d448
+flee	e1100eb0ef8b	c250b53d18f2	56b125d5d3c6
+eat shark	4451e97af094	15d4f01e7041	8e632688444e
+tan	50989384adb0	c250b53d18f2	1c5a9f5ba9e6
+attack	b5e0a3469b50	02828e83bba0	619f2b41dcf2
+fight scorpion auto 5	df6df83d6dc1	a61d57159dac	787a10b55d35
+autocast earth bolt	deec453e5d6a	7d4f076011b7	cd79c2c302b7
+agility	8696963b2847	b51e3dc6d152	91f474fa4aad
+exits	c615e794c72d	8904b2fc9607	0a93b2ff1fe3
+bank	dfae1cb67da8	49b429d672ae	c230094a6182
+fight scorpion auto all	653b6fc15d0f	d1cd2388a983	8ee41e8a923d
+shop	115fc4cd5a87	dee16f00d7d6	9654337e43f5
+portal grotesque guardians 3	fb58fac74b74	d1cd2388a983	6765eb22ecf8
+shop	115fc4cd5a87	dee16f00d7d6	4c3ed00c2ff5
+fight scorpion auto all	653b6fc15d0f	d1cd2388a983	243e854c1d51
+shop	115fc4cd5a87	dee16f00d7d6	79e325e2a05d
+fight scorpion	21dbbff756e6	575e0c5be42c	6fe0016b5006
+flee	df5b86666924	575e0c5be42c	cacfb06ca63d
+bury dagannoth bones auto 2	50989384adb0	575e0c5be42c	24b205ae203d
+i black mask auto 2	7d5fe96e33f7	575e0c5be42c	77575353b3ac
+spec	6dea0a76941d	575e0c5be42c	dda713fbffe9
+examine scorpion	9c233f566079	575e0c5be42c	c39815f9deef
+attack	0ede33afcfc8	575e0c5be42c	562bf7eb4bf1
+fletch willow longbow (u) all	50989384adb0	575e0c5be42c	ba9b5864149b
+examine scorpion	9c233f566079	575e0c5be42c	e4620c59ef7b
+search	50989384adb0	575e0c5be42c	2b60feeee663
+rack hunter all	50989384adb0	575e0c5be42c	2dc58a78ad15
+solve	50989384adb0	575e0c5be42c	a91081b42d32
+search	50989384adb0	575e0c5be42c	ce6a61ad3026
+goal	e9622d27543f	575e0c5be42c	6b6c9bbf2b12
+drink prayer potion	d8a5b6f07040	b81d8aa9f027	c462cdc45750
+harvest	50989384adb0	b81d8aa9f027	06a368362629
+commands	05660f87c465	b81d8aa9f027	15a4b93525a3
+eat shark	4451e97af094	99d07eeb06a4	0221e84b1e4c
+flee	80a8359d4714	b81d8aa9f027	876e19e0bf24
+eat shark	4451e97af094	99d07eeb06a4	92001c143591
+pick	50989384adb0	b81d8aa9f027	83768938da82
+talk	50989384adb0	b81d8aa9f027	5c3139ff728a
+kill scorpion	50989384adb0	b81d8aa9f027	3d02d79777fe
+bug	50989384adb0	b81d8aa9f027	a5745a7ecc0d
+examine scorpion	9c233f566079	b81d8aa9f027	c60f1bd71790
+spin	50989384adb0	b81d8aa9f027	7ab5e890b0f1
+	0ede33afcfc8	b81d8aa9f027	ec663182d7bf
+next	50989384adb0	b81d8aa9f027	35145b026c42
+goto shop	50989384adb0	b81d8aa9f027	12d6af4adbe8
+flee	80a8359d4714	b81d8aa9f027	dbb3e2c1f063
+examine scorpion	9c233f566079	b81d8aa9f027	b6d496e5e177
+spec	6dea0a76941d	b81d8aa9f027	9bbee98d7e0a
+journal	50989384adb0	b81d8aa9f027	d10c7d2c9a98
+flee	3901515c4cea	dee16f00d7d6	1a9c22aee094
+worship dagannoth bones all	18d6728e600a	d1cd2388a983	bf93496f6ad2
+cook	d7efe70464e9	dee16f00d7d6	c5fc37f5ef32
+cook	3a51ebbd346f	dee16f00d7d6	caedaaa01e28
+fight scorpion 3	951265786210	d1cd2388a983	7c2bb5f157a0
+fight scorpion auto 5	4561e715f005	d1cd2388a983	2547664ab05d
+agility	abbc51240ed8	dee16f00d7d6	55c18b57f44a
+smith bronze full helm all	32675a2c610c	d1cd2388a983	1946579ddbcd
+agility	8b5d2212d7ca	dee16f00d7d6	4cb248ac4fab
+invocations pathseeker all	a000460c9938	d1cd2388a983	6526334488fc
+fight scorpion auto 5	4561e715f005	d1cd2388a983	f8d07f625386
+cook	c57d8b29b331	dee16f00d7d6	f66b57e6d578
+contract go 3	70daf5b6a0fe	d1cd2388a983	baebf2d3430c
+fight scorpion	f4c59b0cc8c7	b81d8aa9f027	524bd7b22697
+i bird's nest all	04f409221e9a	b81d8aa9f027	21868f2b4f03
+me	50989384adb0	b81d8aa9f027	846cf0240af4
+goal	e9622d27543f	b81d8aa9f027	1007f4fa4487
+spec	6dea0a76941d	b81d8aa9f027	13de5d83896a
+plunder	50989384adb0	b81d8aa9f027	ae9c272d8518
+search	50989384adb0	b81d8aa9f027	a3414c881beb
+sell black cape	50989384adb0	b81d8aa9f027	d372d0410478
+bury bones auto 2	50989384adb0	b81d8aa9f027	739ac4a10b68
+feast	50989384adb0	b81d8aa9f027	3e50f145c537
+steal	50989384adb0	b81d8aa9f027	02c0d1d53833
+pray	0621888b98c3	b81d8aa9f027	d3e9b85ca039
 pray	0621888b98c3	b81d8aa9f027	2bff55bf8650
-pray	0621888b98c3	b81d8aa9f027	0d223e4a8c11
-attack	0ede33afcfc8	b81d8aa9f027	fb13376136bd
-examine scorpion	9c233f566079	b81d8aa9f027	bcba9632fb66
-home	50989384adb0	b81d8aa9f027	370aaf4e593f
-pray	0621888b98c3	b81d8aa9f027	9e881088cf2f
+attack	0ede33afcfc8	b81d8aa9f027	0d223e4a8c11
+examine scorpion	9c233f566079	b81d8aa9f027	fb13376136bd
+home	50989384adb0	b81d8aa9f027	bcba9632fb66
+pray	0621888b98c3	b81d8aa9f027	370aaf4e593f
+attack	0ede33afcfc8	b81d8aa9f027	9e881088cf2f
 attack	0ede33afcfc8	b81d8aa9f027	cc11b7c95516
-attack	0ede33afcfc8	b81d8aa9f027	e5abc766cd5f
-s	50989384adb0	99d07eeb06a4	ed57d157e7b8
-upgrade vault auto 2	50989384adb0	b81d8aa9f027	87c6a94dfaaf
-equipment	2d227e7f9d6d	b81d8aa9f027	bc600c2df133
-challenge	50989384adb0	b81d8aa9f027	bd7fa029522b
-walk kitchen 3	50989384adb0	b81d8aa9f027	eeab108dc5dc
-n	50989384adb0	99d07eeb06a4	fdafca3fe00c
+s	50989384adb0	99d07eeb06a4	e5abc766cd5f
+upgrade vault auto 2	50989384adb0	b81d8aa9f027	ed57d157e7b8
+equipment	2d227e7f9d6d	b81d8aa9f027	87c6a94dfaaf
+challenge	50989384adb0	b81d8aa9f027	bc600c2df133
+walk kitchen 3	50989384adb0	b81d8aa9f027	bd7fa029522b
+n	50989384adb0	99d07eeb06a4	eeab108dc5dc
+spec	6dea0a76941d	b81d8aa9f027	fdafca3fe00c
 spec	6dea0a76941d	b81d8aa9f027	c6725fba4e71
-spec	6dea0a76941d	b81d8aa9f027	dc6000adf43a
-remove cape	50989384adb0	b81d8aa9f027	e3209d48076b
-pray	0621888b98c3	b81d8aa9f027	0335f18a7529
-pets noon	50989384adb0	b81d8aa9f027	1dbb2ba446e1
-duel	50989384adb0	b81d8aa9f027	968356dcf861
-spec	6dea0a76941d	b81d8aa9f027	133c1903f1a7
-examine scorpion	9c233f566079	b81d8aa9f027	5d835a045d31
-exchange	50989384adb0	b81d8aa9f027	f4a6e61daa1c
-flee	80a8359d4714	b81d8aa9f027	13fc29332c4d
-xyzzy	50989384adb0	99d07eeb06a4	01cdccd6ee2e
-bathe	50989384adb0	b81d8aa9f027	a21ae71363cb
-pray	0621888b98c3	b81d8aa9f027	b57b0a272ff0
-examine scorpion	9c233f566079	b81d8aa9f027	fe0c3f5bbdcc
-flee	3901515c4cea	dee16f00d7d6	40de41c78671
-agility	c990e179dd63	dee16f00d7d6	2b7f0bbc780a
-cook	f4c5b58ab6c5	dee16f00d7d6	86aec583bbbb
-smelt	e8b1538e53c0	d1cd2388a983	ef5fc41ddacc
-goto range	f32b2702f917	d1cd2388a983	668f504146ee
-fight scorpion auto all	653b6fc15d0f	d1cd2388a983	45cc22a121d1
-rest	2d1ec2844016	dee16f00d7d6	45cc22a121d1
-goto ge	87b7d93aa5c9	71a724ddcc2d	1613efde3fb8
-contract new	cca7cda080f5	29034d180295	8b173fd18904
-drink	b8a5bf7661b6	7037ec81cd64	958e73c14982
-agility	d2f44327f934	5438e4bd94be	0701e6b1dfec
-fuse ruby ring with treasonous ring	08b3fbfbcee8	7037ec81cd64	62cfa8ef68cb
-dig	174f24e8a9e4	7037ec81cd64	3c619f9beadc
-enchant emerald ring 3	bdcc2dc1ed3a	7037ec81cd64	e7f72bc13e83
-goto range	f631be6cc71c	5248841ab17f	410ed1b9eec2
-cook	ccd10eab9572	7edc9de15f9e	4ba2726077f5
+remove cape	50989384adb0	b81d8aa9f027	dc6000adf43a
+pray	0621888b98c3	b81d8aa9f027	e3209d48076b
+pets noon	50989384adb0	b81d8aa9f027	0335f18a7529
+duel	50989384adb0	b81d8aa9f027	1dbb2ba446e1
+spec	6dea0a76941d	b81d8aa9f027	968356dcf861
+examine scorpion	9c233f566079	b81d8aa9f027	133c1903f1a7
+exchange	50989384adb0	b81d8aa9f027	5d835a045d31
+flee	80a8359d4714	b81d8aa9f027	f4a6e61daa1c
+xyzzy	50989384adb0	99d07eeb06a4	13fc29332c4d
+bathe	50989384adb0	b81d8aa9f027	01cdccd6ee2e
+pray	0621888b98c3	b81d8aa9f027	a21ae71363cb
+examine scorpion	9c233f566079	b81d8aa9f027	b57b0a272ff0
+flee	3901515c4cea	dee16f00d7d6	fe0c3f5bbdcc
+agility	c990e179dd63	dee16f00d7d6	d5c90568e311
+cook	f4c5b58ab6c5	dee16f00d7d6	473c1fc4dc92
+smelt	e8b1538e53c0	d1cd2388a983	86aec583bbbb
+goto range	f32b2702f917	d1cd2388a983	ef5fc41ddacc
+fight scorpion auto all	653b6fc15d0f	d1cd2388a983	668f504146ee
+rest	2d1ec2844016	dee16f00d7d6	668f504146ee
+goto ge	87b7d93aa5c9	71a724ddcc2d	54197bb5bb21
+contract new	cca7cda080f5	29034d180295	8c47edb8722c
+drink	b8a5bf7661b6	7037ec81cd64	037d4a319913
+agility	d2f44327f934	5438e4bd94be	87b251727fdf
+fuse ruby ring with treasonous ring	08b3fbfbcee8	7037ec81cd64	0701e6b1dfec
+dig	174f24e8a9e4	7037ec81cd64	62cfa8ef68cb
+enchant emerald ring 3	bdcc2dc1ed3a	7037ec81cd64	3c619f9beadc
+goto range	f631be6cc71c	5248841ab17f	75518de83370
+cook	ccd10eab9572	7edc9de15f9e	2d372ea822d1
+spin	9caf8f21e364	bdc1435d7e2a	4ba2726077f5
 spin	9caf8f21e364	bdc1435d7e2a	022a3466b371
-spin	9caf8f21e364	bdc1435d7e2a	bcd2e8bf28fc
-dial	427b7ec7b099	bdc1435d7e2a	ce0e6fb0bd9b
+dial	427b7ec7b099	bdc1435d7e2a	bcd2e8bf28fc
+gardener	83fde3053996	7edc9de15f9e	ce0e6fb0bd9b

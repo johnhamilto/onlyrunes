@@ -3,12 +3,13 @@
 from __future__ import annotations
 
 from onlyrunes.core.parsing import ASKED, parse_item_qty, resolve_named
+from onlyrunes.core.player import Player
 from onlyrunes.core.tables import ITEMS, ROOMS, SHOPS, command
 from onlyrunes.core.term import banner, paint, say
 
 
 @command("shop", "store")
-def cmd_shop(p, _a):
+def cmd_shop(p: Player, _a: str) -> None:
     shop = ROOMS[p.location].get("shop")
     if not shop:
         say("There's no shop here. ('goto shop' finds the nearest.)")
@@ -30,7 +31,7 @@ def cmd_shop(p, _a):
 
 
 @command("buy")
-def cmd_buy(p, arg):
+def cmd_buy(p: Player, arg: str) -> None:
     shop = ROOMS[p.location].get("shop")
     if not shop:
         say("There's no shop here. ('goto shop' finds the nearest.)")
@@ -53,13 +54,13 @@ def cmd_buy(p, arg):
     say(f"You buy {item} x{qty} for {cost:,} coins.")
 
 
-def resale(item):
+def resale(item: str) -> int:
     """What a shop or the Grand Exchange pays for one."""
     return max(1, int(ITEMS.get(item, {}).get("value", 1) * 0.4))
 
 
 @command("sell")
-def cmd_sell(p, arg):
+def cmd_sell(p: Player, arg: str) -> None:
     shop = ROOMS[p.location].get("shop")
     if not shop:
         say("There's no shop here. ('goto shop' finds the nearest.)")

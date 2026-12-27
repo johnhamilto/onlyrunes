@@ -3,6 +3,7 @@
 import contextlib
 import io
 import json
+
 import pytest
 
 from onlyrunes.core.gear import AMMO, ammo_fits, launcher
@@ -34,7 +35,7 @@ def player(room, lvl=1, **inv):
 def cmd(p, line):
     r = json.loads(web_command(p, line))
     text, failed = r["text"], r.get("failed")
-    for _ in range(28):             # 'all' goes on: a pack's worth will do
+    for _ in range(28):  # 'all' goes on: a pack's worth will do
         if r["auto"]:
             r = json.loads(web_autostep(p))
             text += r["text"]
@@ -59,22 +60,30 @@ def test_every_level_can_reach_the_next_one():
     p = player("your_house", 40, oak_plank=20, hammer=1)
     xp0 = p.skills["construction"]
     t, bad = cmd(p, "build oak larder all")
-    assert (p.count("oak plank") == 4 and not bad
-          and p.skills["construction"] - xp0 == 2 * 480 * XP_RATE), ("build all uses what you have", t)
+    assert (
+        p.count("oak plank") == 4
+        and not bad
+        and p.skills["construction"] - xp0 == 2 * 480 * XP_RATE
+    ), ("build all uses what you have", t)
     assert "need" in cmd(p, "build oak larder")[0], "then says what is missing"
     # --- hardwoods ---
     p = player("tai_bwo_wannai", 99, bronze_axe=1, coins=10000)
-    cmd(p, "chop teak all"); cmd(p, "chop mahogany all")
-    cmd(p, "chop teak all"); cmd(p, "chop mahogany all")
+    cmd(p, "chop teak all")
+    cmd(p, "chop mahogany all")
+    cmd(p, "chop teak all")
+    cmd(p, "chop mahogany all")
     assert p.has("teak logs") and p.has("mahogany logs"), "teak and mahogany"
     n = p.count("mahogany logs")
     p.location = "sawmill"
     cmd(p, "saw mahogany logs all")
     assert p.count("mahogany plank") == min(n, 10000 // 375), ("hardwood planks", str(p.inventory))
-    assert "level 35" in cmd(player("tai_bwo_wannai", 20, bronze_axe=1), "chop teak")[0], "too low for teak"
+    assert "level 35" in cmd(player("tai_bwo_wannai", 20, bronze_axe=1), "chop teak")[0], (
+        "too low for teak"
+    )
     fee = {k: v[1] for k, v in SAW.items()}
-    assert (all(
-        ITEMS[pl]["value"] - ITEMS[l]["value"] - f <= 60 for l, (pl, f) in SAW.items())), "sawing never pays more than a small profit"
+    assert all(ITEMS[pl]["value"] - ITEMS[l]["value"] - f <= 60 for l, (pl, f) in SAW.items()), (
+        "sawing never pays more than a small profit"
+    )
 
 
 def test_contracts():
@@ -91,12 +100,15 @@ def test_contracts():
     cmd(p, "contract go")
     p.combat = None
     cmd(p, "contract fix")
-    assert (p.count("mahogany plank") == 500 - job["planks"]
-          and p.skills["construction"] - xp0 == (140 * job["planks"] + 2750) * XP_RATE
-          and cmd(p, "contract fix")[1]), "the saved job pays once"
+    assert (
+        p.count("mahogany plank") == 500 - job["planks"]
+        and p.skills["construction"] - xp0 == (140 * job["planks"] + 2750) * XP_RATE
+        and cmd(p, "contract fix")[1]
+    ), "the saved job pays once"
     p.location = "ardougne"
-    assert (not cmd(p, "contract new novice")[1]
-          and p.carpentry["job"]["tier"] == "novice"), "lower tier on request"
+    assert not cmd(p, "contract new novice")[1] and p.carpentry["job"]["tier"] == "novice", (
+        "lower tier on request"
+    )
     cmd(p, "contract drop")
     p.carpentry["points"] = 530
     cmd(p, "contract buy outfit")
@@ -115,20 +127,33 @@ def test_contracts():
 
 def test_ammunition():
     fits = lambda w, x: ammo_fits(w, x)
-    assert fits("shortbow", "bronze arrow") and not fits("rune crossbow", "rune arrow"), "arrows in bows only"
-    assert fits("rune crossbow", "runite bolts") and not fits("magic shortbow", "runite bolts"), "bolts in crossbows only"
-    assert (not fits("rune crossbow", "dragon bolts")
-          and fits("zaryte crossbow", "dragon bolts")), "dragon bolts need a better crossbow"
-    assert not fits("shortbow", "rune arrow") and fits("yew shortbow", "rune arrow"), "weak bows take weak arrows"
+    assert fits("shortbow", "bronze arrow") and not fits("rune crossbow", "rune arrow"), (
+        "arrows in bows only"
+    )
+    assert fits("rune crossbow", "runite bolts") and not fits("magic shortbow", "runite bolts"), (
+        "bolts in crossbows only"
+    )
+    assert not fits("rune crossbow", "dragon bolts") and fits("zaryte crossbow", "dragon bolts"), (
+        "dragon bolts need a better crossbow"
+    )
+    assert not fits("shortbow", "rune arrow") and fits("yew shortbow", "rune arrow"), (
+        "weak bows take weak arrows"
+    )
     st = lambda i: ITEMS[i]["equip"]["rstr"]
-    assert st("dragon bolts") > st("runite bolts") > st("adamant bolts"), "dragon beats runite beats adamant"
+    assert st("dragon bolts") > st("runite bolts") > st("adamant bolts"), (
+        "dragon beats runite beats adamant"
+    )
     bows = [w for w in ITEMS if launcher(w)]
-    assert all(launcher(w) == "self" or any(fits(w, x) for x in AMMO) for w in bows), "every launcher has ammo"
+    assert all(launcher(w) == "self" or any(fits(w, x) for x in AMMO) for w in bows), (
+        "every launcher has ammo"
+    )
     p, r, t = shoot("magic shortbow", "runite bolts")
     assert r is None and "nothing your magic shortbow can fire" in t, ("a bow refuses bolts", t)
     p, r, t = shoot("magic shortbow", "runite bolts", steel_arrow=5, rune_arrow=9)
-    assert (r and p.equipment["ammo"] == "rune arrow"
-          and p.count("runite bolts") == 1), ("and loads the best arrows instead", t)
+    assert r and p.equipment["ammo"] == "rune arrow" and p.count("runite bolts") == 1, (
+        "and loads the best arrows instead",
+        t,
+    )
     p, r, t = shoot("zaryte crossbow", "dragon bolts", dragon_bolts=3)
     assert r and p.count("dragon bolts") == 2, "the zaryte crossbow uses bolts"
     assert p.equip_bonus("rstr") == 122, "strength counts only when it fits"
@@ -136,12 +161,21 @@ def test_ammunition():
     assert p.equip_bonus("rstr") == 40, "bolts give the blowpipe nothing"
     p, r, t = shoot("shortbow", "bronze arrow")
     assert r and p.equipment["ammo"] is None, "the last arrow is fired"
-    p = player("cow_field", 99, zaryte_crossbow=1, dragon_bolts=50, runite_bolts=50, magic_shortbow=1,
-               rune_arrow=50)
+    p = player(
+        "cow_field",
+        99,
+        zaryte_crossbow=1,
+        dragon_bolts=50,
+        runite_bolts=50,
+        magic_shortbow=1,
+        rune_arrow=50,
+    )
     cmd(p, "gear ranged")
-    assert ((p.equipment["weapon"], p.equipment["ammo"])
-          == ("zaryte crossbow", "dragon bolts")), "gear picks a matching pair"
+    assert (p.equipment["weapon"], p.equipment["ammo"]) == ("zaryte crossbow", "dragon bolts"), (
+        "gear picks a matching pair"
+    )
     p = player("cow_field", 99, zaryte_crossbow=1, magic_shortbow=1, rune_arrow=50)
     cmd(p, "gear ranged")
-    assert ((p.equipment["weapon"], p.equipment["ammo"])
-          == ("magic shortbow", "rune arrow")), "no bolts: the bow wins"
+    assert (p.equipment["weapon"], p.equipment["ammo"]) == ("magic shortbow", "rune arrow"), (
+        "no bolts: the bow wins"
+    )

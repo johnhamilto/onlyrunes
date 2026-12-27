@@ -14,6 +14,7 @@ from onlyrunes.content.art.superbosses import (
     fx_miasma,
 )
 from onlyrunes.core.animation import animate
+from onlyrunes.core.player import Player
 from onlyrunes.core.tables import (
     ALL_QUESTS,
     BOSS_DEATH,
@@ -29,6 +30,7 @@ from onlyrunes.core.tables import (
     REGIONS,
     ROOMS,
     TRAVEL_HUBS,
+    Monster,
     add_mob,
 )
 from onlyrunes.core.term import bar_meter, paint, say
@@ -48,7 +50,7 @@ VORKATH_ART = r"""
 """
 
 
-def _vork_ice(p, m, dmg):
+def _vork_ice(p: Player, m: Monster, dmg: int) -> None:
     if dmg > 0 and not p.frozen and random.random() < 0.5:
         p.frozen = True
         print(
@@ -57,7 +59,7 @@ def _vork_ice(p, m, dmg):
         )
 
 
-def _vork_venom(p, m, dmg):
+def _vork_venom(p: Player, m: Monster, dmg: int) -> None:
     if dmg > 0 and p.poison < 4 and random.random() < 0.5:
         p.poison = 4
         print("  " + paint("Acid spatters over you — VENOM courses in!", "green"))
@@ -106,7 +108,7 @@ VORKATH_ATTACKS = [
 ]
 
 
-def _vorkath_take_turn(p, m):
+def _vorkath_take_turn(p: Player, m: Monster) -> str | None:
     t = m.get("vork_turn", 0)
     m["vork_turn"] = t + 1
     # every seventh turn a ZOMBIFIED SPAWN erupts and snuffs your prayers
@@ -137,7 +139,7 @@ def _vorkath_take_turn(p, m):
     return boss_take_turn(p, m, VORKATH_ATTACKS)
 
 
-def _vorkath_intro(name):
+def _vorkath_intro(name: str) -> list[str]:
     return fx(
         (VORKATH_ART, "grey", "dim"),
         (VORKATH_ART, "green"),
@@ -146,7 +148,7 @@ def _vorkath_intro(name):
     )
 
 
-def _vorkath_death(name):
+def _vorkath_death(name: str) -> list[str]:
     return fx((VORKATH_ART, "bred"), (VORKATH_ART, "green", "dim"), (VORKATH_ART, "grey", "dim"))
 
 

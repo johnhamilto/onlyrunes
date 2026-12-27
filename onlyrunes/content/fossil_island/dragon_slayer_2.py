@@ -6,6 +6,7 @@ import random
 
 from onlyrunes.content.art.superbosses import fx, fx_charge, fx_hellfire, fx_slag
 from onlyrunes.core.banners import ART_QUEST
+from onlyrunes.core.player import Player
 from onlyrunes.core.tables import (
     BOSS_DEATH,
     BOSS_INTRO,
@@ -17,6 +18,7 @@ from onlyrunes.core.tables import (
     MONSTERS,
     QUEST_SPAWNS,
     QUEST_TALK,
+    Monster,
     add_item,
     add_mob,
 )
@@ -200,7 +202,7 @@ GALVEK_ART = r"""
 """
 
 
-def _galvek_bomb(p, m, dmg):
+def _galvek_bomb(p: Player, m: Monster, dmg: int) -> None:
     if dmg > 0 and random.random() < 0.35:
         extra = min(random.randint(3, 8), max(0, p.hp - 1))
         if extra:
@@ -241,11 +243,11 @@ GALVEK_ATTACKS = [
 ]
 
 
-def _galvek_intro(name):
+def _galvek_intro(name: str) -> list[str]:
     return fx((GALVEK_ART, "grey"), (GALVEK_ART, "bred", "bold"), (GALVEK_ART, "orange", "bold"))
 
 
-def _galvek_death(name):
+def _galvek_death(name: str) -> list[str]:
     return fx((GALVEK_ART, "bred"), (GALVEK_ART, "grey", "dim"))
 
 
@@ -280,7 +282,7 @@ BOSS_DEATH["galvek"] = _galvek_death
 MONSTER_ART["galvek"] = GALVEK_ART
 
 
-def talk_dallas(p):
+def talk_dallas(p: Player) -> None:
     stage = quest_stage(p, "dragon_slayer_2")
     if stage == "not_started":
         if quest_stage(p, "dragon_slayer") != "complete":
@@ -338,7 +340,7 @@ QUEST_SPAWNS.append(
 
 # --- quest-on-kill: relic drops, Galvek's fall, Vorkath's trophy --------------
 @on_kill.listen(order=AFTER_SLAYER)
-def _vorkath_kill(p, target):
+def _vorkath_kill(p: Player, target: str) -> None:
     if (
         quest_stage(p, "dragon_slayer_2") == "relics"
         and target in _METAL_DRAGONS

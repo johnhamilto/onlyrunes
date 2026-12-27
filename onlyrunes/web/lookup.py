@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+from typing import Any
 
 from onlyrunes.content.desert.pyramid_plunder import PLUNDER_TIERS
 from onlyrunes.core.tables import (
@@ -74,7 +75,7 @@ _BONUS_LABELS = [
 ]
 
 
-def _lookup_places():
+def _lookup_places() -> dict[str, list[str]]:
     """{monster: [room names]} for everything that lives in a room. Monsters
     that only appear in quests and scripted fights are left out on purpose."""
     places = {}
@@ -85,7 +86,7 @@ def _lookup_places():
     return places
 
 
-def _lookup_items(places):
+def _lookup_items(places: dict[str, list[str]]) -> list[list[int | str]]:
     """[name, value, category, members only, details]"""
     out = []
     for name, it in sorted(ITEMS.items()):
@@ -135,7 +136,7 @@ def _lookup_items(places):
     return out
 
 
-def _lookup_monsters(places):
+def _lookup_monsters(places: dict[str, list[str]]) -> list[list[int | str]]:
     """[name, level, slayer masters (t, v, d) and boss (b), members only,
     details]"""
     out = []
@@ -174,7 +175,7 @@ def _lookup_monsters(places):
     return sorted(out, key=lambda x: (x[1], x[0]))
 
 
-def _slayer_rate(pool, lo, hi, level):
+def _slayer_rate(pool: list[str], lo: int, hi: int, level: int) -> int:
     """Average slayer xp per kill for a master, with points spent on tomes."""
     pool = [m for m in pool if MONSTERS[m].get("slayer_req", 0) <= level]
     kills = (lo + hi) / 2
@@ -186,11 +187,11 @@ def _slayer_rate(pool, lo, hi, level):
     return int(round((hp + tome / kills) * XP_RATE, -1))
 
 
-def _lookup_skills():
+def _lookup_skills() -> dict[str, Any]:
     """{skill: [notes, [[level, command, xp per action, details], ...]]}"""
     out = {}
 
-    def where(key, val):
+    def where(key: str, val: bool | str) -> str:
         found = []
         for r in ROOMS.values():
             v = r.get(key)
@@ -200,7 +201,9 @@ def _lookup_skills():
                 found.append(r["name"])
         return ", ".join(found)
 
-    def add(skill, notes, rows=()):
+    def add(
+        skill: str, notes: list[str], rows: list[tuple[int, str, float, str]] | tuple[Any, ...] = ()
+    ) -> None:
         out[skill] = [
             notes,
             [
@@ -209,7 +212,7 @@ def _lookup_skills():
             ],
         ]
 
-    def mats(d):
+    def mats(d: dict[str, int]) -> str:
         return ", ".join(f"{q} {i}" for i, q in d.items())
 
     members = "Members skill. Membership is free: type membership."
@@ -513,7 +516,7 @@ def _lookup_skills():
     return out
 
 
-def web_lookup():
+def web_lookup() -> str:
     """Everything the browser's Look Up panel shows, as one JSON object."""
     places = _lookup_places()
     return json.dumps(

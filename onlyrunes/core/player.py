@@ -7,22 +7,22 @@ from typing import Any
 
 from onlyrunes.core.animation import animate, tint
 from onlyrunes.core.banners import ART_LEVELUP
-from onlyrunes.core.gear import EQUIP_SLOTS, ammo_fits, ammo_need, best_attack_type, launcher
-from onlyrunes.core.tables import ALL_QUESTS, ITEMS, PRAYERS
+from onlyrunes.core.gear import AMMO, EQUIP_SLOTS, ammo_fits, ammo_need, best_attack_type, launcher
+from onlyrunes.core.tables import ALL_QUESTS, ITEMS, PRAYERS, Monster
 from onlyrunes.core.term import XP_RATE, banner, paint, say, session
 from onlyrunes.core.xp import SKILLS, XP_TABLE, level_from_xp, xp_progress
 
 
-def _starting_skills():
+def _starting_skills() -> dict[str, int]:
     """Everything at level 1, except hitpoints at 10."""
     return {s: XP_TABLE[10] if s == "hitpoints" else 0 for s in SKILLS}
 
 
-def _new_carpentry():
+def _new_carpentry() -> dict[str, Any]:
     return {"job": None, "points": 0, "done": 0, "outfit": False}
 
 
-def _new_home():
+def _new_home() -> dict[str, Any]:
     return {"nests_at": 0, "monsters": [], "mounted": [], "fused": []}
 
 
@@ -119,7 +119,7 @@ class Player:
     macros: list[list[Any]] = field(default_factory=list)
     last_cmd: str = ""  # empty Enter repeats this (not saved)
 
-    def __post_init__(self):
+    def __post_init__(self) -> None:
         self.seen.add(self.location)
         # starter kit — now includes basic armour so new adventurers aren't
         # one-shot fodder (combat felt punishing with just a sword + 10 HP).
@@ -153,22 +153,22 @@ class Player:
             self.equip_item(it, silent=True)
 
     # --- skills ---------------------------------------------------------
-    def lvl(self, skill):
+    def lvl(self, skill: str) -> int:
         base = level_from_xp(self.skills[skill])
         base -= self.stat_drain.get(skill, 0)
         base += self.stat_boost.get(skill, 0)
         return max(1, base)
 
-    def base_lvl(self, skill):
+    def base_lvl(self, skill: str) -> int:
         """Unboosted/undrained level (for requirements that ignore potions)."""
         return level_from_xp(self.skills[skill])
 
     @property
-    def max_hp(self):
+    def max_hp(self) -> int:
         fire = self.bonfire
         return self.lvl("hitpoints") + (fire["hp"] if fire else 0)
 
-    def combat_level(self):
+    def combat_level(self) -> int:
         base = 0.25 * (self.lvl("defence") + self.lvl("hitpoints") + self.lvl("prayer") // 2)
         melee = 0.325 * (self.lvl("attack") + self.lvl("strength"))
         rng = 0.325 * (self.lvl("ranged") * 3 // 2)
@@ -176,10 +176,10 @@ class Player:
         return int(base + max(melee, rng, mag))
 
     # --- prayer ---------------------------------------------------------
-    def prayer_max(self):
+    def prayer_max(self) -> int:
         return self.lvl("prayer")
 
-    def prayer_mult(self, kind):
+    def prayer_mult(self, kind: str) -> float:
         """Effective-level multiplier for attack/strength/defence from prayers."""
         boost = 0.0  # the best one counts: they do not add up
         for name in self.active_prayers:
@@ -189,10 +189,10 @@ class Player:
             boost = max(boost, b)
         return 1.0 + boost
 
-    def prayer_protects(self, style):
+    def prayer_protects(self, style: str) -> bool:
         return any(PRAYERS.get(name, (0, 0, {}, None))[3] == style for name in self.active_prayers)
 
-    def prayer_drain(self):
+    def prayer_drain(self) -> float:
         base = sum(PRAYERS.get(n, (0, 0, {}, None))[1] for n in self.active_prayers)
         # prayer bonus from gear (e.g. holy symbol) slows the drain
         return (
@@ -203,7 +203,7 @@ class Player:
             / (1 + self.equip_bonus("prayer") / 30)
         )
 
-    def gain_xp(self, skill, amount):
+    def gain_xp(self, skill: str, amount: float) -> None:
         amount = int(amount * XP_RATE * (1.05 if has_upgrade(self, "hall of mastery") else 1))
         before = self.lvl(skill)
         self.skills[skill] += amount
@@ -233,11 +233,11 @@ class Player:
                 self.hp = self.max_hp
 
     # --- inventory ------------------------------------------------------
-    def add(self, item, qty=1):
+    def add(self, item: str, qty: int = 1) -> None:
         self.owned.add(item)  # the Grand Exchange sells you only these
         self.inventory[item] = self.inventory.get(item, 0) + qty
 
-    def take(self, item, qty=1):
+    def take(self, item: str, qty: int = 1) -> bool:
         if self.inventory.get(item, 0) < qty:
             return False
         self.inventory[item] -= qty
@@ -245,17 +245,17 @@ class Player:
             del self.inventory[item]
         return True
 
-    def has(self, item, qty=1):
+    def has(self, item: str, qty: int = 1) -> bool:
         return self.inventory.get(item, 0) >= qty
 
-    def count(self, item):
+    def count(self, item: str) -> int:
         return self.inventory.get(item, 0)
 
     @property
-    def coins(self):
+    def coins(self) -> int:
         return self.inventory.get("coins", 0)
 
-    def find_tool(self, kind):
+    def find_tool(self, kind: str) -> str | None:
         """Return an equipped/inventory tool name of the given kind, or None."""
         # check inventory and equipped weapon
         for item in list(self.inventory):
@@ -267,7 +267,7 @@ class Player:
         return None
 
     # --- equipment ------------------------------------------------------
-    def equip_bonus(self, field):
+    def equip_bonus(self, field: str) -> int:
         total = 0
         for slot, item in self.equipment.items():
             if item and (slot != "ammo" or ammo_fits(self.equipment.get("weapon"), item)):
@@ -278,7 +278,7 @@ class Player:
                     )
         return total
 
-    def equip_item(self, item, silent=False):
+    def equip_item(self, item: str, silent: bool = False) -> bool:
         info = ITEMS.get(item, {})
         eq = info.get("equip")
         if not eq:
@@ -330,7 +330,7 @@ class Player:
                 say(f"  Your {w} can't fire them. {ammo_need(w)}", "byellow")
         return True
 
-    def unequip(self, slot):
+    def unequip(self, slot: str) -> None:
         if self.equipment.get(slot):
             self.add(self.equipment[slot])
             say(f"You unequip the {self.equipment[slot]}.")
@@ -339,27 +339,27 @@ class Player:
             say(f"Nothing equipped in {slot}.")
 
 
-def house_perk(p, furniture):
+def house_perk(p: Player, furniture: str) -> bool:
     """True when standing in your house with that furniture built."""
     return p.location == "your_house" and furniture in p.house
 
 
-def has_upgrade(p, name):
+def has_upgrade(p: Player, name: str) -> bool:
     return name in p.house
 
 
-def trophy(p, m):
+def trophy(p: Player, m: Monster) -> bool:
     return m.get("boss") and has_upgrade(p, "trophy hall") and m["name"] in p.home["mounted"]
 
 
 # --- ring workbench --------------------------------------------------------------
-def wears_ring(p, name):
+def wears_ring(p: Player, name: str) -> bool:
     """Is this ring being worn, alone or as half of a fused ring?"""
     worn = p.equipment.get("ring")
     return worn == name or (worn == "fused ring" and name in p.home["fused"])
 
 
-def spend_ring(p, name):
+def spend_ring(p: Player, name: str) -> None:
     """A one-use ring breaks. The other half of a fused ring stays on."""
     worn, p.equipment["ring"] = p.equipment.get("ring"), None
     if worn == "fused ring":
@@ -368,10 +368,22 @@ def spend_ring(p, name):
         p.equipment["ring"] = rest[0] if rest else None
 
 
-def racked(p):
+def racked(p: Player) -> list[str]:
     return p.home.get("capes") or []
 
 
-def cape_perk(p, skill):
+def cape_perk(p: Player, skill: str) -> bool:
     """Is this skill cape's perk working?"""
     return p.equipment.get("cape") == f"{skill} cape" or skill in racked(p)
+
+
+def best_ammo(p: Player, weapon: str) -> str | None:
+    """The strongest ammo carried (or worn) that this weapon can fire."""
+    have = [
+        a
+        for a in AMMO
+        if ammo_fits(weapon, a)
+        and (p.has(a) or p.equipment.get("ammo") == a)
+        and p.lvl("ranged") >= ITEMS[a]["equip"].get("req", {}).get("ranged", 1)
+    ]
+    return max(have, key=lambda a: ITEMS[a]["equip"]["rstr"], default=None)

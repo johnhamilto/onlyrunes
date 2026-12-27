@@ -2,13 +2,15 @@
 
 from __future__ import annotations
 
+from typing import Any
+
 from onlyrunes.core.tables import ITEMS, MONSTERS, ROOMS, SHOPS
 from onlyrunes.systems.skills.jewellery import ENCHANT
 
 
 # The Grand Exchange sells you only what you have had before, so nothing may come
 # from there alone.
-def _stock(shop, *items, room=None, note=""):
+def _stock(shop: str, *items: Any, room: str | None = None, note: str = "") -> None:
     if room:
         ROOMS[room]["shop"] = shop
         ROOMS[room]["desc"] += note
@@ -67,7 +69,7 @@ _stock("tai_bwo", "snakeskin body")
 _stock("magic_guild", "mystic robe top", "mystic robe bottom", "mystic gloves", "mystic boots")
 
 
-def _new_drops():
+def _new_drops() -> None:
     for foe, item, chance in (
         ("giant rat", "raw rat meat", 1.0),
         ("imp", "amulet of accuracy", 0.05),

@@ -3,7 +3,10 @@
 from __future__ import annotations
 
 import random
+from collections.abc import Callable
+from typing import Any
 
+from onlyrunes.core.player import Player
 from onlyrunes.core.tables import PETS, command
 from onlyrunes.core.term import say
 from onlyrunes.systems.combat.victory import AFTER_SLAYER, on_kill
@@ -14,7 +17,7 @@ PET_CHANCE = 1 / 500
 
 
 @on_kill.listen(order=AFTER_SLAYER)
-def _rewards_kill(p, target):
+def _rewards_kill(p: Player, target: str) -> None:
     pet = PETS.get(target)
     if pet and pet not in p.owned and random.random() < PET_CHANCE:
         p.add(pet)
@@ -23,7 +26,7 @@ def _rewards_kill(p, target):
 
 
 @command("pet", "pets")
-def cmd_pet(p, arg):
+def cmd_pet(p: Player, arg: str) -> None:
     want = arg.strip().lower()
     own = [i for i in PETS.values() if p.has(i) or p.bank.get(i)]
     if want in ("off", "none"):
@@ -48,7 +51,7 @@ def cmd_pet(p, arg):
 
 
 @cmd_look.around
-def _rewards_look(inner, p, arg):
+def _rewards_look(inner: Callable[..., Any], p: Player, arg: str) -> Any:
     r = inner(p, arg)
     pet = p.pet
     if pet:
@@ -57,7 +60,7 @@ def _rewards_look(inner, p, arg):
 
 
 @log_pages.around
-def _rewards_log_pages(inner):
+def _rewards_log_pages(inner: Callable[..., Any]) -> dict[str, dict[str, Any]]:
     if not LOG_PAGES:
         inner()
         # last, so that a boss's own page is found first

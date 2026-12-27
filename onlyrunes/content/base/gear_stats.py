@@ -1055,7 +1055,7 @@ MONSTER_STATS = {
 }
 
 
-def _apply_osrs_gear():
+def _apply_osrs_gear() -> None:
     """Replace simplified item bonuses with real OSRS per-type bonuses."""
     for name, b in GEAR_BONUSES.items():
         it = ITEMS.get(name)
@@ -1067,7 +1067,7 @@ def _apply_osrs_gear():
         eq.update(b)
 
 
-def _apply_osrs_monsters():
+def _apply_osrs_monsters() -> None:
     """Give monsters real OSRS levels, max hits and per-type defences."""
     for name, s in MONSTER_STATS.items():
         m = MONSTERS.get(name)

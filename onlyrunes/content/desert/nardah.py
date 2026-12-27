@@ -2,13 +2,14 @@
 
 from __future__ import annotations
 
+from onlyrunes.core.player import Player
 from onlyrunes.core.tables import add_mob
 from onlyrunes.core.term import say
 from onlyrunes.systems.world.membership import ALTARS
 
 
 # the Nardah fountain washes away everything
-def _nardah_blessing(p):
+def _nardah_blessing(p: Player) -> None:
     p.hp = p.max_hp
     p.poison = 0
     p.stat_drain = {}

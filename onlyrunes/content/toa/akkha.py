@@ -26,6 +26,8 @@ from onlyrunes.content.toa.tells import (
     toa_tell,
     toa_ward,
 )
+from onlyrunes.core.player import Player
+from onlyrunes.core.tables import Monster
 from onlyrunes.core.term import bar_meter, paint, say, session
 
 # --- Akkha: three stances, a memory test, four shadows, a last stand ---------------
@@ -38,13 +40,13 @@ _AKKHA_WORDS = {
 _AKKHA_COLOR = {"melee": "bred", "ranged": "bgreen", "magic": "bblue"}
 
 
-def _akkha_stance(m, style):
+def _akkha_stance(m: Monster, style: str) -> None:
     m["guard"], m["autos"] = style, 0
     layer_frames((akkha_art(style), "grey"), (akkha_art(style), _AKKHA_COLOR[style], "bold"))
     toa_cue(m, style, _AKKHA_WORDS[style])
 
 
-def _akkha_shadow(p, m):
+def _akkha_shadow(p: Player, m: Monster) -> None:
     m.pop("tell", None)
     say("Akkha steps back, and a SHADOW of him takes your blows!", "purple", "bold")
     layer_frames(
@@ -56,12 +58,12 @@ def _akkha_shadow(p, m):
     toa_ward(m, 0.06, "the shadow", _akkha_lit)
 
 
-def _akkha_lit(p, m):
+def _akkha_lit(p: Player, m: Monster) -> None:
     say("The shadow tears. Akkha stands in the light again.", "bgreen", "bold")
     layer_frames((AKKHA_SHADOW, "purple", "dim"), (akkha_art(m["guard"]), "bwhite"))
 
 
-def _akkha_stand(p, m):
+def _akkha_stand(p: Player, m: Monster) -> None:
     m.pop("tell", None)
     m.update(cur=int(m["hp"] * 0.2), stand=3, guard=None)
     say(
@@ -75,7 +77,7 @@ def _akkha_stand(p, m):
     )
 
 
-def _akkha_memory(p, m):
+def _akkha_memory(p: Player, m: Monster) -> None:
     lights = [random.choice(SECTIONS)]
     while len(lights) < (6 if invoked(p, "feeling special") else 4):
         lights.append(random.choice([s for s in SECTIONS if s != lights[-1]]))
@@ -102,7 +104,7 @@ def _akkha_memory(p, m):
     )
 
 
-def _akkha_orbs(p, m):
+def _akkha_orbs(p: Player, m: Monster) -> None:
     say("White orbs gather at your heels. They burst when you MOVE.", "byellow", "bold")
     layer_frames((ORBS1, "grey"), (ORBS2, "bwhite"), (ORBS1, "bwhite", "bold"))
     toa_tell(
@@ -118,7 +120,7 @@ def _akkha_orbs(p, m):
     )
 
 
-def _akkha_turn(p, m):
+def _akkha_turn(p: Player, m: Monster) -> None:
     if m.get("stand"):
         m["hun_style"] = "magic"
         hit = min(25, random.randint(4, 14) + raid_level(p) // 40)

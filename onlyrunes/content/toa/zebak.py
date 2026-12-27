@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import random
+from typing import Any
 
 from onlyrunes.content.toa.art import ZEBAK_ART, ZEBAK_OPEN, ZEBAK_ROAR, layer_frames
 from onlyrunes.content.toa.state import invoked, path_level
@@ -16,11 +17,13 @@ from onlyrunes.content.toa.tells import (
     toa_strike,
     toa_tell,
 )
+from onlyrunes.core.player import Player
+from onlyrunes.core.tables import Monster
 from onlyrunes.core.term import paint, say
 
 
 # --- Zebak: spit, jaws, tidal waves and a roar -------------------------------------------
-def _zebak_special(p, m):
+def _zebak_special(p: Player, m: Monster) -> None:
     m.pop("tell", None)
     m["sp"] = m.get("sp", 0) + 1
     if m["sp"] % 2:
@@ -41,7 +44,7 @@ def _zebak_special(p, m):
         layer_frames((ZEBAK_ART, "bblue"), (ZEBAK_OPEN, "bcyan", "bold"), delay=0.25)
 
 
-def _zebak_ask(m):
+def _zebak_ask(m: Monster) -> None:
     r = m["roar"]
     left = r["need"] - r["jugs"]
     m["tell"] = {
@@ -54,7 +57,7 @@ def _zebak_ask(m):
     }
 
 
-def _zebak_roar(p, m):
+def _zebak_roar(p: Player, m: Monster) -> Any:
     """One turn of the countdown. The last turn is the roar."""
     r, tell = m["roar"], m.pop("tell", None)
     if p.combat is m:
@@ -81,26 +84,26 @@ def _zebak_roar(p, m):
         say("The roar breaks around the stone. You are safe behind it.", "bgreen", "bold")
 
 
-def _zebak_turn(p, m):
+def _zebak_turn(p: Player, m: Monster) -> Any:
     if m.get("roar"):
         # it begins during your hit: his first turn only breathes in
         return None if m["roar"].pop("new", False) else _zebak_roar(p, m)
     settled = toa_resolve(p, m)
     if p.hp <= 0:
-        return
+        return None
     if m.get("waves"):
         m["waves"] -= 1
         say("A wall of water crosses the room, with one gap in it.", "bblue", "bold")
         lanes_tell(p, m, 3, "wave", 0.28, "The wave drags you under", "You slip through the gap.")
-        return
+        return None
     if settled:
-        return
+        return None
     m["n"] = m.get("n", 0) + 1
     if m["n"] % 4 == 0:
         say("Zebak opens his jaws wide and leans in.", "byellow", "bold")
         layer_frames((ZEBAK_ART, "green"), (ZEBAK_OPEN, "bred", "bold"), delay=0.25)
 
-        def bitten(p, m):
+        def bitten(p: Player, m: Monster) -> None:
             m["bleed"] = 4
             toa_big(p, m, 0.30, "The jaws close on you. You are bleeding")
 
@@ -112,7 +115,7 @@ def _zebak_turn(p, m):
             bitten,
             "The jaws snap shut on air.",
         )
-        return
+        return None
     style = m.get("hun_style") if m.get("hun_style") in ("magic", "ranged") else "magic"
     rage = m["cur"] < m["hp"] * 0.25
     for n in range(1 + (rage and random.random() < 0.6)):
@@ -131,7 +134,7 @@ def _zebak_turn(p, m):
             m["cur"] = min(m["hp"], m["cur"] + dealt)
             print("  " + paint(f"Your blood heals him for {dealt}.", "bred"))
         if p.hp <= 0:
-            return
+            return None
     if random.random() < 0.4:
         other = "ranged" if style == "magic" else "magic"
         toa_cue(

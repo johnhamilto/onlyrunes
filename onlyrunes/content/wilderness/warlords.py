@@ -15,13 +15,14 @@ from onlyrunes.content.art.superbosses import (
     fx_tail,
     fx_web,
 )
-from onlyrunes.core.tables import BOSS_TURN, BOSSES, MONSTERS, REGIONS, ROOMS, add_mob
+from onlyrunes.core.player import Player
+from onlyrunes.core.tables import BOSS_TURN, BOSSES, MONSTERS, REGIONS, ROOMS, Monster, add_mob
 from onlyrunes.core.term import paint
 from onlyrunes.systems.combat.bosses import boss_take_turn
 
 
 # --- the warlords ---------------------------------------------------------------
-def _chaos_disrobe(p, m, dmg):
+def _chaos_disrobe(p: Player, m: Monster, dmg: int) -> None:
     slots = [s for s, it in p.equipment.items() if it and s != "weapon"]
     if slots and random.random() < 0.4:
         s = random.choice(slots)
@@ -31,13 +32,13 @@ def _chaos_disrobe(p, m, dmg):
         print("  " + paint(f"A tendril flicks your {it} into the mud! (re-equip it)", "bmagenta"))
 
 
-def _scorpia_sting(p, m, dmg):
+def _scorpia_sting(p: Player, m: Monster, dmg: int) -> None:
     if dmg > 0 and not p.poison and random.random() < 0.5:
         p.poison = 3
         print("  " + paint("Scorpia's sting pumps venom into you — POISONED!", "green"))
 
 
-def _venenatis_web(p, m, dmg):
+def _venenatis_web(p: Player, m: Monster, dmg: int) -> None:
     if dmg > 0 and random.random() < 0.3:
         p.run_energy = max(0, p.run_energy - 20)
         print("  " + paint("Sticky silk tangles your legs. (-20 run energy)", "grey"))

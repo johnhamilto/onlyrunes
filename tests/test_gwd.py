@@ -50,11 +50,10 @@ def test_gwd():
     out = run(cmd_look, p, "")
     assert "kill count" in out, ("look shows kc", out)
     run(cmd_go, p, "bandos")
-    settle(p)                        # ambush kills grant kc; pin it for the check
+    settle(p)  # ambush kills grant kc; pin it for the check
     p.gwd_kc["bandos"] = 0
     out = run(cmd_go, p, "door")
-    assert (p.location == "bandos_stronghold"
-          and "0/10" in out), ("door sealed at 0 kc", out)
+    assert p.location == "bandos_stronghold" and "0/10" in out, ("door sealed at 0 kc", out)
     guard = 0
     while p.gwd_kc.get("bandos", 0) < 10 and guard < 900:
         guard += 1
@@ -67,8 +66,7 @@ def test_gwd():
             run(dispatch, p, "attack")
     assert p.gwd_kc.get("bandos", 0) >= 10, ("kc earned", str(p.gwd_kc))
     out = run(cmd_go, p, "door")
-    assert (p.location == "graardor_arena"
-          and "drinks" in out), ("door opens and consumes kc", out)
+    assert p.location == "graardor_arena" and "drinks" in out, ("door opens and consumes kc", out)
     assert p.gwd_kc["bandos"] < 10, "kc consumed"
     p.hp = p.max_hp
     run(dispatch, p, "fight general graardor")
@@ -114,8 +112,7 @@ def test_gwd():
     g["hp"] = 999
     def0 = g["defence"]
     out = run(do_special, p, g)
-    assert ("SHATTERS" in out
-          and g["defence"] == def0 - 15), ("bgs spec shatters defence", out)
+    assert "SHATTERS" in out and g["defence"] == def0 - 15, ("bgs spec shatters defence", out)
     p.add("godsword shard", 3)
     p.add("zamorak hilt")
     run(cmd_smith, p, "godsword")
@@ -144,6 +141,5 @@ def test_gwd():
     assert p.hp > 30 and p.prayer_points > 5, ("sgs heals", out)
     p2 = deserialize(serialize(p))
     assert p2.gwd_kc == p.gwd_kc, "gwd_kc serialized"
-    old = deserialize({k: v for k, v in serialize(p).items()
-                         if k != "gwd_kc"})
+    old = deserialize({k: v for k, v in serialize(p).items() if k != "gwd_kc"})
     assert old.gwd_kc == {}, "old saves default no kc"

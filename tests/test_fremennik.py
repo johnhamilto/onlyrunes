@@ -7,7 +7,17 @@ import io
 
 from onlyrunes.content.fremennik.rellekka import _FREM_NAMES
 from onlyrunes.core.player import Player
-from onlyrunes.core.tables import ALL_QUESTS, BOSS_TURN, ITEMS, MONSTERS, REGIONS, ROOMS, SHOPS, SPELLS, TRAVEL_HUBS
+from onlyrunes.core.tables import (
+    ALL_QUESTS,
+    BOSS_TURN,
+    ITEMS,
+    MONSTERS,
+    REGIONS,
+    ROOMS,
+    SHOPS,
+    SPELLS,
+    TRAVEL_HUBS,
+)
 from onlyrunes.core.xp import SKILLS, XP_TABLE
 from onlyrunes.systems.character.outfits import best_gear_for_style
 from onlyrunes.systems.combat.fight import start_combat
@@ -56,11 +66,22 @@ def fresh_max(style="melee"):
     if style == "ranged" and p.equipment.get("ammo"):
         p.add(p.equipment["ammo"], 10000)
     if style == "magic":
-        for r in ("air rune", "water rune", "earth rune", "fire rune",
-                  "mind rune", "chaos rune", "death rune", "blood rune"):
+        for r in (
+            "air rune",
+            "water rune",
+            "earth rune",
+            "fire rune",
+            "mind rune",
+            "chaos rune",
+            "death rune",
+            "blood rune",
+        ):
             p.add(r, 5000)
-    run(dispatch, p, {"melee": "style slash", "ranged": "style ranged",
-                        "magic": "style magic"}[style])
+    run(
+        dispatch,
+        p,
+        {"melee": "style slash", "ranged": "style ranged", "magic": "style magic"}[style],
+    )
     p.add("swordfish", 2000)
     return p
 
@@ -87,8 +108,7 @@ def fight(p, mname, style_pray=None, max_turns=600):
 
 
 def acc_vs(style_bonus, dbonus):
-    return accuracy((99 + 9) * (style_bonus + 64),
-                       (rex["defence"] + 9) * (dbonus + 64))
+    return accuracy((99 + 9) * (style_bonus + 64), (rex["defence"] + 9) * (dbonus + 64))
 
 
 def spy(level, req):
@@ -98,28 +118,34 @@ def spy(level, req):
 
 def test_fremennik():
     global orig, recorded, rex
-    for rm in ("rellekka", "rock_crab_coast", "neitiznot", "waterbirth_island",
-               "waterbirth_dungeon", "dks_lair"):
+    for rm in (
+        "rellekka",
+        "rock_crab_coast",
+        "neitiznot",
+        "waterbirth_island",
+        "waterbirth_dungeon",
+        "dks_lair",
+    ):
         assert rm in ROOMS, f"room {rm} exists"
         assert REGIONS.get(rm) == "Fremennik", f"{rm} in Fremennik region"
-    assert (ROOMS["seers_village"]["exits"].get("north")
-          == "rellekka"), "seers' road north"
+    assert ROOMS["seers_village"]["exits"].get("north") == "rellekka", "seers' road north"
     assert TRAVEL_HUBS.get("rellekka") == "rellekka", "rellekka travel hub"
     assert "dagannoth" in DURADEL_TARGETS, "dagannoth on duradel's list"
     assert "helm of neitiznot" in SHOPS["neitiznot"], "neitiznot shop sells the helm"
     p = fresh_max()
     p.location = "rellekka"
     out = run(cmd_go, p, "sail")
-    assert (p.location == "rellekka"
-          and "Fremennik Trials" in out), ("sail refused pre-quest", out)
+    assert p.location == "rellekka" and "Fremennik Trials" in out, ("sail refused pre-quest", out)
     out = do(p, "talk brundt")
     assert quest_stage(p, "fremennik_trials") == "hunt", ("quest starts at hunt", out)
     assert "the draugen" in room_monsters(p, "rock_crab_coast"), "draugen spawned on the coast"
     # save/load mid-hunt: the draugen derives from quest state, no respawn code
     blob = player_to_json(p)
     p = player_from_json(blob)
-    assert ("the draugen" in room_monsters(p, "rock_crab_coast")
-          and "the draugen" not in ROOMS["rock_crab_coast"]["monsters"]), "draugen respawns on load"
+    assert (
+        "the draugen" in room_monsters(p, "rock_crab_coast")
+        and "the draugen" not in ROOMS["rock_crab_coast"]["monsters"]
+    ), "draugen respawns on load"
     p.location = "rock_crab_coast"
     won, _, _ = fight(p, "the draugen")
     assert won and quest_stage(p, "fremennik_trials") == "hunted", "draugen slain"
@@ -128,20 +154,25 @@ def test_fremennik():
     do(p, "talk brundt")
     assert quest_stage(p, "fremennik_trials") == "lyre", "song trial assigned"
     out = do(p, "talk olaf")
-    assert ("maple" in out.lower()
-          and not p.has("lyre")), ("olaf refuses without materials", out)
+    assert "maple" in out.lower() and not p.has("lyre"), ("olaf refuses without materials", out)
     p.add("maple logs")
     p.add("ball of wool", 2)
     out = do(p, "talk olaf")
-    assert (p.has("lyre")
-          and not p.has("maple logs") and p.count("ball of wool") == 0
-          and quest_stage(p, "fremennik_trials") == "song"), ("lyre crafted, mats consumed", out)
+    assert (
+        p.has("lyre")
+        and not p.has("maple logs")
+        and p.count("ball of wool") == 0
+        and quest_stage(p, "fremennik_trials") == "song"
+    ), ("lyre crafted, mats consumed", out)
     out = do(p, "talk brundt")
     assert quest_stage(p, "fremennik_trials") == "feast", ("performance moves to feast", out)
     stash = p.count("swordfish")
-    p.take("swordfish", stash)              # pockets empty for the refusal check
+    p.take("swordfish", stash)  # pockets empty for the refusal check
     out = do(p, "talk brundt")
-    assert quest_stage(p, "fremennik_trials") == "feast", ("feast refused without fish (fish kept)", out)
+    assert quest_stage(p, "fremennik_trials") == "feast", (
+        "feast refused without fish (fish kept)",
+        out,
+    )
     p.add("swordfish", stash)
     qp0 = quest_points(p)
     xp0 = p.skills["fishing"]
@@ -151,8 +182,7 @@ def test_fremennik():
     assert quest_points(p) == qp0 + 3, "3 quest points"
     assert p.skills["fishing"] > xp0, "xp awarded"
     assert p.count("swordfish") == fish0 - 3, "exactly 3 swordfish eaten"
-    assert (any(n.upper() in out for n in
-          _FREM_NAMES)), ("fremennik name announced", out[-300:])
+    assert any(n.upper() in out for n in _FREM_NAMES), ("fremennik name announced", out[-300:])
     out = run(cmd_go, p, "sail")
     assert p.location == "waterbirth_island", ("waterbirth open after trials", out)
     settle(p)
@@ -168,14 +198,32 @@ def test_fremennik():
         q.quests[k] = "complete"
     q.barrows_loots = 3
     q.add("rune defender")
-    q.bosses = ["obor", "tztok-jad", "general graardor", "kree'arra",
-                "k'ril tsutsaroth", "commander zilyana", "kalphite queen"]
+    q.bosses = [
+        "obor",
+        "tztok-jad",
+        "general graardor",
+        "kree'arra",
+        "k'ril tsutsaroth",
+        "commander zilyana",
+        "kalphite queen",
+    ]
     g = next_goal(q)
     assert "Waterbirth" in g, ("goal points at the Kings", g)
-    q.bosses += ["dagannoth rex", "dagannoth prime", "dagannoth supreme",
-                 "tzkal-zuk", "the nightmare", "callisto", "venenatis",
-                 "vet'ion", "corporeal beast", "vorkath",
-                 "crystalline hunllef", "nex", "verzik vitur"]
+    q.bosses += [
+        "dagannoth rex",
+        "dagannoth prime",
+        "dagannoth supreme",
+        "tzkal-zuk",
+        "the nightmare",
+        "callisto",
+        "venenatis",
+        "vet'ion",
+        "corporeal beast",
+        "vorkath",
+        "crystalline hunllef",
+        "nex",
+        "verzik vitur",
+    ]
     q.quests["theatre_of_blood"] = "complete"
     g = next_goal(q)
     assert "99" in g, ("then the 99 chase", g)
@@ -192,13 +240,14 @@ def test_fremennik():
     atk_roll = (99 + 9) * (style_atk_bonus(pm) + 64) if hasattr(a, "_style_atk_bonus") else None
     walled = acc_vs(90, rex["dbonus"]["slash"])
     open_ = acc_vs(20, rex["dbonus"]["magic"])
-    assert open_ > walled * 1.8, ("magic doorway >> melee wall vs Rex", f"open={open_:.2f} walled={walled:.2f}")
+    assert open_ > walled * 1.8, (
+        "magic doorway >> melee wall vs Rex",
+        f"open={open_:.2f} walled={walled:.2f}",
+    )
     sup = MONSTERS["dagannoth supreme"]
-    assert (sup["dbonus"]["slash"] < 30
-          and sup["dbonus"]["ranged"] >= 200), "supreme open to melee"
+    assert sup["dbonus"]["slash"] < 30 and sup["dbonus"]["ranged"] >= 200, "supreme open to melee"
     pri = MONSTERS["dagannoth prime"]
-    assert (pri["dbonus"]["ranged"] < 30
-          and pri["dbonus"]["magic"] >= 200), "prime open to ranged"
+    assert pri["dbonus"]["ranged"] < 30 and pri["dbonus"]["magic"] >= 200, "prime open to ranged"
     pmw = fresh_max("magic")
     assert pmw.autocast == "fire wave", ("style magic auto-picks the best spell", pmw.autocast)
     assert SPELLS["fire wave"]["max"] == 20, "fire wave caps at 20"
@@ -213,8 +262,7 @@ def test_fremennik():
     mon["name"] = "dagannoth rex"
     mon["cur"] = mon["hp"]
     snipes = blocks = 0
-    p7.active_prayers = ["protect from magic", "protect from missiles",
-                         "protect from melee"]
+    p7.active_prayers = ["protect from magic", "protect from missiles", "protect from melee"]
     for _ in range(300):
         p7.hp = p7.max_hp
         p7.prayer_points = 99
@@ -266,24 +314,26 @@ def test_fremennik():
         for it in ("berserker ring", "warrior ring", "dragon axe"):
             if it in out:
                 seen.add(it)
-    assert {"berserker ring", "warrior ring"} <= seen, ("rex ring/axe drops appear over 400 kills", str(seen))
+    assert {"berserker ring", "warrior ring"} <= seen, (
+        "rex ring/axe drops appear over 400 kills",
+        str(seen),
+    )
     assert ITEMS["berserker ring"]["equip"]["str"] == 4, "berserker ring is a strength ring"
-    assert ITEMS["dagannoth bones"].get("bury", (None,))[0] == "prayer", "dagannoth bones bury for prayer"
+    assert ITEMS["dagannoth bones"].get("bury", (None,))[0] == "prayer", (
+        "dagannoth bones bury for prayer"
+    )
     pr = fresh_max()
     pr.add("berserker ring")
     run(pr.equip_item, "berserker ring", True)
-    assert (pr.equipment.get("ring")
-          == "berserker ring"), "ring equips in ring slot"
+    assert pr.equipment.get("ring") == "berserker ring", "ring equips in ring slot"
     ph = fresh_max()
     ph.add("helm of neitiznot")
     ph.quests.pop("fremennik_trials", None)
     out = run(ph.equip_item, "helm of neitiznot", True)
-    assert (ph.equipment.get("head")
-          != "helm of neitiznot"), ("helm refused pre-quest", out)
+    assert ph.equipment.get("head") != "helm of neitiznot", ("helm refused pre-quest", out)
     ph.quests["fremennik_trials"] = "complete"
     run(ph.equip_item, "helm of neitiznot", True)
-    assert (ph.equipment.get("head")
-          == "helm of neitiznot"), "helm worn post-quest"
+    assert ph.equipment.get("head") == "helm of neitiznot", "helm worn post-quest"
     recorded = []
     orig = gather_chance
     gather_chance = spy
@@ -298,12 +348,18 @@ def test_fremennik():
     run(cmd_chop, pw, "maple")
     daxe_lvl = recorded[-1]
     gather_chance = orig
-    assert daxe_lvl == base_lvl + 3, ("dragon axe grants +3 effective levels", f"{base_lvl} -> {daxe_lvl}")
+    assert daxe_lvl == base_lvl + 3, (
+        "dragon axe grants +3 effective levels",
+        f"{base_lvl} -> {daxe_lvl}",
+    )
     ps = fresh_max()
     ps.quests["fremennik_trials"] = "complete"
     ps.add("seers ring")
     ps.bosses = ["dagannoth rex"]
     blob = player_to_json(ps)
     ps2 = player_from_json(blob)
-    assert (ps2.quests.get("fremennik_trials") == "complete"
-          and ps2.has("seers ring") and "dagannoth rex" in ps2.bosses), "quest + ring + boss survive save"
+    assert (
+        ps2.quests.get("fremennik_trials") == "complete"
+        and ps2.has("seers ring")
+        and "dagannoth rex" in ps2.bosses
+    ), "quest + ring + boss survive save"

@@ -3,10 +3,13 @@
 from __future__ import annotations
 
 import random
+from collections.abc import Callable
+from typing import Any
 
 from onlyrunes.content.karamja.fight_caves import cmd_challenge, cmd_next, jad_take_turn
 from onlyrunes.core.animation import tint
 from onlyrunes.core.banners import ART_QUEST
+from onlyrunes.core.player import Player
 from onlyrunes.core.tables import (
     BOSS_DEATH,
     BOSS_INTRO,
@@ -20,6 +23,7 @@ from onlyrunes.core.tables import (
     ROOMS,
     SHOPS,
     TRAVEL_HUBS,
+    Monster,
     add_item,
     add_mob,
 )
@@ -195,15 +199,15 @@ ZUK_ART = r"""
 """
 
 
-def _zuk_intro(name):
+def _zuk_intro(name: str) -> list[str]:
     return [tint(ZUK_ART, "grey"), tint(ZUK_ART, "orange", "bold"), tint(ZUK_ART, "bred", "bold")]
 
 
-def _zuk_death(name):
+def _zuk_death(name: str) -> list[str]:
     return [tint(ZUK_ART, "bred"), tint(ZUK_ART, "grey", "dim")]
 
 
-def _zuk_take_turn(p, m):
+def _zuk_take_turn(p: Player, m: Monster) -> str | None:
     """Zuk's barrage burns through prayer; every third turn the obsidian
     shield glides between you and the fire."""
     cyc = m.get("zuk_cycle", 0)
@@ -278,13 +282,13 @@ INFERNO_WAVES = [
 ]
 
 
-def _inferno_start_wave(p):
+def _inferno_start_wave(p: Player) -> None:
     mon = INFERNO_WAVES[p.inferno_wave - 1]
     say(f"— Inferno wave {p.inferno_wave} of {len(INFERNO_WAVES)} —", "bred", "bold")
     start_combat(p, mon)
 
 
-def _inferno_challenge(p):
+def _inferno_challenge(p: Player) -> None:
     if p.inferno_wave:
         say(
             f"You're mid-run — wave {p.inferno_wave}/{len(INFERNO_WAVES)}. "
@@ -304,19 +308,19 @@ def _inferno_challenge(p):
 
 
 @cmd_challenge.around
-def _challenge_inferno(inner, p, arg):
+def _challenge_inferno(inner: Callable[..., Any], p: Player, arg: str) -> Any:
     return _inferno_challenge(p) if ROOMS[p.location].get("inferno") else inner(p, arg)
 
 
 @cmd_next.around
-def _next_inferno_wave(inner, p, arg):
+def _next_inferno_wave(inner: Callable[..., Any], p: Player, arg: str) -> Any:
     if ROOMS[p.location].get("inferno") and p.inferno_wave:
         return _inferno_start_wave(p)
     return inner(p, arg)
 
 
 @on_kill.listen()
-def _inferno_on_kill(p, target):
+def _inferno_on_kill(p: Player, target: str) -> None:
     """Advance the Inferno after each wave kill; forge the champion."""
     wave = p.inferno_wave
     if not wave or not ROOMS[p.location].get("inferno") or target != INFERNO_WAVES[wave - 1]:

@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import random
 
-from onlyrunes.core.player import has_upgrade, racked
+from onlyrunes.core.player import Player, has_upgrade, racked
 from onlyrunes.core.tables import command
 from onlyrunes.core.term import banner, paint, say
 from onlyrunes.core.xp import SKILLS
@@ -38,17 +38,17 @@ CAPE_PERKS = {
 }
 
 
-def some_more(n, share=0.10):
+def some_more(n: int, share: float = 0.10) -> int:
     """A share of n, with the fraction as a chance."""
     whole = int(n * share + 1e-9)
     return whole + (random.random() < n * share - whole)
 
 
 @command("rack")
-def cmd_rack(p, arg):
+def cmd_rack(p: Player, arg: str) -> bool | None:
     if not has_upgrade(p, "cape rack"):
         say("You need a cape rack in your house. ('upgrades cape rack' shows the cost)", "byellow")
-        return
+        return None
     want = arg.strip().lower().replace(" cape", "")
     if not want:
         banner("Cape rack", color="gold", line_color="brown")
@@ -63,10 +63,10 @@ def cmd_rack(p, arg):
             "  'rack all' hangs every skill cape you carry. 'unrack <skill>' takes one down.",
             "grey",
         )
-        return
+        return None
     if p.location != "your_house":
         say("Your cape rack is at home.", "byellow")
-        return
+        return None
     held = [
         s
         for s in SKILLS
@@ -77,7 +77,7 @@ def cmd_rack(p, arg):
             "You carry no skill cape to hang" + ("" if want == "all" else f" for '{want}'") + ".",
             "byellow",
         )
-        return
+        return None
     for s in held:
         p.take(f"{s} cape")
     p.home["capes"] = [*racked(p), *held]
@@ -86,14 +86,14 @@ def cmd_rack(p, arg):
 
 
 @command("unrack")
-def cmd_unrack(p, arg):
+def cmd_unrack(p: Player, arg: str) -> bool | None:
     want = arg.strip().lower().replace(" cape", "")
     if p.location != "your_house" or want not in racked(p):
         say(
             "Take down which cape? On the rack at home: " + (", ".join(racked(p)) or "none") + ".",
             "byellow",
         )
-        return
+        return None
     p.home["capes"] = [s for s in racked(p) if s != want]
     p.add(f"{want} cape")
     say(f"You take the {want} cape down.")

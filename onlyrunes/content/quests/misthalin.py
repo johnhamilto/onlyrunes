@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from onlyrunes.core.banners import ART_QUEST
+from onlyrunes.core.player import Player
 from onlyrunes.core.tables import ALL_QUESTS, NPC_NAMES, QUEST_SPAWNS, QUEST_TALK
 from onlyrunes.core.term import banner, say, show_art
 from onlyrunes.systems.combat.victory import on_kill
@@ -34,7 +35,7 @@ NPC_NAMES.update(
 )
 
 
-def talk_cook(p):
+def talk_cook(p: Player) -> None:
     stage = quest_stage(p, "cooks_assistant")
     if stage == "not_started":
         banner("Quest Start: Cook's Assistant", color="purple", line_color="bmagenta")
@@ -65,7 +66,7 @@ def talk_cook(p):
         say('"Thanks again for saving the cake!"')
 
 
-def talk_farmer(p):
+def talk_farmer(p: Player) -> None:
     stage = quest_stage(p, "sheep_shearer")
     if stage == "not_started":
         banner("Quest Start: Sheep Shearer", color="purple", line_color="bmagenta")
@@ -90,7 +91,7 @@ def talk_farmer(p):
         say('Farmer Fred: "Fine work, shepherd."')
 
 
-def talk_doric(p):
+def talk_doric(p: Player) -> None:
     stage = quest_stage(p, "dorics_quest")
     if stage == "not_started":
         banner("Quest Start: Doric's Quest", color="purple", line_color="bmagenta")
@@ -117,7 +118,7 @@ def talk_doric(p):
         say('Doric: "Use the anvils any time!"')
 
 
-def talk_romeo(p):
+def talk_romeo(p: Player) -> None:
     stage = quest_stage(p, "romeo_juliet")
     if stage == "not_started":
         banner("Quest Start: Romeo & Juliet", color="purple", line_color="bmagenta")
@@ -141,7 +142,7 @@ def talk_romeo(p):
         say('Romeo: "My thanks, friend!"')
 
 
-def talk_morgan(p):
+def talk_morgan(p: Player) -> None:
     stage = quest_stage(p, "vampyre_slayer")
     if stage == "not_started":
         banner("Quest Start: Vampyre Slayer", color="purple", line_color="bmagenta")
@@ -158,7 +159,7 @@ def talk_morgan(p):
 
 
 @on_kill.listen()
-def _draynor_kill(p, target):
+def _draynor_kill(p: Player, target: str) -> None:
     if target == "count draynor" and quest_stage(p, "vampyre_slayer") == "started":
         show_art(ART_QUEST, "gold", center=True)
         banner("QUEST COMPLETE: Vampyre Slayer", color="byellow", line_color="gold")
@@ -170,16 +171,16 @@ def _draynor_kill(p, target):
         p.quests["vampyre_slayer"] = "complete"
 
 
-def need_msg(npc, missing):
+def need_msg(npc: str, missing: list[str]) -> None:
     say(f'{npc}: "You still need: ' + ", ".join(missing) + '."')
 
 
-def complete_banner(title):
+def complete_banner(title: str) -> None:
     show_art(ART_QUEST, "gold", center=True)
     banner(f"QUEST COMPLETE: {title}", color="byellow", line_color="gold")
 
 
-def talk_aereck(p):
+def talk_aereck(p: Player) -> None:
     stage = quest_stage(p, "restless_ghost")
     if stage == "not_started":
         banner("Quest Start: The Restless Ghost", color="purple", line_color="bmagenta")
@@ -205,7 +206,7 @@ def talk_aereck(p):
         say('Father Aereck: "Bless you for freeing that poor soul."')
 
 
-def talk_sedridor(p):
+def talk_sedridor(p: Player) -> None:
     stage = quest_stage(p, "rune_mysteries")
     if stage == "not_started":
         banner("Quest Start: Rune Mysteries", color="purple", line_color="bmagenta")
@@ -232,7 +233,7 @@ def talk_sedridor(p):
         say('Sedridor: "The runes reveal themselves to you now."')
 
 
-def talk_mizgog(p):
+def talk_mizgog(p: Player) -> None:
     stage = quest_stage(p, "imp_catcher")
     beads = ["red bead", "yellow bead", "black bead", "white bead"]
     if stage == "not_started":
@@ -257,7 +258,7 @@ def talk_mizgog(p):
         say('Mizgog: "My beads are safe, thank you!"')
 
 
-def talk_aggie(p):
+def talk_aggie(p: Player) -> None:
     stage = quest_stage(p, "witch_potion")
     need = ["raw rat meat", "bucket of milk", "egg"]
     if stage == "not_started":
@@ -282,7 +283,7 @@ def talk_aggie(p):
         say('Aggie: "That potion did you good, didn\'t it?"')
 
 
-def talk_oddenstein(p):
+def talk_oddenstein(p: Player) -> None:
     stage = quest_stage(p, "ernest_chicken")
     parts = ["oil can", "pressure gauge", "rubber tube"]
     if stage == "not_started":

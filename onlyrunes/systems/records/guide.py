@@ -2,8 +2,9 @@
 
 from __future__ import annotations
 
-from collections.abc import Callable, Iterable
+from collections.abc import Callable, Iterable, Iterator
 from itertools import chain
+from typing import Any
 
 from onlyrunes.core.gear import AMMO
 from onlyrunes.core.hooks import Event
@@ -158,7 +159,7 @@ _OTHER_USES = {
 }
 
 
-def _rooms_with(test, most=4):
+def _rooms_with(test: Callable[..., Any], most: int = 4) -> str:
     names = []
     for r in ROOMS.values():
         if test(r) and r["name"] not in names:
@@ -171,14 +172,14 @@ Recipe = tuple[str, str, int, dict[str, int], str, str]
 RECIPE_SOURCES: list[Callable[[], Iterable[Recipe]]] = []
 
 
-def recipe_source(fn):
+def recipe_source(fn: Callable[..., Any]) -> Callable[..., Any]:
     """Add a function that lists recipes to the item guide."""
     RECIPE_SOURCES.append(fn)
     return fn
 
 
 @recipe_source
-def _herb_and_food_recipes():
+def _herb_and_food_recipes() -> Iterator[Any]:
     for grimy, (leaf, lvl, _x) in HERBS.items():
         yield f"clean {grimy}", leaf, 1, {grimy: 1}, f"herblore {lvl}", ""
     for n, r in POTIONS.items():
@@ -188,7 +189,7 @@ def _herb_and_food_recipes():
 
 
 @recipe_source
-def _smithing_recipes():
+def _smithing_recipes() -> Iterator[Any]:
     anvil = "an anvil"
     for bar, (ores, lvl, _x) in SMELT.items():
         yield f"smelt {bar}", bar, 1, ores, f"smithing {lvl}", "a furnace"
@@ -216,7 +217,7 @@ def _smithing_recipes():
 
 
 @recipe_source
-def _crafting_recipes():
+def _crafting_recipes() -> Iterator[Any]:
     for hide, (made, fee) in TAN_HIDES.items():
         yield f"tan {hide}", made, 1, {hide: 1, "coins": fee}, "", "a tanner"
     yield "spin wool", "ball of wool", 1, {"wool": 1}, "", "a spinning wheel"
@@ -237,7 +238,7 @@ def _crafting_recipes():
 
 
 @recipe_source
-def _jewellery_recipes():
+def _jewellery_recipes() -> Iterator[Any]:
     for n, (gem, lvl, _x) in JEWELLERY.items():
         yield (
             f"craft {n}",
@@ -254,7 +255,7 @@ def _jewellery_recipes():
 
 
 @recipe_source
-def _wood_recipes():
+def _wood_recipes() -> Iterator[Any]:
     for logs, bows in FLETCH_CUT.items():
         for bow, lvl, _x in bows:
             yield f"fletch {bow}", bow, 1, {logs: 1}, f"fletching {lvl}", "a knife"
@@ -274,7 +275,7 @@ def _wood_recipes():
 
 
 @recipe_source
-def _other_recipes():
+def _other_recipes() -> Iterator[Any]:
     for rune, (lvl, _x) in RUNECRAFT.items():
         yield (
             "craftrune",
@@ -303,27 +304,27 @@ def _other_recipes():
     )
 
 
-def all_recipes():
+def all_recipes() -> Any:
     return chain.from_iterable(source() for source in RECIPE_SOURCES)
 
 
-def _odds(chance):
+def _odds(chance: float) -> str:
     if chance >= 1:
         return "always"
     return f"1 in {max(2, round(1 / chance)):,}" if chance < 0.67 else "often"
 
 
-def _materials(needs):
+def _materials(needs: dict[str, int]) -> str:
     return " + ".join(f"{q:,} {i}" for i, q in needs.items())
 
 
 class ItemGuide:
     """item -> how to get it, make it and use it, a line for each way."""
 
-    def __init__(self):
+    def __init__(self) -> None:
         self.rows = {i: {"get": [], "make": [], "use": []} for i in ITEMS}
 
-    def put(self, item, part, text):
+    def put(self, item: str, part: str, text: str) -> None:
         if item in self.rows and text not in self.rows[item][part]:
             self.rows[item][part].append(text)
 
@@ -333,7 +334,7 @@ guide_rows: Event[[ItemGuide]] = Event()
 
 
 @guide_rows.listen(order=0)
-def _guide_recipes(guide):
+def _guide_recipes(guide: ItemGuide) -> None:
     smith = {}
     for cmd, made, n, needs, skill, where in all_recipes():
         extra = "; " + ", ".join(x for x in (skill, where) if x) if skill or where else ""
@@ -354,7 +355,7 @@ def _guide_recipes(guide):
 
 
 @guide_rows.listen(order=10)
-def _guide_shops_and_drops(guide):
+def _guide_shops_and_drops(guide: ItemGuide) -> None:
     for key, stock in SHOPS.items():
         where = _rooms_with(lambda r, shop=key: r.get("shop") == shop)
         for i, cost in stock.items():
@@ -382,12 +383,12 @@ def _guide_shops_and_drops(guide):
         )
 
 
-def _rooms_listing(key, thing):
+def _rooms_listing(key: str, thing: str) -> str:
     return _rooms_with(lambda r: thing in (r.get(key) or []))
 
 
 @guide_rows.listen(order=20)
-def _guide_gathering(guide):
+def _guide_gathering(guide: ItemGuide) -> None:
     for t, (i, lvl, _x) in TREES.items():
         guide.put(i, "get", f"'chop {t}', woodcutting {lvl}: " + _rooms_listing("trees", t))
     for t, (i, lvl, _x) in ROCKS.items():
@@ -416,7 +417,7 @@ def _guide_gathering(guide):
 
 
 @guide_rows.listen(order=30)
-def _guide_stalls_and_traps(guide):
+def _guide_stalls_and_traps(guide: ItemGuide) -> None:
     for stall, (lvl, _x, loot) in STALLS.items():
         for i, _w in loot:
             guide.put(
@@ -431,7 +432,7 @@ def _guide_stalls_and_traps(guide):
 
 
 @guide_rows.listen(order=50)
-def _guide_rewards(guide):
+def _guide_rewards(guide: ItemGuide) -> None:
     for i, d in SEEDS.items():
         if d[0] != "tree":
             guide.put(i, "use", "'deposit seeds' for your gardeners to plant")
@@ -466,7 +467,7 @@ _FOUND = (
 
 
 @guide_rows.listen(order=70)
-def _guide_found(guide):
+def _guide_found(guide: ItemGuide) -> None:
     for s in SKILLS:
         guide.put(
             f"{s} cape",
@@ -483,7 +484,7 @@ def _guide_found(guide):
 
 
 @guide_rows.listen(order=80)
-def _guide_materials(guide):
+def _guide_materials(guide: ItemGuide) -> None:
     casts = {}
     for n, s in SPELLS.items():
         for rune in s["runes"]:
@@ -504,7 +505,7 @@ def _guide_materials(guide):
         guide.put(row[1], "use", f"{kind} carpentry contracts")
 
 
-def _tool_use(tool):
+def _tool_use(tool: str | None) -> str | None:
     if tool in TOOL_SKILL:
         return TOOL_SKILL[tool]
     if tool in [k for k, _n in FISH_SPOTS.values()]:
@@ -515,7 +516,7 @@ def _tool_use(tool):
 
 
 @guide_rows.listen(order=90)
-def _guide_item_uses(guide):
+def _guide_item_uses(guide: ItemGuide) -> None:
     for i, d in ITEMS.items():
         if "log_fm_xp" in d:
             guide.put(
@@ -542,7 +543,7 @@ def _guide_item_uses(guide):
 
 
 @guide_rows.listen(order=100)
-def _guide_quests_and_pets(guide):
+def _guide_quests_and_pets(guide: ItemGuide) -> None:
     for i, uses in _OTHER_USES.items():
         for u in uses:
             guide.put(i, "use", u)
@@ -555,7 +556,7 @@ def _guide_quests_and_pets(guide):
 
 
 @guide_rows.listen(order=120)
-def _guide_grace_and_exchange(guide):
+def _guide_grace_and_exchange(guide: ItemGuide) -> None:
     guide.put("mark of grace", "get", f"one finished rooftop lap in {round(1 / MARK_CHANCE)}")
     for s, (n, _slot) in GRACE.items():
         guide.put(f"graceful {s}", "get", f"Grace in Burthorpe, {n} marks of grace")
@@ -564,7 +565,7 @@ def _guide_grace_and_exchange(guide):
             guide.put(i, "get", f"Grand Exchange, {d['value']:,} coins, once you have had one")
 
 
-def _item_guide(item):
+def _item_guide(item: str) -> dict[str, list[str]]:
     if not _GUIDE:
         guide = ItemGuide()
         guide_rows(guide)
@@ -575,7 +576,7 @@ def _item_guide(item):
 _GUIDE_TITLES = (("get", "Get it"), ("make", "Make it"), ("use", "Use it"))
 
 
-def guide_lines(item, only=None, most=8):
+def guide_lines(item: str, only: str | None = None, most: int = 8) -> list[tuple[str, str]]:
     """['Get it: ...'] for the panel and for 'examine'."""
     g, out = _item_guide(item), []
     for part, title in _GUIDE_TITLES:
@@ -591,7 +592,7 @@ def guide_lines(item, only=None, most=8):
     return out
 
 
-def say_guide(item, only=None):
+def say_guide(item: str, only: str | None = None) -> None:
     last = None
     for title, row in guide_lines(item, only):
         if title != last:
@@ -601,7 +602,7 @@ def say_guide(item, only=None):
 
 
 @command("use")
-def cmd_use(p, arg):
+def cmd_use(p: Player, arg: str) -> None:
     want = arg.strip().lower()
     if not want:
         say("Use what? 'use <item>' lists what an item is for.", "grey")

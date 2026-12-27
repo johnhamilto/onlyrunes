@@ -4,14 +4,14 @@ from __future__ import annotations
 
 import random
 
-from onlyrunes.core.gear import AKEY, DKEY, ammo_fits, ammo_need, best_ammo
-from onlyrunes.core.player import cape_perk
-from onlyrunes.core.tables import ITEMS, SPELLS
+from onlyrunes.core.gear import AKEY, DKEY, ammo_fits, ammo_need
+from onlyrunes.core.player import Player, best_ammo, cape_perk
+from onlyrunes.core.tables import ITEMS, SPELLS, Monster
 from onlyrunes.core.term import paint, say, session
 from onlyrunes.systems.character.consumables import potion_on
 
 
-def accuracy(att_roll, def_roll):
+def accuracy(att_roll: int, def_roll: int) -> float:
     # clamp rolls so heavy off-style gear (very negative bonuses) can't push the
     # probability below 0 / above 1 — keeps the result a sane [0,1] chance.
     att_roll = max(0, att_roll)
@@ -21,7 +21,7 @@ def accuracy(att_roll, def_roll):
     return att_roll / (2 * (def_roll + 1))
 
 
-def style_atk_bonus(p):
+def style_atk_bonus(p: Player) -> int:
     """The player's offensive accuracy bonus for their current combat style."""
     if p.style == "ranged":
         return p.equip_bonus("arange")
@@ -31,7 +31,7 @@ def style_atk_bonus(p):
     return p.equip_bonus(AKEY.get(atype, "aslash"))
 
 
-def player_attack(p, m):
+def player_attack(p: Player, m: Monster) -> tuple[str, str, int, int] | None:
     """Return (kind, atype, att_roll, max_hit) for one player attack, or None."""
     if p.style == "ranged":
         bow = p.equipment["weapon"]
@@ -126,7 +126,7 @@ def player_attack(p, m):
     return ("melee", atype, att_roll, max_hit)
 
 
-def dragonfire_adjust(p, dmg):
+def dragonfire_adjust(p: Player, dmg: int) -> int:
     """Dragonfire burns through armour — unless a dragon shield soaks it."""
     shield = p.equipment.get("shield")
     shielded = shield in ("anti-dragon shield", "dragonfire ward")
@@ -146,7 +146,7 @@ def dragonfire_adjust(p, dmg):
     return int(dmg * 1.5)
 
 
-def monster_atk_type(m):
+def monster_atk_type(m: Monster) -> str:
     """The damage type a monster attacks with (stab/slash/crush/magic/ranged)."""
     for t in m.get("atktype") or []:
         if t in DKEY:
@@ -154,13 +154,13 @@ def monster_atk_type(m):
     return "crush"  # 'melee'/'dragonfire'/unknown -> crush
 
 
-def player_def_roll(p, atype):
+def player_def_roll(p: Player, atype: str) -> int:
     """Player's defence roll against an incoming attack of the given type."""
     def_lvl = int(p.lvl("defence") * p.prayer_mult("defence"))
     return (def_lvl + 9) * (p.equip_bonus(DKEY[atype]) + 64)
 
 
-def consume_runes(p, runes):
+def consume_runes(p: Player, runes: dict[str, int]) -> bool:
     # staves provide unlimited runes of their element
     provided = set()
     for slot, item in p.equipment.items():

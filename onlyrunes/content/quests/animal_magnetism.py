@@ -2,7 +2,11 @@
 
 from __future__ import annotations
 
+from collections.abc import Callable, Iterator
+from typing import Any
+
 from onlyrunes.core.banners import ART_QUEST
+from onlyrunes.core.player import Player
 from onlyrunes.core.tables import (
     ALL_QUESTS,
     EFFECT_NOTES,
@@ -107,21 +111,21 @@ _AM_SKILLS = {"slayer": 18, "crafting": 19, "ranged": 30, "woodcutting": 35}
 _AM_QUESTS = ("restless_ghost", "ernest_chicken", "priest_in_peril")
 
 
-def _am_stage(p, stage=None):
+def _am_stage(p: Player, stage: str | None = None) -> str:
     if stage:
         p.quests["animal_magnetism"] = stage
         say("  (Next: " + QUEST_HINTS["animal_magnetism"][stage] + ".)", "grey")
     return quest_stage(p, "animal_magnetism")
 
 
-def talk_ava(p):
+def talk_ava(p: Player) -> Any:
     stage = _am_stage(p)
     if stage == "complete":
         return cmd_ava(p, "")
     if stage == "not_started":
         if not p.members:
             say("Ava: \"Members only, I'm afraid. ('membership' unlocks it.)\"", "bmagenta")
-            return
+            return None
         short = [f"{s} {n}" for s, n in _AM_SKILLS.items() if p.base_lvl(s) < n] + [
             ALL_QUESTS[q] for q in _AM_QUESTS if quest_stage(p, q) != "complete"
         ]
@@ -131,7 +135,7 @@ def talk_ava(p):
                 "beginner. Come back with: " + ", ".join(short) + '."',
                 "bmagenta",
             )
-            return
+            return None
         banner("Quest Start: Animal Magnetism", color="purple", line_color="bmagenta")
         say(
             'Ava: "Picture a backpack that catches your arrows after you '
@@ -183,7 +187,7 @@ def talk_ava(p):
         say('Ava: "Not yet: ' + QUEST_HINTS["animal_magnetism"][stage] + '."')
 
 
-def talk_malcolm(p):
+def talk_malcolm(p: Player) -> None:
     if _am_stage(p) != "chickens" or p.has("undead chicken", 2):
         say('Malcolm: "Mind the chickens. They\'re dead, but they still peck."')
     elif not p.has("bones", 4):
@@ -196,7 +200,7 @@ def talk_malcolm(p):
         say("Malcolm stuffs two undead chickens into your pack. They object. (-4 bones)", "bgreen")
 
 
-def talk_am_witch(p):
+def talk_am_witch(p: Player) -> None:
     if _am_stage(p) != "magnet" or p.has("bar magnet"):
         say('The Witch: "Experiments, dear. Don\'t touch anything."')
     elif not p.has("iron bar", 5) or not p.find_tool("hammer"):
@@ -215,7 +219,7 @@ def talk_am_witch(p):
 
 
 @talk_turael.around
-def _bless_axe(inner, p):
+def _bless_axe(inner: Callable[..., Any], p: Player) -> Any:
     if _am_stage(p) != "axe":
         return inner(p)
     if not p.has("mithril axe") or not (
@@ -242,15 +246,15 @@ QUEST_TALK.update(
 
 
 @cmd_chop.around
-def _curses_chop(inner, p, arg):
+def _curses_chop(inner: Callable[..., Any], p: Player, arg: str) -> bool | None:
     if p.location != "draynor_manor" or "undead" not in (arg.lower() or "undead"):
         return inner(p, arg)
     if _am_stage(p) != "twigs" or p.has("undead twigs"):
         say("The undead tree creaks. You have no reason to cut it.", "grey")
-        return
+        return None
     if not p.has("blessed axe"):
         say("Your axe bounces off. Only a blessed axe will bite.", "byellow")
-        return
+        return None
     p.add("undead twigs")
     say("The blessed axe bites. You gather some undead twigs.", "bgreen")
     p.gain_xp("woodcutting", 25)
@@ -262,10 +266,10 @@ _AM_ANSWER = frozenset("BFG")
 
 
 @command("translate")
-def cmd_translate(p, arg):
+def cmd_translate(p: Player, arg: str) -> bool | None:
     if _am_stage(p) != "notes" or not p.has("research notes"):
         say("You have nothing to translate.", "grey")
-        return
+        return None
     guess = [c for c in arg.upper() if c.isalpha()]
     if not guess:
         banner("Ava's research notes", color="purple", line_color="bmagenta")
@@ -276,10 +280,10 @@ def cmd_translate(p, arg):
         say("  Exactly one of the three is a corner, and it is in the bottom row.")
         say("  D stays up.")
         say("  'translate ABC' presses A, B and C.", "grey")
-        return
+        return None
     if frozenset(guess) != _AM_ANSWER or len(guess) != 3:
         say("The device clucks and spits the buttons back out. That isn't it.", "byellow")
-        return
+        return None
     p.take("research notes")
     say(
         'The buttons stay down and the device hums. Ava claps. "Now it only needs a harness."',
@@ -298,7 +302,7 @@ AVA_DEVICES = {
 }
 
 
-def ava_short(p, which):
+def ava_short(p: Player, which: str) -> list[str]:
     """What is still missing for a device, as a list."""
     lvl, arrow, n, old, coins = AVA_DEVICES[which]
     short = [f"ranged {lvl}"] if p.base_lvl("ranged") < lvl else []
@@ -315,10 +319,10 @@ def ava_short(p, which):
 
 
 @command("ava")
-def cmd_ava(p, arg):
+def cmd_ava(p: Player, arg: str) -> bool | None:
     if p.location != "draynor_manor":
         say("Ava works in Draynor Manor.", "grey")
-        return
+        return None
     if _am_stage(p) != "complete":
         return talk_ava(p)
     which = next(
@@ -343,11 +347,11 @@ def cmd_ava(p, arg):
                 + paint(" + ".join(cost), "grey")
             )
         say("  'ava accumulator' or 'ava assembler' makes one.", "grey")
-        return
+        return None
     short = ava_short(p, which)
     if short:
         say(f'Ava: "For the {which} I still need: ' + ", ".join(short) + '."', "byellow")
-        return
+        return None
     _lvl, arrow, n, old, coins = AVA_DEVICES[which]
     if arrow:
         p.take(arrow, n)
@@ -369,10 +373,11 @@ def cmd_ava(p, arg):
         + (" It goes straight on your back." if worn else ""),
         "bgreen",
     )
+    return None
 
 
 @recipe_source
-def _ava_recipes():
+def _ava_recipes() -> Iterator[Any]:
     for kind, (lvl, arrow, n, old, coins) in AVA_DEVICES.items():
         mats = {arrow: n} if arrow else {}
         if kind == "assembler":
@@ -381,7 +386,7 @@ def _ava_recipes():
         yield (f"ava {kind}", f"ava's {kind}", 1, mats, f"ranged {lvl}", "Ava in Draynor Manor")
 
 
-def ava_actions(p):
+def ava_actions(p: Player) -> list[dict[str, Any]]:
     """Page buttons for the undead tree, the notes and the upgrades."""
     if p.location != "draynor_manor":
         return []

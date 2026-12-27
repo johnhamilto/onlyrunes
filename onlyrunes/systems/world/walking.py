@@ -3,9 +3,12 @@
 from __future__ import annotations
 
 import difflib
+from collections.abc import Callable
+from typing import Any
 
 from onlyrunes.core.hooks import extensible
 from onlyrunes.core.parsing import DIRECTIONS
+from onlyrunes.core.player import Player
 from onlyrunes.core.tables import ROOMS, TRAVEL_HUBS, command
 from onlyrunes.core.term import say
 from onlyrunes.systems.quests.journal import quest_stage
@@ -17,7 +20,7 @@ from onlyrunes.systems.world.travel import cmd_travel
 
 @command("go")
 @extensible
-def cmd_go(p, arg):
+def cmd_go(p: Player, arg: str) -> None:
     r = ROOMS[p.location]
     d = arg.strip().lower()
     if d not in r["exits"]:
@@ -118,7 +121,7 @@ def cmd_go(p, arg):
 
 
 # --- goto: auto-walk anywhere you've already discovered --------------------
-def bfs_path(p, is_target):
+def bfs_path(p: Player, is_target: Callable[..., Any]) -> list[str] | None:
     """Shortest walk from here to a target, through discovered rooms only.
     Returns a list of exit directions, or None. You can only auto-walk
     roads you've walked before — exploring stays a hands-on affair."""
@@ -146,7 +149,7 @@ def bfs_path(p, is_target):
     return None
 
 
-def _walk_path(p, path):
+def _walk_path(p: Player, path: list[str]) -> bool:
     """Follow a list of exit directions, stopping honestly at trouble."""
     start_journey(p, path=path)
     return True
@@ -169,7 +172,7 @@ GOTO_SERVICES = {
 
 
 @command("goto", "walk")
-def cmd_goto(p, arg, quiet_fail=False):
+def cmd_goto(p: Player, arg: str, quiet_fail: bool = False) -> bool | None:
     """Auto-walk to any place you've discovered: 'goto draynor village',
     'goto bank'. Stops at locked doors and ambushes, like honest feet."""
     want = arg.strip().lower().replace("_", " ")
@@ -199,7 +202,7 @@ def cmd_goto(p, arg, quiet_fail=False):
         return True
     seen = p.seen | {p.location}
 
-    def label(k):
+    def label(k: str) -> str:
         return ROOMS[k]["name"].lower()
 
     hits = [k for k in seen if k.replace("_", " ") == want or label(k) == want]

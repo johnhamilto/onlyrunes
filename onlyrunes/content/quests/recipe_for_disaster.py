@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import random
+from collections.abc import Callable
+from typing import Any
 
 from onlyrunes.content.art.superbosses import (
     fx_bolt,
@@ -14,6 +16,7 @@ from onlyrunes.content.art.superbosses import (
     fx_smash,
 )
 from onlyrunes.core.banners import ART_QUEST
+from onlyrunes.core.player import Player
 from onlyrunes.core.tables import (
     ALL_QUESTS,
     BOSS_TURN,
@@ -30,6 +33,7 @@ from onlyrunes.core.tables import (
     REGIONS,
     ROOMS,
     SHOPS,
+    Monster,
     add_item,
     add_mob,
 )
@@ -119,7 +123,7 @@ CULINAROMANCER_ART = r"""
 """
 
 
-def _karamel_freeze(p, m, dmg):
+def _karamel_freeze(p: Player, m: Monster, dmg: int) -> None:
     if dmg > 0 and not p.frozen and random.random() < 0.4:
         p.frozen = True
         print("  " + paint("Caramel hardens around your legs — FROZEN solid!", "bcyan"))
@@ -365,7 +369,7 @@ _RFD_STAGE = {
 }
 
 
-def talk_gypsy(p):
+def talk_gypsy(p: Player) -> None:
     stage = quest_stage(p, "recipe_for_disaster")
     if stage == "not_started":
         qp = quest_points(p)
@@ -399,7 +403,7 @@ def talk_gypsy(p):
 QUEST_TALK["recipe_for_disaster"] = talk_gypsy
 
 
-def _rfd_alive(boss):
+def _rfd_alive(boss: str) -> Callable[..., Any]:
     return lambda pl: quest_stage(pl, "recipe_for_disaster") == _RFD_STAGE[boss]
 
 
@@ -409,7 +413,7 @@ for _b in _RFD_ORDER:
 
 # --- kill hook: course by course, then the chef ---------------------------------------
 @on_kill.listen(order=AFTER_SLAYER)
-def _rfd_kill(p, target):
+def _rfd_kill(p: Player, target: str) -> None:
     stage = quest_stage(p, "recipe_for_disaster")
     if target == "agrith-na-na" and stage == "agrith":
         p.quests["recipe_for_disaster"] = "flambeed"

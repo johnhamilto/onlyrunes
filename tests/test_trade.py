@@ -1,6 +1,7 @@
 """Buying needs a first one of your own; selling pays 40%; alchemy needs a name."""
 
 import json
+
 import pytest
 
 from onlyrunes.core.player import Player
@@ -51,7 +52,9 @@ def test_trade():
     d["bank"], d["equipment"]["head"] = {"shark": 2}, "slayer helmet"
     d["quests"]["theatre_of_blood"] = "complete"
     q = deserialize(d)
-    assert {"steel bar", "shark", "slayer helmet", "scythe of vitur"} <= q.owned, "an old save knows its things"
+    assert {"steel bar", "shark", "slayer helmet", "scythe of vitur"} <= q.owned, (
+        "an old save knows its things"
+    )
 
 
 def test_no_profit_from_going_round_in_circles():
@@ -61,22 +64,38 @@ def test_no_profit_from_going_round_in_circles():
 
 def test_alchemy():
     p = player(scythe_of_vitur=1, steel_bar=5, nature_rune=9, fire_rune=50, coins=0)
-    for line in ("cast high alchemy", "alch", "cast low alchemy", "alch high", "alch zzz", "high alch coins"):
+    for line in (
+        "cast high alchemy",
+        "alch",
+        "cast low alchemy",
+        "alch high",
+        "alch zzz",
+        "high alch coins",
+    ):
         before = dict(p.inventory)
         t, o = run(p, line)
         assert p.inventory == before and o["failed"], (f"{line!r} does nothing", t)
     run(p, "cast high alchemy steel bar")
-    assert p.coins == int(ITEMS["steel bar"]["value"] * .6) and p.count("steel bar") == 4, ("60%", p.inventory)
+    assert p.coins == int(ITEMS["steel bar"]["value"] * 0.6) and p.count("steel bar") == 4, (
+        "60%",
+        p.inventory,
+    )
     run(p, "low alch steel bar")
-    assert (p.count("steel bar") == 3
-          and p.coins == int(ITEMS["steel bar"]["value"] * .6) + int(ITEMS["steel bar"]["value"] * .4)), "low is 40%"
+    assert p.count("steel bar") == 3 and p.coins == int(ITEMS["steel bar"]["value"] * 0.6) + int(
+        ITEMS["steel bar"]["value"] * 0.4
+    ), "low is 40%"
     t, o = run(p, "high alch steel bar all")
     while o["auto"]:
         o = json.loads(web_autostep(p))
-    assert (not p.has("steel bar") and p.has("scythe of vitur")
-          and p.count("nature rune") == 4), ("a whole stack, and only that", p.inventory)
+    assert not p.has("steel bar") and p.has("scythe of vitur") and p.count("nature rune") == 4, (
+        "a whole stack, and only that",
+        p.inventory,
+    )
     p = player(nature_rune=1, fire_rune=5)
-    assert (run(p, "alch nature rune")[1]["failed"]
-          and p.count("fire rune") == 5), "the last nature rune cannot pay for itself"
+    assert run(p, "alch nature rune")[1]["failed"] and p.count("fire rune") == 5, (
+        "the last nature rune cannot pay for itself"
+    )
     p = player(level=30, steel_bar=1, nature_rune=1, fire_rune=5)
-    assert run(p, "alch high steel bar")[1]["failed"] and not run(p, "alch steel bar")[1]["failed"], "level 30 has low only"
+    assert (
+        run(p, "alch high steel bar")[1]["failed"] and not run(p, "alch steel bar")[1]["failed"]
+    ), "level 30 has low only"

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from onlyrunes.core.player import Player
 from onlyrunes.core.tables import ALL_QUESTS, ITEMS, SPELLS, command
 from onlyrunes.core.term import banner, say, session
 from onlyrunes.core.xp import SKILLS, XP_TABLE
@@ -10,10 +11,11 @@ from onlyrunes.systems.character.sheets import cmd_equipment
 
 
 @command("maxme", "devmax", "dev")
-def cmd_devmax(p, arg):
+def cmd_devmax(p: Player, arg: str) -> None:
     """[beta only] Max all skills + equip best gear for the current style."""
     if not session.beta:
-        return say("You don't know how to do that. Type 'help'.")
+        say("You don't know how to do that. Type 'help'.")
+        return
     for s in SKILLS:
         p.skills[s] = XP_TABLE[99]
     p.members = True
@@ -62,10 +64,11 @@ def cmd_devmax(p, arg):
 
 
 @command("spawn")
-def cmd_spawn(p, arg):
+def cmd_spawn(p: Player, arg: str) -> None:
     """[beta only] Spawn any item: 'spawn <item> [qty]'."""
     if not session.beta:
-        return say("You don't know how to do that. Type 'help'.")
+        say("You don't know how to do that. Type 'help'.")
+        return
     words = arg.strip().lower().split()
     qty = 1
     if words and words[-1].isdigit():
@@ -73,24 +76,28 @@ def cmd_spawn(p, arg):
         words = words[:-1]
     name = " ".join(words)
     if not name:
-        return say("Spawn what? 'spawn <item> [qty]' — any item in the game.", "grey")
+        say("Spawn what? 'spawn <item> [qty]' — any item in the game.", "grey")
+        return
     if name not in ITEMS:
         near = [i for i in ITEMS if name in i][:6]
         if len(near) == 1:
             name = near[0]
         elif near:
-            return say("Which one? " + ", ".join(near), "grey")
+            say("Which one? " + ", ".join(near), "grey")
+            return
         else:
-            return say(f"No item called '{name}'.", "grey")
+            say(f"No item called '{name}'.", "grey")
+            return
     p.add(name, qty)
     say(f"[dev] Spawned {qty} x {name}.", "bmagenta", "bold")
 
 
 @command("god", "godmode")
-def cmd_god(p, arg):
+def cmd_god(p: Player, arg: str) -> None:
     """[beta only] Toggle god mode: hp pinned to full, death refused."""
     if not session.beta:
-        return say("You don't know how to do that. Type 'help'.")
+        say("You don't know how to do that. Type 'help'.")
+        return
     p.god = not p.god
     if p.god:
         p.hp = p.max_hp

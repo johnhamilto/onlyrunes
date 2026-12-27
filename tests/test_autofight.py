@@ -27,8 +27,10 @@ def test_web_mode_protocol():
     p.hp = p.max_hp
     p.location = "cow_field"
     res = json.loads(web_command(p, "fight cow 5"))
-    assert ("Auto-fight: cow" in res["text"]
-          and "[1/5] slew the cow" in res["text"]), ("engage prints banner + first kill", res["text"][-300:])
+    assert "Auto-fight: cow" in res["text"] and "[1/5] slew the cow" in res["text"], (
+        "engage prints banner + first kill",
+        res["text"][-300:],
+    )
     assert res["auto"] is True, "auto flag raised"
     assert p.auto and p.auto["done"] == 1, ("state tracks", str(p.auto))
     kills_seen = 1
@@ -40,8 +42,10 @@ def test_web_mode_protocol():
             kills_seen += 1
     assert kills_seen == 5, ("steps land one kill each", f"kills={kills_seen}")
     assert res["auto"] is False, "auto flag drops when done"
-    assert ("Defeated 5 cow(s)" in res["text"]
-          and "Total XP" in res["text"]), ("totals printed at end", res["text"][-300:])
+    assert "Defeated 5 cow(s)" in res["text"] and "Total XP" in res["text"], (
+        "totals printed at end",
+        res["text"][-300:],
+    )
     assert getattr(p, "auto", None) is None, "state cleared"
     # spec opener fires inside a step when energised
     p.add("dragon dagger")
@@ -56,9 +60,11 @@ def test_web_mode_protocol():
     res = json.loads(web_command(p, "fight cow 5"))
     assert res["auto"] is True, "run engaged again"
     res2 = json.loads(web_command(p, "stats"))
-    assert "break off the auto-fight" in res2["text"], ("user command breaks off", res2["text"][:200])
-    assert (res2["auto"] is False
-          and getattr(p, "auto", None) is None), "auto cleared by command"
+    assert "break off the auto-fight" in res2["text"], (
+        "user command breaks off",
+        res2["text"][:200],
+    )
+    assert res2["auto"] is False and getattr(p, "auto", None) is None, "auto cleared by command"
     # --- retreat guard ---
     q = Player("Squishy")
     q.location = "cow_field"
@@ -83,8 +89,11 @@ def test_web_mode_protocol():
     # --- bosses need ten manual kills first ---
     p.location = "graardor_arena"
     res = json.loads(web_command(p, "fight general graardor auto"))
-    assert "can't be auto-fought" in res["text"], ("bosses still refuse autopilot", res["text"][:200])
-    if p.combat is not None:                # boss fight opened interactively
+    assert "can't be auto-fought" in res["text"], (
+        "bosses still refuse autopilot",
+        res["text"][:200],
+    )
+    if p.combat is not None:  # boss fight opened interactively
         res = json.loads(web_command(p, "flee"))
         while p.combat is not None:
             res = json.loads(web_command(p, "flee"))
@@ -104,5 +113,7 @@ def test_web_mode_protocol():
         out += run(web_autostep, pe) if hasattr(a, "web_autostep") else ""
         if not out:
             break
-    assert (pe.count("swordfish") < 10
-          or pe.hp > pe.max_hp * 0.4), ("autopilot pauses to eat", f"fish={pe.count('swordfish')} hp={pe.hp}")
+    assert pe.count("swordfish") < 10 or pe.hp > pe.max_hp * 0.4, (
+        "autopilot pauses to eat",
+        f"fish={pe.count('swordfish')} hp={pe.hp}",
+    )

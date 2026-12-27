@@ -9,6 +9,8 @@ from typing import Any
 
 from onlyrunes.content.toa.art import lane_frames, layer_frames
 from onlyrunes.content.toa.state import invoked, raid_level
+from onlyrunes.core.player import Player
+from onlyrunes.core.tables import Monster
 from onlyrunes.core.term import bar_meter, paint, say
 from onlyrunes.systems.combat.formulas import accuracy, player_def_roll
 from onlyrunes.systems.combat.monster_turn import player_recoil
@@ -26,7 +28,7 @@ class RaidBoss:
 RAID_BOSSES: dict[str, RaidBoss] = {}
 
 
-def toa_big(p, m, share, text):
+def toa_big(p: Player, m: Monster, share: float, text: str) -> None:
     """Damage from a special you did not avoid: a share of your hitpoints."""
     dmg = max(
         1, int(p.max_hp * share * min(1.5, 1 + raid_level(p) * 0.001) * random.uniform(0.85, 1.15))
@@ -41,7 +43,7 @@ def toa_big(p, m, share, text):
     )
 
 
-def toa_strike(p, m, style, mult, text, *frames):
+def toa_strike(p: Player, m: Monster, style: str, mult: float, text: str, *frames: Any) -> int:
     """An ordinary attack: rolls to hit, and protection prayers help."""
     if frames:
         layer_frames(*frames)
@@ -66,13 +68,20 @@ def toa_strike(p, m, style, mult, text, *frames):
     return dmg
 
 
-def toa_tell(m, ask, choices, safe, bad, good="You avoid it."):
+def toa_tell(
+    m: Monster,
+    ask: str,
+    choices: list[tuple[str, str]],
+    safe: set[str],
+    bad: Callable[..., Any],
+    good: str = "You avoid it.",
+) -> None:
     """Show a sign. `choices` are (button, command); `safe` the commands that work,
     '' for anything that is not one of the choices."""
     m["tell"] = {"ask": ask, "choices": choices, "safe": safe, "bad": bad, "good": good}
 
 
-def _toa_answer(p, m, tell):
+def _toa_answer(p: Player, m: Monster, tell: dict[str, Any]) -> str:
     """What the player did about the sign. An auto-fight gets it right 85% of the
     time."""
     if p.combat is m:
@@ -83,7 +92,7 @@ def _toa_answer(p, m, tell):
     return random.choice(list(tell["safe"]) if random.random() < 0.85 else wrong)
 
 
-def toa_resolve(p, m):
+def toa_resolve(p: Player, m: Monster) -> bool:
     """Settle the sign shown last turn. True if there was one."""
     tell = m.pop("tell", None)
     if not tell:
@@ -95,14 +104,14 @@ def toa_resolve(p, m):
     return True
 
 
-def toa_cue(m, style, text):
+def toa_cue(m: Monster, style: str, text: str) -> None:
     """Say which style comes next, so that a prayer can be ready."""
     if m.get("hun_style") != style:
         m["hun_style"] = style
         say(text, "byellow")
 
 
-def toa_turn(p, m):
+def toa_turn(p: Player, m: Monster) -> str | None:
     before = p.hp
     RAID_BOSSES[m["toa"]].turn(p, m)
     if m.get("bleed") and p.hp > 0:
@@ -115,11 +124,13 @@ def toa_turn(p, m):
     return end_monster_turn(p)
 
 
-def toa_ward(m, share, name, ends):
+def toa_ward(m: Monster, share: float, name: str, ends: Callable[..., Any]) -> None:
     m.update(ward=max(8, int(m["hp"] * share)), ward_name=name, ward_ends=ends)
 
 
-def lanes_tell(p, m, lanes, thing, share, text, good):
+def lanes_tell(
+    p: Player, m: Monster, lanes: int, thing: str, share: float, text: str, good: str
+) -> None:
     safe = random.randint(1, lanes)
     color = {"boulder": "brown", "wave": "bblue", "bolt": "bred"}[thing]
     layer_frames(*[(f, color, "bold") for f in lane_frames(lanes, safe, thing)], delay=0.22)

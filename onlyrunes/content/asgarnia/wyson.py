@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import random
 
+from onlyrunes.core.player import Player
 from onlyrunes.core.tables import NPC_NAMES, QUEST_TALK, ROOMS, command
 from onlyrunes.core.term import say
 from onlyrunes.systems.commands.repeat import split_count
@@ -35,7 +36,7 @@ WYSON_NEST = {
 }
 
 
-def talk_wyson(p):
+def talk_wyson(p: Player) -> None:
     n = sum(p.count(i) for i in MOLE_PARTS)
     say(
         'Wyson: "That mole ruined my lawn. Bring me its claws and skins and '
@@ -46,15 +47,15 @@ def talk_wyson(p):
 
 
 @command("wyson")
-def cmd_wyson(p, arg):
+def cmd_wyson(p: Player, arg: str) -> bool | None:
     if p.location != "falador_park":
         say("Wyson works in Falador Park.", "grey")
-        return
+        return None
     want, n = split_count(arg)
     have = sum(p.count(i) for i in MOLE_PARTS)
     if want and not any(want in i for i in MOLE_PARTS):
         say("Wyson only wants mole claws and mole skins.", "grey")
-        return
+        return None
     parts = [i for i in MOLE_PARTS if not want or want in i]
     n = have if n is None else n
     got, used = {}, 0
@@ -65,7 +66,7 @@ def cmd_wyson(p, arg):
             used += q
     if not used:
         say("You have no mole parts. The Giant Mole is under the hill ('dig').", "byellow")
-        return
+        return None
     for s in random.choices(
         list(WYSON_NEST), [w for w, quest_stage in WYSON_NEST.values()], k=used
     ):
@@ -83,7 +84,7 @@ def cmd_wyson(p, arg):
 
 
 @guide_rows.listen(order=40)
-def _guide_wyson(guide):
+def _guide_wyson(guide: ItemGuide) -> None:
     for i in WYSON_NEST:
         guide.put(i, "get", "Wyson in Falador Park, for mole claws and skins")
     for i in MOLE_PARTS:

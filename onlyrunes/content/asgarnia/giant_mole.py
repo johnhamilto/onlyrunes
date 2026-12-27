@@ -3,8 +3,10 @@
 from __future__ import annotations
 
 import random
+from typing import Any
 
 from onlyrunes.core.animation import tint
+from onlyrunes.core.player import Player
 from onlyrunes.core.tables import (
     BOSS_DEATH,
     BOSS_INTRO,
@@ -15,6 +17,7 @@ from onlyrunes.core.tables import (
     REGIONS,
     ROOMS,
     RUNECRAFT,
+    Monster,
     add_item,
     add_mob,
 )
@@ -72,15 +75,15 @@ MOLE_ART = r"""
 """
 
 
-def _mole_intro(name):
+def _mole_intro(name: str) -> list[str]:
     return [tint(MOLE_ART, "brown"), tint(MOLE_ART, "byellow"), tint(MOLE_ART, "brown", "bold")]
 
 
-def _mole_death(name):
+def _mole_death(name: str) -> list[str]:
     return [tint(MOLE_ART, "brown"), tint(MOLE_ART, "grey", "dim")]
 
 
-def _mole_dirt(p, m, dmg):
+def _mole_dirt(p: Player, m: Monster, dmg: int) -> None:
     p.stat_drain["attack"] = p.stat_drain.get("attack", 0) + 2
     print("  " + paint("Dirt sprays into your eyes! (-2 attack)", "bblue"))
 
@@ -117,7 +120,7 @@ MOLE_ATTACKS = [
 ]
 
 
-def _mole_take_turn(p, m):
+def _mole_take_turn(p: Player, m: Monster) -> Any:
     if m["cur"] < m["hp"] and random.random() < 0.2:
         heal = random.randint(8, 15)
         m["cur"] = min(m["hp"], m["cur"] + heal)

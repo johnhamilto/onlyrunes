@@ -15,7 +15,7 @@ GEN_ROAR = r"""
 """
 
 
-def _generic_boss_intro(name):
+def _generic_boss_intro(name: str) -> list[str]:
     # a boss with a portrait gets its own art flashed; GEN_ROAR otherwise
     art = MONSTER_ART.get(name, GEN_ROAR)
     return [
@@ -26,26 +26,26 @@ def _generic_boss_intro(name):
     ]
 
 
-def _generic_boss_death(name):
+def _generic_boss_death(name: str) -> list[str]:
     art = MONSTER_ART.get(name, GEN_ROAR)
     return [tint(art, "bred"), tint(art, "grey", "dim")]
 
 
-def play_boss_intro(name):
+def play_boss_intro(name: str) -> None:
     """Dramatic entrance animation when a boss fight begins."""
     say("The ground shudders — something ancient stirs.", "grey", "italic")
     builder = BOSS_INTRO.get(name, _generic_boss_intro)
     animate(builder(name), delay=0.16, center=True)
 
 
-def play_boss_death(name):
+def play_boss_death(name: str) -> None:
     """Death throes animation, finishing on a golden VICTORY."""
     builder = BOSS_DEATH.get(name, _generic_boss_death)
     animate(builder(name), delay=0.18, center=True)
     show_art(ART_VICTORY, "gold", center=True)
 
 
-def fallback_art(name):
+def fallback_art(name: str) -> str:
     """Family silhouette for a monster with no portrait of its own."""
     for keys, art in FAMILY_ART:
         if any(k in name for k in keys):

@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
-from onlyrunes.core.player import has_upgrade
+from typing import Any
+
+from onlyrunes.core.player import Player, has_upgrade
 from onlyrunes.core.tables import HOUSE_UPGRADES, ROOMS, command
 from onlyrunes.core.term import banner, paint, say
 from onlyrunes.core.xp import SKILLS
@@ -16,7 +18,7 @@ DUNGEON_COST = {"easy": 2_000, "medium": 10_000, "hard": 50_000, "elite": 150_00
 FUSE_COST = 100_000
 
 
-def room_view(p):
+def room_view(p: Player) -> dict[str, Any]:
     """The room as THIS player finds it: their own house has what they built."""
     r = ROOMS[p.location]
     if p.location != "your_house" or not p.house:
@@ -40,7 +42,7 @@ def room_view(p):
     return r
 
 
-def upgrade_short(p, name):
+def upgrade_short(p: Player, name: str) -> tuple[list[str], list[str]]:
     """What is still missing for an upgrade, as (levels, materials)."""
     lvl, skills, mats, _xp, _perk = HOUSE_UPGRADES[name]
     need = [f"construction {lvl}"] if p.base_lvl("construction") < lvl else []
@@ -55,7 +57,7 @@ def upgrade_short(p, name):
 
 
 @command("upgrades", "upgrade")
-def cmd_upgrades(p, arg):
+def cmd_upgrades(p: Player, arg: str) -> None:
     want = arg.strip().lower()
     name = next((n for n in HOUSE_UPGRADES if want and want in n), None)
     if want and not name:
@@ -98,7 +100,7 @@ def cmd_upgrades(p, arg):
     )
 
 
-def need_home(p, upgrade):
+def need_home(p: Player, upgrade: str) -> bool:
     """True (and says why) when an upgrade's command cannot be used here."""
     if not has_upgrade(p, upgrade):
         say(f"You need the {upgrade} for that ('upgrades {upgrade}').", "byellow")
@@ -109,5 +111,5 @@ def need_home(p, upgrade):
     return True
 
 
-def plank_xp(p, xp):
+def plank_xp(p: Player, xp: int) -> float:
     return xp * 1.05 if p.carpentry["outfit"] else xp

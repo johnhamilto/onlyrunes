@@ -3,8 +3,10 @@
 from __future__ import annotations
 
 import random
+from collections.abc import Callable
+from typing import Any
 
-from onlyrunes.core.player import cape_perk
+from onlyrunes.core.player import Player, cape_perk
 from onlyrunes.core.tables import ITEMS, POTIONS, ROCKS, RUNECRAFT
 from onlyrunes.core.term import say
 from onlyrunes.systems.commands.repeat import changes
@@ -21,7 +23,7 @@ from onlyrunes.systems.skills.patches import cmd_harvest
 from onlyrunes.systems.skills.runecraft import cmd_craftrune
 
 
-def _gathered(skill, item):
+def _gathered(skill: str, item: str) -> bool:
     if skill == "woodcutting":
         return item.endswith("logs")
     if skill == "fishing":
@@ -37,10 +39,10 @@ def _gathered(skill, item):
     return skill == "farming" and "seed" not in item and item not in ("acorn", "coins")
 
 
-def _with_cape(skill):
+def _with_cape(skill: str) -> Callable[..., Any]:
     """A command's cape perk: a little more made, or materials kept."""
 
-    def perk(plain, p, arg):
+    def perk(plain: Callable[..., Any], p: Player, arg: str) -> bool | None:
         if not cape_perk(p, skill):
             return plain(p, arg)
         before = dict(p.inventory)

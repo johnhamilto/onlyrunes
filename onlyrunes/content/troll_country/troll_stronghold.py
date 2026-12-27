@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from onlyrunes.content.quests.misthalin import complete_banner
 from onlyrunes.core.animation import tint
+from onlyrunes.core.player import Player
 from onlyrunes.core.tables import (
     ALL_QUESTS,
     BOSS_DEATH,
@@ -20,6 +21,7 @@ from onlyrunes.core.tables import (
     REGIONS,
     ROOMS,
     TRAVEL_HUBS,
+    Monster,
     add_mob,
 )
 from onlyrunes.core.term import banner, paint, say
@@ -42,15 +44,15 @@ DAD_ART = r"""
 """
 
 
-def _dad_intro(name):
+def _dad_intro(name: str) -> list[str]:
     return [tint(DAD_ART, "grey"), tint(DAD_ART, "byellow", "bold")]
 
 
-def _dad_death(name):
+def _dad_death(name: str) -> list[str]:
     return [tint(DAD_ART, "byellow"), tint(DAD_ART, "grey", "dim")]
 
 
-def _dad_stagger(p, m, dmg):
+def _dad_stagger(p: Player, m: Monster, dmg: int) -> None:
     p.stat_drain["defence"] = p.stat_drain.get("defence", 0) + 2
     print("  " + paint("The slam rattles your bones! (-2 defence)", "bblue"))
 
@@ -213,7 +215,7 @@ QUEST_HINTS["troll_stronghold"] = {
 }
 
 
-def talk_denulth(p):
+def talk_denulth(p: Player) -> None:
     stage = quest_stage(p, "troll_stronghold")
     if stage == "not_started":
         banner("Quest Start: Troll Stronghold", color="purple", line_color="bmagenta")
@@ -242,7 +244,7 @@ def talk_denulth(p):
         say('Denulth: "Burthorpe sleeps easier with you on the wall, friend."')
 
 
-def talk_godric(p):
+def talk_godric(p: Player) -> None:
     stage = quest_stage(p, "troll_stronghold")
     if stage == "dad":
         say(
@@ -264,7 +266,7 @@ def talk_godric(p):
 
 
 @on_kill.listen()
-def _dad_kill(p, target):
+def _dad_kill(p: Player, target: str) -> None:
     if target == "dad" and quest_stage(p, "troll_stronghold") == "started":
         p.quests["troll_stronghold"] = "dad"
         say(

@@ -4,6 +4,7 @@ A scenario is a starting save plus a seed. Most let a seeded player press the
 buttons, take the suggestions and type the commands the game itself offers, so they
 reach nearly every system. Every reply and every resulting save is compared.
 """
+
 from __future__ import annotations
 
 import contextlib
@@ -15,17 +16,14 @@ from collections.abc import Iterator
 from pathlib import Path
 from typing import Any, NamedTuple
 
+from onlyrunes.systems.combat.fight import start_combat
+
 HERE = Path(__file__).parent
 SAVES = HERE / "saves"
 EXPECTED = HERE / "expected"
 ROOMS, FOES, BUSY, TALKERS, STAGES, RAID = json.loads((HERE / "places.json").read_text())
 
 RAID_FOES = ("kephri", "akkha", "ba-ba", "zebak", "the wardens")
-
-
-def start_combat(api: Any) -> Any:
-    """The engine's own way into a fight, for foes that only a story brings out."""
-    return getattr(api, "start_combat", None) or api._start_combat
 
 
 class Scenario(NamedTuple):
@@ -60,8 +58,11 @@ def _choices(api: Any, player: Any, picker: random.Random, verbs: list[str]) -> 
     if roll < 0.95:
         return picker.choice(["", "n", "s", "e", "w", "stop", "look", "1", "2", "xyzzy"])
     status = json.loads(api.web_status(player))
-    return "goto " + str(picker.choice(["bank", "ge", "shop", "furnace", "anvil", "range",
-                                        status.get("location", "bank")]))
+    return "goto " + str(
+        picker.choice(
+            ["bank", "ge", "shop", "furnace", "anvil", "range", status.get("location", "bank")]
+        )
+    )
 
 
 def _snapshot(api: Any, player: Any, reload: bool) -> tuple[str, str]:
@@ -105,8 +106,21 @@ def _tour_rooms(api: Any, player: Any, scenario: Scenario) -> Iterator[list[str]
     for room in ROOMS:
         player.location, player.combat = room, None
         player.inventory, player.hp = dict(bag), player.max_hp
-        for command in ("look", "search", *["talk"] * scenario.steps, "shop", "chop", "mine", "fish",
-                        "steal", "pickpocket", "agility", "craftrune", "settrap", "pray"):
+        for command in (
+            "look",
+            "search",
+            *["talk"] * scenario.steps,
+            "shop",
+            "chop",
+            "mine",
+            "fish",
+            "steal",
+            "pickpocket",
+            "agility",
+            "craftrune",
+            "settrap",
+            "pray",
+        ):
             yield _step(api, player, command)
 
 
@@ -123,13 +137,14 @@ def _tour_monsters(api: Any, player: Any, scenario: Scenario) -> Iterator[list[s
         yield _step(api, player, f"fight {monster}")
         if player.combat is None:
             with contextlib.redirect_stdout(io.StringIO()) as intro:
-                start_combat(api)(player, monster)
+                start_combat(player, monster)
             yield [f"start {monster}", intro.getvalue(), "", ""]
         for _ in range(scenario.steps):
             if player.combat is None:
                 break
-            buttons = [a["cmd"] for e in json.loads(api.web_room_actions(player))
-                       for a in e["actions"]]
+            buttons = [
+                a["cmd"] for e in json.loads(api.web_room_actions(player)) for a in e["actions"]
+            ]
             quiet = [b for b in buttons if b.split()[0] not in ("flee", "run")]
             yield _step(api, player, "attack" if picker.random() < 0.5 else picker.choice(quiet))
 
@@ -139,7 +154,9 @@ def _tour_verbs(api: Any, player: Any, scenario: Scenario) -> Iterator[list[str]
     picker = random.Random(scenario.seed)
     bag, bank = dict(player.inventory), dict(player.bank)
     verbs = json.loads(api.web_commands())
-    verbs = sorted({v if isinstance(v, str) else v[0] for v in verbs} - {"quit", "exit", "q", "save", "load"})
+    verbs = sorted(
+        {v if isinstance(v, str) else v[0] for v in verbs} - {"quit", "exit", "q", "save", "load"}
+    )
     for verb in verbs:
         for place in picker.sample(BUSY, 3):
             player.location, player.combat, player.hp = place, None, player.max_hp
@@ -170,7 +187,12 @@ def _tour_quests(api: Any, player: Any, scenario: Scenario) -> Iterator[list[str
                     yield shown
 
 
-STYLES = {"tour-verbs": _tour_verbs, "tour-quests": _tour_quests, "tour-rooms": _tour_rooms, "tour-fights": _tour_monsters}
+STYLES = {
+    "tour-verbs": _tour_verbs,
+    "tour-quests": _tour_quests,
+    "tour-rooms": _tour_rooms,
+    "tour-fights": _tour_monsters,
+}
 
 
 def record(api: Any, scenario: Scenario, full: bool = False) -> list[str]:
@@ -179,42 +201,189 @@ def record(api: Any, scenario: Scenario, full: bool = False) -> list[str]:
     random.seed(scenario.seed)
     player = api.player_from_json((SAVES / f"{scenario.save}.json").read_text())
     play = STYLES.get(scenario.name.rsplit("-", 1)[0], _wander)
-    return ["\t".join([command, *(parts if full else map(digest, parts))])
-            for command, *parts in play(api, player, scenario)]
+    return [
+        "\t".join([command, *(parts if full else map(digest, parts))])
+        for command, *parts in play(api, player, scenario)
+    ]
 
 
 SCRIPTED = [
-    Scenario("combat", "new", 1, 0, (
-        "look", "stats", "west", "fight cow", *["attack"] * 14, "fight cow auto 3", "inventory",
-        "bury bones", "style ranged", "train strength", "fight cow auto all", "stop", "me",
-        "bestiary", "log")),
-    Scenario("skilling", "mid", 2, 0, (
-        "goto lumbridge forest", *[""] * 3, "chop oak 5", "chop oak", "light oak logs",
-        "goto al kharid mine", *[""] * 3, "mine iron 5", "goto furnace", "smelt iron bar all",
-        "goto anvil", "smith iron dagger all", "goto draynor village", "fish", "fish all", "stop",
-        "cook raw shrimp", "inventory", "stats mining", "goto essence mine", "mine 20",
-        "goto air altar", "craftrune")),
-    Scenario("quests", "mid", 3, 0, (
-        "quests", "goto lumbridge castle", "talk", "talk cook", "goto lumbridge farm", "milk",
-        "pick egg", "goto windmill", "pick grain", "mill", "goto lumbridge castle", "talk cook",
-        "goto draynor manor", "talk ava", "talk witch", "goto nardah", "talk", "goto digsite",
-        "talk", "goal", "task", "quests")),
-    Scenario("raid", "raider", 4, 0, (
-        "raid", "invoke", "invoke stay vigilant", "raid start", "raid", "scabaras", "press 1",
-        "press 5", "press 9", "solve", "fight kephri", *["attack"] * 40, "eat", "flee", "flee",
-        "back", "het", "solve", "fight akkha auto", "raid", "raid leave")),
-    Scenario("house", "rich", 5, 0, (
-        "upgrades", "bank", "rack all", "rack", "bathe", "feast", "servant", "farm", "nests",
-        "dummy hellhound", "mount kraken", "fuse", "craftrune blood", "portal kraken", "look",
-        "fight kraken auto 3", "drink prayer potion", "me")),
+    Scenario(
+        "combat",
+        "new",
+        1,
+        0,
+        (
+            "look",
+            "stats",
+            "west",
+            "fight cow",
+            *["attack"] * 14,
+            "fight cow auto 3",
+            "inventory",
+            "bury bones",
+            "style ranged",
+            "train strength",
+            "fight cow auto all",
+            "stop",
+            "me",
+            "bestiary",
+            "log",
+        ),
+    ),
+    Scenario(
+        "skilling",
+        "mid",
+        2,
+        0,
+        (
+            "goto lumbridge forest",
+            *[""] * 3,
+            "chop oak 5",
+            "chop oak",
+            "light oak logs",
+            "goto al kharid mine",
+            *[""] * 3,
+            "mine iron 5",
+            "goto furnace",
+            "smelt iron bar all",
+            "goto anvil",
+            "smith iron dagger all",
+            "goto draynor village",
+            "fish",
+            "fish all",
+            "stop",
+            "cook raw shrimp",
+            "inventory",
+            "stats mining",
+            "goto essence mine",
+            "mine 20",
+            "goto air altar",
+            "craftrune",
+        ),
+    ),
+    Scenario(
+        "quests",
+        "mid",
+        3,
+        0,
+        (
+            "quests",
+            "goto lumbridge castle",
+            "talk",
+            "talk cook",
+            "goto lumbridge farm",
+            "milk",
+            "pick egg",
+            "goto windmill",
+            "pick grain",
+            "mill",
+            "goto lumbridge castle",
+            "talk cook",
+            "goto draynor manor",
+            "talk ava",
+            "talk witch",
+            "goto nardah",
+            "talk",
+            "goto digsite",
+            "talk",
+            "goal",
+            "task",
+            "quests",
+        ),
+    ),
+    Scenario(
+        "raid",
+        "raider",
+        4,
+        0,
+        (
+            "raid",
+            "invoke",
+            "invoke stay vigilant",
+            "raid start",
+            "raid",
+            "scabaras",
+            "press 1",
+            "press 5",
+            "press 9",
+            "solve",
+            "fight kephri",
+            *["attack"] * 40,
+            "eat",
+            "flee",
+            "flee",
+            "back",
+            "het",
+            "solve",
+            "fight akkha auto",
+            "raid",
+            "raid leave",
+        ),
+    ),
+    Scenario(
+        "house",
+        "rich",
+        5,
+        0,
+        (
+            "upgrades",
+            "bank",
+            "rack all",
+            "rack",
+            "bathe",
+            "feast",
+            "servant",
+            "farm",
+            "nests",
+            "dummy hellhound",
+            "mount kraken",
+            "fuse",
+            "craftrune blood",
+            "portal kraken",
+            "look",
+            "fight kraken auto 3",
+            "drink prayer potion",
+            "me",
+        ),
+    ),
 ]
-SAVES_FOR_PLAY = ("new", "low", "mid", "high", "rich", "raider", "caster", "archer", "quester",
-                  "desert", "inraid", "morytania", "north", "karamja", "elf")
-SCENARIOS = SCRIPTED + [
-    Scenario(f"{save}-{seed}", save, seed, 160) for save in SAVES_FOR_PLAY for seed in (11, 12, 13, 14)] + [
-    Scenario("tour-rooms-new", "new", 21, 2), Scenario("tour-rooms-quester", "quester", 22, 4),
-    Scenario("tour-rooms-high", "high", 23, 2), Scenario("tour-rooms-elf", "elf", 24, 2),
-    Scenario("tour-fights-high", "high", 25, 14), Scenario("tour-fights-caster", "caster", 26, 14),
-    Scenario("tour-fights-archer", "archer", 27, 14), Scenario("tour-fights-raider", "raider", 28, 40),
-    Scenario("tour-verbs-rich", "rich", 29, 3), Scenario("tour-verbs-mid", "mid", 30, 2),
-    Scenario("tour-verbs-high", "high", 31, 2), Scenario("tour-quests-rich", "rich", 32, 0)]
+SAVES_FOR_PLAY = (
+    "new",
+    "low",
+    "mid",
+    "high",
+    "rich",
+    "raider",
+    "caster",
+    "archer",
+    "quester",
+    "desert",
+    "inraid",
+    "morytania",
+    "north",
+    "karamja",
+    "elf",
+)
+SCENARIOS = (
+    SCRIPTED
+    + [
+        Scenario(f"{save}-{seed}", save, seed, 160)
+        for save in SAVES_FOR_PLAY
+        for seed in (11, 12, 13, 14)
+    ]
+    + [
+        Scenario("tour-rooms-new", "new", 21, 2),
+        Scenario("tour-rooms-quester", "quester", 22, 4),
+        Scenario("tour-rooms-high", "high", 23, 2),
+        Scenario("tour-rooms-elf", "elf", 24, 2),
+        Scenario("tour-fights-high", "high", 25, 14),
+        Scenario("tour-fights-caster", "caster", 26, 14),
+        Scenario("tour-fights-archer", "archer", 27, 14),
+        Scenario("tour-fights-raider", "raider", 28, 40),
+        Scenario("tour-verbs-rich", "rich", 29, 3),
+        Scenario("tour-verbs-mid", "mid", 30, 2),
+        Scenario("tour-verbs-high", "high", 31, 2),
+        Scenario("tour-quests-rich", "rich", 32, 0),
+    ]
+)

@@ -2,7 +2,11 @@
 
 from __future__ import annotations
 
+from collections.abc import Callable
+from typing import Any
+
 from onlyrunes.content.quests.misthalin import complete_banner
+from onlyrunes.core.player import Player
 from onlyrunes.core.tables import BROTHERS, FIRE_LEVELS, ITEMS, QUEST_HINTS, QUEST_TALK, command
 from onlyrunes.core.term import banner, say
 from onlyrunes.systems.combat.victory import AFTER_SLAYER, on_kill
@@ -10,7 +14,7 @@ from onlyrunes.systems.quests.journal import quest_stage
 from onlyrunes.systems.skills.firemaking import cmd_light
 
 
-def talk_ali_wise(p):
+def talk_ali_wise(p: Player) -> None:
     stage = quest_stage(p, "temple_senntisten")
     if stage == "not_started":
         short = (["prayer 50"] if p.base_lvl("prayer") < 50 else []) + (
@@ -39,7 +43,7 @@ def talk_ali_wise(p):
     say('Ali the Wise: "Next: ' + QUEST_HINTS["temple_senntisten"][stage] + '."')
 
 
-def talk_nabanik(p):
+def talk_nabanik(p: Player) -> None:
     stage = quest_stage(p, "temple_senntisten")
     if stage == "not_started":
         say('Dr Nabanik: "The excavation is closed. Good day."')
@@ -69,7 +73,7 @@ QUEST_TALK.update({"temple_senntisten": talk_ali_wise, "ts_nabanik": talk_nabani
 
 
 @on_kill.listen(order=AFTER_SLAYER)
-def _curses_kill(p, target):
+def _curses_kill(p: Player, target: str) -> None:
     if quest_stage(p, "temple_senntisten") not in ("relics", "thawed"):
         return
     if target == "ice demon" and not p.has("frostenhorn"):
@@ -89,7 +93,7 @@ def _curses_kill(p, target):
 
 
 @cmd_light.around
-def _curses_light(inner, p, arg):
+def _curses_light(inner: Callable[..., Any], p: Player, arg: str) -> bool | None:
     logs = arg.strip().lower() or "logs"
     if (
         p.location != "ghorrock"
@@ -102,12 +106,12 @@ def _curses_light(inner, p, arg):
             f"The ice drinks the heat of the {logs}. Only yew or magic logs burn hot enough.",
             "byellow",
         )
-        return
+        return None
     if p.count(logs) < 5:
         say(f"You need a bigger fire: 5 {logs}. You have {p.count(logs)}.", "byellow")
-        return
+        return None
     if not inner(p, logs):
-        return
+        return None
     p.take(logs, 4)
     p.gain_xp("firemaking", 4 * ITEMS[logs]["log_fm_xp"])
     p.quests["temple_senntisten"] = "thawed"
@@ -124,20 +128,20 @@ _SEALS = ("shadow", "blood", "ice", "smoke")
 
 
 @command("ritual")
-def cmd_ritual(p, arg):
+def cmd_ritual(p: Player, arg: str) -> bool | None:
     if p.location != "senntisten":
         say("There is no ritual to perform here.", "grey")
-        return
+        return None
     if quest_stage(p, "temple_senntisten") == "complete":
         say(
             "The seals are open. ('pray curses' and 'pray normal' change your prayer book here)",
             "grey",
         )
-        return
+        return None
     short = [i for i in ("barrows icon", "frostenhorn") if not p.has(i)]
     if short:
         say("The altar needs two relics. Still missing: " + ", ".join(short) + ".", "byellow")
-        return
+        return None
     order = arg.lower().replace(",", " ").split()
     if not order:
         banner("The four seals", color="purple", line_color="bmagenta")
@@ -146,10 +150,10 @@ def cmd_ritual(p, arg):
         say("  Ice is neither first nor last.")
         say("  Smoke is not first.")
         say("  'ritual blood ice shadow smoke' touches them in that order.", "grey")
-        return
+        return None
     if tuple(order) != _SEALS:
         say("The seals go dark. That is not the order.", "byellow")
-        return
+        return None
     for i in ("barrows icon", "frostenhorn"):
         p.take(i)
     p.quests["temple_senntisten"] = "complete"

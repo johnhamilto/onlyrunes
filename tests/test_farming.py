@@ -41,7 +41,7 @@ def test_registration():
     assert "no potato seed" in out, ("plant needs the seed", out)
     p.add("potato seed", 2)
     p.add("ranarr seed")
-    p.location = "falador_park"                # has a herb patch
+    p.location = "falador_park"  # has a herb patch
     out = run(cmd_plant, p, "ranarr")
     assert "level 32" in out, ("level gate", out)
     p.location = "lumbridge_farm"
@@ -54,7 +54,7 @@ def test_registration():
     assert "already grows" in out, ("occupied patch refused", out)
     out = run(cmd_harvest, p, "")
     assert "isn't ready" in out, ("not ready yet", out)
-    for _ in range(31):                        # the world turns
+    for _ in range(31):  # the world turns
         run(dispatch, p, "look")
     out = run(cmd_look, p, "")
     assert "READY" in out, ("look shows READY", out)
@@ -65,8 +65,10 @@ def test_registration():
     assert not p.farm, "patch cleared"
     assert p.crops >= 3, "crops counted"
     # --- farm overview across the world ---
-    p.add("guam seed"); p.add("cabbage seed")
-    p.add("guam seed"); p.add("cabbage seed")
+    p.add("guam seed")
+    p.add("cabbage seed")
+    p.add("guam seed")
+    p.add("cabbage seed")
     p.skills["farming"] = XP_TABLE[40]
     p.location = "falador_park"
     run(cmd_plant, p, "guam")
@@ -103,10 +105,10 @@ def test_registration():
     names = " ".join(c["name"] for c in chips)
     assert "onion" in names, ("web patch chips", names)
     p2 = deserialize(serialize(p))
-    assert (p2.farm == p.farm and p2.actions == p.actions
-          and p2.crops == p.crops), "farm serialized"
-    old = deserialize({k: v for k, v in serialize(p).items()
-                         if k not in ("farm", "actions", "crops")})
+    assert p2.farm == p.farm and p2.actions == p.actions and p2.crops == p.crops, "farm serialized"
+    old = deserialize(
+        {k: v for k, v in serialize(p).items() if k not in ("farm", "actions", "crops")}
+    )
     assert old.farm == {} and old.lvl("farming") >= 1, "old saves default clean"
     # --- cape at 99 ---
     p.skills["farming"] = XP_TABLE[99]

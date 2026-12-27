@@ -1,20 +1,23 @@
-"""Record the expected results: python3 tests/golden/record.py [path to the game]."""
+"""Record the expected results again: python3 tests/golden/record.py
+
+Only do this after a change that is meant to alter what the game says or does, and say
+which in the commit. tests/test_golden.py compares every later version with these files.
+"""
+
 from __future__ import annotations
 
 import sys
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).parent))
-sys.path.insert(0, sys.argv[1] if len(sys.argv) > 1 else str(Path(__file__).parents[2]))
+sys.path[:0] = [str(Path(__file__).parents[2]), str(Path(__file__).parents[1])]
 
-import adventure
-import play
+from golden import play
+from onlyrunes.web import api
 
 if __name__ == "__main__":
-    adventure.enable_web()
-    # the page asks for this first, before anything is played
-    (play.EXPECTED / "lookup.txt").write_text(play.digest(adventure.web_lookup()) + "\n")
+    api.enable_web()
+    (play.EXPECTED / "lookup.txt").write_text(play.digest(api.web_lookup()) + "\n")
     for scenario in play.SCENARIOS:
-        lines = play.record(adventure, scenario)
+        lines = play.record(api, scenario)
         (play.EXPECTED / f"{scenario.name}.tsv").write_text("\n".join(lines) + "\n")
     print(f"recorded {len(play.SCENARIOS)} playthroughs")

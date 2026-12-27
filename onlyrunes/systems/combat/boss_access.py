@@ -3,11 +3,12 @@
 from __future__ import annotations
 
 from onlyrunes.core.hooks import extensible
+from onlyrunes.core.player import Player
 
 BOSS_AUTO_KILLS = 10  # kills of one boss that unlock auto-fighting it
 
 
-def boss_kills(p, name):
+def boss_kills(p: Player, name: str) -> int:
     return p.kill_log.get(name, 0)
 
 
@@ -26,17 +27,17 @@ SLAYER_UNLOCKS = {
 AUTO_BOSS_DRAIN = 2  # prayers drain this much faster in auto boss fights
 
 
-def has_unlock(p, unlock):
+def has_unlock(p: Player, unlock: str) -> bool:
     return unlock in p.unlocks
 
 
-def auto_on(p, unlock):
+def auto_on(p: Player, unlock: str) -> bool:
     """Bought, and not switched off."""
     return has_unlock(p, unlock) and unlock not in p.auto_off
 
 
 @extensible
-def boss_auto_block(p, boss):
+def boss_auto_block(p: Player, boss: str) -> str | None:
     """Why this boss cannot be auto-fought yet, or None."""
     kc = boss_kills(p, boss)
     if kc < BOSS_AUTO_KILLS:

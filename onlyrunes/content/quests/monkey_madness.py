@@ -6,6 +6,7 @@ import random
 
 from onlyrunes.content.art.superbosses import fx, fx_hellfire, fx_smash
 from onlyrunes.core.banners import ART_QUEST
+from onlyrunes.core.player import Player
 from onlyrunes.core.tables import (
     ALL_QUESTS,
     BOSS_DEATH,
@@ -24,6 +25,7 @@ from onlyrunes.core.tables import (
     QUEST_TALK,
     REGIONS,
     ROOMS,
+    Monster,
     add_item,
     add_mob,
 )
@@ -103,7 +105,7 @@ JUNGLE_DEMON_ART = r"""
 """
 
 
-def _jdemon_quake(p, m, dmg):
+def _jdemon_quake(p: Player, m: Monster, dmg: int) -> None:
     if dmg > 0 and random.random() < 0.3:
         p.run_energy = max(0, p.run_energy - 15)
         print("  " + paint("The island itself bucks underfoot. (-15 run energy)", "brown"))
@@ -132,7 +134,7 @@ JUNGLE_DEMON_ATTACKS = [
 ]
 
 
-def _jdemon_intro(name):
+def _jdemon_intro(name: str) -> list[str]:
     return fx(
         (JUNGLE_DEMON_ART, "grey", "dim"),
         (JUNGLE_DEMON_ART, "green"),
@@ -140,7 +142,7 @@ def _jdemon_intro(name):
     )
 
 
-def _jdemon_death(name):
+def _jdemon_death(name: str) -> list[str]:
     return fx((JUNGLE_DEMON_ART, "bred"), (JUNGLE_DEMON_ART, "grey", "dim"))
 
 
@@ -242,7 +244,7 @@ QUEST_HINTS["monkey_madness"] = {
 }
 
 
-def talk_narnode(p):
+def talk_narnode(p: Player) -> None:
     stage = quest_stage(p, "monkey_madness")
     if stage == "not_started":
         banner("Quest Start: Monkey Madness", color="purple", line_color="bmagenta")
@@ -267,7 +269,7 @@ def talk_narnode(p):
         )
 
 
-def talk_garkor(p):
+def talk_garkor(p: Player) -> None:
     stage = quest_stage(p, "monkey_madness")
     if stage == "not_started":
         say(
@@ -324,7 +326,7 @@ QUEST_SPAWNS.append(
 
 # --- kill hook: the demon falls, the squad is avenged --------------------------------
 @on_kill.listen(order=AFTER_SLAYER)
-def _apeatoll_kill(p, target):
+def _apeatoll_kill(p: Player, target: str) -> None:
     if target == "jungle demon" and quest_stage(p, "monkey_madness") == "demon":
         show_art(ART_QUEST, "gold", center=True)
         banner("QUEST COMPLETE: Monkey Madness", color="byellow", line_color="gold")

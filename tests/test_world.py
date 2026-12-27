@@ -33,9 +33,11 @@ def test_train_focus():
     assert p.train == "strength", ("train sets focus", out)
     xp0 = {s: p.skills[s] for s in ("attack", "strength", "defence")}
     run(_award_combat_xp, p, 30)
-    assert (p.skills["strength"] > xp0["strength"]
-          and p.skills["attack"] == xp0["attack"]
-          and p.skills["defence"] == xp0["defence"]), "focused xp goes to strength"
+    assert (
+        p.skills["strength"] > xp0["strength"]
+        and p.skills["attack"] == xp0["attack"]
+        and p.skills["defence"] == xp0["defence"]
+    ), "focused xp goes to strength"
     run(dispatch, p, "train shared")
     xp0 = {s: p.skills[s] for s in ("attack", "strength", "defence")}
     run(_award_combat_xp, p, 30)
@@ -83,13 +85,14 @@ def test_ambushes():
     for _ in range(30):
         low.location = "edgeville"
         low.combat = None
-        run(cmd_go, low, "down")           # hostile dungeon
+        run(cmd_go, low, "down")  # hostile dungeon
         if low.combat is not None:
             ambushed = True
             break
     assert ambushed, "low levels get ambushed in dungeons"
-    assert (low.combat is not None
-          and low.combat["name"] in ROOMS["edgeville_dungeon"]["monsters"]), "ambush is a real fight"
+    assert (
+        low.combat is not None and low.combat["name"] in ROOMS["edgeville_dungeon"]["monsters"]
+    ), "ambush is a real fight"
     while low.combat is not None and low.hp > 0:
         run(dispatch, low, "flee")
         if low.hp <= 0:
@@ -112,7 +115,7 @@ def test_ambushes():
     for _ in range(40):
         towny.location = "lumbridge_castle"
         towny.combat = None
-        run(cmd_go, towny, "west")         # cow field: not hostile
+        run(cmd_go, towny, "west")  # cow field: not hostile
         if towny.combat is not None:
             calm = False
             break
@@ -124,12 +127,12 @@ def test_ambushes():
 def test_ambience():
     amb = Player("Wanderer")
     for s in SKILLS:
-        amb.skills[s] = XP_TABLE[99]     # no ambush noise
+        amb.skills[s] = XP_TABLE[99]  # no ambush noise
     amb.hp = amb.max_hp
     seen = False
     for _ in range(60):
         amb.location = "wilderness_edge"
-        out = run(cmd_go, amb, "north")    # deep wilderness (Wilderness region)
+        out = run(cmd_go, amb, "north")  # deep wilderness (Wilderness region)
         if any(l in out for l in REGION_AMBIENT["Wilderness"]):
             seen = True
             break

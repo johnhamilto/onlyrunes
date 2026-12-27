@@ -3,20 +3,21 @@
 from __future__ import annotations
 
 from onlyrunes.core.hooks import extensible
+from onlyrunes.core.player import Player
 from onlyrunes.core.tables import ITEMS
 from onlyrunes.core.term import paint
 
 
 # --- eating, magic utility ------------------------------------------------
 @extensible
-def foods_carried(p):
+def foods_carried(p: Player) -> list[str]:
     """Every food in the pack, the one that heals most first."""
     return sorted(
         (i for i in p.inventory if "heal" in ITEMS.get(i, {})), key=lambda i: -ITEMS[i]["heal"]
     )
 
 
-def eat_up(p):
+def eat_up(p: Player) -> None:
     """Between actions: eat from the pack until well again."""
     ate = {}
     while p.hp < p.max_hp * 0.7:
@@ -34,7 +35,7 @@ BREW_HEAL = 32
 POTION_KILLS = 5  # how long antifire and poison immunity last
 
 
-def heal_top(p, food):
+def heal_top(p: Player, food: str) -> int:
     """How far this food can heal: a brew or an anglerfish goes past the
     maximum."""
     return p.max_hp + (
@@ -42,7 +43,7 @@ def heal_top(p, food):
     )
 
 
-def swallow(p, food):
+def swallow(p: Player, food: str) -> None:
     """Eat one, by hand or by reflex."""
     p.take(food)
     p.hp = max(p.hp, min(heal_top(p, food), p.hp + ITEMS[food]["heal"]))
@@ -52,11 +53,11 @@ def swallow(p, food):
         )
 
 
-def potion_on(p, kind):
+def potion_on(p: Player, kind: str) -> bool:
     return p.potion_kills.get(kind, 0) > 0
 
 
-def potions_wear_off(p):
+def potions_wear_off(p: Player) -> None:
     """Called once per kill."""
     left = p.potion_kills
     if left:

@@ -31,8 +31,11 @@ def run(fn, *args):
 
 
 def test_caves():
-    PRAY = {"magic": "protect from magic", "ranged": "protect from missiles",
-            "melee": "protect from melee"}
+    PRAY = {
+        "magic": "protect from magic",
+        "ranged": "protect from missiles",
+        "melee": "protect from melee",
+    }
     p = Player("Tester")
     p.members = True
     for s in SKILLS:
@@ -58,8 +61,13 @@ def test_caves():
     assert getattr(p, "cave_wave", 0) == 1 and p.combat is not None, ("wave 1 starts", out)
     assert p.combat["name"] == "tz-kih", ("wave 1 is tz-kih", str(p.combat["name"]))
     # each TzHaar's attack style -> what to pray against it
-    WAVE_PRAY = {"tz-kih": "melee", "tz-kek": "melee", "tok-xil": "ranged",
-                 "yt-mejkot": "melee", "ket-zek": "magic"}
+    WAVE_PRAY = {
+        "tz-kih": "melee",
+        "tz-kek": "melee",
+        "tok-xil": "ranged",
+        "yt-mejkot": "melee",
+        "ket-zek": "magic",
+    }
     turns = 0
     waves_seen = {1}
     mobs_fought = set()
@@ -70,17 +78,17 @@ def test_caves():
             break
         if p.combat is None:
             if p.cave_wave == 0:
-                break                        # conquered (or wiped)
+                break  # conquered (or wiped)
             waves_seen.add(p.cave_wave)
             if p.hp < p.max_hp - 20 and p.has("swordfish"):
-                run(dispatch, p, "eat swordfish")   # heal between waves
+                run(dispatch, p, "eat swordfish")  # heal between waves
             else:
                 run(dispatch, p, "next")
             continue
         m = p.combat
         mobs_fought.add(m["name"])
         if p.prayer_points < 15:
-            p.prayer_points = p.prayer_max()          # simulate prayer potions
+            p.prayer_points = p.prayer_max()  # simulate prayer potions
         if m["name"] == "tztok-jad":
             nxt = m.get("jad_next")
             if nxt and not p.prayer_protects(nxt):
@@ -100,8 +108,10 @@ def test_caves():
         saw_heal = saw_heal or "knits its obsidian" in out
     assert p.hp > 0, ("survived the caves", f"hp={p.hp} wave={p.cave_wave} turns={turns}")
     assert waves_seen == {1, 2, 3, 4, 5, 6, 7}, ("all 7 waves seen", str(waves_seen))
-    assert (mobs_fought == {"tz-kih", "tz-kek", "tok-xil", "yt-mejkot", "ket-zek",
-                          "tztok-jad"}), ("fought all five TzHaar kin + Jad", str(mobs_fought))
+    assert mobs_fought == {"tz-kih", "tz-kek", "tok-xil", "yt-mejkot", "ket-zek", "tztok-jad"}, (
+        "fought all five TzHaar kin + Jad",
+        str(mobs_fought),
+    )
     # tz-kih dies too fast vs a maxed player to land a drain — test it directly
     q1 = Player("Prayerful")
     q1.prayer_points = 40
@@ -111,7 +121,10 @@ def test_caves():
         buf += run(resolve_monster_hit, q1, q1.combat)
         if q1.prayer_points < 40 or q1.hp <= 3:
             break
-    assert "drains" in buf and q1.prayer_points < 40, ("tz-kih drained prayer", f"pp={q1.prayer_points} " + buf[-200:])
+    assert "drains" in buf and q1.prayer_points < 40, (
+        "tz-kih drained prayer",
+        f"pp={q1.prayer_points} " + buf[-200:],
+    )
     # yt-mejkot self-heal is also seed-sensitive in the big run — test directly
     q3 = Player("Healbait")
     q3.hp = 500  # survive long enough (fake pool; not used for max_hp math)
@@ -123,7 +136,7 @@ def test_caves():
         if "knits its obsidian" in buf or q3.hp <= 5:
             break
     assert "knits its obsidian" in buf, ("yt-mejkot heals (direct)", buf[-150:])
-    assert "yt-mejkot" in mobs_fought, "yt-mejkot fought"   # heal tested directly below
+    assert "yt-mejkot" in mobs_fought, "yt-mejkot fought"  # heal tested directly below
     assert p.has("tokkul"), ("earned tokkul", str(p.count("tokkul")))
     assert p.cave_wave == 0, "run complete (wave reset)"
     assert p.has("fire cape"), "fire cape awarded"

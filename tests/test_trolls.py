@@ -6,7 +6,7 @@ import io
 
 from onlyrunes.content.asgarnia.defenders import _best_defender
 from onlyrunes.core.player import Player
-from onlyrunes.core.tables import BOSSES, ITEMS, MONSTERS, MONSTER_ART, REGIONS, ROOMS, TRAVEL_HUBS
+from onlyrunes.core.tables import BOSSES, ITEMS, MONSTER_ART, MONSTERS, REGIONS, ROOMS, TRAVEL_HUBS
 from onlyrunes.core.xp import SKILLS, XP_TABLE
 from onlyrunes.systems.character.outfits import best_gear_for_style
 from onlyrunes.systems.combat.victory import on_kill
@@ -70,21 +70,22 @@ def fight(p, mname, style_pray=None, max_turns=400):
 
 
 def test_trolls():
-    for rm in ("burthorpe", "warriors_guild", "death_plateau",
-               "troll_stronghold", "trollheim"):
+    for rm in ("burthorpe", "warriors_guild", "death_plateau", "troll_stronghold", "trollheim"):
         assert rm in ROOMS, f"room {rm} exists"
         assert rm in REGIONS, f"{rm} has a region"
-    assert (ROOMS["taverley"]["exits"].get("north")
-          == "burthorpe"), "taverley road north"
+    assert ROOMS["taverley"]["exits"].get("north") == "burthorpe", "taverley road north"
     assert TRAVEL_HUBS.get("burthorpe") == "burthorpe", "burthorpe travel hub"
-    assert ROOMS["trollheim"]["exits"].get("chasm") == "gwd_entrance", "trollheim chasm drops into gwd"
-    assert ROOMS["gwd_entrance"]["exits"].get("climb") == "trollheim", "gwd climbs back to trollheim"
+    assert ROOMS["trollheim"]["exits"].get("chasm") == "gwd_entrance", (
+        "trollheim chasm drops into gwd"
+    )
+    assert ROOMS["gwd_entrance"]["exits"].get("climb") == "trollheim", (
+        "gwd climbs back to trollheim"
+    )
     lo = Player("Weak")
     lo.members = True
     lo.location = "burthorpe"
     out = run(cmd_go, lo, "guild")
-    assert (lo.location == "burthorpe"
-          and "130" in out), ("low levels refused", out)
+    assert lo.location == "burthorpe" and "130" in out, ("low levels refused", out)
     p = fresh_max()
     p.location = "burthorpe"
     out = run(cmd_go, p, "guild")
@@ -104,19 +105,30 @@ def test_trolls():
     for _ in range(60):
         run(on_kill, p, "cyclops")
     assert p.count("rune defender") == n0, "rune never drops twice"
-    assert (ITEMS["rune defender"]["equip"]["aslash"] == 20
-          and ITEMS["rune defender"]["equip"]["slot"] == "shield"), "defender has attack in the shield slot"
+    assert (
+        ITEMS["rune defender"]["equip"]["aslash"] == 20
+        and ITEMS["rune defender"]["equip"]["slot"] == "shield"
+    ), "defender has attack in the shield slot"
     run(p.equip_item, "rune defender", True)
     assert p.equipment.get("shield") == "rune defender", "defender equips beside a 1h weapon"
     # banked defenders still count toward the chain
     pb = fresh_max()
     pb.bank["adamant defender"] = 1
-    assert _best_defender(pb) == DEFENDER_ORDER.index("adamant defender"), "bank counts for chain position"
+    assert _best_defender(pb) == DEFENDER_ORDER.index("adamant defender"), (
+        "bank counts for chain position"
+    )
     q = Player("Mid")
     q.members = True
     q.kills = 100
-    for k in ("cooks_assistant", "sheep_shearer", "dorics_quest", "romeo_juliet",
-              "vampyre_slayer", "ernest_chicken", "dragon_slayer"):
+    for k in (
+        "cooks_assistant",
+        "sheep_shearer",
+        "dorics_quest",
+        "romeo_juliet",
+        "vampyre_slayer",
+        "ernest_chicken",
+        "dragon_slayer",
+    ):
         q.quests[k] = "complete"
     for s in ("attack", "strength", "defence", "hitpoints"):
         q.skills[s] = XP_TABLE[80]
@@ -133,8 +145,7 @@ def test_trolls():
     out = run(cmd_go, p5, "plateau")
     settle(p5)
     out = run(cmd_go, p5, "up")
-    assert (p5.location == "death_plateau"
-          and "Denulth" in out), ("stronghold barred pre-quest", out)
+    assert p5.location == "death_plateau" and "Denulth" in out, ("stronghold barred pre-quest", out)
     run(cmd_go, p5, "down")
     settle(p5)
     out = do(p5, "talk")
@@ -147,7 +158,10 @@ def test_trolls():
     out = do(p5, "talk godric")
     assert quest_stage(p5, "troll_stronghold") == "started", ("godric waits behind dad", out)
     won, turns = fight(p5, "dad", style_pray="melee")
-    assert won and quest_stage(p5, "troll_stronghold") == "dad", ("DAD beaten", f"won={won} turns={turns}")
+    assert won and quest_stage(p5, "troll_stronghold") == "dad", (
+        "DAD beaten",
+        f"won={won} turns={turns}",
+    )
     out = do(p5, "talk godric")
     assert quest_stage(p5, "troll_stronghold") == "freed", ("godric freed", out)
     run(cmd_go, p5, "out")
@@ -157,8 +171,10 @@ def test_trolls():
     qp0 = quest_points(p5)
     xp0 = p5.skills["agility"]
     out = do(p5, "talk")
-    assert (quest_stage(p5, "troll_stronghold") == "complete"
-          and quest_points(p5) == qp0 + 1), ("quest complete +1 QP", out)
+    assert quest_stage(p5, "troll_stronghold") == "complete" and quest_points(p5) == qp0 + 1, (
+        "quest complete +1 QP",
+        out,
+    )
     assert p5.skills["agility"] > xp0, "agility xp awarded"
     run(cmd_go, p5, "plateau")
     settle(p5)
@@ -171,18 +187,17 @@ def test_trolls():
     out = run(cmd_go, p5, "climb")
     assert p5.location == "trollheim", ("and climbs back out", out)
     for t in ("mountain troll", "thrower troll", "troll general"):
-        assert (t in MONSTERS
-              and MONSTERS[t].get("level", 0) > 0), f"{t} registered"
+        assert t in MONSTERS and MONSTERS[t].get("level", 0) > 0, f"{t} registered"
     p7 = fresh_max()
     p7.location = "death_plateau"
     won, _ = fight(p7, "mountain troll")
     assert won, "mountain troll dies to a maxed melee"
-    assert ("dad" in BOSSES
-          and "dad" in MONSTER_ART), "dad is a boss with art"
+    assert "dad" in BOSSES and "dad" in MONSTER_ART, "dad is a boss with art"
     ps = fresh_max()
     ps.quests["troll_stronghold"] = "complete"
     ps.add("mithril defender")
     blob = player_to_json(ps)
     ps2 = player_from_json(blob)
-    assert (ps2.quests.get("troll_stronghold") == "complete"
-          and ps2.has("mithril defender")), "quest + defender survive save"
+    assert ps2.quests.get("troll_stronghold") == "complete" and ps2.has("mithril defender"), (
+        "quest + defender survive save"
+    )

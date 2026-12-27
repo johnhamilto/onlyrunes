@@ -19,6 +19,7 @@ def do(p, cmd):
     with contextlib.redirect_stdout(b):
         dispatch(p, cmd)
     import re
+
     return re.sub(r"\x1b\[[0-9;]*m", "", b.getvalue())
 
 
@@ -55,14 +56,19 @@ def test_throne_of_miscellania():
     do(p, "go misc")
     assert p.location == "miscellania", "the ship reaches Miscellania"
     out = do(p, "talk")
-    assert quest_stage(p, "throne_of_miscellania") == "favor", ("Vargas starts the quest", out[:200])
+    assert quest_stage(p, "throne_of_miscellania") == "favor", (
+        "Vargas starts the quest",
+        out[:200],
+    )
     out = do(p, "kingdom")
     assert "rule nothing" in out, ("no kingdom before the crown", out[:150])
     p.add("maple logs", 10)
     p.add("raw tuna", 10)
     out = do(p, "talk")
-    assert (quest_stage(p, "throne_of_miscellania") == "complete"
-          and p.kingdom is not None), ("favor won, crowned regent", out[:200])
+    assert quest_stage(p, "throne_of_miscellania") == "complete" and p.kingdom is not None, (
+        "favor won, crowned regent",
+        out[:200],
+    )
     assert not p.has("maple logs") and not p.has("raw tuna"), "tribute consumed"
     check_achievements(p)
     assert "regent" in p.achievements, "Regent achievement"
@@ -74,47 +80,61 @@ def test_throne_of_miscellania():
     assert p.kingdom["focus"] == "fish", "focus set"
     out = do(p, "collect")
     assert "bare" in out, ("nothing to collect yet", out[:150])
-    for _ in range(90):                     # the world turns while you act
+    for _ in range(90):  # the world turns while you act
         do(p, "stats")
     tuna0 = p.count("raw tuna")
     cof0 = p.kingdom["coffers"]
     out = do(p, "collect")
     assert p.count("raw tuna") > tuna0, ("subjects gathered while you adventured", out[:200])
-    assert p.kingdom["coffers"] < cof0, ("wages drawn from the coffers", f"{cof0} -> {p.kingdom['coffers']}")
+    assert p.kingdom["coffers"] < cof0, (
+        "wages drawn from the coffers",
+        f"{cof0} -> {p.kingdom['coffers']}",
+    )
     out = do(p, "collect")
     assert "bare" in out, ("stockpile resets after collection", out[:150])
     # --- kingdom survives the save ---
     q2 = player_from_json(player_to_json(p))
-    assert (q2.kingdom is not None
-          and q2.kingdom["focus"] == "fish"), "kingdom survives save/load"
+    assert q2.kingdom is not None and q2.kingdom["focus"] == "fish", "kingdom survives save/load"
     # --- Lunar Diplomacy ---
     p.location = "rellekka"
     p.combat = None
     do(p, "go moon")
     assert p.location == "lunar_isle", "the moon-ship reaches Lunar Isle"
     out = do(p, "go dream")
-    assert (p.location == "lunar_isle"
-          and "Lunar Diplomacy" in flat(out)), ("the dream refuses the unprepared", flat(out)[:160])
+    assert p.location == "lunar_isle" and "Lunar Diplomacy" in flat(out), (
+        "the dream refuses the unprepared",
+        flat(out)[:160],
+    )
     out = do(p, "pray altar")
-    assert (p.spellbook == "standard"
-          and "strangers" in out), ("altar indifferent pre-quest", out[-160:])
+    assert p.spellbook == "standard" and "strangers" in out, (
+        "altar indifferent pre-quest",
+        out[-160:],
+    )
     out = do(p, "talk")
-    assert quest_stage(p, "lunar_diplomacy") == "dream", ("Oneiromancer starts the trial", out[:200])
+    assert quest_stage(p, "lunar_diplomacy") == "dream", (
+        "Oneiromancer starts the trial",
+        out[:200],
+    )
     assert "me" in room_monsters(p, "dream_world"), "'me' waits in the dream"
     do(p, "go dream")
     assert p.location == "dream_world", "the dream now admits you"
     mg0 = p.skills["magic"]
     won = kill(p, "me")
-    assert (won
-          and quest_stage(p, "lunar_diplomacy") == "complete"), "you out-fight yourself"
-    assert (p.skills["magic"] - mg0 >= 15000 and p.has("seal of passage")
-          and p.count("astral rune") >= 30), "magic xp + seal + astral runes granted"
+    assert won and quest_stage(p, "lunar_diplomacy") == "complete", "you out-fight yourself"
+    assert (
+        p.skills["magic"] - mg0 >= 15000
+        and p.has("seal of passage")
+        and p.count("astral rune") >= 30
+    ), "magic xp + seal + astral runes granted"
     check_achievements(p)
     assert "dreamer" in p.achievements, "Dreamer achievement"
     # --- the lunar spellbook ---
     p.location = "lunar_isle"
     out = do(p, "cast vengeance")
-    assert "lunar spellbook" in out and not getattr(p, "venge", False), ("lunar spells refused on the standard book", out[:160])
+    assert "lunar spellbook" in out and not getattr(p, "venge", False), (
+        "lunar spells refused on the standard book",
+        out[:160],
+    )
     out = do(p, "pray altar")
     assert p.spellbook == "lunar", ("the altar opens the lunar book", out[:200])
     p.add("astral rune", 30)

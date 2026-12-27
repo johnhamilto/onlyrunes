@@ -3,13 +3,14 @@
 from __future__ import annotations
 
 from onlyrunes.content.quests.misthalin import complete_banner
+from onlyrunes.core.player import Player
 from onlyrunes.core.tables import command
 from onlyrunes.core.term import say
 from onlyrunes.systems.quests.journal import quest_stage
 
 
 @command("search")
-def cmd_search(p, _a):
+def cmd_search(p: Player, _a: str) -> None:
     loc = p.location
     if (
         loc == "draynor_village"

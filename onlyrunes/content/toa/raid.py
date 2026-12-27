@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import random
+from collections.abc import Callable
+from typing import Any
 
 from onlyrunes.content.toa.art import CHEST_OPEN, CHEST_SHUT, layer_frames
 from onlyrunes.content.toa.puzzles import puzzle_shown
@@ -18,6 +20,7 @@ from onlyrunes.content.toa.state import (
     toa,
 )
 from onlyrunes.core.parsing import DIRECTIONS
+from onlyrunes.core.player import Player
 from onlyrunes.core.tables import (
     ALL_QUESTS,
     ITEMS,
@@ -41,12 +44,12 @@ from onlyrunes.systems.world.look import cmd_look
 from onlyrunes.systems.world.walking import cmd_go
 
 
-def toa_level(names):
+def toa_level(names: list[str]) -> int:
     return sum(INVOCATIONS[n][0] for n in names)
 
 
 @command("invoke", "invocations")
-def cmd_invoke(p, arg):
+def cmd_invoke(p: Player, arg: str) -> bool | None:
     t, want = toa(p), arg.strip().lower().rstrip("?!")
     if p.raid:
         say(
@@ -55,11 +58,11 @@ def cmd_invoke(p, arg):
             + f". Raid level {p.raid['level']}.",
             "bcyan",
         )
-        return
+        return None
     if want in ("none", "clear", "off"):
         t["inv"] = []
         say("No invocations. Raid level 0.", "bcyan")
-        return
+        return None
     if not want:
         banner("Invocations", color="gold", line_color="brown")
         group = None
@@ -80,11 +83,11 @@ def cmd_invoke(p, arg):
             "'invoke none' clears them.",
             "bcyan",
         )
-        return
+        return None
     name = want if want in INVOCATIONS else next((n for n in INVOCATIONS if want in n), None)
     if not name:
         say("No such invocation. 'invoke' lists them.")
-        return
+        return None
     lvl, group, text = INVOCATIONS[name]
     if name in t["inv"]:
         t["inv"].remove(name)
@@ -102,7 +105,7 @@ def cmd_invoke(p, arg):
     return True
 
 
-def _toa_top():
+def _toa_top() -> int:
     best = {}
     for n, (lvl, g, _t) in INVOCATIONS.items():
         best[g or n] = max(best.get(g or n, 0), lvl)
@@ -110,15 +113,15 @@ def _toa_top():
 
 
 @command("raid")
-def cmd_raid(p, arg):
+def cmd_raid(p: Player, arg: str) -> bool | None:
     want, r, t = arg.strip().lower(), raid(p), toa(p)
     if want in ("start", "begin", "enter"):
         if r:
             say("You are already in a raid. ('raid leave' ends it)", "byellow")
-            return
+            return None
         if p.location != "toa_lobby":
             say("Raids start in the lobby of the Tombs of Amascut, south of Sophanem.", "grey")
-            return
+            return None
         packed = sum(
             n
             for i, n in p.inventory.items()
@@ -130,7 +133,7 @@ def cmd_raid(p, arg):
                 f"{packed}. The camp bank and the lobby bank take the rest ('deposit').",
                 "byellow",
             )
-            return
+            return None
         p.raid = {
             "inv": list(t["inv"]),
             "level": toa_level(t["inv"]),
@@ -148,7 +151,7 @@ def cmd_raid(p, arg):
     if want in ("leave", "quit", "end"):
         if not r:
             say("You are not in a raid.", "grey")
-            return
+            return None
         end_raid(p)
         p.location = "toa_lobby"
         say("You leave the Tombs. The raid is over.", "byellow")
@@ -162,7 +165,7 @@ def cmd_raid(p, arg):
             "and 'raid start' begins.",
             "bcyan",
         )
-        return
+        return None
     say(f"Raid level {r['level']}. Deaths: {r['deaths']}. Points: {r['points']:,}.", "bcyan")
     for path, boss in TOA_PATHS.items():
         print(
@@ -180,9 +183,10 @@ def cmd_raid(p, arg):
         )
     if len(r["done"]) == 4:
         say("  The Wardens' door is open ('wardens').", "gold")
+    return None
 
 
-def _toa_supplies(p):
+def _toa_supplies(p: Player) -> None:
     share = next(
         (
             s
@@ -205,7 +209,7 @@ def _toa_supplies(p):
 
 
 @on_kill.listen(order=AFTER_SLAYER)
-def _toa_kill(p, target):
+def _toa_kill(p: Player, target: str) -> None:
     if target == "menaphite akh" and quest_stage(p, "beneath_cursed_sands") == "akh":
         p.quests["beneath_cursed_sands"] = "door"
         say(
@@ -251,7 +255,7 @@ def _toa_kill(p, target):
     _toa_supplies(p)
 
 
-def _toa_chance(r):
+def _toa_chance(r: Any) -> Any:
     """Chance of a unique: 3% at raid level 0, 15% at 300, less for lost points."""
     return min(0.25, 0.03 + r["level"] * 0.0004) * min(1, r["points"] / 9000)
 
@@ -271,11 +275,11 @@ TOA_COMMON = [
 
 
 @command("claim")
-def cmd_claim(p, arg):
+def cmd_claim(p: Player, arg: str) -> bool | None:
     r = raid(p)
     if not r or p.location != "toa_vault" or r["loot"] != "waiting":
         say("There is nothing here to claim.", "grey")
-        return
+        return None
     r["loot"] = "taken"
     unique = None
     if random.random() < _toa_chance(r):
@@ -304,7 +308,7 @@ def cmd_claim(p, arg):
 
 
 @guide_rows.listen(order=110)
-def _guide_toa(guide):
+def _guide_toa(guide: ItemGuide) -> None:
     for i, w in TOA_UNIQUES.items():
         guide.put(i, "get", f"the Tombs of Amascut, {w} in 24 of its rare rewards")
     for i in ("honey locust", "ambrosia"):
@@ -412,22 +416,22 @@ QUEST_SPAWNS.append(
 
 
 @cmd_go.around
-def _toa_go(inner, p, arg):
+def _toa_go(inner: Callable[..., Any], p: Player, arg: str) -> Any:
     here = p.location
     dest = ROOMS[here]["exits"].get(DIRECTIONS.get(arg.strip().lower(), arg.strip().lower()))
     if dest == "toa_wardens" and len((raid(p) or {"done": ()})["done"]) < 4:
         say("The Wardens' door is sealed until all four paths are done.", "byellow")
-        return
+        return None
     if here == "toa_vault" and dest and (p.raid or {}).get("loot") == "waiting":
         say("Open the sarcophagus first ('claim'). It will not wait for you.", "byellow")
-        return
+        return None
     r = inner(p, arg)
     raid(p)  # walking out ends the raid
     return r
 
 
 @cmd_look.around
-def _toa_look(inner, p, arg):
+def _toa_look(inner: Callable[..., Any], p: Player, arg: str) -> Any:
     r = inner(p, arg)
     if p.raid:
         puzzle_shown(p)

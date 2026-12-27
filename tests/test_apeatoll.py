@@ -17,6 +17,7 @@ def do(p, cmd):
     with contextlib.redirect_stdout(b):
         dispatch(p, cmd)
     import re
+
     return re.sub(r"\x1b\[[0-9;]*m", "", b.getvalue())
 
 
@@ -62,15 +63,23 @@ def test_quest_start_the_sail_route():
     out = do(p, "talk garkor")
     assert quest_stage(p, "monkey_madness") == "bones", ("Garkor asks for monkey bones", out[:200])
     out = do(p, "talk garkor")
-    assert (quest_stage(p, "monkey_madness") == "bones"
-          and "bones" in out.lower()), ("no bones yet: Garkor waits", out[:200])
+    assert quest_stage(p, "monkey_madness") == "bones" and "bones" in out.lower(), (
+        "no bones yet: Garkor waits",
+        out[:200],
+    )
     won = kill(p, "monkey")
     assert won and p.has("monkey bones"), "a beach monkey falls"
     out = do(p, "talk garkor")
-    assert quest_stage(p, "monkey_madness") == "demon" and p.has("monkey greegree"), ("bones become the greegree", out[:200])
+    assert quest_stage(p, "monkey_madness") == "demon" and p.has("monkey greegree"), (
+        "bones become the greegree",
+        out[:200],
+    )
     # --- Marim is sealed to humans ---
     out = do(p, "go marim")
-    assert p.location == "ape_atoll_beach" and "HUMAN" in flat(out), ("Marim refuses the undisguised", flat(out)[:160])
+    assert p.location == "ape_atoll_beach" and "HUMAN" in flat(out), (
+        "Marim refuses the undisguised",
+        flat(out)[:160],
+    )
     do(p, "equip monkey greegree")
     assert p.equipment.get("amulet") == "monkey greegree", "greegree worn (amulet slot)"
     out = do(p, "go marim")
@@ -87,23 +96,30 @@ def test_quest_start_the_sail_route():
     assert p.skills["agility"] > ax0, ("laps grant agility xp", out[:150])
     # --- the Jungle Demon ---
     tourist = maxed("Tourist")
-    assert "jungle demon" not in room_monsters(tourist, "jungle_demon_lair"), "demon hidden from non-questers"
+    assert "jungle demon" not in room_monsters(tourist, "jungle_demon_lair"), (
+        "demon hidden from non-questers"
+    )
     assert "jungle demon" in room_monsters(p, "jungle_demon_lair"), "demon bound for the quester"
     do(p, "go temple")
     assert p.location == "jungle_demon_lair", "the temple stairs open at the demon stage"
     at0 = p.skills["attack"]
     won = kill(p, "jungle demon")
-    assert won and quest_stage(p, "monkey_madness") == "complete", "Jungle Demon slain, quest complete"
-    assert (p.skills["attack"] - at0 >= 20000
-          and p.has("dragon scimitar")), "xp + dragon scimitar granted"
+    assert won and quest_stage(p, "monkey_madness") == "complete", (
+        "Jungle Demon slain, quest complete"
+    )
+    assert p.skills["attack"] - at0 >= 20000 and p.has("dragon scimitar"), (
+        "xp + dragon scimitar granted"
+    )
     assert "jungle demon" not in room_monsters(p, "jungle_demon_lair"), "demon gone after the fall"
     check_achievements(p)
     assert "monkey_business" in p.achievements, "Monkey Business achievement"
     # --- the lair stays sealed for outsiders ---
     tourist.location = "marim"
     out = do(tourist, "go temple")
-    assert (tourist.location == "marim"
-          and "Monkey Madness" in flat(out)), ("stairs sealed pre-quest", flat(out)[:160])
+    assert tourist.location == "marim" and "Monkey Madness" in flat(out), (
+        "stairs sealed pre-quest",
+        flat(out)[:160],
+    )
     # --- marim archers are farmable, monkeys drop bones ---
     won = kill(p, "monkey archer")
     assert won, "monkey archers fightable in Marim"

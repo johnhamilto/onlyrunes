@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from onlyrunes.core.player import Player
 from onlyrunes.core.tables import (
     EFFECT_NOTES,
     ITEMS,
@@ -63,10 +64,10 @@ SHOPS["pirate"] = {"bottle of rum": 30, "harpoon": 5, "bread": 10}
 
 # --- ectofuntus ----------------------------------------------------------------
 @command("worship", repeats=True)
-def cmd_worship(p, arg):
+def cmd_worship(p: Player, arg: str) -> bool | None:
     if not ROOMS[p.location].get("ectofuntus"):
         say("There's no Ectofuntus here — the ghosts grind bones at Port Phasmatys.", "grey")
-        return
+        return None
     bone = arg.strip().lower()
     if not bone:
         bone = next(

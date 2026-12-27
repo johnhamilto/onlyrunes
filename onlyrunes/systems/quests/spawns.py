@@ -2,11 +2,11 @@
 
 from __future__ import annotations
 
-from onlyrunes.core.player import has_upgrade
+from onlyrunes.core.player import Player, has_upgrade
 from onlyrunes.core.tables import QUEST_SPAWNS, ROOMS
 
 
-def room_monsters(p, room=None):
+def room_monsters(p: Player, room: str | None = None) -> list[str]:
     """The monsters THIS player finds in a room: the room's own list plus
     any quest-story spawns their journal conjures. Always read monsters
     through here — never ROOMS[...]["monsters"] directly."""

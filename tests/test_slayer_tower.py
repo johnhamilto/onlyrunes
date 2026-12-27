@@ -35,11 +35,9 @@ def settle(pl):
 
 
 def test_tower_wiring():
-    assert (ROOMS["canifis"]["exits"].get("tower")
-          == "slayer_tower_1"), "tower off canifis"
+    assert ROOMS["canifis"]["exits"].get("tower") == "slayer_tower_1", "tower off canifis"
     for rm in ("slayer_tower_1", "slayer_tower_2", "slayer_tower_3"):
-        assert (ROOMS[rm].get("hostile")
-              and REGIONS.get(rm) == "Morytania"), f"{rm} hostile + region"
+        assert ROOMS[rm].get("hostile") and REGIONS.get(rm) == "Morytania", f"{rm} hostile + region"
 
 
 def test_slayer_level_gates():
@@ -77,16 +75,14 @@ def test_slayer_level_gates():
         buf += run(resolve_monster_hit, p, b)
         if "SCREAM" in buf:
             break
-    assert ("SCREAM" in buf
-          and p.stat_drain.get("attack", 0) > 0), "banshee screams bare-headed"
+    assert "SCREAM" in buf and p.stat_drain.get("attack", 0) > 0, "banshee screams bare-headed"
     p.add("earmuffs")
     run(p.equip_item, "earmuffs", True)
     p.stat_drain = {}
     buf = ""
     for _ in range(80):
         buf += run(resolve_monster_hit, p, b)
-    assert ("SCREAM" not in buf
-          and not p.stat_drain), "earmuffs block the scream"
+    assert "SCREAM" not in buf and not p.stat_drain, "earmuffs block the scream"
     # basilisk gaze vs mirror shield
     bas = new_monster(Player(), "basilisk")
     p.stat_drain = {}
@@ -127,8 +123,7 @@ def test_slayer_level_gates():
         buf += run(resolve_player_hit, p, g)
         if "knits back together" in buf:
             break
-    assert ("knits back together" in buf
-          and g["cur"] > 0), "gargoyle reforms without hammer"
+    assert "knits back together" in buf and g["cur"] > 0, "gargoyle reforms without hammer"
     p.add("rock hammer")
     g["cur"] = 1
     won = False
@@ -141,10 +136,12 @@ def test_slayer_level_gates():
 
 
 def test_whip_source_moved():
-    assert (not any(d[0] == "abyssal whip"
-                  for d in MONSTERS["greater demon"]["drops"])), "greater demons lost the whip"
-    assert (any(d[0] == "abyssal whip"
-              for d in MONSTERS["abyssal demon"]["drops"])), "abyssal demons drop the whip"
+    assert not any(d[0] == "abyssal whip" for d in MONSTERS["greater demon"]["drops"]), (
+        "greater demons lost the whip"
+    )
+    assert any(d[0] == "abyssal whip" for d in MONSTERS["abyssal demon"]["drops"]), (
+        "abyssal demons drop the whip"
+    )
 
 
 def test_masters():
@@ -152,19 +149,21 @@ def test_masters():
     t.members = True
     t.location = "taverley"
     run(cmd_talk, t, "")
-    assert (t.slayer_task is not None
-          and t.slayer_task["monster"] in TURAEL_TARGETS), "turael assigns to anyone"
+    assert t.slayer_task is not None and t.slayer_task["monster"] in TURAEL_TARGETS, (
+        "turael assigns to anyone"
+    )
     d = Player("Soft")
     d.members = True
     d.location = "brimhaven"
     out = run(cmd_talk, d, "")
-    assert ("combat 100" in out
-          and d.slayer_task is None), ("duradel refuses the soft", out)
+    assert "combat 100" in out and d.slayer_task is None, ("duradel refuses the soft", out)
     for s in SKILLS:
         d.skills[s] = XP_TABLE[99]
     run(cmd_talk, d, "")
-    assert (d.slayer_task is not None
-          and d.slayer_task["monster"] in DURADEL_TARGETS), ("duradel assigns to the worthy", str(d.slayer_task))
+    assert d.slayer_task is not None and d.slayer_task["monster"] in DURADEL_TARGETS, (
+        "duradel assigns to the worthy",
+        str(d.slayer_task),
+    )
     lowslay = Player("LowSlay")
     lowslay.members = True
     for s in SKILLS:
@@ -210,8 +209,7 @@ def test_masters():
     # --- slayerbuy gear ---
     s.slayer_points = 50
     run(cmd_slayerbuy, s, "mirror")
-    assert (s.has("mirror shield")
-          and s.slayer_points == 35), "mirror shield purchasable"
+    assert s.has("mirror shield") and s.slayer_points == 35, "mirror shield purchasable"
     # --- a real tower hunt: duradel task done on-site ---
     h = Player("Hunter")
     h.members = True
@@ -237,11 +235,12 @@ def test_masters():
                 run(dispatch, h, "fight gargoyle")
         else:
             run(dispatch, h, "attack")
-    assert (h.slayer_task is None
-          and h.task_streak >= 1), ("gargoyle task completed in the tower", f"guard={guard}")
+    assert h.slayer_task is None and h.task_streak >= 1, (
+        "gargoyle task completed in the tower",
+        f"guard={guard}",
+    )
     # serialization
     h2 = deserialize(serialize(h))
     assert h2.task_streak == h.task_streak, "streak serialized"
-    old = deserialize({k: v for k, v in serialize(h).items()
-                         if k != "task_streak"})
+    old = deserialize({k: v for k, v in serialize(h).items() if k != "task_streak"})
     assert old.task_streak == 0, "old saves default streak 0"
