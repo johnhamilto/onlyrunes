@@ -14,11 +14,11 @@ from onlyrunes.systems.character.food import autoeat_bite
 from onlyrunes.systems.combat.auto_care import auto_boost, auto_pray, auto_sip
 from onlyrunes.systems.combat.boss_access import AUTO_BOSS_DRAIN, auto_on
 from onlyrunes.systems.combat.foes import new_monster
-from onlyrunes.systems.combat.monster_turn import resolve_monster_hit, ring_of_life
 from onlyrunes.systems.combat.player_turn import resolve_player_hit
 from onlyrunes.systems.combat.showcase import fallback_art
 from onlyrunes.systems.combat.specials import SPECIAL_ATTACKS, do_special, spec_cost
-from onlyrunes.systems.combat.status import clear_status, tick_poison
+from onlyrunes.systems.combat.status import clear_status, shake_off
+from onlyrunes.systems.combat.turns import monster_turn, poison_bites, ring_of_life
 from onlyrunes.systems.combat.victory import victory
 
 
@@ -33,6 +33,7 @@ def fight_auto(p: Player, mname: str, ate: dict[str, int] | None = None) -> str:
         return _fight_auto(p, mname, ate)
     finally:
         p.drain_mult = 1
+        shake_off(p)
         if auto_on(p, "auto prayer"):
             p.active_prayers = prayers if p.prayer_points > 0 else []
 
@@ -40,14 +41,13 @@ def fight_auto(p: Player, mname: str, ate: dict[str, int] | None = None) -> str:
 def _fight_auto(p: Player, mname: str, ate: dict[str, int] | None = None) -> str:
     """Auto-resolve a whole fight, eating when badly hurt unless autoeat is
     off, and praying or drinking if those unlocks are on. Food eaten is counted in `ate`, if given.
-    Bosses poison and freeze you here just as they do in a manual fight.
+    Enemies poison and freeze you here just as they do in a manual fight.
 
     Returns 'won', 'died', 'noattack', 'fled' or 'nofood'."""
     m = new_monster(p, mname)
     _announce(m)
     boss = m.get("boss")
-    if boss:
-        p.poison, p.frozen = 0, False
+    shake_off(p)
     auto_boost(p, m)
     auto_pray(p, m)
     sp = SPECIAL_ATTACKS.get(p.equipment.get("weapon") or "")
@@ -70,8 +70,8 @@ def _fight_auto(p: Player, mname: str, ate: dict[str, int] | None = None) -> str
         return "died"
     if boss:
         clear_status(p)
-    p.stat_drain = {}  # drained stats recover after a kill, as they
-    victory(p, m)  # do in a manual fight
+    shake_off(p)  # as after a manual fight
+    victory(p, m)
     return "won"
 
 
@@ -91,22 +91,18 @@ def _announce(m: Monster) -> None:
 def _round(p: Player, m: Monster, ate: dict[str, int] | None) -> str | None:
     """Your turn, then the monster's. How the fight ended, or None if it goes on."""
     auto_pray(p, m)
-    if m.get("boss") and p.poison > 0:
-        tick_poison(p)
-        if p.hp <= 0:
-            return "died"
+    if poison_bites(p):
+        return "died"
     ended = _your_turn(p, m, ate)
     if ended:
         return ended
-    if resolve_monster_hit(p, m) == "died":
-        return "died"
-    return "fled" if ring_of_life(p) else None
+    return monster_turn(p, m) or ("fled" if ring_of_life(p) else None)
 
 
 def _your_turn(p: Player, m: Monster, ate: dict[str, int] | None) -> str | None:
     """Thaw, run, eat, drink or strike: the first that applies takes the turn."""
     boss, hurt = m.get("boss"), p.hp <= p.max_hp * 0.4
-    if boss and p.frozen:
+    if p.frozen:
         p.frozen = False  # one wasted attack, then you thaw
         return None
     if ate and hurt and not foods_carried(p):

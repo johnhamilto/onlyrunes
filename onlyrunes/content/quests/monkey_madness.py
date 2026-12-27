@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from onlyrunes.content.art.monkey_madness import JUNGLE_DEMON_ART
-from onlyrunes.content.bosses.common import add_boss, frames, moveset, tires
+from onlyrunes.content.bosses.common import add_boss, frames, tires
 from onlyrunes.content.bosses.effects import fx_hellfire, fx_smash
 from onlyrunes.core.player import Player
 from onlyrunes.core.tables import (
@@ -22,6 +22,7 @@ from onlyrunes.core.tables import (
     add_mob,
 )
 from onlyrunes.core.term import banner, say
+from onlyrunes.systems.combat.attacks import Attack, moveset
 from onlyrunes.systems.combat.victory import AFTER_SLAYER, on_kill
 from onlyrunes.systems.quests.journal import complete_quest, quest_stage
 
@@ -88,25 +89,25 @@ add_mob(
 
 
 JUNGLE_DEMON_ATTACKS = [
-    {
-        "label": "a fistful of jungle-fire",
-        "verb": "hurls",
-        "color": ("orange", "bold"),
-        "builder": fx_hellfire,
-        "mult": 1.1,
-        "w": 3,
-        "atype": "magic",
-    },
-    {
-        "label": "a temple-cracking slam",
-        "verb": "brings down",
-        "color": ("brown", "bold"),
-        "builder": fx_smash,
-        "mult": 1.0,
-        "w": 2,
-        "atype": "crush",
-        "effect": tires(0.3, 15, "The island itself bucks underfoot. (-15 run energy)", "brown"),
-    },
+    Attack(
+        label="a fistful of jungle-fire",
+        verb="hurls",
+        color=("orange", "bold"),
+        frames=fx_hellfire,
+        mult=1.1,
+        weight=3,
+        style="magic",
+    ),
+    Attack(
+        label="a temple-cracking slam",
+        verb="brings down",
+        color=("brown", "bold"),
+        frames=fx_smash,
+        mult=1.0,
+        weight=2,
+        style="crush",
+        effect=tires(0.3, 15, "The island itself bucks underfoot. (-15 run energy)", "brown"),
+    ),
 ]
 
 

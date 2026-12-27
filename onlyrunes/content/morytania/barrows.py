@@ -7,17 +7,16 @@ from collections.abc import Callable
 from typing import Any
 
 from onlyrunes.content.art.barrows import BARROWS_ART
-from onlyrunes.content.bosses.common import add_boss, drains, frames, hurt, lands
+from onlyrunes.content.bosses.common import add_boss, drains, frames
 from onlyrunes.core.banners import ART_QUEST
 from onlyrunes.core.hooks import extensible
 from onlyrunes.core.player import Player
 from onlyrunes.core.tables import BARROWS_GEAR, BROTHERS, Monster, add_item, command
 from onlyrunes.core.term import banner, paint, say, show_art
+from onlyrunes.systems.combat.attacks import lands, wound
 from onlyrunes.systems.combat.autofight import brothers_left, start_auto
 from onlyrunes.systems.combat.boss_access import boss_auto_block
 from onlyrunes.systems.combat.fight import start_combat
-from onlyrunes.systems.combat.monster_turn import player_recoil
-from onlyrunes.systems.combat.status import end_monster_turn
 from onlyrunes.systems.combat.victory import on_kill
 from onlyrunes.systems.records.collection_log import log_loot
 from onlyrunes.systems.world.look import cmd_look
@@ -64,7 +63,7 @@ _ahrim_blight = drains("strength", 2, "Ahrim's blight saps your strength! (-2)",
 _karil_taint = drains("defence", 2, "Karil's taint corrodes your defence! (-2)", "bblue")
 
 
-def _brother_take_turn(p: Player, m: Monster) -> str | None:
+def _brother_take_turn(p: Player, m: Monster) -> None:
     """Each wight fights with its brother's old power."""
     name = m["name"].split(" ")[0]
     style = BROTHERS[m["name"]]
@@ -74,20 +73,18 @@ def _brother_take_turn(p: Player, m: Monster) -> str | None:
         max_hit = int(max_hit * (1 + (1 - m["cur"] / m["hp"])))
     if not lands(p, m, "crush" if style == "melee" else style):
         print("  " + paint("You weather the wight's assault.", "grey"))
-        return end_monster_turn(p)
+        return
     dmg = random.randint(0, max_hit)
     if p.prayer_protects(style) and name != "verac":
         dmg = int(dmg * 0.5)
     if dmg == 0:
-        hurt(p, dmg, "Its blow grazes you. (0)", "grey")
+        wound(p, m, dmg, "Its blow grazes you. (0)", "grey")
     elif name == "verac" and p.prayer_protects("melee"):
-        hurt(p, dmg, f"Verac's flail swings THROUGH your prayer for {dmg}!", "bmagenta")
+        wound(p, m, dmg, f"Verac's flail swings THROUGH your prayer for {dmg}!", "bmagenta")
     else:
-        hurt(p, dmg, f"It hits you for {dmg}.")
-    if p.hp > 0 and dmg > 0:
-        player_recoil(p, m, dmg)
+        wound(p, m, dmg, f"It hits you for {dmg}.")
+    if p.hp > 0 and dmg > 0 and m["cur"] > 0:
         _brother_power(p, m, name, dmg)
-    return end_monster_turn(p)
 
 
 for _b in BROTHERS:

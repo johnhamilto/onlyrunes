@@ -8,9 +8,10 @@ from helpers import do, kitted, output, player, send_flat
 
 from onlyrunes.core.player import Player
 from onlyrunes.core.tables import ITEMS
+from onlyrunes.systems.combat.attacks import struck
 from onlyrunes.systems.combat.fight import combat_action
 from onlyrunes.systems.combat.foes import new_monster
-from onlyrunes.systems.combat.monster_turn import player_recoil, resolve_monster_hit
+from onlyrunes.systems.combat.turns import monster_turn
 from onlyrunes.systems.combat.victory import _roll_drops
 from onlyrunes.systems.skills.jewellery import cmd_enchant
 
@@ -51,12 +52,12 @@ def test_recoil_hurts_the_attacker_but_does_not_kill():
     random.seed(0)
     buf = ""
     for _ in range(60):
-        buf += output(resolve_monster_hit, p, q)
+        buf += output(monster_turn, p, q)
         if "recoil bites back" in buf:
             break
     assert "recoil bites back" in buf and q["cur"] < 5, f"recoil bites back: {buf[-150:]}"
     q["cur"] = 1
-    buf = output(player_recoil, p, q, 5)
+    buf = output(struck, p, q, 5)
     assert q["cur"] == 1, "recoil can't kill"
 
 

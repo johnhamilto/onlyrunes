@@ -7,14 +7,12 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from typing import Any
 
-from onlyrunes.content.bosses.common import hurt, lands
 from onlyrunes.content.toa.scenes import lane_frames, layer_frames
 from onlyrunes.content.toa.state import invoked, raid_level
 from onlyrunes.core.player import Player
 from onlyrunes.core.tables import Monster
 from onlyrunes.core.term import paint, say
-from onlyrunes.systems.combat.monster_turn import player_recoil
-from onlyrunes.systems.combat.status import end_monster_turn
+from onlyrunes.systems.combat.attacks import hurt, lands, wound
 
 
 @dataclass(frozen=True)
@@ -46,9 +44,7 @@ def toa_strike(p: Player, m: Monster, style: str, mult: float, text: str, *frame
     dmg = random.randint(1, max(1, int(m["max_hit"] * mult)))
     if p.prayer_protects(style):
         dmg = int(dmg * (0.6 if invoked(p, "quiet prayers") else 0.5))
-    hurt(p, dmg, f"{text}: {dmg}.")
-    if p.hp > 0:
-        player_recoil(p, m, dmg)
+    wound(p, m, dmg, f"{text}: {dmg}.")
     return dmg
 
 
@@ -95,7 +91,8 @@ def toa_cue(m: Monster, style: str, text: str) -> None:
         say(text, "byellow")
 
 
-def toa_turn(p: Player, m: Monster) -> str | None:
+def toa_turn(p: Player, m: Monster) -> None:
+    """The turn of every boss in the Tombs, with what the raid adds to it."""
     before = p.hp
     RAID_BOSSES[m["toa"]].turn(p, m)
     if m.get("bleed") and p.hp > 0:
@@ -105,7 +102,6 @@ def toa_turn(p: Player, m: Monster) -> str | None:
     lost = max(0, before - p.hp)
     if lost and invoked(p, "deadly prayers"):
         p.prayer_points = max(0, p.prayer_points - lost * 0.2)
-    return end_monster_turn(p)
 
 
 def toa_ward(m: Monster, share: float, name: str, ends: Callable[..., Any]) -> None:

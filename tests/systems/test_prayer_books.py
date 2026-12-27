@@ -12,8 +12,8 @@ from onlyrunes.systems.combat.auto_care import auto_pray
 from onlyrunes.systems.combat.curses import _foe_cut
 from onlyrunes.systems.combat.foes import new_monster
 from onlyrunes.systems.combat.formulas import player_attack
-from onlyrunes.systems.combat.monster_turn import resolve_monster_hit
 from onlyrunes.systems.combat.player_turn import resolve_player_hit
+from onlyrunes.systems.combat.turns import monster_turn
 
 pytestmark = pytest.mark.usefixtures("in_browser")
 
@@ -109,7 +109,7 @@ def test_deflecting():
     for _ in range(20):
         p.hp = 99
         p.prayer_points = 99
-        captured(resolve_monster_hit, p, m)
+        captured(monster_turn, p, m)
         lost += 99 - p.hp
     assert 0 < cur - m["cur"] <= lost / 5 and m["attack"] == 10**6, (
         f"deflect halves and returns some: {(cur - m['cur'], lost)}"
@@ -121,7 +121,7 @@ def test_curses_without_a_style_do_nothing_to_verac():
     m["name"] = "verac the defiled"
     for _ in range(20):
         p.hp = p.prayer_points = 99
-        captured(resolve_monster_hit, p, m)
+        captured(monster_turn, p, m)
     assert m["cur"] == 10**6 and _foe_cut(p, m, None) == 0
 
 
@@ -144,7 +144,7 @@ def test_redemption_fires_once():
     p.active_prayers, p.hp = ["redemption"], 9
     m = new_monster(Player(), "cow")
     m.update(attack=0, max_hit=1)
-    captured(resolve_monster_hit, p, m)
+    captured(monster_turn, p, m)
     assert p.hp >= 32 and p.prayer_points == 0 and not p.active_prayers, (
         f"redemption fires once: {p.hp}"
     )

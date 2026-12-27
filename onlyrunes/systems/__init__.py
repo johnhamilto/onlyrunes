@@ -10,14 +10,14 @@ import onlyrunes.systems.combat.auto_care
 import onlyrunes.systems.combat.auto_gear
 import onlyrunes.systems.combat.autofight
 import onlyrunes.systems.combat.boss_access
-import onlyrunes.systems.combat.bosses
+import onlyrunes.systems.combat.attacks
 import onlyrunes.systems.combat.curses
 import onlyrunes.systems.combat.defeat
 import onlyrunes.systems.combat.fight
 import onlyrunes.systems.combat.foes
 import onlyrunes.systems.combat.formulas
 import onlyrunes.systems.combat.gear_effects
-import onlyrunes.systems.combat.monster_turn
+import onlyrunes.systems.combat.turns
 import onlyrunes.systems.combat.player_turn
 import onlyrunes.systems.combat.quickfight
 import onlyrunes.systems.combat.showcase

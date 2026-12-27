@@ -48,7 +48,7 @@ def test_autoeat_can_be_turned_off():
 
 def test_a_reflex_meal_takes_a_turn_by_hand(in_browser, monkeypatch):
     p, hits = player("cow_field", 60, shark=5), []
-    monkeypatch.setattr(fight_module, "resolve_monster_hit", lambda p, m: hits.append(1))
+    monkeypatch.setattr(fight_module, "monster_turn", lambda p, m: hits.append(1))
     send(p, "fight cow")
     p.combat["cur"] = p.combat["hp"] = 10**6
     p.hp = 10
@@ -65,7 +65,7 @@ def test_a_reflex_meal_takes_a_turn_in_an_auto_fight(in_browser, monkeypatch):
         m["cur"] = 0
         return "won"
 
-    monkeypatch.setattr(quickfight, "resolve_monster_hit", lambda p, m: hits.append(1))
+    monkeypatch.setattr(quickfight, "monster_turn", lambda p, m: hits.append(1))
     monkeypatch.setattr(quickfight, "resolve_player_hit", deadly_swing)
     p.hp = 10
     output(fight_auto, p, "cow", {})

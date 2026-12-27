@@ -7,11 +7,16 @@ from onlyrunes.core.term import bar_meter, paint
 from onlyrunes.systems.character.consumables import potion_on
 
 
-def clear_status(p: Player) -> None:
-    """Drop transient combat status effects (when a fight ends)."""
+def shake_off(p: Player) -> None:
+    """What an enemy did to you ends with its fight."""
     p.poison = 0
     p.frozen = False
     p.stat_drain = {}
+
+
+def clear_status(p: Player) -> None:
+    """Everything that lasts only for a fight, your own boosts included."""
+    shake_off(p)
     p.stat_boost = {}
 
 
@@ -24,12 +29,6 @@ def drain_prayer(p: Player) -> None:
         p.prayer_points = 0
         p.active_prayers = []
         print("  " + paint("Your prayers flicker out (no prayer points).", "bmagenta"))
-
-
-def end_monster_turn(p: Player) -> str | None:
-    """The last line of every monster's turn: "died", or None when you still stand."""
-    drain_prayer(p)
-    return "died" if p.hp <= 0 else None
 
 
 def tick_poison(p: Player) -> None:

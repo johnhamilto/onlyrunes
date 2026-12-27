@@ -15,7 +15,7 @@ from onlyrunes.core.term import XP_RATE
 from onlyrunes.core.xp import SKILLS, XP_TABLE
 from onlyrunes.systems.character.food import cmd_eat
 from onlyrunes.systems.combat.foes import new_monster
-from onlyrunes.systems.combat.monster_turn import ring_of_life
+from onlyrunes.systems.combat.turns import ring_of_life
 from onlyrunes.systems.combat.victory import victory
 from onlyrunes.systems.house.comforts import meals_ready
 from onlyrunes.systems.house.dungeon import _hit_odds

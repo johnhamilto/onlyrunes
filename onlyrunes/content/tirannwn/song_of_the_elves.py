@@ -5,11 +5,12 @@ from __future__ import annotations
 import random
 
 from onlyrunes.content.art.song_of_the_elves import SEREN_ART
-from onlyrunes.content.bosses.common import add_boss, frames, moveset
+from onlyrunes.content.bosses.common import add_boss, frames
 from onlyrunes.content.bosses.effects import fx_bolt_blue, fx_slag
 from onlyrunes.core.player import Player
 from onlyrunes.core.tables import EFFECT_NOTES, QUEST_SPAWNS, QUEST_TALK, Monster, add_item, add_mob
 from onlyrunes.core.term import banner, paint, say
+from onlyrunes.systems.combat.attacks import Attack, moveset
 from onlyrunes.systems.combat.victory import AFTER_SLAYER, on_kill
 from onlyrunes.systems.quests.journal import complete_quest, quest_stage
 from onlyrunes.systems.skills.crafting import CRAFT_RECIPES
@@ -118,25 +119,25 @@ def _seren_heal(p: Player, m: Monster, dmg: int) -> None:
 
 
 SEREN_ATTACKS = [
-    {
-        "label": "a lance of crystal light",
-        "verb": "focuses",
-        "color": ("bcyan", "bold"),
-        "builder": fx_bolt_blue,
-        "mult": 1.1,
-        "w": 3,
-        "atype": "magic",
-    },
-    {
-        "label": "a storm of singing shards",
-        "verb": "scatters",
-        "color": ("bwhite", "bold"),
-        "builder": fx_slag,
-        "mult": 0.9,
-        "w": 2,
-        "atype": "ranged",
-        "effect": _seren_heal,
-    },
+    Attack(
+        label="a lance of crystal light",
+        verb="focuses",
+        color=("bcyan", "bold"),
+        frames=fx_bolt_blue,
+        mult=1.1,
+        weight=3,
+        style="magic",
+    ),
+    Attack(
+        label="a storm of singing shards",
+        verb="scatters",
+        color=("bwhite", "bold"),
+        frames=fx_slag,
+        mult=0.9,
+        weight=2,
+        style="ranged",
+        effect=_seren_heal,
+    ),
 ]
 
 

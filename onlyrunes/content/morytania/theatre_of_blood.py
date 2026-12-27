@@ -5,7 +5,7 @@ from __future__ import annotations
 import random
 
 from onlyrunes.content.art.theatre_of_blood import MAIDEN_ART, VERZIK_ART, XARPUS_ART
-from onlyrunes.content.bosses.common import add_boss, freezes, moveset, poisons
+from onlyrunes.content.bosses.common import add_boss, freezes, poisons
 from onlyrunes.content.bosses.effects import (
     fx_bolt,
     fx_charge,
@@ -31,6 +31,7 @@ from onlyrunes.core.tables import (
     Monster,
 )
 from onlyrunes.core.term import banner, paint, say, show_art
+from onlyrunes.systems.combat.attacks import Attack, moveset
 from onlyrunes.systems.combat.victory import AFTER_SLAYER, on_kill
 from onlyrunes.systems.quests.journal import quest_stage
 from onlyrunes.systems.records.collection_log import log_loot
@@ -53,76 +54,76 @@ def _maiden_bloodspawn(p: Player, m: Monster, dmg: int) -> None:
 
 
 MAIDEN_ATTACKS = [
-    {
-        "label": "a tide of boiling blood",
-        "verb": "raises",
-        "color": ("bred", "bold"),
-        "builder": fx_hellfire,
-        "mult": 1.1,
-        "w": 3,
-        "atype": "magic",
-        "effect": _maiden_bloodspawn,
-    },
-    {
-        "label": "a raking claw",
-        "verb": "lashes with",
-        "color": ("bred",),
-        "builder": fx_jaws,
-        "mult": 0.95,
-        "w": 2,
-        "atype": "slash",
-    },
+    Attack(
+        label="a tide of boiling blood",
+        verb="raises",
+        color=("bred", "bold"),
+        frames=fx_hellfire,
+        mult=1.1,
+        weight=3,
+        style="magic",
+        effect=_maiden_bloodspawn,
+    ),
+    Attack(
+        label="a raking claw",
+        verb="lashes with",
+        color=("bred",),
+        frames=fx_jaws,
+        mult=0.95,
+        weight=2,
+        style="slash",
+    ),
 ]
 XARPUS_ATTACKS = [
-    {
-        "label": "a mouthful of acid",
-        "verb": "spits",
-        "color": ("green", "bold"),
-        "builder": fx_miasma,
-        "mult": 1.05,
-        "w": 3,
-        "atype": "ranged",
-        "effect": poisons(0.5, 4, "Xarpus spits acid — VENOM burns in.", over=4),
-    },
-    {
-        "label": "a sweep of barbed legs",
-        "verb": "scythes with",
-        "color": ("bgreen",),
-        "builder": fx_tail,
-        "mult": 0.95,
-        "w": 2,
-        "atype": "stab",
-    },
+    Attack(
+        label="a mouthful of acid",
+        verb="spits",
+        color=("green", "bold"),
+        frames=fx_miasma,
+        mult=1.05,
+        weight=3,
+        style="ranged",
+        effect=poisons(0.5, 4, "Xarpus spits acid — VENOM burns in.", over=4),
+    ),
+    Attack(
+        label="a sweep of barbed legs",
+        verb="scythes with",
+        color=("bgreen",),
+        frames=fx_tail,
+        mult=0.95,
+        weight=2,
+        style="stab",
+    ),
 ]
 VERZIK_ATTACKS = [
-    {
-        "label": "a bolt of raw blood-magic",
-        "verb": "hurls",
-        "color": ("bred", "bold"),
-        "builder": fx_bolt,
-        "mult": 1.15,
-        "w": 3,
-        "atype": "magic",
-    },
-    {
-        "label": "a cage of crimson web",
-        "verb": "weaves",
-        "color": ("purple", "bold"),
-        "builder": fx_web,
-        "mult": 0.9,
-        "w": 2,
-        "atype": "ranged",
-        "effect": freezes(0.35, "Verzik's web pins you fast — FROZEN!", "purple"),
-    },
-    {
-        "label": "a matriarch's lunge",
-        "verb": "strikes with",
-        "color": ("bmagenta", "bold"),
-        "builder": fx_charge,
-        "mult": 1.05,
-        "w": 2,
-        "atype": "stab",
-    },
+    Attack(
+        label="a bolt of raw blood-magic",
+        verb="hurls",
+        color=("bred", "bold"),
+        frames=fx_bolt,
+        mult=1.15,
+        weight=3,
+        style="magic",
+    ),
+    Attack(
+        label="a cage of crimson web",
+        verb="weaves",
+        color=("purple", "bold"),
+        frames=fx_web,
+        mult=0.9,
+        weight=2,
+        style="ranged",
+        effect=freezes(0.35, "Verzik's web pins you fast — FROZEN!", "purple"),
+    ),
+    Attack(
+        label="a matriarch's lunge",
+        verb="strikes with",
+        color=("bmagenta", "bold"),
+        frames=fx_charge,
+        mult=1.05,
+        weight=2,
+        style="stab",
+    ),
 ]
 _TOB = {
     "the maiden": (

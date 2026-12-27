@@ -9,8 +9,7 @@ from onlyrunes.content.bosses.common import add_boss, drains, frames
 from onlyrunes.core.player import Player
 from onlyrunes.core.tables import REGIONS, ROOMS, Monster, add_item
 from onlyrunes.core.term import say
-from onlyrunes.systems.combat.bosses import boss_take_turn
-from onlyrunes.systems.combat.status import end_monster_turn
+from onlyrunes.systems.combat.attacks import Attack, moveset, sometimes
 
 # --- The Giant Mole beneath Falador Park -----------------------------------------
 add_item("mole claw", 3500)
@@ -18,48 +17,47 @@ add_item("mole skin", 1500)
 
 
 MOLE_ATTACKS = [
-    {
-        "label": "a raking claw swipe",
-        "verb": "lashes out with",
-        "color": ("brown", "bold"),
-        "builder": frames((MOLE_ART, "brown", "bold")),
-        "mult": 1.2,
-        "w": 4,
-        "atype": "slash",
-    },
-    {
-        "label": "a spray of blinding dirt",
-        "verb": "kicks up",
-        "color": ("byellow",),
-        "builder": frames((MOLE_ART, "byellow")),
-        "mult": 0.8,
-        "w": 2,
-        "atype": "ranged",
-        "effect": drains("attack", 2, "Dirt sprays into your eyes! (-2 attack)", "bblue"),
-    },
-    {
-        "label": "a burrowing charge from below",
-        "verb": "erupts in",
-        "color": ("brown", "bold"),
-        "builder": frames((MOLE_ART, "brown")),
-        "mult": 1.4,
-        "w": 2,
-        "atype": "crush",
-    },
+    Attack(
+        label="a raking claw swipe",
+        verb="lashes out with",
+        color=("brown", "bold"),
+        frames=frames((MOLE_ART, "brown", "bold")),
+        mult=1.2,
+        weight=4,
+        style="slash",
+    ),
+    Attack(
+        label="a spray of blinding dirt",
+        verb="kicks up",
+        color=("byellow",),
+        frames=frames((MOLE_ART, "byellow")),
+        mult=0.8,
+        weight=2,
+        style="ranged",
+        effect=drains("attack", 2, "Dirt sprays into your eyes! (-2 attack)", "bblue"),
+    ),
+    Attack(
+        label="a burrowing charge from below",
+        verb="erupts in",
+        color=("brown", "bold"),
+        frames=frames((MOLE_ART, "brown")),
+        mult=1.4,
+        weight=2,
+        style="crush",
+    ),
 ]
 
 
-def _mole_take_turn(p: Player, m: Monster) -> str | None:
-    if m["cur"] < m["hp"] and random.random() < 0.2:
-        heal = random.randint(8, 15)
-        m["cur"] = min(m["hp"], m["cur"] + heal)
-        say(
-            "The Giant Mole burrows away in a spray of soil... and "
-            f"resurfaces, refreshed. (+{heal})",
-            "brown",
-        )
-        return end_monster_turn(p)
-    return boss_take_turn(p, m, MOLE_ATTACKS)
+def _burrow(p: Player, m: Monster) -> None:
+    heal = random.randint(8, 15)
+    m["cur"] = min(m["hp"], m["cur"] + heal)
+    say(
+        f"The Giant Mole burrows away in a spray of soil... and resurfaces, refreshed. (+{heal})",
+        "brown",
+    )
+
+
+_mole_turn = sometimes(0.2, _burrow, moveset(MOLE_ATTACKS), when=lambda p, m: m["cur"] < m["hp"])
 
 
 add_boss(
@@ -86,7 +84,7 @@ add_boss(
         ("mole skin", 1, 3, 1.0),
         ("coins", 200, 1500, 0.9),
     ],
-    _mole_take_turn,
+    _mole_turn,
     intro=frames((MOLE_ART, "brown"), (MOLE_ART, "byellow"), (MOLE_ART, "brown", "bold")),
     death=frames((MOLE_ART, "brown"), (MOLE_ART, "grey", "dim")),
     art=MOLE_ART,

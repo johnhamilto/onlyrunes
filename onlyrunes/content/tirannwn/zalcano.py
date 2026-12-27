@@ -3,32 +3,33 @@
 from __future__ import annotations
 
 from onlyrunes.content.art.zalcano import ZALCANO_ART
-from onlyrunes.content.bosses.common import add_boss, bursts, frames, moveset
+from onlyrunes.content.bosses.common import add_boss, bursts, frames
 from onlyrunes.content.bosses.effects import fx_slag, fx_smash
+from onlyrunes.systems.combat.attacks import Attack, moveset
 
 # --- Zalcano (the skilling boss — pickaxes only) -----------------------------------
 
 
 ZALCANO_ATTACKS = [
-    {
-        "label": "a hail of molten stone",
-        "verb": "hurls",
-        "color": ("orange", "bold"),
-        "builder": fx_slag,
-        "mult": 1.0,
-        "w": 3,
-        "atype": "ranged",
-        "effect": bursts(0.35, 2, 7, "Falling rubble batters you for {} more!", "brown"),
-    },
-    {
-        "label": "a shockwave through the floor",
-        "verb": "slams",
-        "color": ("brown", "bold"),
-        "builder": fx_smash,
-        "mult": 0.9,
-        "w": 2,
-        "atype": "crush",
-    },
+    Attack(
+        label="a hail of molten stone",
+        verb="hurls",
+        color=("orange", "bold"),
+        frames=fx_slag,
+        mult=1.0,
+        weight=3,
+        style="ranged",
+        effect=bursts(0.35, 2, 7, "Falling rubble batters you for {} more!", "brown"),
+    ),
+    Attack(
+        label="a shockwave through the floor",
+        verb="slams",
+        color=("brown", "bold"),
+        frames=fx_smash,
+        mult=0.9,
+        weight=2,
+        style="crush",
+    ),
 ]
 
 

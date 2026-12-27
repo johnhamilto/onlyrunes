@@ -16,11 +16,11 @@ from onlyrunes.systems.combat.auto_gear import auto_kit
 from onlyrunes.systems.combat.defeat import duel_loss, handle_death
 from onlyrunes.systems.combat.foes import STYLE_COLOR, new_monster
 from onlyrunes.systems.combat.formulas import style_atk_bonus
-from onlyrunes.systems.combat.monster_turn import resolve_monster_hit, ring_of_life
 from onlyrunes.systems.combat.player_turn import resolve_player_hit
 from onlyrunes.systems.combat.showcase import fallback_art, play_boss_intro
 from onlyrunes.systems.combat.specials import SPECIAL_ATTACKS, do_special, spec_cost
-from onlyrunes.systems.combat.status import clear_status, tick_poison
+from onlyrunes.systems.combat.status import clear_status
+from onlyrunes.systems.combat.turns import monster_turn, poison_bites, ring_of_life
 from onlyrunes.systems.combat.victory import on_kill, victory
 from onlyrunes.systems.skills.potions import handy_potion
 
@@ -199,11 +199,9 @@ def combat_action(p: Player, raw: str) -> None:
 def _take_turn(p: Player, verb: str, arg: str, raw: str) -> None:
     """An action that costs your turn; then the monster has its own."""
     m = _foe(p)
-    if verb in ("attack", "spec", "eat", "pray", "flee") and p.poison > 0:
-        tick_poison(p)
-        if p.hp <= 0:
-            _lose_fight(p, duel=False)
-            return
+    if verb in _TURNS and poison_bites(p):
+        _lose_fight(p)
+        return
     if verb in _TURNS:
         spent = _TURNS[verb](p, m, arg)
     else:
@@ -215,21 +213,20 @@ def _take_turn(p: Player, verb: str, arg: str, raw: str) -> None:
 
 
 def _monster_answers(p: Player, m: Monster) -> None:
-    if resolve_monster_hit(p, m) == "died":
+    outcome = monster_turn(p, m)
+    if not outcome and p.autoeat and p.hp <= p.max_hp * 0.4 and autoeat_bite(p):
+        outcome = monster_turn(p, m)  # the reflex takes a turn, like eating by hand
+    if outcome == "died":
         _lose_fight(p)
-        return
-    if p.autoeat and p.hp <= p.max_hp * 0.4:
-        # the reflex takes a turn, like eating by hand
-        if autoeat_bite(p) and resolve_monster_hit(p, m) == "died":
-            _lose_fight(p)
-            return
-    if not ring_of_life(p):  # emergency escape at low hp
+    elif outcome == "won":
+        _end_combat_victory(p)
+    elif not ring_of_life(p):  # emergency escape at low hp
         combat_prompt(p)
 
 
-def _lose_fight(p: Player, duel: bool = True) -> None:
+def _lose_fight(p: Player) -> None:
     p.combat = None
-    if duel and p.duel:
+    if p.duel:
         duel_loss(p)
         return
     clear_status(p)

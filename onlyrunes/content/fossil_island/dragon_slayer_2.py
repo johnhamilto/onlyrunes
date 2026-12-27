@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from onlyrunes.content.art.dragon_slayer_2 import GALVEK_ART
-from onlyrunes.content.bosses.common import add_boss, bursts, frames, moveset
+from onlyrunes.content.bosses.common import add_boss, bursts, frames
 from onlyrunes.content.bosses.effects import fx_charge, fx_hellfire, fx_slag
 from onlyrunes.core.player import Player
 from onlyrunes.core.tables import (
@@ -16,6 +16,7 @@ from onlyrunes.core.tables import (
     add_mob,
 )
 from onlyrunes.core.term import banner, say
+from onlyrunes.systems.combat.attacks import Attack, moveset
 from onlyrunes.systems.combat.victory import AFTER_SLAYER, on_kill
 from onlyrunes.systems.quests.journal import complete_quest, quest_stage
 from onlyrunes.systems.skills.crafting import CRAFT_RECIPES
@@ -187,35 +188,35 @@ for _bar in ("mithril bar", "adamant bar", "rune bar"):
 
 
 GALVEK_ATTACKS = [
-    {
-        "label": "a torrent of dragonfire",
-        "verb": "breathes",
-        "color": ("orange", "bold"),
-        "builder": fx_hellfire,
-        "mult": 1.1,
-        "w": 3,
-        "atype": "magic",
-        "dragonfire": True,
-    },
-    {
-        "label": "a barbed tail-lash",
-        "verb": "sweeps",
-        "color": ("bred", "bold"),
-        "builder": fx_charge,
-        "mult": 1.0,
-        "w": 2,
-        "atype": "crush",
-    },
-    {
-        "label": "a volley of firebombs",
-        "verb": "hurls",
-        "color": ("byellow", "bold"),
-        "builder": fx_slag,
-        "mult": 0.9,
-        "w": 2,
-        "atype": "ranged",
-        "effect": bursts(0.35, 3, 8, "A firebomb bursts at your feet for {} more!", "orange"),
-    },
+    Attack(
+        label="a torrent of dragonfire",
+        verb="breathes",
+        color=("orange", "bold"),
+        frames=fx_hellfire,
+        mult=1.1,
+        weight=3,
+        style="magic",
+        dragonfire=True,
+    ),
+    Attack(
+        label="a barbed tail-lash",
+        verb="sweeps",
+        color=("bred", "bold"),
+        frames=fx_charge,
+        mult=1.0,
+        weight=2,
+        style="crush",
+    ),
+    Attack(
+        label="a volley of firebombs",
+        verb="hurls",
+        color=("byellow", "bold"),
+        frames=fx_slag,
+        mult=0.9,
+        weight=2,
+        style="ranged",
+        effect=bursts(0.35, 3, 8, "A firebomb bursts at your feet for {} more!", "orange"),
+    ),
 ]
 
 

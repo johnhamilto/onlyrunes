@@ -12,7 +12,7 @@ from onlyrunes.content.art.fight_caves import (
     TZ_KIH_ART,
     YT_MEJKOT_ART,
 )
-from onlyrunes.content.bosses.common import add_boss, frames, hurt
+from onlyrunes.content.bosses.common import add_boss, frames
 from onlyrunes.core.animation import animate
 from onlyrunes.core.banners import ART_QUEST
 from onlyrunes.core.hooks import extensible
@@ -31,8 +31,8 @@ from onlyrunes.core.tables import (
     command,
 )
 from onlyrunes.core.term import banner, paint, say, show_art
+from onlyrunes.systems.combat.attacks import wound
 from onlyrunes.systems.combat.fight import start_combat
-from onlyrunes.systems.combat.status import end_monster_turn
 from onlyrunes.systems.combat.victory import on_kill
 from onlyrunes.systems.records.collection_log import log_loot
 
@@ -215,7 +215,7 @@ JAD_CUES = {
 _jad_strikes = frames((JAD_ART, "orange", "bold"), (JAD_ART, "bred", "bold"))
 
 
-def jad_take_turn(p: Player, m: Monster) -> str | None:
+def jad_take_turn(p: Player, m: Monster) -> None:
     """Jad telegraphs each attack a turn ahead: pray right or be flattened."""
     style = m.get("jad_next")
     if style:
@@ -227,13 +227,12 @@ def jad_take_turn(p: Player, m: Monster) -> str | None:
             )
         else:
             dmg = random.randint(8, m["max_hit"])
-            hurt(p, dmg, f"It smashes into you for a devastating {dmg}!")
+            wound(p, m, dmg, f"It smashes into you for a devastating {dmg}!")
     else:
         say(f"{m['name'].title()} sizes you up, embers dripping from his jaws...", "orange")
     nxt = random.choice(["magic", "ranged", "melee"])
     m["jad_next"] = nxt
     print("  " + paint(JAD_CUES[nxt], "byellow"))
-    return end_monster_turn(p)
 
 
 add_boss(

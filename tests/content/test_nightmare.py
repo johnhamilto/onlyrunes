@@ -5,8 +5,9 @@ from __future__ import annotations
 from helpers import champion, do, fight, output, rolls
 
 from onlyrunes.content.morytania.nightmare import _nightmare_spores
-from onlyrunes.core.tables import BOSS_TURN, MONSTERS
+from onlyrunes.core.tables import MONSTERS
 from onlyrunes.systems.combat.formulas import player_attack
+from onlyrunes.systems.combat.turns import monster_turn
 from onlyrunes.systems.records.achievements import earned_achievements
 
 
@@ -32,15 +33,15 @@ def test_the_staff_raises_spell_damage():
 
 def test_she_feeds_twice():
     mon, pn = _nightmare(190), champion()
-    out = output(BOSS_TURN["the nightmare"], pn, mon)
+    out = output(monster_turn, pn, mon)
     assert mon["cur"] == 230 and mon.get("night_p2") and "drinks" in out.lower(), (
         f"sleepwalkers feed her at 200: {out}"
     )
     mon["cur"] = 90
-    out = output(BOSS_TURN["the nightmare"], pn, mon)
+    out = output(monster_turn, pn, mon)
     assert mon["cur"] == 130 and mon.get("night_p3"), "and again at 100"
     mon["cur"] = 80
-    out = output(BOSS_TURN["the nightmare"], pn, mon)
+    out = output(monster_turn, pn, mon)
     assert mon["cur"] <= 80 or "drinks" not in out.lower(), "no third feast"
 
 

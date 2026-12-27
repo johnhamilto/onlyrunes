@@ -7,7 +7,7 @@ from collections.abc import Callable
 from typing import Any
 
 from onlyrunes.content.art.inferno import ZUK_ART
-from onlyrunes.content.bosses.common import add_boss, frames, hurt
+from onlyrunes.content.bosses.common import add_boss, frames
 from onlyrunes.content.karamja.fight_caves import cmd_challenge, cmd_next, jad_take_turn
 from onlyrunes.core.banners import ART_QUEST
 from onlyrunes.core.player import Player
@@ -25,8 +25,8 @@ from onlyrunes.core.tables import (
     add_mob,
 )
 from onlyrunes.core.term import banner, paint, say, show_art
+from onlyrunes.systems.combat.attacks import wound
 from onlyrunes.systems.combat.fight import start_combat
-from onlyrunes.systems.combat.status import end_monster_turn
 from onlyrunes.systems.combat.victory import on_kill
 from onlyrunes.systems.records.collection_log import log_loot
 from onlyrunes.systems.world.maps import TRAVEL_NAMES
@@ -182,19 +182,17 @@ add_boss(
 )
 
 
-def _zuk_take_turn(p: Player, m: Monster) -> str | None:
+def _zuk_take_turn(p: Player, m: Monster) -> None:
     """Zuk's barrage burns through prayer; every third turn the obsidian
     shield glides between you and the fire."""
-    cyc = m.get("zuk_cycle", 0)
-    m["zuk_cycle"] = cyc + 1
-    if cyc % 3 == 2:
+    if m["turn"] % 3 == 0:
         say(
             "The obsidian shield glides across — you shelter in its "
             "shadow. TzKal-Zuk's fire breaks around you!",
             "bcyan",
         )
     else:
-        style = "magic" if cyc % 2 else "ranged"
+        style = "ranged" if m["turn"] % 2 else "magic"
         say(f"TzKal-Zuk hurls a wall of burning {style}!", "bred", "bold")
         dmg = random.randint(10, m["max_hit"])
         if p.prayer_protects(style):
@@ -205,8 +203,7 @@ def _zuk_take_turn(p: Player, m: Monster) -> str | None:
                     "Zuk's fury burns THROUGH your prayer — it barely softens the blow.", "bmagenta"
                 )
             )
-        hurt(p, dmg, f"The fire takes {dmg} from you.")
-    return end_monster_turn(p)
+        wound(p, m, dmg, f"The fire takes {dmg} from you.")
 
 
 add_boss(

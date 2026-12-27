@@ -3,8 +3,9 @@
 from __future__ import annotations
 
 from onlyrunes.content.art.elvarg import ELVARG_ART
-from onlyrunes.content.bosses.common import add_boss, frames, moveset
+from onlyrunes.content.bosses.common import add_boss, frames
 from onlyrunes.core.tables import ROOMS, TRAVEL_HUBS, add_item, add_mob
+from onlyrunes.systems.combat.attacks import Attack, moveset
 from onlyrunes.systems.skills.crafting import CRAFT_RECIPES, TAN_HIDES
 from onlyrunes.systems.world.maps import TRAVEL_NAMES
 
@@ -25,38 +26,38 @@ CRAFT_RECIPES.update(
 # --- Elvarg the dragon: art + a dragonfire moveset -------------------------
 _bite = frames((ELVARG_ART, "bgreen", "bold"), (ELVARG_ART, "bred", "bold"))
 ELVARG_ATTACKS = [
-    {
-        "label": "a searing blast of dragonfire",
-        "verb": "breathes",
-        "color": ("orange", "bold"),
-        "builder": frames(
+    Attack(
+        label="a searing blast of dragonfire",
+        verb="breathes",
+        color=("orange", "bold"),
+        frames=frames(
             (ELVARG_ART, "orange", "bold"),
             (ELVARG_ART, "byellow", "bold"),
             (ELVARG_ART, "bred", "bold"),
         ),
-        "mult": 1.5,
-        "w": 3,
-        "atype": "magic",
-        "dragonfire": True,
-    },
-    {
-        "label": "her great fangs",
-        "verb": "snaps with",
-        "color": ("bgreen", "bold"),
-        "builder": _bite,
-        "mult": 1.0,
-        "w": 3,
-        "atype": "stab",
-    },
-    {
-        "label": "a lashing tail swipe",
-        "verb": "strikes with",
-        "color": ("green", "bold"),
-        "builder": _bite,
-        "mult": 1.1,
-        "w": 2,
-        "atype": "crush",
-    },
+        mult=1.5,
+        weight=3,
+        style="magic",
+        dragonfire=True,
+    ),
+    Attack(
+        label="her great fangs",
+        verb="snaps with",
+        color=("bgreen", "bold"),
+        frames=_bite,
+        mult=1.0,
+        weight=3,
+        style="stab",
+    ),
+    Attack(
+        label="a lashing tail swipe",
+        verb="strikes with",
+        color=("green", "bold"),
+        frames=_bite,
+        mult=1.1,
+        weight=2,
+        style="crush",
+    ),
 ]
 # --- Dragons (green dragon is farmable; Elvarg is the boss) ----------------
 add_mob(

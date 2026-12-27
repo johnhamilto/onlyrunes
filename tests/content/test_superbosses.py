@@ -6,10 +6,11 @@ import pytest
 from helpers import champion, do, fight, output, set_levels, wear
 
 from onlyrunes.core.player import Player
-from onlyrunes.core.tables import ALL_QUESTS, BOSS_TURN, ITEMS, MONSTERS, REGIONS, ROOMS
+from onlyrunes.core.tables import ALL_QUESTS, ITEMS, MONSTERS, REGIONS, ROOMS
 from onlyrunes.core.xp import XP_TABLE
 from onlyrunes.systems.combat.autofight import cmd_fight
 from onlyrunes.systems.combat.formulas import player_attack
+from onlyrunes.systems.combat.turns import monster_turn
 from onlyrunes.systems.combat.victory import _roll_drops
 from onlyrunes.systems.records.achievements import earned_achievements
 from onlyrunes.systems.records.goals import next_goal
@@ -80,7 +81,7 @@ def test_cerberus_summons_souls():
     for _i in range(12):
         pc.hp = pc.max_hp
         pc.prayer_points = 99
-        out = output(BOSS_TURN["cerberus"], pc, mon)
+        out = output(monster_turn, pc, mon)
         if "SUMMONED SOULS" in out:
             souls += 1
     assert souls == 3, f"souls come every fourth turn: {souls}"
@@ -114,7 +115,7 @@ def test_the_smoke_never_misses():
     landed = 0
     for _ in range(30):
         pth.hp = pth.max_hp
-        output(BOSS_TURN["thermonuclear smoke devil"], pth, mon)
+        output(monster_turn, pth, mon)
         if pth.hp < pth.max_hp:
             landed += 1
     assert landed == 30, f"the smoke never misses: {landed}"

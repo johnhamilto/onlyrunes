@@ -5,6 +5,7 @@ from __future__ import annotations
 from onlyrunes.core.hooks import extensible
 from onlyrunes.core.player import Player
 from onlyrunes.core.tables import MONSTERS, Monster
+from onlyrunes.core.term import paint, say
 
 STYLE_COLOR = {"melee": "bred", "ranged": "bgreen", "magic": "bblue"}
 
@@ -21,3 +22,38 @@ def new_monster(p: Player, mname: str) -> Monster:
     m["cur"] = m["hp"]
     m["name"] = mname
     return m
+
+
+@extensible
+def foe_loses(p: Player, m: Monster, dmg: int) -> None:
+    """Damage to a monster from anything but your own swing, such as Vengeance."""
+    m["cur"] -= dmg
+    refuses_to_die(p, m)
+
+
+def refuses_to_die(p: Player, m: Monster) -> None:
+    """At no health, some monsters change form, and some need a tool to finish them."""
+    if m["cur"] <= 0 and m.get("transform") and not m.get("phase2"):
+        m["phase2"] = True
+        m["cur"] = m["hp"]
+        if m.get("transform_flies"):
+            m["flying"] = True
+        say(
+            m.get(
+                "transform_msg",
+                "The carapace SPLITS — the Kalphite Queen sheds her shell and takes wing, reborn!",
+            ),
+            "bmagenta",
+            "bold",
+        )
+    if m["cur"] <= 0 and m.get("finisher") and not p.has(m["finisher"]):
+        m["cur"] = max(1, int(m["hp"] * 0.3))
+        print(
+            "  "
+            + paint(
+                f"The {m['name']} starts to crumble \u2014 "
+                f"then its stone knits back together! "
+                f"(finish it with a {m['finisher']})",
+                "byellow",
+            )
+        )

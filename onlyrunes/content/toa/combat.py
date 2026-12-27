@@ -24,11 +24,11 @@ from onlyrunes.systems.character.food import cmd_eat
 from onlyrunes.systems.combat.boss_access import boss_auto_block, has_unlock
 from onlyrunes.systems.combat.defeat import handle_death
 from onlyrunes.systems.combat.fight import combat_prompt, takes_answer
-from onlyrunes.systems.combat.foes import new_monster
-from onlyrunes.systems.combat.monster_turn import ring_of_life
+from onlyrunes.systems.combat.foes import foe_loses, new_monster
 from onlyrunes.systems.combat.player_turn import resolve_player_hit
 from onlyrunes.systems.combat.specials import spec_cost
 from onlyrunes.systems.combat.status import clear_status
+from onlyrunes.systems.combat.turns import ring_of_life
 from onlyrunes.systems.skills.potions import cmd_drink
 
 
@@ -64,6 +64,14 @@ def _hit_raid_boss(
         event(p, m)
         return None
     return "won" if m["cur"] <= 0 else None
+
+
+@foe_loses.around
+def _answer_raid_boss(inner: Callable[..., Any], p: Player, m: Monster, dmg: int) -> None:
+    """Only your own hits break a ward or bring a boss of the Tombs down."""
+    if m.get("toa"):
+        dmg = 0 if m.get("ward") or m.get("stand") else max(0, min(dmg, m["cur"] - 1))
+    inner(p, m, dmg)
 
 
 def _damage_through(p: Player, m: Monster, dealt: int) -> int:

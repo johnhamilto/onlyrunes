@@ -120,5 +120,5 @@ def test_every_boss_attack_has_frames():
     tables = [CERB_ATTACKS, KRAKEN_ATTACKS, SIRE_ATTACKS, GROTESQUE_ATTACKS] + [
         atk for (_s, _d, atk) in _WARLORDS.values()
     ]
-    empty = [atk["label"] for t in tables for atk in t if not atk["builder"]()]
+    empty = [atk.label for t in tables for atk in t if not atk.frames()]
     assert not empty, f"every boss attack animates (no empty builders left): {empty}"

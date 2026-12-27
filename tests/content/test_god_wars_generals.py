@@ -8,12 +8,12 @@ import random
 import pytest
 from helpers import best_hit, champion, do, fight, output, settle
 
-from onlyrunes.content.troll_country.god_wars import _kril_take_turn, _zilyana_take_turn
 from onlyrunes.core.player import Player
 from onlyrunes.core.tables import ITEMS, MONSTERS
 from onlyrunes.systems.character.outfits import best_gear_for_style
 from onlyrunes.systems.combat.defeat import handle_death
 from onlyrunes.systems.combat.foes import new_monster
+from onlyrunes.systems.combat.turns import monster_turn
 from onlyrunes.systems.combat.victory import _roll_drops, on_kill
 from onlyrunes.systems.records.achievements import earned_achievements
 from onlyrunes.systems.saves import deserialize, serialize
@@ -110,7 +110,7 @@ def test_how_often_kril_hits_through_prayer():
     for _ in range(400):
         q.hp = q.max_hp
         q.prayer_points = q.prayer_max()
-        buf = output(_kril_take_turn, q, kril)
+        buf = output(monster_turn, q, kril)
         if "STRAIGHT THROUGH" in buf:
             smashes += 1
     rate = smashes / 400
@@ -123,7 +123,7 @@ def test_zilyana_drains_prayer():
     pp0 = q.prayer_points
     zil = new_monster(Player(), "commander zilyana")
     random.seed(7)
-    output(_zilyana_take_turn, q, zil)
+    output(monster_turn, q, zil)
     drain = pp0 - q.prayer_points
     assert drain > 0, f"zilyana drains prayer twice: {drain}"
 

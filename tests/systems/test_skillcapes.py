@@ -7,7 +7,7 @@ from helpers import kitted, output, player, quietly, rolls, send_flat
 
 from onlyrunes.core.player import Player, cape_perk, racked
 from onlyrunes.core.xp import SKILLS, XP_TABLE
-from onlyrunes.systems.combat.monster_turn import ring_of_life
+from onlyrunes.systems.combat.turns import ring_of_life
 from onlyrunes.systems.house.cape_rack import CAPE_PERKS
 from onlyrunes.systems.quests.talk import cmd_talk
 from onlyrunes.systems.skills.skillcapes import cmd_skillcape

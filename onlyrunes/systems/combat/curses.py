@@ -8,8 +8,8 @@ from onlyrunes.core.player import Player
 from onlyrunes.core.tables import CURSES, PRAYERS, Monster
 from onlyrunes.core.term import paint
 from onlyrunes.systems.combat.auto_care import threat
-from onlyrunes.systems.combat.monster_turn import resolve_monster_hit
 from onlyrunes.systems.combat.player_turn import resolve_player_hit
+from onlyrunes.systems.combat.turns import Outcome, monster_turn
 
 # what each one takes from the monster: up to 10%, 1% more every hit you land
 _FOE = {
@@ -64,10 +64,8 @@ def _curses_resolve_player_hit(
     return r
 
 
-@resolve_monster_hit.around
-def _curses_resolve_monster_hit(
-    inner: Callable[..., str | None], p: Player, m: Monster
-) -> str | None:
+@monster_turn.around
+def _curses_monster_turn(inner: Callable[..., Outcome], p: Player, m: Monster) -> Outcome:
     if not p.active_prayers:
         return inner(p, m)
     p.leeched = min(5, m.get("cursed", 0)) / 100

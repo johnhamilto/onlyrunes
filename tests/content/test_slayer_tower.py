@@ -13,8 +13,8 @@ from onlyrunes.core.tables import MONSTERS, REGIONS, ROOMS
 from onlyrunes.core.xp import XP_TABLE
 from onlyrunes.systems.combat.autofight import cmd_fight
 from onlyrunes.systems.combat.foes import new_monster
-from onlyrunes.systems.combat.monster_turn import resolve_monster_hit
 from onlyrunes.systems.combat.player_turn import resolve_player_hit
+from onlyrunes.systems.combat.turns import monster_turn
 from onlyrunes.systems.world.walking import cmd_go
 
 
@@ -53,7 +53,7 @@ def _hurt_by(p, monster):
     """What it says in 80 turns, and whether it drained a stat."""
     foe = new_monster(Player(), monster)
     p.stat_drain = {}
-    text = "".join(output(resolve_monster_hit, p, foe) for _ in range(80))
+    text = "".join(output(monster_turn, p, foe) for _ in range(80))
     return text, bool(p.stat_drain)
 
 

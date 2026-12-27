@@ -9,8 +9,8 @@ from onlyrunes.core.gear import equip_stats
 from onlyrunes.core.hooks import extensible
 from onlyrunes.core.player import Player, on_task, trophy
 from onlyrunes.core.tables import SPELLS, Monster
-from onlyrunes.core.term import bar_meter, paint, say, session
-from onlyrunes.systems.combat.foes import the
+from onlyrunes.core.term import bar_meter, paint, session
+from onlyrunes.systems.combat.foes import refuses_to_die, the
 from onlyrunes.systems.combat.formulas import accuracy, player_attack
 from onlyrunes.systems.combat.gear_effects import barrows_set, barrows_set_proc
 
@@ -60,7 +60,7 @@ def resolve_player_hit(
         dmg += int(dmg * 0.03 + random.random())
     m["cur"] -= dmg
     dmg = _resisted(p, m, kind, atype, dmg)
-    _refuses_to_die(p, m)
+    refuses_to_die(p, m)
     _hit_effects(p, m, kind, dmg)
     _say_hit(m, atype, dmg, max_hit)
     if dmg > 0 and m.get("recoil"):  # spiky hide bites back (never lethal)
@@ -124,34 +124,6 @@ def _resisted(p: Player, m: Monster, kind: str, atype: str, dmg: int) -> int:
         dmg = 0
         print("  " + paint('Kolodion swats it aside: "MAGIC, in MY arena!"', "bmagenta"))
     return dmg
-
-
-def _refuses_to_die(p: Player, m: Monster) -> None:
-    """At no health, some monsters change form, and some need a tool to finish them."""
-    if m["cur"] <= 0 and m.get("transform") and not m.get("phase2"):
-        m["phase2"] = True
-        m["cur"] = m["hp"]
-        if m.get("transform_flies"):
-            m["flying"] = True
-        say(
-            m.get(
-                "transform_msg",
-                "The carapace SPLITS — the Kalphite Queen sheds her shell and takes wing, reborn!",
-            ),
-            "bmagenta",
-            "bold",
-        )
-    if m["cur"] <= 0 and m.get("finisher") and not p.has(m["finisher"]):
-        m["cur"] = max(1, int(m["hp"] * 0.3))
-        print(
-            "  "
-            + paint(
-                f"The {m['name']} starts to crumble \u2014 "
-                f"then its stone knits back together! "
-                f"(finish it with a {m['finisher']})",
-                "byellow",
-            )
-        )
 
 
 def _hit_effects(p: Player, m: Monster, kind: str, dmg: int) -> None:

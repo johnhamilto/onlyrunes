@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import random
 
-from onlyrunes.content.bosses.common import add_boss, moveset, poisons, tires
+from onlyrunes.content.bosses.common import add_boss, poisons, tires
 from onlyrunes.content.bosses.effects import (
     fx_bolt,
     fx_bolt_blue,
@@ -19,6 +19,7 @@ from onlyrunes.content.bosses.effects import (
 from onlyrunes.core.player import Player
 from onlyrunes.core.tables import MONSTERS, REGIONS, ROOMS, Monster
 from onlyrunes.core.term import paint
+from onlyrunes.systems.combat.attacks import Attack, moveset
 
 
 # --- the warlords ---------------------------------------------------------------
@@ -58,24 +59,24 @@ _WARLORDS = {
             ("grimy ranarr", 2, 5, 0.4),
         ],
         [
-            {
-                "label": "a mauling charge",
-                "verb": "barrels in with",
-                "color": ("bred", "bold"),
-                "builder": fx_charge,
-                "mult": 1.2,
-                "w": 3,
-                "atype": "crush",
-            },
-            {
-                "label": "a ground-shaking roar",
-                "verb": "erupts with",
-                "color": ("orange",),
-                "builder": fx_roar,
-                "mult": 0.9,
-                "w": 2,
-                "atype": "crush",
-            },
+            Attack(
+                label="a mauling charge",
+                verb="barrels in with",
+                color=("bred", "bold"),
+                frames=fx_charge,
+                mult=1.2,
+                weight=3,
+                style="crush",
+            ),
+            Attack(
+                label="a ground-shaking roar",
+                verb="erupts with",
+                color=("orange",),
+                frames=fx_roar,
+                mult=0.9,
+                weight=2,
+                style="crush",
+            ),
         ],
     ),
     "venenatis": (
@@ -103,25 +104,25 @@ _WARLORDS = {
             ("grimy ranarr", 2, 5, 0.4),
         ],
         [
-            {
-                "label": "a bolt of woven lightning",
-                "verb": "spits",
-                "color": ("bmagenta", "bold"),
-                "builder": fx_bolt,
-                "mult": 1.1,
-                "w": 3,
-                "atype": "magic",
-            },
-            {
-                "label": "a cast of clinging web",
-                "verb": "throws",
-                "color": ("grey",),
-                "builder": fx_web,
-                "mult": 0.8,
-                "w": 2,
-                "atype": "ranged",
-                "effect": tires(0.3, 20, "Sticky silk tangles your legs. (-20 run energy)", "grey"),
-            },
+            Attack(
+                label="a bolt of woven lightning",
+                verb="spits",
+                color=("bmagenta", "bold"),
+                frames=fx_bolt,
+                mult=1.1,
+                weight=3,
+                style="magic",
+            ),
+            Attack(
+                label="a cast of clinging web",
+                verb="throws",
+                color=("grey",),
+                frames=fx_web,
+                mult=0.8,
+                weight=2,
+                style="ranged",
+                effect=tires(0.3, 20, "Sticky silk tangles your legs. (-20 run energy)", "grey"),
+            ),
         ],
     ),
     "vet'ion": (
@@ -149,24 +150,24 @@ _WARLORDS = {
             ("grimy ranarr", 2, 5, 0.4),
         ],
         [
-            {
-                "label": "a sledge of grave-iron",
-                "verb": "swings",
-                "color": ("purple", "bold"),
-                "builder": fx_smash,
-                "mult": 1.15,
-                "w": 3,
-                "atype": "crush",
-            },
-            {
-                "label": "a crackle of earth-lightning",
-                "verb": "calls down",
-                "color": ("bmagenta",),
-                "builder": fx_bolt,
-                "mult": 1.0,
-                "w": 2,
-                "atype": "magic",
-            },
+            Attack(
+                label="a sledge of grave-iron",
+                verb="swings",
+                color=("purple", "bold"),
+                frames=fx_smash,
+                mult=1.15,
+                weight=3,
+                style="crush",
+            ),
+            Attack(
+                label="a crackle of earth-lightning",
+                verb="calls down",
+                color=("bmagenta",),
+                frames=fx_bolt,
+                mult=1.0,
+                weight=2,
+                style="magic",
+            ),
         ],
     ),
     "scorpia": (
@@ -194,25 +195,25 @@ _WARLORDS = {
             ("antipoison", 1, 2, 0.4),
         ],
         [
-            {
-                "label": "her barbed tail",
-                "verb": "whips over with",
-                "color": ("green", "bold"),
-                "builder": fx_tail,
-                "mult": 1.1,
-                "w": 3,
-                "atype": "stab",
-                "effect": poisons(0.5, 3, "Scorpia's sting pumps venom into you — POISONED!"),
-            },
-            {
-                "label": "a crushing pincer",
-                "verb": "snaps",
-                "color": ("byellow",),
-                "builder": fx_smash,
-                "mult": 1.0,
-                "w": 2,
-                "atype": "crush",
-            },
+            Attack(
+                label="her barbed tail",
+                verb="whips over with",
+                color=("green", "bold"),
+                frames=fx_tail,
+                mult=1.1,
+                weight=3,
+                style="stab",
+                effect=poisons(0.5, 3, "Scorpia's sting pumps venom into you — POISONED!"),
+            ),
+            Attack(
+                label="a crushing pincer",
+                verb="snaps",
+                color=("byellow",),
+                frames=fx_smash,
+                mult=1.0,
+                weight=2,
+                style="crush",
+            ),
         ],
     ),
     "chaos elemental": (
@@ -239,25 +240,25 @@ _WARLORDS = {
             ("blood rune", 5, 20, 0.5),
         ],
         [
-            {
-                "label": "a lash of raw chaos",
-                "verb": "whips out",
-                "color": ("bmagenta", "bold"),
-                "builder": fx_bolt,
-                "mult": 1.1,
-                "w": 3,
-                "atype": "magic",
-            },
-            {
-                "label": "a discombobulating tendril",
-                "verb": "flicks",
-                "color": ("purple",),
-                "builder": fx_lash,
-                "mult": 0.7,
-                "w": 2,
-                "atype": "ranged",
-                "effect": _chaos_disrobe,
-            },
+            Attack(
+                label="a lash of raw chaos",
+                verb="whips out",
+                color=("bmagenta", "bold"),
+                frames=fx_bolt,
+                mult=1.1,
+                weight=3,
+                style="magic",
+            ),
+            Attack(
+                label="a discombobulating tendril",
+                verb="flicks",
+                color=("purple",),
+                frames=fx_lash,
+                mult=0.7,
+                weight=2,
+                style="ranged",
+                effect=_chaos_disrobe,
+            ),
         ],
     ),
     "kolodion": (
@@ -284,24 +285,24 @@ _WARLORDS = {
             ("coins", 1000, 5000, 1.0),
         ],
         [
-            {
-                "label": "a searing bolt of pure magic",
-                "verb": "hurls",
-                "color": ("bblue", "bold"),
-                "builder": fx_bolt_blue,
-                "mult": 1.1,
-                "w": 3,
-                "atype": "magic",
-            },
-            {
-                "label": "a shapeshifted maul-swing",
-                "verb": "morphs into",
-                "color": ("purple",),
-                "builder": fx_smash,
-                "mult": 0.9,
-                "w": 2,
-                "atype": "crush",
-            },
+            Attack(
+                label="a searing bolt of pure magic",
+                verb="hurls",
+                color=("bblue", "bold"),
+                frames=fx_bolt_blue,
+                mult=1.1,
+                weight=3,
+                style="magic",
+            ),
+            Attack(
+                label="a shapeshifted maul-swing",
+                verb="morphs into",
+                color=("purple",),
+                frames=fx_smash,
+                mult=0.9,
+                weight=2,
+                style="crush",
+            ),
         ],
     ),
     "corporeal beast": (
@@ -329,24 +330,24 @@ _WARLORDS = {
             ("uncut diamond", 2, 4, 0.5),
         ],
         [
-            {
-                "label": "a gore of black horn",
-                "verb": "lowers into",
-                "color": ("grey", "bold"),
-                "builder": fx_charge,
-                "mult": 1.15,
-                "w": 3,
-                "atype": "stab",
-            },
-            {
-                "label": "a scything blast of dark energy",
-                "verb": "exhales",
-                "color": ("bmagenta", "bold"),
-                "builder": fx_darkness,
-                "mult": 1.05,
-                "w": 3,
-                "atype": "magic",
-            },
+            Attack(
+                label="a gore of black horn",
+                verb="lowers into",
+                color=("grey", "bold"),
+                frames=fx_charge,
+                mult=1.15,
+                weight=3,
+                style="stab",
+            ),
+            Attack(
+                label="a scything blast of dark energy",
+                verb="exhales",
+                color=("bmagenta", "bold"),
+                frames=fx_darkness,
+                mult=1.05,
+                weight=3,
+                style="magic",
+            ),
         ],
     ),
 }

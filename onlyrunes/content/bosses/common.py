@@ -11,20 +11,17 @@ from onlyrunes.core.player import Player
 from onlyrunes.core.tables import (
     BOSS_DEATH,
     BOSS_INTRO,
-    BOSS_TURN,
     BOSSES,
     MONSTER_ART,
+    MONSTER_TURNS,
     MONSTERS,
     Monster,
     add_mob,
 )
-from onlyrunes.core.term import bar_meter, paint
-from onlyrunes.systems.combat.bosses import boss_take_turn
-from onlyrunes.systems.combat.formulas import accuracy, player_def_roll
+from onlyrunes.core.term import paint
+from onlyrunes.systems.combat.attacks import Action, Effect
 
 Frames = Callable[..., list[str]]
-Turn = Callable[[Player, Monster], str | None]
-Effect = Callable[[Player, Monster, int], None]
 Drop = tuple[str, int, int, float]
 
 
@@ -44,20 +41,11 @@ def frames(*pairs: Any) -> Frames:
 
 
 # --- the tables ------------------------------------------------------------------
-def moveset(attacks: list[dict[str, Any]]) -> Turn:
-    """A boss turn that picks one of these attacks by weight."""
-
-    def turn(p: Player, m: Monster) -> str | None:
-        return boss_take_turn(p, m, attacks)
-
-    return turn
-
-
 def add_boss(
     name: str,
     stats: dict[str, Any],
     drops: list[Drop],
-    turn: Turn | None = None,
+    turn: Action | None = None,
     *,
     intro: Frames | None = None,
     death: Frames | None = None,
@@ -70,42 +58,13 @@ def add_boss(
     MONSTERS[name].update(boss=True, **marks)
     BOSSES.add(name)
     if turn:
-        BOSS_TURN[name] = turn
+        MONSTER_TURNS[name] = turn
     if intro:
         BOSS_INTRO[name] = intro
     if death:
         BOSS_DEATH[name] = death
     if art:
         MONSTER_ART[name] = art
-
-
-# --- hits ------------------------------------------------------------------------
-def lands(p: Player, m: Monster, kind: str) -> bool:
-    """Roll a monster's attack of this kind against the player's defence."""
-    roll = (m["attack"] + 9) * (m.get("abonus", 0) + 64)
-    return random.random() < accuracy(roll, player_def_roll(p, kind))
-
-
-def hp_bar(p: Player) -> str:
-    return "  " + paint("HP ", "white") + bar_meter(max(p.hp, 0), p.max_hp, 18)
-
-
-def hurt(p: Player, dmg: int, text: str, *styles: str) -> None:
-    """Take damage, and show what happened beside the health bar."""
-    p.hp -= dmg
-    print("  " + paint(text, *(styles or ("bred",))) + hp_bar(p))
-
-
-def strike(p: Player, m: Monster, kind: str, hit: str, miss: str) -> int:
-    """An ordinary hit of up to the monster's max; the matching prayer halves it."""
-    if not lands(p, m, kind):
-        print("  " + paint(miss, "grey"))
-        return 0
-    dmg = random.randint(0, m["max_hit"])
-    if p.prayer_protects(kind if kind in ("magic", "ranged") else "melee"):
-        dmg = int(dmg * 0.5)
-    hurt(p, dmg, f"{hit} for {dmg}.")
-    return dmg
 
 
 # --- effects of an attack that hit -----------------------------------------------

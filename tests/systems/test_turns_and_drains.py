@@ -11,7 +11,7 @@ from onlyrunes.core.player import Player
 from onlyrunes.core.tables import MONSTERS, ROOMS
 from onlyrunes.core.term import an, bar_meter, strip_ansi
 from onlyrunes.systems.combat.fight import new_monster
-from onlyrunes.systems.combat.monster_turn import resolve_monster_hit
+from onlyrunes.systems.combat.turns import monster_turn
 from onlyrunes.systems.skills.farming import SEEDS
 
 
@@ -22,14 +22,14 @@ def test_prayers_cost_points_on_every_turn(name):
     for turn in range(60):
         m["cur"] = max(1, m["hp"] * (4 - turn % 4) // 4)
         p.active_prayers, p.prayer_points, p.hp = ["protect from melee"], 90, p.max_hp
-        text = output(resolve_monster_hit, p, m)
+        text = output(monster_turn, p, m)
         assert p.prayer_points < 90, f"free prayer: {text}"
 
 
 def test_a_dazed_monster_still_costs_a_turn_of_prayer():
     p, m = champion(), new_monster(Player(), "cow")
     p.active_prayers, p.prayer_points, m["stunned"] = ["protect from melee"], 90, True
-    assert "misses its turn" in output(resolve_monster_hit, p, m)
+    assert "misses its turn" in output(monster_turn, p, m)
     assert p.prayer_points < 90
 
 

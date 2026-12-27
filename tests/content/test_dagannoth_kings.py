@@ -6,8 +6,9 @@ import pytest
 from helpers import champion, fight, output
 
 from onlyrunes.core.player import Player
-from onlyrunes.core.tables import BOSS_TURN, ITEMS, MONSTERS
+from onlyrunes.core.tables import ITEMS, MONSTERS
 from onlyrunes.systems.combat.formulas import accuracy
+from onlyrunes.systems.combat.turns import monster_turn
 from onlyrunes.systems.combat.victory import _roll_drops
 from onlyrunes.systems.records.achievements import earned_achievements
 
@@ -39,7 +40,7 @@ def test_the_others_snipe_and_prayer_blocks_it():
     for _ in range(300):
         p7.hp = p7.max_hp
         p7.prayer_points = 99
-        out = output(BOSS_TURN["dagannoth rex"], p7, mon)
+        out = output(monster_turn, p7, mon)
         if "REX barrels" in out or "PRIME rears" in out or "SUPREME wheels" in out:
             snipes += 1
             if "turns the ambush aside" in out:
@@ -50,7 +51,7 @@ def test_the_others_snipe_and_prayer_blocks_it():
     raw = 0
     for _ in range(200):
         p7.hp = p7.max_hp
-        out = output(BOSS_TURN["dagannoth rex"], p7, mon)
+        out = output(monster_turn, p7, mon)
         if "strikes from nowhere" in out:
             raw += 1
     assert raw > 5, f"unprayed snipes deal damage: {raw}"

@@ -6,12 +6,12 @@ import random
 
 from onlyrunes.content.art.attacks import FX_SMASH1, FX_SMASH2
 from onlyrunes.content.art.hunllef import HUNLLEF_ART
-from onlyrunes.content.bosses.common import add_boss, frames, fx, hurt, strike
+from onlyrunes.content.bosses.common import add_boss, frames, fx
 from onlyrunes.core.animation import animate
 from onlyrunes.core.player import Player
 from onlyrunes.core.tables import Monster
 from onlyrunes.core.term import say
-from onlyrunes.systems.combat.status import end_monster_turn
+from onlyrunes.systems.combat.attacks import every, hurt, in_turn, strike
 
 # --- the Crystalline Hunllef (the Gauntlet) ---------------------------------------
 _HUNLLEF_STYLES = {
@@ -23,23 +23,27 @@ _HUNLLEF_STYLES = {
 }
 
 
-def _hunllef_take_turn(p: Player, m: Monster) -> str | None:
-    t = m.get("hun_turn", 0)
-    m["hun_turn"] = t + 1
-    if t % 4 == 0:  # swap attack style every 4 turns
-        style = "magic" if (t // 4) % 2 == 0 else "ranged"
-        m["hun_style"] = style
-        color, cry = _HUNLLEF_STYLES[style]
+def _hunllef_attack(p: Player, m: Monster) -> None:
+    strike(p, m, m["hun_style"], "The Hunllef strikes", "You weave between the crystal bolts.")
+
+
+def _tornadoes(p: Player, m: Monster) -> None:
+    animate(fx((FX_SMASH1, "bcyan"), (FX_SMASH2, "bwhite", "bold")), delay=0.13, center=True)
+    dmg = min(random.randint(4, 12), max(0, p.hp - 1))
+    if dmg:
+        hurt(p, dmg, f"Crystal tornadoes rake you for {dmg} — keep moving!", "bcyan")
+
+
+def _swap_style(p: Player, m: Monster) -> None:
+    """Every four turns it changes between magic and arrows."""
+    turn = m["turn"] - 1
+    if turn % 4 == 0:
+        m["hun_style"] = "ranged" if turn % 8 else "magic"
+        color, cry = _HUNLLEF_STYLES[m["hun_style"]]
         say(cry, color, "bold")
-    if t % 5 == 4:  # crystal tornadoes sweep the floor
-        animate(fx((FX_SMASH1, "bcyan"), (FX_SMASH2, "bwhite", "bold")), delay=0.13, center=True)
-        dmg = min(random.randint(4, 12), max(0, p.hp - 1))
-        if dmg:
-            hurt(p, dmg, f"Crystal tornadoes rake you for {dmg} — keep moving!", "bcyan")
-        return end_monster_turn(p)
-    miss = "You weave between the crystal bolts."
-    strike(p, m, m.get("hun_style", "magic"), "The Hunllef strikes", miss)
-    return end_monster_turn(p)
+
+
+_hunllef_turn = in_turn(_swap_style, every(5, _tornadoes, _hunllef_attack))
 
 
 add_boss(
@@ -67,7 +71,7 @@ add_boss(
         ("coins", 8000, 24000, 1.0),
         ("grimy ranarr", 2, 6, 0.4),
     ],
-    _hunllef_take_turn,
+    _hunllef_turn,
     intro=frames(
         (HUNLLEF_ART, "grey", "dim"),
         (HUNLLEF_ART, "bcyan"),

@@ -12,8 +12,8 @@ from onlyrunes.core.player import Player
 from onlyrunes.systems.combat.defeat import handle_death
 from onlyrunes.systems.combat.fight import start_combat
 from onlyrunes.systems.combat.foes import new_monster
-from onlyrunes.systems.combat.monster_turn import resolve_monster_hit
 from onlyrunes.systems.combat.player_turn import resolve_player_hit
+from onlyrunes.systems.combat.turns import monster_turn
 from onlyrunes.systems.quests.talk import cmd_talk
 from onlyrunes.systems.records.achievements import earned_achievements
 from onlyrunes.systems.saves import deserialize, serialize
@@ -114,7 +114,7 @@ def test_tz_kih_drains_prayer():
     buf = ""
     p.combat = new_monster(Player(), "tz-kih")
     for _ in range(60):
-        buf += output(resolve_monster_hit, p, p.combat)
+        buf += output(monster_turn, p, p.combat)
         if p.prayer_points < 40 or p.hp <= 3:
             break
     assert "drains" in buf and p.prayer_points < 40, (
@@ -130,7 +130,7 @@ def test_yt_mejkot_heals_itself():
     random.seed(13)
     buf = ""
     for _ in range(120):
-        buf += output(resolve_monster_hit, p, mej)
+        buf += output(monster_turn, p, mej)
         if "knits its obsidian" in buf or p.hp <= 5:
             break
     assert "knits its obsidian" in buf, f"yt-mejkot heals (direct): {buf[-150:]}"

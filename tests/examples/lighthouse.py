@@ -11,7 +11,7 @@ from onlyrunes.core.buttons import Group, room_buttons
 from onlyrunes.core.completions import Offer, completes
 from onlyrunes.core.player import Player
 from onlyrunes.core.tables import (
-    BOSS_TURN,
+    MONSTER_TURNS,
     MONSTERS,
     QUEST_SPAWNS,
     REGIONS,
@@ -23,7 +23,7 @@ from onlyrunes.core.tables import (
 )
 from onlyrunes.core.term import banner, paint, say
 from onlyrunes.core.xp import add_skill
-from onlyrunes.systems.combat.bosses import boss_take_turn
+from onlyrunes.systems.combat.attacks import Attack, moveset
 from onlyrunes.systems.combat.victory import on_kill
 from onlyrunes.systems.records.guide import guide_rows
 
@@ -108,26 +108,26 @@ def _lamp_glass(p: Player, _m: dict, dmg: int) -> None:
 
 
 ATTACKS = [
-    {
-        "w": 3,
-        "label": "his hook",
-        "verb": "swings",
-        "color": ("brown",),
-        "mult": 1.0,
-        "builder": lambda: ["   ?", "  J "],
-    },
-    {
-        "w": 1,
-        "label": "the broken lamp",
-        "verb": "throws",
-        "color": ("bcyan",),
-        "mult": 0.8,
-        "atype": "magic",
-        "effect": _lamp_glass,
-        "builder": lambda: ["  o", " * *"],
-    },
+    Attack(
+        weight=3,
+        label="his hook",
+        verb="swings",
+        color=("brown",),
+        mult=1.0,
+        frames=lambda: ["   ?", "  J "],
+    ),
+    Attack(
+        weight=1,
+        label="the broken lamp",
+        verb="throws",
+        color=("bcyan",),
+        mult=0.8,
+        style="magic",
+        effect=_lamp_glass,
+        frames=lambda: ["  o", " * *"],
+    ),
 ]
-BOSS_TURN["the drowned keeper"] = lambda p, m: boss_take_turn(p, m, ATTACKS)
+MONSTER_TURNS["the drowned keeper"] = moveset(ATTACKS)
 
 
 # ---- a quest ------------------------------------------------------------------------

@@ -5,11 +5,11 @@ from __future__ import annotations
 from typing import Any
 
 from onlyrunes.content.art.zulrah import ZULRAH_ART
-from onlyrunes.content.bosses.common import add_boss, frames, poisons, strike
+from onlyrunes.content.bosses.common import add_boss, frames, poisons
 from onlyrunes.core.player import Player
 from onlyrunes.core.tables import REGIONS, ROOMS, TRAVEL_HUBS, Monster
 from onlyrunes.core.term import say
-from onlyrunes.systems.combat.status import end_monster_turn
+from onlyrunes.systems.combat.attacks import strike
 from onlyrunes.systems.world.maps import TRAVEL_NAMES
 
 # --- the serpent ----------------------------------------------------------------
@@ -42,9 +42,8 @@ _ZULRAH_ORDER = ["green", "red", "blue"]
 _zulrah_poison = poisons(0.4, 3, "Zulrah's venom takes hold — POISONED!")
 
 
-def _zulrah_take_turn(p: Player, m: Monster) -> str | None:
-    turn = m.get("zul_turn", 0)
-    m["zul_turn"] = turn + 1
+def _zulrah_take_turn(p: Player, m: Monster) -> None:
+    turn = m["turn"] - 1
     if turn % 3 == 0:  # a new form every three turns
         form = _ZULRAH_ORDER[(turn // 3) % 3]
         f = _ZULRAH_FORMS[form]
@@ -57,7 +56,6 @@ def _zulrah_take_turn(p: Player, m: Monster) -> str | None:
     dmg = strike(p, m, kind, "Zulrah strikes", "You slip aside from the strike.")
     if dmg > 0 and p.hp > 0:
         _zulrah_poison(p, m, dmg)
-    return end_monster_turn(p)
 
 
 add_boss(

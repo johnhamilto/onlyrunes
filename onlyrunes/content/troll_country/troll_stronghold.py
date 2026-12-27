@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from onlyrunes.content.art.troll_stronghold import DAD_ART
-from onlyrunes.content.bosses.common import add_boss, drains, frames, moveset
+from onlyrunes.content.bosses.common import add_boss, drains, frames
 from onlyrunes.core.player import Player
 from onlyrunes.core.tables import (
     ALL_QUESTS,
@@ -17,6 +17,7 @@ from onlyrunes.core.tables import (
     TRAVEL_HUBS,
 )
 from onlyrunes.core.term import banner, say
+from onlyrunes.systems.combat.attacks import Attack, moveset
 from onlyrunes.systems.combat.victory import on_kill
 from onlyrunes.systems.quests.journal import complete_quest, quest_stage
 from onlyrunes.systems.world.happenings import REGION_AMBIENT
@@ -26,34 +27,34 @@ from onlyrunes.systems.world.maps import TRAVEL_NAMES
 
 
 DAD_ATTACKS = [
-    {
-        "label": "a haymaker like a falling pine",
-        "verb": "swings",
-        "color": ("byellow", "bold"),
-        "builder": frames((DAD_ART, "byellow", "bold")),
-        "mult": 1.3,
-        "w": 3,
-        "atype": "crush",
-    },
-    {
-        "label": "a boulder the size of a cartwheel",
-        "verb": "hurls",
-        "color": ("grey", "bold"),
-        "builder": frames((DAD_ART, "grey", "bold")),
-        "mult": 1.0,
-        "w": 2,
-        "atype": "ranged",
-    },
-    {
-        "label": "a ground-slam",
-        "verb": "drops into",
-        "color": ("brown",),
-        "builder": frames((DAD_ART, "brown")),
-        "mult": 0.8,
-        "w": 2,
-        "atype": "crush",
-        "effect": drains("defence", 2, "The slam rattles your bones! (-2 defence)", "bblue"),
-    },
+    Attack(
+        label="a haymaker like a falling pine",
+        verb="swings",
+        color=("byellow", "bold"),
+        frames=frames((DAD_ART, "byellow", "bold")),
+        mult=1.3,
+        weight=3,
+        style="crush",
+    ),
+    Attack(
+        label="a boulder the size of a cartwheel",
+        verb="hurls",
+        color=("grey", "bold"),
+        frames=frames((DAD_ART, "grey", "bold")),
+        mult=1.0,
+        weight=2,
+        style="ranged",
+    ),
+    Attack(
+        label="a ground-slam",
+        verb="drops into",
+        color=("brown",),
+        frames=frames((DAD_ART, "brown")),
+        mult=0.8,
+        weight=2,
+        style="crush",
+        effect=drains("defence", 2, "The slam rattles your bones! (-2 defence)", "bblue"),
+    ),
 ]
 add_boss(
     "dad",

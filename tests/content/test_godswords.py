@@ -9,8 +9,8 @@ from helpers import best_hit, champion, damage_shown, output
 from onlyrunes.core.player import Player
 from onlyrunes.core.xp import XP_TABLE
 from onlyrunes.systems.combat.foes import new_monster
-from onlyrunes.systems.combat.monster_turn import resolve_monster_hit
 from onlyrunes.systems.combat.specials import do_special
+from onlyrunes.systems.combat.turns import monster_turn
 from onlyrunes.systems.skills.smithing import cmd_smith
 
 
@@ -45,7 +45,7 @@ def test_zamorak_freezes():
     random.seed(2)
     out = output(do_special, p, foe)
     assert foe.get("stunned") is True, f"zgs freezes: {out}"
-    buf = output(resolve_monster_hit, p, foe)
+    buf = output(monster_turn, p, foe)
     assert "misses its turn" in buf, f"frozen foe misses its turn: {buf}"
 
 

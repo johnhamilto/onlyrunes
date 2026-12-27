@@ -7,13 +7,13 @@ import random
 
 from helpers import champion, damage_shown, do, output, settle, wear
 
-from onlyrunes.content.morytania.barrows import _brother_take_turn, cmd_dig, cmd_loot
+from onlyrunes.content.morytania.barrows import cmd_dig, cmd_loot
 from onlyrunes.core.player import Player
 from onlyrunes.core.tables import BARROWS_GEAR, BROTHERS
 from onlyrunes.systems.combat.foes import new_monster
 from onlyrunes.systems.combat.gear_effects import barrows_set
-from onlyrunes.systems.combat.monster_turn import resolve_monster_hit
 from onlyrunes.systems.combat.player_turn import resolve_player_hit
+from onlyrunes.systems.combat.turns import monster_turn
 from onlyrunes.systems.records.achievements import earned_achievements
 from onlyrunes.systems.saves import deserialize, serialize
 from onlyrunes.systems.skills.prayer import cmd_pray
@@ -37,7 +37,7 @@ def test_ghasts_rot_food():
     random.seed(4)
     p.count("swordfish")
     for _ in range(80):
-        buf += output(resolve_monster_hit, p, q)
+        buf += output(monster_turn, p, q)
         if "rots your" in buf:
             break
     assert "rots your" in buf and p.has("rotten food"), f"ghast rots food: {buf[-150:]}"
@@ -153,7 +153,7 @@ def test_torag_stuns():
         if t.get("stunned"):
             break
     assert t.get("stunned") is True, "torag stuns"
-    buf = output(resolve_monster_hit, p, t)
+    buf = output(monster_turn, p, t)
     assert "misses its turn" in buf, f"stunned monster misses turn: {buf}"
 
 
@@ -165,7 +165,7 @@ def test_verac_strikes_through_prayer():
     buf = ""
     random.seed(5)
     for _ in range(120):
-        buf += output(_brother_take_turn, p, v)
+        buf += output(monster_turn, p, v)
         if "THROUGH your prayer" in buf:
             break
         if p.hp < 30:
@@ -184,7 +184,7 @@ def test_a_wounded_dharok_hits_huge():
     random.seed(6)
     for _ in range(200):
         hp0 = p.hp
-        output(_brother_take_turn, p, d)
+        output(monster_turn, p, d)
         big = max(big, hp0 - p.hp)
         p.hp = p.max_hp
     assert big > 16, f"wounded dharok hits huge: {big}"

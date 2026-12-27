@@ -12,7 +12,6 @@ from onlyrunes.content.art.tombs_of_amascut import (
     ORBS2,
     ORBS3,
 )
-from onlyrunes.content.bosses.common import hurt
 from onlyrunes.content.toa.scenes import SECTIONS, layer_frames, section_frame
 from onlyrunes.content.toa.state import invoked, path_level, raid_level
 from onlyrunes.content.toa.tells import (
@@ -28,6 +27,7 @@ from onlyrunes.content.toa.tells import (
 from onlyrunes.core.player import Player
 from onlyrunes.core.tables import Monster
 from onlyrunes.core.term import paint, say, session
+from onlyrunes.systems.combat.attacks import hurt
 
 # --- Akkha: three stances, a memory test, four shadows, a last stand ---------------
 AKKHA_CYCLE = ("melee", "ranged", "magic")

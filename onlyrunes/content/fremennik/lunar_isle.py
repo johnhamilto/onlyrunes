@@ -3,11 +3,13 @@
 from __future__ import annotations
 
 from onlyrunes.content.art.lunar_isle import ME_ART
-from onlyrunes.content.bosses.common import add_boss, frames, moveset
+from onlyrunes.content.bosses.common import add_boss, frames
 from onlyrunes.content.bosses.effects import fx_bolt, fx_bolt_blue, fx_jaws
 from onlyrunes.core.player import Player
-from onlyrunes.core.tables import QUEST_SPAWNS, QUEST_TALK, SPELLS
-from onlyrunes.core.term import banner, say
+from onlyrunes.core.tables import QUEST_SPAWNS, QUEST_TALK, SPELLS, Monster
+from onlyrunes.core.term import banner, paint, say
+from onlyrunes.systems.combat.attacks import Attack, moveset, struck
+from onlyrunes.systems.combat.foes import foe_loses
 from onlyrunes.systems.combat.victory import AFTER_SLAYER, on_kill
 from onlyrunes.systems.quests.journal import complete_quest, quest_stage
 from onlyrunes.systems.world.membership import ALTARS
@@ -42,33 +44,33 @@ def talk_oneiromancer(p: Player) -> None:
 QUEST_TALK["lunar_diplomacy"] = talk_oneiromancer
 # --- 'Me': the dream trial ------------------------------------------------------------
 ME_ATTACKS = [
-    {
-        "label": "your own favourite feint",
-        "verb": "opens with",
-        "color": ("bwhite", "bold"),
-        "builder": fx_jaws,
-        "mult": 1.05,
-        "w": 3,
-        "atype": "slash",
-    },
-    {
-        "label": "the spell you'd have cast",
-        "verb": "counters with",
-        "color": ("bmagenta", "bold"),
-        "builder": fx_bolt,
-        "mult": 1.0,
-        "w": 2,
-        "atype": "magic",
-    },
-    {
-        "label": "the arrow you didn't see",
-        "verb": "looses",
-        "color": ("bgreen", "bold"),
-        "builder": fx_bolt_blue,
-        "mult": 0.95,
-        "w": 2,
-        "atype": "ranged",
-    },
+    Attack(
+        label="your own favourite feint",
+        verb="opens with",
+        color=("bwhite", "bold"),
+        frames=fx_jaws,
+        mult=1.05,
+        weight=3,
+        style="slash",
+    ),
+    Attack(
+        label="the spell you'd have cast",
+        verb="counters with",
+        color=("bmagenta", "bold"),
+        frames=fx_bolt,
+        mult=1.0,
+        weight=2,
+        style="magic",
+    ),
+    Attack(
+        label="the arrow you didn't see",
+        verb="looses",
+        color=("bgreen", "bold"),
+        frames=fx_bolt_blue,
+        mult=0.95,
+        weight=2,
+        style="ranged",
+    ),
 ]
 
 
@@ -111,6 +113,16 @@ def _lunar_venge(p: Player) -> None:
         "bmagenta",
         "bold",
     )
+
+
+@struck.listen(order=2)
+def _vengeance(p: Player, m: Monster, dmg: int) -> None:
+    """The next hit rebounds, once for each cast."""
+    if p.venge and m["cur"] > 0:
+        p.venge = False
+        back = max(1, int(dmg * 0.75))
+        print("  " + paint(f'"Taste vengeance!" — {back} damage rebounds!', "bmagenta", "bold"))
+        foe_loses(p, m, back)
 
 
 def _lunar_cure(p: Player) -> None:

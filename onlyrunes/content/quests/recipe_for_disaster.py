@@ -11,7 +11,7 @@ from onlyrunes.content.art.recipe_for_disaster import (
     FLAMBEED_ART,
     KARAMEL_ART,
 )
-from onlyrunes.content.bosses.common import add_boss, freezes, moveset
+from onlyrunes.content.bosses.common import add_boss, freezes
 from onlyrunes.content.bosses.effects import (
     fx_bolt,
     fx_bolt_blue,
@@ -38,6 +38,7 @@ from onlyrunes.core.tables import (
     add_item,
 )
 from onlyrunes.core.term import banner, say
+from onlyrunes.systems.combat.attacks import Attack, moveset
 from onlyrunes.systems.combat.victory import AFTER_SLAYER, on_kill
 from onlyrunes.systems.quests.journal import complete_quest, quest_points, quest_stage
 
@@ -88,95 +89,95 @@ EFFECT_NOTES["barrows gloves"] = (
 
 _caramel = freezes(0.4, "Caramel hardens around your legs — FROZEN solid!", "bcyan")
 AGRITH_ATTACKS = [
-    {
-        "label": "a jet of boiling banana",
-        "verb": "spews",
-        "color": ("byellow", "bold"),
-        "builder": fx_miasma,
-        "mult": 1.05,
-        "w": 3,
-        "atype": "magic",
-    },
-    {
-        "label": "a peel-slick haymaker",
-        "verb": "swings",
-        "color": ("bred", "bold"),
-        "builder": fx_smash,
-        "mult": 1.0,
-        "w": 2,
-        "atype": "crush",
-    },
+    Attack(
+        label="a jet of boiling banana",
+        verb="spews",
+        color=("byellow", "bold"),
+        frames=fx_miasma,
+        mult=1.05,
+        weight=3,
+        style="magic",
+    ),
+    Attack(
+        label="a peel-slick haymaker",
+        verb="swings",
+        color=("bred", "bold"),
+        frames=fx_smash,
+        mult=1.0,
+        weight=2,
+        style="crush",
+    ),
 ]
 FLAMBEED_ATTACKS = [
-    {
-        "label": "a wave of kitchen-fire",
-        "verb": "breathes",
-        "color": ("orange", "bold"),
-        "builder": fx_hellfire,
-        "mult": 1.1,
-        "w": 3,
-        "atype": "magic",
-    },
-    {
-        "label": "a white-hot fist",
-        "verb": "brings down",
-        "color": ("bred", "bold"),
-        "builder": fx_smash,
-        "mult": 1.0,
-        "w": 2,
-        "atype": "crush",
-    },
+    Attack(
+        label="a wave of kitchen-fire",
+        verb="breathes",
+        color=("orange", "bold"),
+        frames=fx_hellfire,
+        mult=1.1,
+        weight=3,
+        style="magic",
+    ),
+    Attack(
+        label="a white-hot fist",
+        verb="brings down",
+        color=("bred", "bold"),
+        frames=fx_smash,
+        mult=1.0,
+        weight=2,
+        style="crush",
+    ),
 ]
 KARAMEL_ATTACKS = [
-    {
-        "label": "a lance of frozen sugar",
-        "verb": "hurls",
-        "color": ("bcyan", "bold"),
-        "builder": fx_bolt_blue,
-        "mult": 1.05,
-        "w": 3,
-        "atype": "magic",
-        "effect": _caramel,
-    },
-    {
-        "label": "a brittle shriek",
-        "verb": "lets out",
-        "color": ("bwhite",),
-        "builder": fx_roar,
-        "mult": 0.85,
-        "w": 2,
-        "atype": "ranged",
-    },
+    Attack(
+        label="a lance of frozen sugar",
+        verb="hurls",
+        color=("bcyan", "bold"),
+        frames=fx_bolt_blue,
+        mult=1.05,
+        weight=3,
+        style="magic",
+        effect=_caramel,
+    ),
+    Attack(
+        label="a brittle shriek",
+        verb="lets out",
+        color=("bwhite",),
+        frames=fx_roar,
+        mult=0.85,
+        weight=2,
+        style="ranged",
+    ),
 ]
 CULINAROMANCER_ATTACKS = [
-    {
-        "label": "a volley of enchanted cutlery",
-        "verb": "conjures",
-        "color": ("bwhite", "bold"),
-        "builder": fx_bolt,
-        "mult": 1.1,
-        "w": 3,
-        "atype": "ranged",
-    },
-    {
-        "label": "a pot of scalding stew",
-        "verb": "upends",
-        "color": ("orange", "bold"),
-        "builder": fx_slag,
-        "mult": 1.0,
-        "w": 2,
-        "atype": "magic",
-    },
-    {
-        "label": "time itself, briefly",
-        "verb": "pinches",
-        "color": ("bmagenta", "bold"),
-        "builder": fx_bolt_blue,
-        "mult": 0.9,
-        "w": 1,
-        "atype": "magic",
-        "effect": _caramel,
-    },
+    Attack(
+        label="a volley of enchanted cutlery",
+        verb="conjures",
+        color=("bwhite", "bold"),
+        frames=fx_bolt,
+        mult=1.1,
+        weight=3,
+        style="ranged",
+    ),
+    Attack(
+        label="a pot of scalding stew",
+        verb="upends",
+        color=("orange", "bold"),
+        frames=fx_slag,
+        mult=1.0,
+        weight=2,
+        style="magic",
+    ),
+    Attack(
+        label="time itself, briefly",
+        verb="pinches",
+        color=("bmagenta", "bold"),
+        frames=fx_bolt_blue,
+        mult=0.9,
+        weight=1,
+        style="magic",
+        effect=_caramel,
+    ),
 ]
 _RFD_BOSSES = {
     "agrith-na-na": (

@@ -68,6 +68,25 @@ game:
 A new field on `Player` needs a type and a default in `onlyrunes/core/player.py`, and a line
 in `onlyrunes/systems/saves.py` if it should be saved. Old saves get the default.
 
+## How a turn works
+
+Every fight runs the same steps, listed at the top of `onlyrunes/systems/combat/turns.py`:
+poison, your action, the enemy's action, the cost of prayers, the result, and the ring of life.
+An enemy only supplies its action, a function of (player, monster) that returns nothing:
+
+| To make | Use |
+|---|---|
+| an ordinary monster | nothing: it hits, breathes fire if it can, and `MONSTER_EFFECTS` adds to its hits |
+| a boss that picks between attacks | `moveset([Attack(...), Attack(...)])` |
+| a special every few turns | `every(4, special, otherwise)` |
+| a special by chance, or only when it is possible | `sometimes(0.2, special, otherwise, when=...)` |
+| several actions in one turn | `in_turn(first, second)` |
+| anything else | a function of its own, using `strike`, `wound` and `hurt`; `m["turn"]` counts its turns |
+
+`wound` is the enemy's own hit, so rings and Vengeance answer it. `hurt` is any other damage,
+such as falling rocks. To add something that answers hits, listen to `struck`. Damage to the
+enemy other than your own swing goes through `foe_loses`, so second forms and wards still work.
+
 ## Checks
 
 ```bash

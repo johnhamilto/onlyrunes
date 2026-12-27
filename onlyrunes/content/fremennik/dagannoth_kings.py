@@ -3,14 +3,13 @@
 from __future__ import annotations
 
 import random
-from typing import Any
 
 from onlyrunes.content.art.dagannoth_kings import DK_ART
-from onlyrunes.content.bosses.common import Turn, add_boss, frames
+from onlyrunes.content.bosses.common import add_boss, frames
 from onlyrunes.core.player import Player
 from onlyrunes.core.tables import Monster
 from onlyrunes.core.term import paint
-from onlyrunes.systems.combat.bosses import boss_take_turn
+from onlyrunes.systems.combat.attacks import Action, Attack, hurt, in_turn, moveset
 
 # --- the three Kings ----------------------------------------------------------
 _DK_TINT = {"dagannoth rex": "bred", "dagannoth prime": "bcyan", "dagannoth supreme": "bgreen"}
@@ -40,79 +39,72 @@ def _ambush(p: Player, m: Monster) -> None:
             print("  " + paint("Your prayer turns the ambush aside.", "teal"))
         else:
             dmg = random.randint(2, 13)
-            p.hp -= dmg
-            print(
-                "  " + paint(f"It strikes from nowhere for {dmg}. (protect from {style}!)", "bred")
-            )
+            hurt(p, dmg, f"It strikes from nowhere for {dmg}. (protect from {style}!)")
 
 
-def _king_turn(attacks: list[dict[str, Any]]) -> Turn:
-    def turn(p: Player, m: Monster) -> str | None:
-        _ambush(p, m)
-        return "died" if p.hp <= 0 else boss_take_turn(p, m, attacks)
-
-    return turn
+def _king_turn(attacks: list[Attack]) -> Action:
+    return in_turn(_ambush, moveset(attacks))
 
 
 REX_ATTACKS = [
-    {
-        "label": "jaws like a ship's ram",
-        "verb": "lunges with",
-        "color": ("bred", "bold"),
-        "builder": frames((DK_ART, "bred", "bold")),
-        "mult": 1.2,
-        "w": 3,
-        "atype": "stab",
-    },
-    {
-        "label": "a tail-sweep that shakes the cavern",
-        "verb": "spins into",
-        "color": ("orange",),
-        "builder": frames((DK_ART, "orange")),
-        "mult": 1.0,
-        "w": 2,
-        "atype": "crush",
-    },
+    Attack(
+        label="jaws like a ship's ram",
+        verb="lunges with",
+        color=("bred", "bold"),
+        frames=frames((DK_ART, "bred", "bold")),
+        mult=1.2,
+        weight=3,
+        style="stab",
+    ),
+    Attack(
+        label="a tail-sweep that shakes the cavern",
+        verb="spins into",
+        color=("orange",),
+        frames=frames((DK_ART, "orange")),
+        mult=1.0,
+        weight=2,
+        style="crush",
+    ),
 ]
 PRIME_ATTACKS = [
-    {
-        "label": "a bolt of deep-water lightning",
-        "verb": "spits",
-        "color": ("bcyan", "bold"),
-        "builder": frames((DK_ART, "bcyan", "bold")),
-        "mult": 1.2,
-        "w": 3,
-        "atype": "magic",
-    },
-    {
-        "label": "a scalding geyser",
-        "verb": "summons",
-        "color": ("bblue",),
-        "builder": frames((DK_ART, "bblue")),
-        "mult": 1.0,
-        "w": 2,
-        "atype": "magic",
-    },
+    Attack(
+        label="a bolt of deep-water lightning",
+        verb="spits",
+        color=("bcyan", "bold"),
+        frames=frames((DK_ART, "bcyan", "bold")),
+        mult=1.2,
+        weight=3,
+        style="magic",
+    ),
+    Attack(
+        label="a scalding geyser",
+        verb="summons",
+        color=("bblue",),
+        frames=frames((DK_ART, "bblue")),
+        mult=1.0,
+        weight=2,
+        style="magic",
+    ),
 ]
 SUPREME_ATTACKS = [
-    {
-        "label": "a storm of barbed spikes",
-        "verb": "launches",
-        "color": ("bgreen", "bold"),
-        "builder": frames((DK_ART, "bgreen", "bold")),
-        "mult": 1.2,
-        "w": 3,
-        "atype": "ranged",
-    },
-    {
-        "label": "a darting peck",
-        "verb": "snaps out",
-        "color": ("green",),
-        "builder": frames((DK_ART, "green")),
-        "mult": 0.8,
-        "w": 1,
-        "atype": "stab",
-    },
+    Attack(
+        label="a storm of barbed spikes",
+        verb="launches",
+        color=("bgreen", "bold"),
+        frames=frames((DK_ART, "bgreen", "bold")),
+        mult=1.2,
+        weight=3,
+        style="ranged",
+    ),
+    Attack(
+        label="a darting peck",
+        verb="snaps out",
+        color=("green",),
+        frames=frames((DK_ART, "green")),
+        mult=0.8,
+        weight=1,
+        style="stab",
+    ),
 ]
 _DK_KINGS = {
     "dagannoth rex": (

@@ -5,9 +5,10 @@ from __future__ import annotations
 from helpers import champion, fight, output, rolls
 
 from onlyrunes.content.tirannwn.zulrah import _zulrah_poison
-from onlyrunes.core.tables import BOSS_TURN, ITEMS, MONSTERS, REGIONS, ROOMS, TRAVEL_HUBS
+from onlyrunes.core.tables import ITEMS, MONSTERS, REGIONS, ROOMS, TRAVEL_HUBS
 from onlyrunes.systems.combat.formulas import player_attack
 from onlyrunes.systems.combat.status import tick_poison
+from onlyrunes.systems.combat.turns import monster_turn
 from onlyrunes.systems.combat.victory import _roll_drops
 from onlyrunes.systems.records.achievements import earned_achievements
 from onlyrunes.systems.skills.crafting import cmd_craft
@@ -30,7 +31,7 @@ def test_three_forms_in_nine_turns():
     colors, forms = {"GREEN": "green", "CRIMSON": "red", "BLUE": "blue"}, []
     for _ in range(9):
         pz.hp = pz.max_hp
-        out = output(BOSS_TURN["zulrah"], pz, mon)
+        out = output(monster_turn, pz, mon)
         forms += [(name, dict(mon["dbonus"])) for word, name in colors.items() if word in out][:1]
     assert [f[0] for f in forms] == ["green", "red", "blue"], (
         f"three forms in nine turns: {[f[0] for f in forms]}"

@@ -6,9 +6,9 @@ import random
 
 from helpers import champion, do, output, settle
 
-from onlyrunes.content.troll_country.god_wars import _kril_take_turn, _zilyana_take_turn
 from onlyrunes.core.player import Player
 from onlyrunes.systems.combat.foes import new_monster
+from onlyrunes.systems.combat.turns import monster_turn
 from onlyrunes.systems.saves import deserialize, serialize
 from onlyrunes.systems.skills.prayer import cmd_pray
 from onlyrunes.systems.world.look import cmd_look
@@ -75,7 +75,7 @@ def test_kril_hits_through_prayer():
     kril = new_monster(Player(), "k'ril tsutsaroth")
     buf = ""
     for _ in range(80):
-        buf += output(_kril_take_turn, p, kril)
+        buf += output(monster_turn, p, kril)
         if "STRAIGHT THROUGH" in buf:
             break
         p.hp = p.max_hp
@@ -87,7 +87,7 @@ def test_kril_hits_through_prayer():
 def test_zilyana_attacks_twice():
     p = _raider()
     zil = new_monster(Player(), "commander zilyana")
-    buf = output(_zilyana_take_turn, p, zil)
+    buf = output(monster_turn, p, zil)
     assert "second strike" in buf, f"zilyana attacks twice: {buf[-200:]}"
 
 

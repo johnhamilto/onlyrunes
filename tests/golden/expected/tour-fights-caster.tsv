@@ -359,11 +359,11 @@ attack	c81cff45204e	373be6de6203	76797a821c3f
 examine greater demon	0295d35b3962	373be6de6203	caf632dd86db
 eat dark crab	4451e97af094	6e6bcf1e154f	f397529a9b73
 fight king black dragon	e76f4a80ef74	d700c14f8876	666c9d41ff51
-drink prayer potion	f644d574f4f6	2e0bb64bc346	e89e1e5f05dc
+drink prayer potion	1b5267dbff9d	2e0bb64bc346	e89e1e5f05dc
 pray	3a315b0ffcde	2e0bb64bc346	98f9b07de421
-drink prayer potion	ecc181f205b8	d7a44b6205a5	3250257f6adc
-eat dark crab	70d8dbd40a85	9faa0d33bdbc	57aa5f9dd6e2
-eat dark crab	92fde3dce3e8	44f991405b26	b7d57aac0f78
+drink prayer potion	64433c8b51fe	d7a44b6205a5	3250257f6adc
+eat dark crab	c8a9e46ea7d7	9faa0d33bdbc	57aa5f9dd6e2
+eat dark crab	d404ba5bfcf2	44f991405b26	b7d57aac0f78
 pray	3a315b0ffcde	44f991405b26	c2229ae25845
 examine king black dragon	862a95c61d4a	44f991405b26	1ff730997701
 attack	474f98cbe705	c345c2650b2f	6127c7ce3e30
@@ -372,7 +372,7 @@ attack	29d40efaffef	94f1e1bf573b	746e8140a911
 attack	9fec313723c4	3876419a7b9c	4397474b9064
 attack	ed292df0e33c	9011bc63be58	cf7934ecc86d
 attack	c81cff45204e	9011bc63be58	0224019b0678
-eat dark crab	2585761be6f4	ed23660f89af	3312b2cfdacd
+eat dark crab	a0cf96adf031	ed23660f89af	3312b2cfdacd
 fight green dragon	3c34090c8dde	025098aa64e1	d72168f70922
 examine green dragon	76298e8eb080	025098aa64e1	2d076c0bfa55
 attack	c81cff45204e	025098aa64e1	c3d158c8f206
@@ -872,14 +872,14 @@ fight dagannoth rex	984ecdd4b629	e56c201013c8	e516f6afac65
 eat dark crab	4451e97af094	e2ff500a096f	49d8718f2b66
 attack	c81cff45204e	e56c201013c8	a10a6b096050
 attack	c81cff45204e	e56c201013c8	3ca2c3cfa73e
-drink prayer potion	7c485bd66e6f	e8e0bc203fde	2d6b9741ce99
+drink prayer potion	5b7389e11114	e8e0bc203fde	2d6b9741ce99
 pray	3a315b0ffcde	e8e0bc203fde	828c66548c33
 attack	c81cff45204e	e8e0bc203fde	228d3de027e2
 drink prayer potion	53c7417aac4f	20e7159a7318	714487be8ca8
 examine dagannoth rex	2e25b18604c7	20e7159a7318	b68cbdb48238
 attack	c81cff45204e	20e7159a7318	ef0d40956b29
 attack	c81cff45204e	20e7159a7318	4bc42d8df564
-eat dark crab	65587f494c34	e77b5da2b9cd	e8d0faa29a22
+eat dark crab	10331913ddb3	e77b5da2b9cd	e8d0faa29a22
 attack	c81cff45204e	e77b5da2b9cd	6b4cfd024b07
 attack	c81cff45204e	e77b5da2b9cd	8af006c6429b
 examine dagannoth rex	2e25b18604c7	e77b5da2b9cd	f5edcee49473
@@ -897,7 +897,7 @@ pray	3a315b0ffcde	8e26d186e25c	bac16b14dc44
 attack	c81cff45204e	8e26d186e25c	67b1daaea98a
 attack	c81cff45204e	8e26d186e25c	fe7737036b08
 eat dark crab	4451e97af094	28636dec841e	3bee3674b910
-drink prayer potion	603c899fe87a	07c52bdc1606	f449a80e6656
+drink prayer potion	992333ffa180	07c52bdc1606	f449a80e6656
 fight dagannoth supreme	99e12f03b62d	15907413655f	a970d85fff6b
 drink prayer potion	173b6157dda0	cdb91d7b4226	e51a96ce5799
 attack	c81cff45204e	cdb91d7b4226	7c13ae07b069
@@ -2179,13 +2179,13 @@ drink prayer potion	a341dcc42e8b	9d5c82d1aab9	3152b6786f41
 attack	4c4d6322e8c5	6ee1009b58a3	07961cb59ce2
 attack	e25b3fc65b52	d6c482f704db	e1a588df2f44
 pray	3a315b0ffcde	d6c482f704db	c44272e1e264
-drink prayer potion	98ad12752768	67cb3010df1f	aba211102ac2
-attack	48b57f2b7f96	a8449e2857f1	315fc55de8f9
-eat dark crab	aeea9094e0bf	a29c5509d653	da4a44a64167
-attack	48b57f2b7f96	ed609019807f	975e989b523b
-attack	dd9a68c2cf16	6a82a554dfbb	b17f8afe20a0
-attack	c81cff45204e	6a82a554dfbb	d125ff214846
-drink prayer potion	1e55a9f5e98b	2777b039af58	198f6d7bf344
+drink prayer potion	a917a0c4c3f3	499905dd8b2a	b0636483818c
+attack	dd9a68c2cf16	d44082b12fb5	ff33dccb2cf4
+eat dark crab	f1b0aba17459	e96d2d9b6cdc	87148938d178
+attack	dd9a68c2cf16	d71ffdba55a0	df0dcb8b685b
+attack	37bb3a31f9f6	2777b039af58	99b2802d4325
+attack	c81cff45204e	2777b039af58	b6b67d0e1d3b
+drink prayer potion	67b9239a11dc	8e100e64d8fd	0a17274426b2
 fight verzik vitur	b4b742e7429a	d61368400965	5b5971f05335
 start verzik vitur	1ae6f96de642	e3b0c44298fc	e3b0c44298fc
 pray	3a315b0ffcde	b3e627142b0a	af12f02f8d69

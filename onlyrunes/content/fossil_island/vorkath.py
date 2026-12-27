@@ -6,85 +6,80 @@ import random
 
 from onlyrunes.content.art.attacks import FX_BILLOW1, FX_BILLOW2
 from onlyrunes.content.art.vorkath import VORKATH_ART
-from onlyrunes.content.bosses.common import add_boss, frames, freezes, fx, hurt, poisons
+from onlyrunes.content.bosses.common import add_boss, frames, freezes, fx, poisons
 from onlyrunes.content.bosses.effects import fx_bolt_blue, fx_hellfire, fx_jaws, fx_miasma
 from onlyrunes.core.animation import animate
 from onlyrunes.core.player import Player
 from onlyrunes.core.tables import Monster
 from onlyrunes.core.term import say
-from onlyrunes.systems.combat.bosses import boss_take_turn
-from onlyrunes.systems.combat.status import end_monster_turn
+from onlyrunes.systems.combat.attacks import Attack, every, hurt, moveset
 
 # --- VORKATH  (the undead dragon of Ungael) ----------------------------------
 
 
 VORKATH_ATTACKS = [
-    {
-        "label": "a gout of undead dragonfire",
-        "verb": "breathes",
-        "color": ("orange", "bold"),
-        "builder": fx_hellfire,
-        "mult": 1.1,
-        "w": 3,
-        "atype": "magic",
-        "dragonfire": True,
-    },
-    {
-        "label": "a lash of frostbreath",
-        "verb": "exhales",
-        "color": ("bcyan", "bold"),
-        "builder": fx_bolt_blue,
-        "mult": 0.9,
-        "w": 2,
-        "atype": "magic",
-        "effect": freezes(
+    Attack(
+        label="a gout of undead dragonfire",
+        verb="breathes",
+        color=("orange", "bold"),
+        frames=fx_hellfire,
+        mult=1.1,
+        weight=3,
+        style="magic",
+        dragonfire=True,
+    ),
+    Attack(
+        label="a lash of frostbreath",
+        verb="exhales",
+        color=("bcyan", "bold"),
+        frames=fx_bolt_blue,
+        mult=0.9,
+        weight=2,
+        style="magic",
+        effect=freezes(
             0.5, "Vorkath's frostbreath freezes you solid — your next action fails!", "bcyan"
         ),
-    },
-    {
-        "label": "a spray of acid",
-        "verb": "vomits",
-        "color": ("green", "bold"),
-        "builder": fx_miasma,
-        "mult": 0.9,
-        "w": 2,
-        "atype": "ranged",
-        "effect": poisons(0.5, 4, "Acid spatters over you — VENOM courses in!", over=4),
-    },
-    {
-        "label": "a raking bite",
-        "verb": "snaps with",
-        "color": ("bred", "bold"),
-        "builder": fx_jaws,
-        "mult": 1.0,
-        "w": 2,
-        "atype": "stab",
-    },
+    ),
+    Attack(
+        label="a spray of acid",
+        verb="vomits",
+        color=("green", "bold"),
+        frames=fx_miasma,
+        mult=0.9,
+        weight=2,
+        style="ranged",
+        effect=poisons(0.5, 4, "Acid spatters over you — VENOM courses in!", over=4),
+    ),
+    Attack(
+        label="a raking bite",
+        verb="snaps with",
+        color=("bred", "bold"),
+        frames=fx_jaws,
+        mult=1.0,
+        weight=2,
+        style="stab",
+    ),
 ]
 
 
-def _vorkath_take_turn(p: Player, m: Monster) -> str | None:
-    t = m.get("vork_turn", 0)
-    m["vork_turn"] = t + 1
-    # every seventh turn a ZOMBIFIED SPAWN erupts and snuffs your prayers
-    if t and t % 7 == 6:
-        animate(
-            fx((FX_BILLOW1, "bmagenta"), (FX_BILLOW2, "green", "bold")), delay=0.13, center=True
-        )
-        say(
-            "Vorkath spits a ZOMBIFIED SPAWN — it shrieks, and your prayers "
-            "gutter out! (kill it fast — keep attacking)",
-            "bmagenta",
-            "bold",
-        )
-        if p.active_prayers or p.prayer_points > 0:
-            p.prayer_points = 0
-            p.active_prayers = []
-        dmg = min(random.randint(4, 11), max(0, p.hp - 1))
-        if dmg:
-            hurt(p, dmg, f"The spawn savages you for {dmg} before you cut it down.")
-        return end_monster_turn(p)
-    return boss_take_turn(p, m, VORKATH_ATTACKS)
+def _spawn(p: Player, m: Monster) -> None:
+    """A ZOMBIFIED SPAWN erupts and snuffs your prayers."""
+    animate(fx((FX_BILLOW1, "bmagenta"), (FX_BILLOW2, "green", "bold")), delay=0.13, center=True)
+    say(
+        "Vorkath spits a ZOMBIFIED SPAWN — it shrieks, and your prayers "
+        "gutter out! (kill it fast — keep attacking)",
+        "bmagenta",
+        "bold",
+    )
+    if p.active_prayers or p.prayer_points > 0:
+        p.prayer_points = 0
+        p.active_prayers = []
+    dmg = min(random.randint(4, 11), max(0, p.hp - 1))
+    if dmg:
+        hurt(p, dmg, f"The spawn savages you for {dmg} before you cut it down.")
+
+
+_vorkath_turn = every(7, _spawn, moveset(VORKATH_ATTACKS))
 
 
 add_boss(
@@ -115,7 +110,7 @@ add_boss(
         ("jar of decay", 1, 1, 0.01),
         ("grimy ranarr", 3, 8, 0.4),
     ],
-    _vorkath_take_turn,
+    _vorkath_turn,
     intro=frames(
         (VORKATH_ART, "grey", "dim"),
         (VORKATH_ART, "green"),

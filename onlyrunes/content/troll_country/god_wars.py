@@ -5,12 +5,11 @@ from __future__ import annotations
 import random
 
 from onlyrunes.content.art.god_wars import GOD_ART
-from onlyrunes.content.bosses.common import add_boss, drains, frames, hp_bar, moveset
+from onlyrunes.content.bosses.common import add_boss, drains, frames
 from onlyrunes.core.player import Player
 from onlyrunes.core.tables import MONSTERS, Monster, add_mob
 from onlyrunes.core.term import say
-from onlyrunes.systems.combat.bosses import boss_take_turn
-from onlyrunes.systems.combat.status import end_monster_turn
+from onlyrunes.systems.combat.attacks import Attack, in_turn, moveset, sometimes, wound
 
 # A frozen chasm in the deep Wilderness. Slay a god's followers for kill
 # count (10 opens their general's door — and is consumed). Each general
@@ -117,122 +116,123 @@ add_mob(
 _GENERAL_INTRO = frames((GOD_ART, "grey"), (GOD_ART, "byellow", "bold"), (GOD_ART, "bred", "bold"))
 _GENERAL_DEATH = frames((GOD_ART, "bred"), (GOD_ART, "grey", "dim"))
 GRAARDOR_ATTACKS = [
-    {
-        "label": "a fist like a falling boulder",
-        "verb": "swings",
-        "color": ("bred", "bold"),
-        "builder": frames((GOD_ART, "bred", "bold")),
-        "mult": 1.3,
-        "w": 4,
-        "atype": "crush",
-    },
-    {
-        "label": "a squall of skull-sized gravel",
-        "verb": "hurls",
-        "color": ("byellow",),
-        "builder": frames((GOD_ART, "byellow")),
-        "mult": 0.9,
-        "w": 3,
-        "atype": "ranged",
-    },
-    {
-        "label": "a ground-splitting stomp",
-        "verb": "delivers",
-        "color": ("brown", "bold"),
-        "builder": frames((GOD_ART, "brown", "bold")),
-        "mult": 1.1,
-        "w": 2,
-        "atype": "crush",
-        "effect": drains("defence", 2, "The stomp rattles your armour! (-2 defence)", "bblue"),
-    },
+    Attack(
+        label="a fist like a falling boulder",
+        verb="swings",
+        color=("bred", "bold"),
+        frames=frames((GOD_ART, "bred", "bold")),
+        mult=1.3,
+        weight=4,
+        style="crush",
+    ),
+    Attack(
+        label="a squall of skull-sized gravel",
+        verb="hurls",
+        color=("byellow",),
+        frames=frames((GOD_ART, "byellow")),
+        mult=0.9,
+        weight=3,
+        style="ranged",
+    ),
+    Attack(
+        label="a ground-splitting stomp",
+        verb="delivers",
+        color=("brown", "bold"),
+        frames=frames((GOD_ART, "brown", "bold")),
+        mult=1.1,
+        weight=2,
+        style="crush",
+        effect=drains("defence", 2, "The stomp rattles your armour! (-2 defence)", "bblue"),
+    ),
 ]
 KREE_ATTACKS = [
-    {
-        "label": "a shrieking blast of wind",
-        "verb": "summons",
-        "color": ("bcyan", "bold"),
-        "builder": frames((GOD_ART, "bcyan", "bold")),
-        "mult": 1.2,
-        "w": 3,
-        "atype": "ranged",
-    },
-    {
-        "label": "a spiralling tornado",
-        "verb": "conjures",
-        "color": ("bwhite",),
-        "builder": frames((GOD_ART, "bwhite")),
-        "mult": 1.0,
-        "w": 2,
-        "atype": "magic",
-    },
+    Attack(
+        label="a shrieking blast of wind",
+        verb="summons",
+        color=("bcyan", "bold"),
+        frames=frames((GOD_ART, "bcyan", "bold")),
+        mult=1.2,
+        weight=3,
+        style="ranged",
+    ),
+    Attack(
+        label="a spiralling tornado",
+        verb="conjures",
+        color=("bwhite",),
+        frames=frames((GOD_ART, "bwhite")),
+        mult=1.0,
+        weight=2,
+        style="magic",
+    ),
 ]
 KRIL_ATTACKS = [
-    {
-        "label": "twin blazing scimitars",
-        "verb": "whirls",
-        "color": ("bred", "bold"),
-        "builder": frames((GOD_ART, "bred", "bold")),
-        "mult": 1.2,
-        "w": 3,
-        "atype": "slash",
-    },
-    {
-        "label": "a gout of demonfire",
-        "verb": "breathes",
-        "color": ("orange", "bold"),
-        "builder": frames((GOD_ART, "orange", "bold")),
-        "mult": 1.0,
-        "w": 2,
-        "atype": "magic",
-    },
+    Attack(
+        label="twin blazing scimitars",
+        verb="whirls",
+        color=("bred", "bold"),
+        frames=frames((GOD_ART, "bred", "bold")),
+        mult=1.2,
+        weight=3,
+        style="slash",
+    ),
+    Attack(
+        label="a gout of demonfire",
+        verb="breathes",
+        color=("orange", "bold"),
+        frames=frames((GOD_ART, "orange", "bold")),
+        mult=1.0,
+        weight=2,
+        style="magic",
+    ),
 ]
 ZILYANA_MELEE = [
-    {
-        "label": "her crackling blade",
-        "verb": "flickers in with",
-        "color": ("bwhite", "bold"),
-        "builder": frames((GOD_ART, "bwhite", "bold")),
-        "mult": 1.0,
-        "w": 1,
-        "atype": "slash",
-    }
+    Attack(
+        label="her crackling blade",
+        verb="flickers in with",
+        color=("bwhite", "bold"),
+        frames=frames((GOD_ART, "bwhite", "bold")),
+        mult=1.0,
+        weight=1,
+        style="slash",
+    )
 ]
 ZILYANA_MAGIC = [
-    {
-        "label": "a bolt of searing light",
-        "verb": "hurls",
-        "color": ("byellow", "bold"),
-        "builder": frames((GOD_ART, "byellow", "bold")),
-        "mult": 1.0,
-        "w": 1,
-        "atype": "magic",
-    }
+    Attack(
+        label="a bolt of searing light",
+        verb="hurls",
+        color=("byellow", "bold"),
+        frames=frames((GOD_ART, "byellow", "bold")),
+        mult=1.0,
+        weight=1,
+        style="magic",
+    )
 ]
 
 
-def _kril_take_turn(p: Player, m: Monster) -> str | None:
-    # his scythe smashes THROUGH protection prayers a quarter of the time
-    if p.prayer_protects("melee") and random.random() < 0.25:
-        dmg = random.randint(10, m["max_hit"] + 6)
-        p.hp -= dmg
-        drain = random.randint(8, 16)
-        p.prayer_points = max(0, p.prayer_points - drain)
-        say(
-            "K'ril Tsutsaroth roars — his scythe tears STRAIGHT THROUGH "
-            f"your prayer for {dmg}! (-{drain} prayer)",
-            "bred",
-            "bold",
-        )
-        print(hp_bar(p))
-        return end_monster_turn(p)
-    return boss_take_turn(p, m, KRIL_ATTACKS)
+def _scythe(p: Player, m: Monster) -> None:
+    """His scythe smashes THROUGH protection prayers."""
+    dmg = random.randint(10, m["max_hit"] + 6)
+    drain = random.randint(8, 16)
+    p.prayer_points = max(0, p.prayer_points - drain)
+    wound(
+        p,
+        m,
+        dmg,
+        "K'ril Tsutsaroth roars — his scythe tears STRAIGHT THROUGH "
+        f"your prayer for {dmg}! (-{drain} prayer)",
+        "bred",
+        "bold",
+    )
 
 
-def _zilyana_take_turn(p: Player, m: Monster) -> str | None:
-    if boss_take_turn(p, m, ZILYANA_MELEE) == "died":
-        return "died"
+def _second_strike(p: Player, m: Monster) -> None:
     say("She blurs with impossible speed — a second strike!", "bwhite")
-    return boss_take_turn(p, m, ZILYANA_MAGIC)
+
+
+_kril_turn = sometimes(
+    0.25, _scythe, moveset(KRIL_ATTACKS), when=lambda p, m: p.prayer_protects("melee")
+)
+_zilyana_turn = in_turn(moveset(ZILYANA_MELEE), _second_strike, moveset(ZILYANA_MAGIC))
 
 
 _GENERALS = {
@@ -317,7 +317,7 @@ _GENERALS = {
             ("godsword shard", 1, 1, 0.25),
             ("zamorak hilt", 1, 1, 0.05),
         ],
-        _kril_take_turn,
+        _kril_turn,
     ),
     "commander zilyana": (
         "saradomin",
@@ -344,7 +344,7 @@ _GENERALS = {
             ("godsword shard", 1, 1, 0.25),
             ("saradomin hilt", 1, 1, 0.05),
         ],
-        _zilyana_take_turn,
+        _zilyana_turn,
     ),
 }
 for _g, (_god, _st, _drops, _turn) in _GENERALS.items():

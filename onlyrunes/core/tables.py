@@ -38,9 +38,9 @@ FAMILY_ART: list[
 ] = []  # art by a word in the name, for monsters without their own
 BOSS_INTRO: dict[str, Callable[[str], list[str]]] = {}  # boss -> the frames that open the fight
 BOSS_DEATH: dict[str, Callable[[str], list[str]]] = {}  # boss -> the frames of its death
-BOSS_TURN: dict[
-    str, Callable[..., str | None]
-] = {}  # boss -> its whole turn, instead of an ordinary hit
+MONSTER_TURNS: dict[
+    str, Callable[..., object]
+] = {}  # monster -> what it does with its turn, instead of an ordinary hit
 MONSTER_EFFECTS: dict[str, Callable[..., Any]] = {}  # monster -> what its hits also do
 BOSSES: set[str] = set()
 QUEST_TALK: dict[str, Callable[..., Any]] = {}  # npc key -> what talking to them does

@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import random
 
-from onlyrunes.content.bosses.common import add_boss, hurt, moveset, poisons
+from onlyrunes.content.bosses.common import add_boss, poisons
 from onlyrunes.content.bosses.effects import (
     fx_hellfire,
     fx_jaws,
@@ -21,8 +21,7 @@ from onlyrunes.core.animation import animate
 from onlyrunes.core.player import Player
 from onlyrunes.core.tables import MONSTERS, ROOMS, Monster, add_mob
 from onlyrunes.core.term import say
-from onlyrunes.systems.combat.bosses import boss_take_turn
-from onlyrunes.systems.combat.status import end_monster_turn
+from onlyrunes.systems.combat.attacks import Attack, every, hurt, moveset, wound
 from onlyrunes.systems.skills.slayer import DURADEL_TARGETS
 
 # --- the everyday horrors -------------------------------------------------------
@@ -81,119 +80,110 @@ DURADEL_TARGETS.extend(["hellhound", "smoke devil"])
 
 
 # --- the five ---------------------------------------------------------------------
-def _cerb_take_turn(p: Player, m: Monster) -> str | None:
-    cyc = m.get("cerb_cycle", 0)
-    m["cerb_cycle"] = cyc + 1
-    if cyc % 4 == 3:
-        animate(fx_souls(), delay=0.14, center=True)
-        say(
-            "CERBERUS howls — three SUMMONED SOULS streak in, sword, bow and staff!", "bred", "bold"
-        )
-        total = 0
-        for style in ("melee", "ranged", "magic"):
-            dmg = random.randint(0, 8)
-            if p.prayer_protects(style):
-                dmg = 0
-            total += dmg
-        hurt(
-            p,
-            total,
-            f"The souls tear {total} from you. (each is blocked only by its matching prayer)",
-        )
-        return end_monster_turn(p)
-    return boss_take_turn(p, m, CERB_ATTACKS)
+def _summon_souls(p: Player, m: Monster) -> None:
+    animate(fx_souls(), delay=0.14, center=True)
+    say("CERBERUS howls — three SUMMONED SOULS streak in, sword, bow and staff!", "bred", "bold")
+    total = 0
+    for style in ("melee", "ranged", "magic"):
+        dmg = random.randint(0, 8)
+        if p.prayer_protects(style):
+            dmg = 0
+        total += dmg
+    hurt(
+        p, total, f"The souls tear {total} from you. (each is blocked only by its matching prayer)"
+    )
 
 
-def _thermy_take_turn(p: Player, m: Monster) -> str | None:
+def _thermy_take_turn(p: Player, m: Monster) -> None:
     animate(fx_smoke(), delay=0.13, center=True)
     say("The smoke itself attacks — there is nowhere it isn't.", "grey", "bold")
     dmg = random.randint(2, 16)
     if p.prayer_protects("magic"):
         dmg = int(dmg * 0.5)
-    hurt(p, dmg, f"The smoke scours your lungs for {dmg}.")
-    return end_monster_turn(p)
+    wound(p, m, dmg, f"The smoke scours your lungs for {dmg}.")
 
 
 CERB_ATTACKS = [
-    {
-        "label": "a lunge of three sets of jaws",
-        "verb": "snaps with",
-        "color": ("bred", "bold"),
-        "builder": fx_jaws,
-        "mult": 1.15,
-        "w": 3,
-        "atype": "slash",
-    },
-    {
-        "label": "a lash of hellfire",
-        "verb": "breathes",
-        "color": ("orange", "bold"),
-        "builder": fx_hellfire,
-        "mult": 1.0,
-        "w": 2,
-        "atype": "magic",
-    },
+    Attack(
+        label="a lunge of three sets of jaws",
+        verb="snaps with",
+        color=("bred", "bold"),
+        frames=fx_jaws,
+        mult=1.15,
+        weight=3,
+        style="slash",
+    ),
+    Attack(
+        label="a lash of hellfire",
+        verb="breathes",
+        color=("orange", "bold"),
+        frames=fx_hellfire,
+        mult=1.0,
+        weight=2,
+        style="magic",
+    ),
 ]
+_cerberus_turn = every(4, _summon_souls, moveset(CERB_ATTACKS))
 KRAKEN_ATTACKS = [
-    {
-        "label": "a pillar of crushing water",
-        "verb": "hurls",
-        "color": ("bblue", "bold"),
-        "builder": fx_pillar,
-        "mult": 1.15,
-        "w": 3,
-        "atype": "magic",
-    },
-    {
-        "label": "a flailing tentacle",
-        "verb": "sweeps",
-        "color": ("teal",),
-        "builder": fx_tentacle,
-        "mult": 0.9,
-        "w": 2,
-        "atype": "crush",
-    },
+    Attack(
+        label="a pillar of crushing water",
+        verb="hurls",
+        color=("bblue", "bold"),
+        frames=fx_pillar,
+        mult=1.15,
+        weight=3,
+        style="magic",
+    ),
+    Attack(
+        label="a flailing tentacle",
+        verb="sweeps",
+        color=("teal",),
+        frames=fx_tentacle,
+        mult=0.9,
+        weight=2,
+        style="crush",
+    ),
 ]
 SIRE_ATTACKS = [
-    {
-        "label": "a scythe of abyssal tentacles",
-        "verb": "lashes out",
-        "color": ("purple", "bold"),
-        "builder": fx_lash,
-        "mult": 1.15,
-        "w": 3,
-        "atype": "crush",
-        "effect": poisons(0.4, 3, "Miasma seeps into the wound — POISONED!"),
-    },
-    {
-        "label": "a wave of choking miasma",
-        "verb": "vents",
-        "color": ("green",),
-        "builder": fx_miasma,
-        "mult": 0.9,
-        "w": 2,
-        "atype": "magic",
-    },
+    Attack(
+        label="a scythe of abyssal tentacles",
+        verb="lashes out",
+        color=("purple", "bold"),
+        frames=fx_lash,
+        mult=1.15,
+        weight=3,
+        style="crush",
+        effect=poisons(0.4, 3, "Miasma seeps into the wound — POISONED!"),
+    ),
+    Attack(
+        label="a wave of choking miasma",
+        verb="vents",
+        color=("green",),
+        frames=fx_miasma,
+        mult=0.9,
+        weight=2,
+        style="magic",
+    ),
 ]
 GROTESQUE_ATTACKS = [
-    {
-        "label": "a wrecking swing of stone fists",
-        "verb": "hammers down",
-        "color": ("grey", "bold"),
-        "builder": fx_smash,
-        "mult": 1.1,
-        "w": 3,
-        "atype": "crush",
-    },
-    {
-        "label": "a volley of molten slag",
-        "verb": "rains",
-        "color": ("orange",),
-        "builder": fx_slag,
-        "mult": 1.0,
-        "w": 2,
-        "atype": "ranged",
-    },
+    Attack(
+        label="a wrecking swing of stone fists",
+        verb="hammers down",
+        color=("grey", "bold"),
+        frames=fx_smash,
+        mult=1.1,
+        weight=3,
+        style="crush",
+    ),
+    Attack(
+        label="a volley of molten slag",
+        verb="rains",
+        color=("orange",),
+        frames=fx_slag,
+        mult=1.0,
+        weight=2,
+        style="ranged",
+    ),
 ]
 _SUPERBOSSES = {
     "kraken": (
@@ -247,7 +237,7 @@ _SUPERBOSSES = {
             ("big bones", 1, 1, 1.0),
             ("coins", 4000, 15000, 1.0),
         ],
-        _cerb_take_turn,
+        _cerberus_turn,
     ),
     "thermonuclear smoke devil": (
         93,

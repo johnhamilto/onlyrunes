@@ -145,18 +145,18 @@ spec	5b154c959568	34632c81459e	69c06e27310c
 examine greater demon	0295d35b3962	34632c81459e	baa733db5281
 fight king black dragon	1719579ec627	ce340879e639	335a74dfb100
 examine king black dragon	862a95c61d4a	ce340879e639	9144ccea1684
-attack	5e6acb997f51	ba937cee1888	ecea25f6dc11
-attack	ab18705bce11	46b6099c70c6	f97aa5148f30
-attack	4b57261f6eed	14c093beac49	92837b79c666
-attack	8ef44da6aad3	f26168b78bb7	22a533b45a02
-attack	1b743eece7dc	a91a2814d7cd	868efc13a83b
+attack	5376d18b29af	ba937cee1888	ecea25f6dc11
+attack	b0f721d73450	46b6099c70c6	f97aa5148f30
+attack	c60adab4c2b0	14c093beac49	92837b79c666
+attack	724bd68d0ae9	f26168b78bb7	22a533b45a02
+attack	be45da492bb7	a91a2814d7cd	868efc13a83b
 pray	7c1a8328055f	a91a2814d7cd	04cc46360612
-attack	3b41e415afab	e3ffd4349b2f	0d7b1d5a7f34
+attack	16f0b3a0db90	e3ffd4349b2f	0d7b1d5a7f34
 examine king black dragon	862a95c61d4a	e3ffd4349b2f	d5c3359add50
-attack	a67c419f9e49	385bc5091c23	6038d94bc160
-attack	2c551fac8857	48bcecec7657	ca36c43d068d
+attack	f94aa8ba4373	385bc5091c23	6038d94bc160
+attack	edf7a82d0e3e	48bcecec7657	ca36c43d068d
 spec	ccd71e976ae4	4bb0a7fd90fd	23baa5465c1f
-drink super combat	caf6030b97f7	7c2a27021e8f	04bbe82c7c1c
+drink super combat	9cb69bb7a213	7c2a27021e8f	04bbe82c7c1c
 fight green dragon	4687ca2fc977	69da9d505e4b	5252d08d1260
 drink super combat	1327343e0b93	f846cb94423a	c6e1b832c7db
 eat shark	4451e97af094	f2bfecdc01fb	7975d5e313fd
@@ -540,22 +540,22 @@ drink prayer potion	290125cf4551	f94b2e1fa93b	00367ff4a2ba
 spec	d7a7008707ed	f94b2e1fa93b	6715867dc8f7
 attack	5aee824c62ba	6f1072424de1	30b0e551f277
 examine dagannoth rex	2e25b18604c7	6f1072424de1	78121ce44a6f
-attack	01963977949b	add6fbd85143	e6636e60877c
-attack	3c64798caf96	f9dfcdad43a1	8a164459b6b6
+attack	d80680d7c197	add6fbd85143	e6636e60877c
+attack	c790a711253a	f9dfcdad43a1	8a164459b6b6
 attack	7b0c74c08e40	f9dfcdad43a1	2543d2147a5a
-eat shark	cd1d3760af67	444f8a468633	4f9d08ce1f6b
+eat shark	2318bd6293f1	444f8a468633	4f9d08ce1f6b
 spec	d7a7008707ed	444f8a468633	334814c1519d
 attack	03f234e101bf	444f8a468633	bab496990dde
 attack	f2d81a8ed929	a36399f356c2	7bcea621d9f6
 fight dagannoth prime	4e8aca2d3519	24befa96ad55	36b5f82fd9eb
-attack	93abceb638ca	98b0b3372ac8	6b71893cb081
+attack	87e2dfc7de08	98b0b3372ac8	6b71893cb081
 drink prayer potion	6ca277746c1e	c2e272cc66e7	c84557c26bef
 attack	b25ab793d27f	58ac2ba39472	d020a9b7df8c
 pray	7c1a8328055f	58ac2ba39472	6f233bd818c2
 attack	2e7b99d0211c	148b4bab4af9	21bae17adb14
 spec	d7a7008707ed	148b4bab4af9	58faaa0a1978
 drink prayer potion	1abd0ee8d61a	2d18537de137	16e04c420c38
-eat shark	d1f8d9c6ca59	58ac2ba39472	38b570d8c198
+eat shark	fedd06fa1339	58ac2ba39472	38b570d8c198
 attack	607961b88d58	58ac2ba39472	a0b0e9e8efab
 drink prayer potion	f7136b7430b8	07d5925af12f	477fae2eaf5b
 eat shark	6b8d19450713	61c7242a5720	28386bcc1ee1
@@ -563,7 +563,7 @@ attack	be44ababfd2b	90a7a8d34487	3a2fc0757979
 attack	b4f5bcc6f209	447794af2ff6	baeed45a9648
 attack	f0b4424407b9	6db736ff9339	6ce81dab95ec
 fight dagannoth supreme	eba9a4158f10	607cb5fd0d05	3f0e13f9c4a2
-attack	e5d61db86d9e	64ac23816145	66d60d5c9ca2
+attack	0f2d7a424471	64ac23816145	66d60d5c9ca2
 attack	e9327b03c41d	aa997db5df8c	9d37eafcc7fc
 attack	8f5f2c16bd21	be91f966ac10	995e9a6a6b9a
 attack	cc1e6407e543	feb63cbbf535	0339bbaa1638
@@ -1684,9 +1684,9 @@ attack	5054a9a89762	28ef465715d1	da9d89a2a22b
 attack	ccb02245e29e	9228ba81b26c	63e69600f791
 examine xarpus	afca77e4adbf	9228ba81b26c	52ba8817e45c
 examine xarpus	afca77e4adbf	9228ba81b26c	906ab9fae4be
-drink prayer potion	af81b8fc7237	9228ba81b26c	23bb827195ca
-attack	d3c8d9d034c4	f52f2fde4ac2	b837b612bcb6
-attack	73a2f99e4506	12584526f250	2f849861a4db
+drink prayer potion	f35910568cc6	9b97e24b499e	76b4739d87ce
+attack	ed179442b1a1	fd8ccebba049	25d36ccbda83
+attack	28bb5b4e4302	c7d0af0a31c7	c1048c2aef66
 fight verzik vitur	b4b742e7429a	a11168426027	5804e94215ce
 start verzik vitur	fb14a9e12920	e3b0c44298fc	e3b0c44298fc
 attack	153337e98982	b080571269f7	a39a22f950d8

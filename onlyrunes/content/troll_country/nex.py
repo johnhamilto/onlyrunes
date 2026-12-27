@@ -7,13 +7,13 @@ from collections.abc import Callable
 from typing import Any
 
 from onlyrunes.content.art.nex import NEX_ART
-from onlyrunes.content.bosses.common import add_boss, frames, fx, strike
+from onlyrunes.content.bosses.common import add_boss, frames, fx
 from onlyrunes.core.animation import animate
 from onlyrunes.core.gear import AMMO
 from onlyrunes.core.player import Player
 from onlyrunes.core.tables import EFFECT_NOTES, REGIONS, ROOMS, Monster, add_item
 from onlyrunes.core.term import paint, say
-from onlyrunes.systems.combat.status import end_monster_turn
+from onlyrunes.systems.combat.attacks import strike
 from onlyrunes.systems.combat.victory import victory
 
 # Two of Gielinor's hardest doors. In the frozen heart of the God Wars
@@ -95,7 +95,7 @@ def _nex_phase_effect(p: Player, m: Monster, phase: str, dmg: int) -> None:
         print("  " + paint("A prison of ice locks around you — FROZEN!", "bcyan"))
 
 
-def _nex_take_turn(p: Player, m: Monster) -> str | None:
+def _nex_take_turn(p: Player, m: Monster) -> None:
     hp_frac = m["cur"] / m["hp"] if m["hp"] else 0
     phase_idx = min(3, int((1 - hp_frac) * 4))  # a phase per quarter hp
     phase = _NEX_ORDER[phase_idx]
@@ -107,9 +107,8 @@ def _nex_take_turn(p: Player, m: Monster) -> str | None:
         animate(fx((NEX_ART, "grey"), (NEX_ART, color, "bold")), delay=0.12, center=True)
     kind = "magic" if phase in ("smoke", "shadow") else "ranged"
     dmg = strike(p, m, kind, "Nex strikes", "You throw yourself clear of the blow.")
-    if dmg > 0 and p.hp > 0:
+    if dmg > 0 and p.hp > 0 and m["cur"] > 0:
         _nex_phase_effect(p, m, phase, dmg)
-    return end_monster_turn(p)
 
 
 add_boss(

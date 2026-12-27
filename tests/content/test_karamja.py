@@ -15,7 +15,7 @@ from onlyrunes.core.tables import (
     SHOPS,
     TRAVEL_HUBS,
 )
-from onlyrunes.systems.combat.monster_turn import resolve_monster_hit
+from onlyrunes.systems.combat.turns import monster_turn
 from onlyrunes.systems.skills.crafting import cmd_craft, cmd_tan
 from onlyrunes.systems.skills.gathering import cmd_mine
 from onlyrunes.systems.skills.jewellery import GEM_CUT
@@ -90,11 +90,11 @@ def test_red_dragonhide():
 
 def _dragon_damage(p):
     """What 120 breaths of a steel dragon take off."""
-    steel = MONSTERS["steel dragon"] | {"name": "steel dragon"}
+    steel = MONSTERS["steel dragon"] | {"name": "steel dragon", "cur": 1000}
     total = 0
     for _ in range(120):
         p.hp = p.max_hp
-        output(resolve_monster_hit, p, steel)
+        output(monster_turn, p, steel)
         total += p.max_hp - p.hp
     return total
 

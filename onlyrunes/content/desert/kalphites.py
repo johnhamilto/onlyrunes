@@ -3,8 +3,9 @@
 from __future__ import annotations
 
 from onlyrunes.content.art.kalphites import KQ_ART
-from onlyrunes.content.bosses.common import add_boss, frames, moveset
+from onlyrunes.content.bosses.common import add_boss, frames
 from onlyrunes.core.tables import PICKPOCKET, REGIONS, ROOMS, SHOPS, TRAVEL_HUBS, add_item, add_mob
+from onlyrunes.systems.combat.attacks import Attack, moveset
 from onlyrunes.systems.world.maps import TRAVEL_NAMES
 
 # South through the Shantay Pass the sun becomes a monster: carry waterskins
@@ -86,33 +87,33 @@ add_mob(
 
 
 KQ_ATTACKS = [
-    {
-        "label": "her scything mandibles",
-        "verb": "snaps with",
-        "color": ("byellow", "bold"),
-        "builder": frames((KQ_ART, "byellow", "bold")),
-        "mult": 1.2,
-        "w": 3,
-        "atype": "crush",
-    },
-    {
-        "label": "a hail of hardened chitin",
-        "verb": "flings",
-        "color": ("brown",),
-        "builder": frames((KQ_ART, "brown")),
-        "mult": 1.0,
-        "w": 2,
-        "atype": "ranged",
-    },
-    {
-        "label": "a crackling bolt of hive-magic",
-        "verb": "spits",
-        "color": ("bmagenta", "bold"),
-        "builder": frames((KQ_ART, "bmagenta", "bold")),
-        "mult": 1.1,
-        "w": 2,
-        "atype": "magic",
-    },
+    Attack(
+        label="her scything mandibles",
+        verb="snaps with",
+        color=("byellow", "bold"),
+        frames=frames((KQ_ART, "byellow", "bold")),
+        mult=1.2,
+        weight=3,
+        style="crush",
+    ),
+    Attack(
+        label="a hail of hardened chitin",
+        verb="flings",
+        color=("brown",),
+        frames=frames((KQ_ART, "brown")),
+        mult=1.0,
+        weight=2,
+        style="ranged",
+    ),
+    Attack(
+        label="a crackling bolt of hive-magic",
+        verb="spits",
+        color=("bmagenta", "bold"),
+        frames=frames((KQ_ART, "bmagenta", "bold")),
+        mult=1.1,
+        weight=2,
+        style="magic",
+    ),
 ]
 add_boss(
     "kalphite queen",
