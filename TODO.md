@@ -2,11 +2,6 @@
 
 Short list of open requests, newest work first. `ROADMAP.md` has the larger plan.
 
-## Now
-
-- [ ] Brainstorm house upgrades with Jack: rooms that need other skills to build, so
-      those skills are worth training
-
 ## Next
 
 - [ ] Record boss drops in the save, for the collection log
@@ -21,6 +16,7 @@ Short list of open requests, newest work first. `ROADMAP.md` has the larger plan
 
 ## Done
 
+- [x] Twenty house upgrades, each needing other skills
 - [x] Animal Magnetism quest, with Ava's attractor, accumulator and assembler
 - [x] Construction: repeatable building, contracts, teak and mahogany
 - [x] Ammo: arrows only in bows, bolts only in crossbows, each up to the weapon's level

@@ -71,7 +71,7 @@ def _farm_gate(p):
 def cmd_plant(p, arg):
     if not _farm_gate(p):
         return
-    patches = ROOMS[p.location].get("patches", [])
+    patches = _room_view(p).get("patches", [])
     if not patches:
         say("There's no farming patch here. (Lumbridge farm, Falador Park, "
             "Catherby, Ardougne, Canifis)", "grey")
@@ -118,7 +118,7 @@ def cmd_plant(p, arg):
 def cmd_harvest(p, arg):
     if not _farm_gate(p):
         return
-    patches = ROOMS[p.location].get("patches", [])
+    patches = _room_view(p).get("patches", [])
     if not patches:
         say("There's no farming patch here.", "grey")
         return

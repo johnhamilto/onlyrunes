@@ -284,6 +284,8 @@ def cmd_gear(p, arg):
         pick = best.get(slot)
         if not pick or p.equipment.get(slot) == pick[0]:
             continue
+        if slot == "ring" and p.equipment.get(slot) == "fused ring":
+            continue                        # worth more than any single ring
         if p.equip_item(pick[0], silent=True):
             changes.append(pick[0])
     if changes:

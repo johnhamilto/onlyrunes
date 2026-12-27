@@ -343,6 +343,8 @@ def _room_monsters(p, room=None):
     base = ROOMS[room].get("monsters", [])
     extra = [m for rm, m, alive in QUEST_SPAWNS
              if rm == room and m not in base and alive(p)]
+    if room == "your_house" and _has_upgrade(p, "dungeon"):
+        extra = extra + _home(p)["monsters"]
     return base + extra if extra else base
 
 

@@ -62,7 +62,7 @@ def _anc_ice(p, m, dmg):
 
 def _anc_blood(p, m, dmg):
     heal = max(1, dmg // 4)
-    p.hp = min(p.max_hp, p.hp + heal)
+    p.hp = max(p.hp, min(p.max_hp, p.hp + heal))
     print("  " + paint(f"Blood magic feeds you. (+{heal} hp)", "bred"))
 
 

@@ -287,7 +287,10 @@ ENERGY_REGEN = 5   # gained per non-travel action
 
 def _travel_cost(p):
     # higher agility = cheaper running (30 down to a floor of 10)
-    return int(clamp(30 - p.lvl("agility") * 0.25, 10, 30))
+    if _house_perk(p, "jewellery box"):
+        return 0
+    return int(clamp(30 - p.lvl("agility") * 0.25, 10, 30)
+               * (0.75 if _has_upgrade(p, "practice beams") else 1))
 
 
 def _teleport_for(dest_room):
@@ -365,7 +368,7 @@ def cmd_travel(p, arg):
         p.inferno_wave = 0
         say("You leave the Inferno — your run is abandoned.", "byellow")
     # use a teleport spell if you can (runes + magic level) — no energy cost
-    tp = _teleport_for(room)
+    tp = _teleport_for(room) if _travel_cost(p) else None
     if tp:
         s = SPELLS[tp]
         if p.lvl("magic") >= s["lvl"] and _consume_runes(p, s["runes"]):
@@ -1018,7 +1021,7 @@ def cmd_mine(p, arg):
 
 
 def cmd_fish(p, arg):
-    r = ROOMS[p.location]
+    r = _room_view(p)
     tools = r.get("fish_tools", [])
     if not tools:
         say("No fishing spot here.")
@@ -1126,7 +1129,8 @@ def cmd_light(p, arg):
     p.fire = {"room": p.location, "left": 25}
     say(f"You light the {logs}. A fire crackles to life — you can 'cook' "
         "over it here while it burns.")
-    p.gain_xp("firemaking", ITEMS[logs]["log_fm_xp"])
+    p.gain_xp("firemaking", ITEMS[logs]["log_fm_xp"]
+              * (1.25 if _house_perk(p, "fire pit") else 1))
     return True
 
 
@@ -1150,7 +1154,7 @@ def cmd_bury(p, arg):
 
 
 def cmd_smelt(p, arg):
-    r = ROOMS[p.location]
+    r = _room_view(p)
     if not r.get("furnace"):
         say("You need a furnace. ('goto furnace' knows the way.)")
         return
@@ -1171,13 +1175,16 @@ def cmd_smelt(p, arg):
     for ore, q in ores.items():
         p.take(ore, q)
     # iron has a 50% chance to fail (a ring of forging never fails)
-    if bar == "iron bar" and p.equipment.get("ring") != "ring of forging" \
+    if bar == "iron bar" and not _ring(p, "ring of forging") \
             and random.random() < 0.5:
         say("The iron ore is too impure — the bar is ruined.")
         p.gain_xp("smithing", xp // 4)
         return False
     p.add(bar)
     say(f"You smelt a {bar}.")
+    if _house_perk(p, "forge") and random.random() < 0.10:
+        p.add(bar)
+        say("The forge gives you a second one.", "bgreen")
     p.gain_xp("smithing", xp)
     return True
 
@@ -1218,6 +1225,9 @@ def cmd_smith(p, arg):
         say(f"You don't know how to smith a {result}.")
         return
     p.take(bar, nbars)
+    if _house_perk(p, "forge") and random.random() < 0.10:
+        p.add(bar)
+        say("The forge saves you a bar.", "bgreen")
     p.add(result)
     say(f"You hammer out a {result}.")
     p.gain_xp("smithing", nbars * (12 + base_lvl // 3))
@@ -1331,8 +1341,18 @@ def cmd_craft(p, arg):
 
 
 def cmd_craftrune(p, _a):
-    r = ROOMS[p.location]
+    r = _room_view(p)
     altar = r.get("altar")
+    if _house_perk(p, "rune altar"):        # any rune you know; best by default
+        want = (_a or "").strip().lower()
+        known = [x for x in RUNECRAFT if p.lvl("runecrafting") >= RUNECRAFT[x][0]
+                 and want in x]
+        if not known:
+            say("You can't craft that rune yet. You know: " + ", ".join(
+                x for x in RUNECRAFT if p.lvl("runecrafting") >= RUNECRAFT[x][0])
+                + ".", "byellow")
+            return
+        altar = max(known, key=lambda x: RUNECRAFT[x][0])[:-5]
     if not altar:
         say("You need a runecrafting altar.")
         return
@@ -1387,7 +1407,7 @@ def cmd_eat(p, arg):
         say(f"You have no {item}.")
         return
     p.take(item)
-    p.hp = min(p.max_hp, p.hp + ITEMS[item]["heal"])
+    p.hp = max(p.hp, min(p.max_hp, p.hp + ITEMS[item]["heal"]))
     say(f"You eat the {item}. (HP: {p.hp}/{p.max_hp})")
 
 
@@ -1399,7 +1419,7 @@ def _autoeat_bite(p):
     if not food:
         return
     p.take(food)
-    p.hp = min(p.max_hp, p.hp + ITEMS[food]["heal"])
+    p.hp = max(p.hp, min(p.max_hp, p.hp + ITEMS[food]["heal"]))
     note = ""
     seen = getattr(p, "tips_seen", None)
     if seen is None:
@@ -1494,6 +1514,9 @@ def cmd_brew(p, arg):
     for i in need:
         p.take(i)
     p.add(name)
+    if _house_perk(p, "brewing bench") and random.random() < 0.10:
+        p.add(name)
+        say("There is enough left for a second bottle.", "bgreen")
     p.potions_made = getattr(p, "potions_made", 0) + 1
     article = "an" if name[:1] in "aeiou" else "a"
     say(f"You mix {article} {name}.", "lime", "bold")
@@ -1592,7 +1615,7 @@ def cmd_cast(p, arg):
 
 # --- banking, shops, GE ---------------------------------------------------
 def cmd_bank(p, arg=""):
-    if not ROOMS[p.location].get("bank"):
+    if not _room_view(p).get("bank"):
         say("There's no bank here. ('goto bank' knows the way.)")
         return
     total = sum(ITEMS.get(i, {}).get("value", 0) * q for i, q in p.bank.items())
@@ -1619,7 +1642,7 @@ def cmd_bank(p, arg=""):
 
 
 def cmd_deposit(p, arg):
-    if not ROOMS[p.location].get("bank"):
+    if not _room_view(p).get("bank"):
         say("There's no bank here. ('goto bank' knows the way.)")
         return
     arg = arg.strip().lower()
@@ -1652,7 +1675,7 @@ def cmd_deposit(p, arg):
 
 
 def cmd_withdraw(p, arg):
-    if not ROOMS[p.location].get("bank"):
+    if not _room_view(p).get("bank"):
         say("There's no bank here. ('goto bank' knows the way.)")
         return
     arg = arg.strip().lower()
@@ -1790,7 +1813,7 @@ def cmd_sell(p, arg):
 
 
 def cmd_ge(p, arg):
-    if not ROOMS[p.location].get("ge"):
+    if not _room_view(p).get("ge"):
         say("You must be at the Grand Exchange. ('goto ge' knows the way; "
             "it's north of Varrock.)")
         return
@@ -1921,7 +1944,7 @@ def _auto_step(p):
             if not food:
                 break
             p.take(food)
-            p.hp = min(p.max_hp, p.hp + ITEMS[food]["heal"])
+            p.hp = max(p.hp, min(p.max_hp, p.hp + ITEMS[food]["heal"]))
             ate[food] = ate.get(food, 0) + 1
         if ate:
             menu = ", ".join(f"{n}x {f}" for f, n in ate.items())

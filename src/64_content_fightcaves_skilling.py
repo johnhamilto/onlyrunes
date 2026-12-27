@@ -341,7 +341,7 @@ add_item("diamond amulet", 3500, equip={
 
 def _craft_jewellery(p, name):
     gem, lvl, xp = JEWELLERY[name]
-    if not ROOMS[p.location].get("furnace"):
+    if not _room_view(p).get("furnace"):
         say("You need a furnace to work gold (Lumbridge, Falador, Al Kharid, "
             "Edgeville).")
         return

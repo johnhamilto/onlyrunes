@@ -120,19 +120,9 @@ VERB = {"stab": "stab", "slash": "slash", "crush": "crush",
         "ranged": "shoot", "magic": "blast"}
 
 
-def _resolve_player_hit(p, m, acc_mult=1.0, dmg_mult=1.0):
-    """One player swing at m. Prints. Returns 'won', 'noattack', or None.
-    acc_mult/dmg_mult let special attacks boost the roll (default: normal)."""
-    atk = _player_attack(p, m)
-    if atk is None:
-        return "noattack"
-    kind, atype, att_roll, max_hit = atk
-    if acc_mult != 1.0:
-        att_roll = int(att_roll * acc_mult)
-    if dmg_mult != 1.0:
-        max_hit = max(1, int(max_hit * dmg_mult))
-    barrows = _barrows_set(p)
-    if barrows == "dharok" and p.max_hp:      # the lower your hp, the harder you hit
+def _attack_mods(p, m, kind, att_roll, max_hit):
+    """Gear and task bonuses that depend on who you are fighting."""
+    if _barrows_set(p) == "dharok" and p.max_hp:      # the lower your hp, the harder you hit
         max_hit = int(max_hit * (1 + (1 - p.hp / p.max_hp)))
     task = getattr(p, "slayer_task", None)    # slayer helm/black mask ferocity
     if task and task.get("remaining", 0) > 0 and m["name"] == task.get("monster") \
@@ -145,6 +135,22 @@ def _resolve_player_hit(p, m, acc_mult=1.0, dmg_mult=1.0):
         max_hit = max(1, int(max_hit * 1.25))
     if m.get("flying") and kind == "melee":   # airborne foes shrug off melee
         max_hit = max(1, max_hit // 2)
+    return att_roll, max_hit
+
+
+def _resolve_player_hit(p, m, acc_mult=1.0, dmg_mult=1.0):
+    """One player swing at m. Prints. Returns 'won', 'noattack', or None.
+    acc_mult/dmg_mult let special attacks boost the roll (default: normal)."""
+    atk = _player_attack(p, m)
+    if atk is None:
+        return "noattack"
+    kind, atype, att_roll, max_hit = atk
+    if acc_mult != 1.0:
+        att_roll = int(att_roll * acc_mult)
+    if dmg_mult != 1.0:
+        max_hit = max(1, int(max_hit * dmg_mult))
+    barrows = _barrows_set(p)
+    att_roll, max_hit = _attack_mods(p, m, kind, att_roll, max_hit)
     def_bonus = m.get("dbonus", {}).get(atype, 0)     # monster's defence vs this type
     def_roll = (m["defence"] + 9) * (def_bonus + 64)
     hit = random.random() < _accuracy(att_roll, def_roll)
@@ -153,6 +159,8 @@ def _resolve_player_hit(p, m, acc_mult=1.0, dmg_mult=1.0):
         print("  " + paint("Verac's aura pierces its guard!", "bmagenta"))
     if hit:
         dmg = random.randint(0, max_hit)
+        if dmg and _trophy(p, m):            # +3% on average
+            dmg += int(dmg * 0.03 + random.random())
         m["cur"] -= dmg
         if m.get("carapace") and not m.get("phase2") and atype != "crush" \
                 and dmg > 1:
@@ -206,7 +214,7 @@ def _resolve_player_hit(p, m, acc_mult=1.0, dmg_mult=1.0):
         if dmg == 0:
             print("  " + paint(f"Your {VERB[atype]} glances off the "
                                f"{m['name']}. (0)", "grey") + "  " + bar)
-        elif max_hit and dmg == max_hit:
+        elif max_hit and dmg >= max_hit:
             print("  " + paint(f"★ MAX HIT! You {VERB[atype]} the {m['name']} "
                                f"for {dmg}!", "byellow", "bold") + "  " + bar)
         else:
@@ -475,18 +483,18 @@ MONSTER_EFFECTS = {}
 
 def _player_recoil(p, m, dmg):
     """Ring of recoil: bite back 1 damage when you take a hit (can't kill)."""
-    if dmg > 0 and p.equipment.get("ring") == "ring of recoil" and m["cur"] > 1:
+    if dmg > 0 and _ring(p, "ring of recoil") and m["cur"] > 1:
         m["cur"] -= 1
         print("  " + paint("Your ring of recoil bites back for 1.", "teal"))
 
 
 def _ring_of_life(p):
     """At a tenth of your health, a ring of life whisks you to safety."""
-    if p.equipment.get("ring") != "ring of life":
+    if not _ring(p, "ring of life"):
         return False
     if p.hp <= 0 or p.hp > max(1, p.max_hp // 10):
         return False
-    p.equipment["ring"] = None
+    _spend_ring(p, "ring of life")
     p.combat = None
     _clear_status(p)
     banner("RING OF LIFE", color="bgreen", line_color="green")
@@ -578,10 +586,12 @@ def _victory(p, m):
                    " once you have the 'auto boss' slayer unlock."),
                 "bmagenta", "bold")
     _award_combat_xp(p, m["hp"])
+    if getattr(p, "blessed", 0) > 0:         # the restoration pool wears off
+        p.blessed -= 1
     _roll_drops(p, m)
     if p.hp < p.max_hp:          # a kill restores some HP (scales with level)
         heal = max(1, p.max_hp // 12)
-        p.hp = min(p.max_hp, p.hp + heal)
+        p.hp = max(p.hp, min(p.max_hp, p.hp + heal))
         print("  " + paint(f"You recover {heal} HP from the victory.", "grey"))
 
 
@@ -906,7 +916,7 @@ def _roll_drops(p, m):
     for item, lo, hi, chance in m["drops"]:
         if random.random() < chance:
             qty = random.randint(lo, hi)
-            if item == "coins" and p.equipment.get("ring") == "ring of wealth":
+            if item == "coins" and _ring(p, "ring of wealth"):
                 qty = int(qty * 1.25)     # the rich get richer
             if qty > 0:
                 p.add(item, qty)

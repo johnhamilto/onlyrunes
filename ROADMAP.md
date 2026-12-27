@@ -24,7 +24,7 @@ stop early, and supplies that help with Nex and the raid.
 | Farming | 47, watermelon | Seeds for every herb the potions need |
 | Agility | 52, Wilderness course | Rooftops: Seers' Village (60), Pollnivneach (70), Rellekka (80), Ardougne (90) |
 | Runecrafting | 65, death runes | Blood runes |
-| Construction | Trainable to 99 since December 2026 | House upgrades that need other skills to build |
+| Construction | Trainable to 99 since December 2026 | Done: twenty house upgrades that need other skills |
 
 Build in this order:
 

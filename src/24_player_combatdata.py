@@ -333,10 +333,12 @@ class Player:
         base = sum(PRAYERS.get(n, (0, 0, {}, None))[1] for n in self.active_prayers)
         # prayer bonus from gear (e.g. holy symbol) slows the drain
         return base * getattr(self, "drain_mult", 1) \
+            * (0.75 if getattr(self, "blessed", 0) > 0 else 1) \
             / (1 + self.equip_bonus("prayer") / 30)
 
     def gain_xp(self, skill, amount):
-        amount = int(amount * XP_RATE)        # global XP rate (2x)
+        amount = int(amount * XP_RATE * (
+            1.05 if _has_upgrade(self, "hall of mastery") else 1))
         before = self.lvl(skill)
         self.skills[skill] += amount
         if not _QUIET:                        # batches summarise xp at the end
@@ -396,6 +398,9 @@ class Player:
         for slot, item in self.equipment.items():
             if item and (slot != "ammo" or _fits(self.equipment.get("weapon"), item)):
                 total += ITEMS[item].get("equip", {}).get(field, 0)
+                if item == "fused ring":
+                    total += sum(ITEMS[i].get("equip", {}).get(field, 0)
+                                 for i in _home(self)["fused"])
         return total
 
     def equip_item(self, item, silent=False):

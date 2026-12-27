@@ -285,7 +285,7 @@ def _zgs_after(p, m):
 
 def _sgs_after(p, m):
     heal = 15
-    p.hp = min(p.max_hp, p.hp + heal)
+    p.hp = max(p.hp, min(p.max_hp, p.hp + heal))
     p.prayer_points = min(p.prayer_max(), p.prayer_points + 5)
     print("  " + paint(f"Holy light knits your wounds (+{heal} hp, "
                        "+5 prayer).", "bgreen"))
@@ -392,7 +392,7 @@ def _barrows_set_proc(p, m, bro, kind, dmg):
     """On-hit set effects (dharok & verac are handled in the hit roll)."""
     if bro == "guthan" and random.random() < 0.25 and p.hp < p.max_hp:
         heal = max(1, dmg // 2)
-        p.hp = min(p.max_hp, p.hp + heal)
+        p.hp = max(p.hp, min(p.max_hp, p.hp + heal))
         print("  " + paint(f"Guthan's spear siphons life (+{heal} hp).",
                            "lime"))
     elif bro == "ahrim" and kind == "magic" and random.random() < 0.25:

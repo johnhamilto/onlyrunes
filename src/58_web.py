@@ -349,7 +349,7 @@ def web_room_actions(player):
         acts.append({"label": "Flee", "cmd": "flee"})
         return json.dumps([{"name": f"fighting {m['name']}", "kind": "monster",
                             "actions": acts}])
-    r = ROOMS[player.location]
+    r = _room_view(player)
     out = []
     for m in _room_monsters(player):
         boss = MONSTERS[m].get("boss")      # bosses: auto after enough kills
@@ -482,7 +482,7 @@ def _carpentry_actions(p):
         out = [{"name": "your house", "kind": "service", "actions":
                 [{"label": "Plans", "cmd": "build"}]
                 + ([{"label": f"Build {max(can)[1]} ×{BATCH_CAP}",
-                     "cmd": f"build {max(can)[1]} all"}] if can else [])}]
+                     "cmd": f"build {max(can)[1]} all"}] if can else [])}] + _home_actions(p)
     elif p.location in CARPENTERS:
         job = _carpentry(p)["job"]
         act = ("New job", "contract new") if not job else \

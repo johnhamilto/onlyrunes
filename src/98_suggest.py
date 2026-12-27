@@ -36,7 +36,12 @@ _VERB_HELP = {
     "plant": "Plant a seed", "harvest": "Harvest a patch",
     "farm": "Check your patches", "saw": "Saw logs into planks",
     "build": "Build furniture at home", "contract": "Carpentry jobs in three towns",
-    "ava": "Make an ammo-saving backpack", "translate": "Work out Ava's notes", "settrap": "Set a hunting trap",
+    "ava": "Make an ammo-saving backpack", "translate": "Work out Ava's notes",
+    "upgrades": "Big projects for your house", "nests": "Empty the bird table",
+    "feast": "Eat to 10 over full health", "bathe": "Use the restoration pool",
+    "servant": "Have your logs sawn", "dummy": "Your odds against a monster",
+    "mount": "Hang a boss trophy", "dungeon": "Keep monsters at home",
+    "portal": "Go to a boss", "fuse": "Join two rings", "unfuse": "Part a fused ring", "settrap": "Set a hunting trap",
     "check": "Check your traps", "rest": "Recover in a city",
     "map": "World map", "help": "All commands", "me": "Your character",
     "bestiary": "What you have killed", "agility": "Run a lap",
@@ -122,7 +127,7 @@ def _monster_note(m):
 
 def _command_pool(p, verb):
     """What can follow this verb, or None if it takes nothing."""
-    r = ROOMS[p.location]
+    r = _room_view(p)
     inv = p.inventory
     lv = p.lvl
     if verb == "go":
@@ -299,7 +304,9 @@ def _command_pool(p, verb):
              for n, (gem, need, xp) in JEWELLERY.items() if r.get("furnace")]
     if verb == "fletch":
         return [(b, *_recipe(p, "fletching", need, {logs: 1}, xp))
-                for logs, bows in FLETCH_CUT.items() for b, need, xp in bows]
+                for logs, bows in FLETCH_CUT.items() for b, need, xp in bows] + (
+            [(n, *_recipe(p, "fletching", d[0], _ammo_mats(n), d[3]))
+             for n, d in FLETCH_AMMO.items()] if _house_perk(p, "fletching bench") else [])
     if verb == "string":
         return [(b, *_recipe(p, "fletching", need, {un: 1, "bow string": 1}, xp))
                 for un, (b, need, xp) in FLETCH_STRING.items()]
@@ -326,7 +333,31 @@ def _command_pool(p, verb):
                      f"You have {p.count(i):,}")
     if verb == "build":
         return [(n, *_recipe(p, "construction", need, mats, xp))
-                for n, (need, mats, xp, _d) in FURNITURE.items()]
+                for n, (need, mats, xp, _d) in FURNITURE.items()] + [
+            (n, "Needs " + ", ".join(sum(short, [])) if any(short) else d[4],
+             not any(short)) for n, d in HOUSE_UPGRADES.items()
+            if n not in p.house for short in [_upgrade_short(p, n)]]
+    if verb in ("upgrades", "upgrade"):
+        return [(n, "Built" if n in p.house else d[4], True)
+                for n, d in HOUSE_UPGRADES.items()]
+    if verb == "dummy":
+        return [(m, "", True) for m in (getattr(p, "kill_log", None) or MONSTERS)]
+    if verb == "portal":
+        return [(b, "", True) for b in _portal_rooms(p)]
+    if verb == "mount":
+        return [(b, "Up already" if b in _home(p)["mounted"] else f"{MOUNT_COST:,} coins",
+                 b not in _home(p)["mounted"]) for b in MONSTERS
+                if MONSTERS[b].get("boss") and _boss_kills(p, b) >= MOUNT_KILLS]
+    if verb == "dungeon":
+        return [(m, "", True) for m in _keepable(p)] + \
+            [(f"remove {m}", "Let it go", True) for m in _home(p)["monsters"]]
+    if verb == "fuse":
+        rings = [i for i in p.inventory if i != "fused ring"
+                 and (ITEMS.get(i, {}).get("equip") or {}).get("slot") == "ring"]
+        return [(f"{x} with {y}", "", True) for n, x in enumerate(rings) for y in rings[n + 1:]]
+    if verb == "craftrune" and _house_perk(p, "rune altar"):
+        return [(n[:-5], "" if p.lvl("runecrafting") >= d[0] else f"Needs runecrafting {d[0]}",
+                 p.lvl("runecrafting") >= d[0]) for n, d in RUNECRAFT.items()]
     if verb == "ava":
         return [(d, "Needs " + ", ".join(short) if short else "Ready to make",
                  not short) for d in AVA_DEVICES for short in [_ava_short(p, d)]]
@@ -419,7 +450,7 @@ def _suggest(p, text):
                 short.append(v)
         place = _VERB_PLACE.get(base_verb) if known else None
         missing = place and not fighting \
-            and not place[0](p, ROOMS[p.location])
+            and not place[0](p, _room_view(p))
         spans.append((lead, vend, "warn" if missing else "verb" if known
                       else "part" if hits else "bad"))
         if known:
@@ -450,7 +481,7 @@ def _suggest(p, text):
 
     # --- the rest of the command ---
     place = _VERB_PLACE.get(base_verb)
-    missing = place and not fighting and not place[0](p, ROOMS[p.location])
+    missing = place and not fighting and not place[0](p, _room_view(p))
     spans.append((lead, vend, "warn" if missing else
                   "verb" if known else "bad"))
     if not known:
@@ -709,6 +740,12 @@ def _command_failed(p, line, before, hp, fighting, attempted, text):
     if verb in ("ava", "translate") and len(parts) == 1:
         return bool(_REFUSAL.match(strip_ansi(text).strip())) \
             or "nothing to translate" in text
+    if verb in _HOME_LISTS and (len(parts) == 1 or verb.startswith("upgrade")):
+        return bool(_REFUSAL.match(strip_ansi(text).strip())) or "No such" in text
+    if verb == "ge" and len(parts) == 1:
+        return not _room_view(p).get("ge")
+    if verb == "dummy":
+        return "Hit chance" not in text
     if verb == "build" and len(parts) == 1:
         return p.location != "your_house"
     if verb in ("contract", "contracts"):
