@@ -1,10 +1,11 @@
-"""The raid in progress and the invocations a player can choose."""
+"""The invocations a player can choose, and the paths."""
 
 from __future__ import annotations
 
 from typing import Any
 
 from onlyrunes.core.player import Player
+from onlyrunes.systems.raids.state import chosen, record
 
 # --- invocations -----------------------------------------------------------------
 # name: (raid level, group, what it does). One per named group can be on.
@@ -45,58 +46,15 @@ INVOCATIONS = {
     "overclocked": (10, "", "the last Warden slams two turns in three"),
     "insanity": (50, "", "the last Warden slams every turn (needs overclocked)"),
 }
-TOA_ROOMS = (
-    "toa_nexus",
-    "toa_crondis",
-    "toa_het",
-    "toa_scabaras",
-    "toa_apmeken",
-    "toa_wardens",
-    "toa_vault",
-)
 TOA_PATHS = {"crondis": "zebak", "het": "akkha", "scabaras": "kephri", "apmeken": "ba-ba"}
-TOA_AUTO_CLEARS = 10
-TOA_PACK = 28
 
 
 def toa(p: Player) -> dict[str, Any]:
-    if not p.toa:
-        p.toa = {"clears": 0, "best": -1, "inv": []}
-    return p.toa
-
-
-def raid(p: Player) -> dict[str, Any] | None:
-    """The raid in progress. Being anywhere else ends it."""
-    r = p.raid
-    if r and p.location not in TOA_ROOMS:
-        end_raid(p)
-        return None
-    return r
-
-
-def current_raid(p: Player) -> dict[str, Any]:
-    """The raid in progress, where there must be one."""
-    assert p.raid, "only called inside the tombs"
-    return p.raid
-
-
-def end_raid(p: Player) -> None:
-    p.raid = None
-    for i in ("honey locust", "ambrosia"):
-        p.inventory.pop(i, None)
-
-
-def invoked(p: Player, name: str) -> bool:
-    r = p.raid
-    return r is not None and name in r["inv"]
-
-
-def raid_level(p: Player) -> int:
-    r = p.raid
-    return r["level"] if r else 0
+    """Raids finished, best level beaten, last invocations."""
+    return record(p, "toa")
 
 
 def path_level(p: Player) -> int:
     return next(
-        (n for n, i in enumerate(("pathseeker", "pathfinder", "pathmaster"), 1) if invoked(p, i)), 0
+        (n for n, i in enumerate(("pathseeker", "pathfinder", "pathmaster"), 1) if chosen(p, i)), 0
     )

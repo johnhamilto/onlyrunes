@@ -105,7 +105,6 @@ import onlyrunes.content.skills.pets
 import onlyrunes.content.base.sources
 import onlyrunes.content.toa.rewards
 import onlyrunes.content.toa.state
-import onlyrunes.content.toa.tells
 import onlyrunes.content.toa.kephri
 import onlyrunes.content.toa.akkha
 import onlyrunes.content.toa.baba

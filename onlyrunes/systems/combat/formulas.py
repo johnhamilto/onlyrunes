@@ -17,6 +17,7 @@ from onlyrunes.systems.character.spells import (
     say_short,
     warn_when_few,
 )
+from onlyrunes.systems.raids.state import raid_of
 
 
 def accuracy(att_roll: float, def_roll: float) -> float:
@@ -122,7 +123,8 @@ def _magic_attack(p: Player) -> Attack | None:
         if not pay_runes(p, weapon["rune_fed"]):
             say_short(p, "Tumeken's shadow", weapon["rune_fed"])
             return None
-        times = 4 if p.raid else 3
+        kind = raid_of(p)
+        times = kind.magic_times if kind else 3
         more = min(1.0, damage * times / 100)
         max_hit = int((p.lvl("magic") // 3 + 1) * (more + p.prayer_mult("mdmg")))
         return ("magic", "magic", _magic_roll(p, bonus * times), max_hit)

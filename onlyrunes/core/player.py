@@ -81,8 +81,9 @@ class Player:
     gwd_kc: dict[str, int] = field(default_factory=dict)
     duel: dict[str, Any] | None = None
     plunder_tier: int = 0
-    raid: dict[str, Any] | None = None  # the Tombs of Amascut raid in progress
-    toa: dict[str, Any] | None = None  # raids finished, invocations chosen
+    raid: dict[str, Any] | None = None  # the raid in progress (systems/raids/state.py)
+    #: for each raid: runs finished, best level beaten, last options
+    raids: dict[str, dict[str, Any]] = field(default_factory=dict)
 
     # skilling and the house
     actions: int = 0  # lifetime clock: crops grow on it

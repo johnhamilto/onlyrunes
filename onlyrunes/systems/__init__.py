@@ -45,6 +45,11 @@ import onlyrunes.systems.quests.journal
 import onlyrunes.systems.quests.kills
 import onlyrunes.systems.quests.spawns
 import onlyrunes.systems.quests.talk
+import onlyrunes.systems.raids.fights
+import onlyrunes.systems.raids.runs
+import onlyrunes.systems.raids.scenes
+import onlyrunes.systems.raids.signs
+import onlyrunes.systems.raids.state
 import onlyrunes.systems.records.achievements
 import onlyrunes.systems.records.collection_log
 import onlyrunes.systems.records.conditions

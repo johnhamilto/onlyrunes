@@ -19,7 +19,7 @@ from onlyrunes.content.art.tombs_of_amascut import (
     ZEBAK_OPEN,
 )
 from onlyrunes.content.bosses.common import add_boss, frames
-from onlyrunes.content.toa.tells import toa_turn
+from onlyrunes.systems.raids.signs import raid_turn
 
 # hp, attack, max hit, combat level, defence, bonuses: stab slash crush magic ranged, weakness
 _STATS = {
@@ -55,7 +55,7 @@ for _name, (_hp, _att, _hit, _cb, _def, _bonus, _weak) in _STATS.items():
             **dict(zip(_BONUSES, _bonus, strict=True)),
         },
         [],
-        toa_turn,
+        raid_turn,
         intro=frames(
             (_calm, "grey", "dim"),
             (_calm, "grey"),
@@ -71,5 +71,5 @@ for _name, (_hp, _att, _hit, _cb, _def, _bonus, _weak) in _STATS.items():
             (_dead, "grey", "dim"),
         ),
         art=_calm,
-        toa=_name,
+        raid="toa",
     )

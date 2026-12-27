@@ -15,21 +15,21 @@ from onlyrunes.content.art.tombs_of_amascut import (
     WARDEN_RIGHT,
 )
 from onlyrunes.content.toa.akkha import AKKHA_CYCLE
-from onlyrunes.content.toa.scenes import layer_frames
-from onlyrunes.content.toa.state import invoked
-from onlyrunes.content.toa.tells import (
-    RAID_BOSSES,
-    RaidBoss,
-    lanes_tell,
-    toa_big,
-    toa_cue,
-    toa_resolve,
-    toa_strike,
-    toa_ward,
-)
 from onlyrunes.core.player import Player
 from onlyrunes.core.tables import Monster
 from onlyrunes.core.term import say
+from onlyrunes.systems.raids.scenes import layer_frames
+from onlyrunes.systems.raids.signs import (
+    RAID_BOSSES,
+    RaidBoss,
+    big_hit,
+    cue_style,
+    lanes_sign,
+    raid_strike,
+    raise_ward,
+    settle_sign,
+)
+from onlyrunes.systems.raids.state import chosen
 
 # --- the Wardens: obelisk, first warden and core, second warden ------------------------------
 _SLAMS = ("left", "right", "middle")
@@ -62,7 +62,7 @@ def _wardens_core(p: Player, m: Monster) -> None:
     layer_frames(
         (WARDEN_ART, "gold"), (WARDEN_CORE, "gold"), (WARDEN_CORE, "bcyan", "bold"), delay=0.25
     )
-    toa_ward(m, 0.12, "the core", _wardens_last)
+    raise_ward(m, 0.12, "the core", _wardens_last)
 
 
 def _wardens_last(p: Player, m: Monster) -> None:
@@ -124,14 +124,14 @@ def _wardens_rage(p: Player, m: Monster) -> None:
 
 def _bolts(p: Player, m: Monster) -> None:
     say("Lines of lightning crawl across the floor.", "byellow", "bold")
-    lanes_tell(
+    lanes_sign(
         p, m, 3, "bolt", 0.30, "Lightning burns you", "The lightning runs past on both sides."
     )
 
 
 def _phantom(p: Player, m: Monster, mult: float = 1.0) -> None:
     style = "magic" if m.get("hun_style") == "magic" else "ranged"
-    toa_strike(
+    raid_strike(
         p,
         m,
         style,
@@ -140,7 +140,7 @@ def _phantom(p: Player, m: Monster, mult: float = 1.0) -> None:
     )
     if random.random() < 0.35:
         other = "ranged" if style == "magic" else "magic"
-        toa_cue(
+        cue_style(
             m,
             other,
             "The Warden's eyes glow (magic)."
@@ -150,9 +150,9 @@ def _phantom(p: Player, m: Monster, mult: float = 1.0) -> None:
 
 
 def _obelisk_turn(p: Player, m: Monster) -> None:
-    m["charge"] = m.get("charge", 0) + 1 + invoked(p, "ancient haste")
+    m["charge"] = m.get("charge", 0) + 1 + chosen(p, "ancient haste")
     m["hun_style"] = "magic"
-    toa_strike(
+    raid_strike(
         p,
         m,
         "magic",
@@ -196,7 +196,7 @@ def _siphon_turn(p: Player, m: Monster) -> None:
     elif s["left"] <= 0:
         m["siphon"] = None
         m["cur"] = min(m["hp"], m["cur"] + m["hp"] // 25)
-        toa_big(p, m, 0.45, "The siphons drink your light")
+        big_hit(p, m, 0.45, "The siphons drink your light")
     else:
         _siphon_ask(m)
 
@@ -214,7 +214,7 @@ def _first_warden_turn(p: Player, m: Monster, settled: bool) -> None:
     if m["n"] % 5 == 0:
         m["guard"] = AKKHA_CYCLE[(AKKHA_CYCLE.index(m["guard"]) + 1) % 3]
         say(f"The Warden's shield turns. It now guards against {m['guard'].upper()}.", "byellow")
-    if m["n"] % (2 if invoked(p, "acceleration") else 3) == 0:
+    if m["n"] % (2 if chosen(p, "acceleration") else 3) == 0:
         _bolts(p, m)
     else:
         _phantom(p, m)
@@ -227,8 +227,8 @@ def _last_warden_turn(p: Player, m: Monster) -> None:
         if went in _SLAMS:
             m["pos"] = went
             say(f"You run to the {went}.", "bcyan")
-    every = m["n"] % 3 if invoked(p, "overclocked") else m["n"] % 2
-    if not (invoked(p, "insanity") or every):
+    every = m["n"] % 3 if chosen(p, "overclocked") else m["n"] % 2
+    if not (chosen(p, "insanity") or every):
         _phantom(p, m)
         return
     zone = _SLAMS[m["slam"] % 3]
@@ -236,7 +236,7 @@ def _last_warden_turn(p: Player, m: Monster) -> None:
     if p.combat is not m and random.random() < 0.85:
         m["pos"] = next(z for z in _SLAMS if z != zone)
     if m["pos"] == zone:
-        toa_big(p, m, 0.40, f"The fist comes down on the {zone}, on YOU,")
+        big_hit(p, m, 0.40, f"The fist comes down on the {zone}, on YOU,")
     else:
         say(f"The fist comes down on the {zone}. You are in the {m['pos']}.", "bgreen")
     _warden_raises(m)
@@ -252,7 +252,7 @@ def _wardens_turn(p: Player, m: Monster) -> None:
     elif m.get("siphon"):
         _siphon_turn(p, m)
     else:
-        settled = toa_resolve(p, m)
+        settled = settle_sign(p, m)
         if p.hp <= 0:
             return
         if stage == "storm":

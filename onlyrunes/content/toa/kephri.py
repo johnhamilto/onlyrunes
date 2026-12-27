@@ -13,20 +13,21 @@ from onlyrunes.content.art.tombs_of_amascut import (
     KEPHRI_BROOD,
     KEPHRI_WINGS,
 )
-from onlyrunes.content.toa.scenes import layer_frames
-from onlyrunes.content.toa.state import invoked, path_level
-from onlyrunes.content.toa.tells import (
-    RAID_BOSSES,
-    RaidBoss,
-    toa_big,
-    toa_resolve,
-    toa_strike,
-    toa_tell,
-    toa_ward,
-)
+from onlyrunes.content.toa.state import path_level
 from onlyrunes.core.player import Player
 from onlyrunes.core.tables import Monster
 from onlyrunes.core.term import paint, say
+from onlyrunes.systems.raids.scenes import layer_frames
+from onlyrunes.systems.raids.signs import (
+    RAID_BOSSES,
+    RaidBoss,
+    big_hit,
+    raid_strike,
+    raise_ward,
+    settle_sign,
+    show_sign,
+)
+from onlyrunes.systems.raids.state import chosen
 
 
 # --- Kephri: three rounds with a swarm between them ------------------------------
@@ -45,7 +46,7 @@ def _kephri_swarm(p: Player, m: Monster) -> None:
         (KEPHRI_BROOD, "bcyan", "bold"),
         delay=0.2,
     )
-    toa_ward(m, 0.18 * (1.5 if invoked(p, "medic") else 1), "the swarm", _kephri_back)
+    raise_ward(m, 0.18 * (1.5 if chosen(p, "medic") else 1), "the swarm", _kephri_back)
 
 
 def _kephri_back(p: Player, m: Monster) -> None:
@@ -56,16 +57,16 @@ def _kephri_back(p: Player, m: Monster) -> None:
 
 def _kephri_dung(p: Player, m: Monster) -> None:
     p.frozen = True
-    toa_big(p, m, 0.28, "The dung strike throws you across the room")
+    big_hit(p, m, 0.28, "The dung strike throws you across the room")
 
 
 def _kephri_hatch(p: Player, m: Monster) -> None:
-    m["agile"] = 6 if invoked(p, "lively larvae") else 3
+    m["agile"] = 6 if chosen(p, "lively larvae") else 3
     say("The dark eggs split. Agile scarabs run at you!", "bred", "bold")
 
 
 def _kephri_burst(p: Player, m: Monster) -> None:
-    toa_big(p, m, 0.30, "The pale egg bursts")
+    big_hit(p, m, 0.30, "The pale egg bursts")
 
 
 _KEPHRI_MOVES = [("Sidestep", "sidestep"), ("Smash the egg", "smash"), ("Back away", "back")]
@@ -76,7 +77,7 @@ def _scarab_strikes(p: Player, m: Monster) -> None:
     m["n"] = m.get("n", 0) + 1
     style = ("ranged", "magic", "melee")[m["n"] % 3]
     m["hun_style"] = ("ranged", "magic", "melee")[(m["n"] + 1) % 3]
-    toa_strike(p, m, style, 0.6, f"A {style} scarab strikes")
+    raid_strike(p, m, style, 0.6, f"A {style} scarab strikes")
     heal = min(max(1, m["hp"] // 40), m["hp"] - m["cur"])
     m["cur"] += heal
     print("  " + paint(f"The swarm mends Kephri: +{heal}.", "bgreen"))
@@ -84,11 +85,11 @@ def _scarab_strikes(p: Player, m: Monster) -> None:
 
 def _kephri_fireball(p: Player, m: Monster) -> None:
     m["hun_style"] = "magic"
-    toa_strike(
+    raid_strike(
         p,
         m,
         "magic",
-        1.2 if invoked(p, "aerial assault") else 1.0,
+        1.2 if chosen(p, "aerial assault") else 1.0,
         "A fireball lands on you",
         (FIREBALL1, "orange"),
         (FIREBALL2, "orange", "bold"),
@@ -103,7 +104,7 @@ def _kephri_rolls_dung(m: Monster) -> None:
         "bold",
     )
     layer_frames((KEPHRI_ART, "orange"), (KEPHRI_WINGS, "orange", "bold"))
-    toa_tell(
+    show_sign(
         m,
         "Flies buzz around you",
         _KEPHRI_MOVES,
@@ -122,7 +123,7 @@ def _kephri_lays_eggs(m: Monster) -> None:
         "bold",
     )
     layer_frames((EGGS_ART, "grey"), (EGGS_ART, "purple" if dark else "bwhite", "bold"))
-    toa_tell(
+    show_sign(
         m,
         f"A {'dark' if dark else 'pale'} egg lies at your feet",
         _KEPHRI_MOVES,
@@ -141,7 +142,7 @@ def _kephri_turn(p: Player, m: Monster) -> None:
     if m.get("ward"):
         _scarab_strikes(p, m)
         return
-    if toa_resolve(p, m):
+    if settle_sign(p, m):
         return
     m["n"] = m.get("n", 0) + 1
     if m["n"] % (4 - (path_level(p) >= 2)):
@@ -154,4 +155,13 @@ def _kephri_turn(p: Player, m: Monster) -> None:
         _kephri_lays_eggs(m)
 
 
-RAID_BOSSES["kephri"] = RaidBoss(_kephri_turn, [(2 / 3, _kephri_swarm), (1 / 3, _kephri_swarm)])
+def _through_the_shell(p: Player, m: Monster, dealt: int) -> int:
+    if p.style != "magic" or "fire" not in p.autocast:
+        return dealt
+    say("  Fire burns through the shell.", "orange")
+    return int(dealt * 1.4)
+
+
+RAID_BOSSES["kephri"] = RaidBoss(
+    _kephri_turn, [(2 / 3, _kephri_swarm), (1 / 3, _kephri_swarm)], _through_the_shell
+)

@@ -12,22 +12,24 @@ from onlyrunes.content.art.tombs_of_amascut import (
     ORBS2,
     ORBS3,
 )
-from onlyrunes.content.toa.scenes import SECTIONS, layer_frames, section_frame
-from onlyrunes.content.toa.state import invoked, path_level, raid_level
-from onlyrunes.content.toa.tells import (
-    RAID_BOSSES,
-    RaidBoss,
-    toa_big,
-    toa_cue,
-    toa_resolve,
-    toa_strike,
-    toa_tell,
-    toa_ward,
-)
+from onlyrunes.content.toa.scenes import SECTIONS, section_frame
+from onlyrunes.content.toa.state import path_level
 from onlyrunes.core.player import Player
 from onlyrunes.core.tables import Monster
 from onlyrunes.core.term import paint, say, session
 from onlyrunes.systems.combat.attacks import hurt
+from onlyrunes.systems.raids.scenes import layer_frames
+from onlyrunes.systems.raids.signs import (
+    RAID_BOSSES,
+    RaidBoss,
+    big_hit,
+    cue_style,
+    raid_strike,
+    raise_ward,
+    settle_sign,
+    show_sign,
+)
+from onlyrunes.systems.raids.state import chosen, raid_level
 
 # --- Akkha: three stances, a memory test, four shadows, a last stand ---------------
 AKKHA_CYCLE = ("melee", "ranged", "magic")
@@ -42,7 +44,7 @@ _AKKHA_COLOR = {"melee": "bred", "ranged": "bgreen", "magic": "bblue"}
 def _akkha_stance(m: Monster, style: str) -> None:
     m["guard"], m["autos"] = style, 0
     layer_frames((AKKHA_ART[style], "grey"), (AKKHA_ART[style], _AKKHA_COLOR[style], "bold"))
-    toa_cue(m, style, _AKKHA_WORDS[style])
+    cue_style(m, style, _AKKHA_WORDS[style])
 
 
 def _akkha_shadow(p: Player, m: Monster) -> None:
@@ -54,7 +56,7 @@ def _akkha_shadow(p: Player, m: Monster) -> None:
         (AKKHA_SHADOW, "bmagenta", "bold"),
         delay=0.2,
     )
-    toa_ward(m, 0.06, "the shadow", _akkha_lit)
+    raise_ward(m, 0.06, "the shadow", _akkha_lit)
 
 
 def _akkha_lit(p: Player, m: Monster) -> None:
@@ -78,7 +80,7 @@ def _akkha_stand(p: Player, m: Monster) -> None:
 
 def _akkha_memory(p: Player, m: Monster) -> None:
     lights = [random.choice(SECTIONS)]
-    while len(lights) < (6 if invoked(p, "feeling special") else 4):
+    while len(lights) < (6 if chosen(p, "feeling special") else 4):
         lights.append(random.choice([s for s in SECTIONS if s != lights[-1]]))
     ask = random.randrange(len(lights))
     nth = ("FIRST", "SECOND", "THIRD", "FOURTH", "FIFTH", "SIXTH")[ask]
@@ -93,25 +95,25 @@ def _akkha_memory(p: Player, m: Monster) -> None:
     layer_frames(*pairs, delay=0.45, still="  Lights: " + ", ".join(lights))
     if not session.web:  # no moving pictures here: spell it out
         say("  " + ", ".join(lights), "byellow")
-    toa_tell(
+    show_sign(
         m,
         f"Where did the {nth} light fall? Only that section is safe",
         [(s.capitalize(), f"stand {s}") for s in SECTIONS],
         {f"stand {lights[ask]}"},
-        lambda p, m: toa_big(p, m, 0.42, f"The blast takes every section but the {lights[ask]}"),
+        lambda p, m: big_hit(p, m, 0.42, f"The blast takes every section but the {lights[ask]}"),
         f"The {lights[ask]} stays dark, and you are standing in it.",
     )
 
 
 def _orbs_burst(p: Player, m: Monster) -> None:
     layer_frames((ORBS3, "bwhite", "bold"))
-    toa_big(p, m, 0.30, "The orbs burst around you")
+    big_hit(p, m, 0.30, "The orbs burst around you")
 
 
 def _akkha_orbs(p: Player, m: Monster) -> None:
     say("White orbs gather at your heels. They burst when you MOVE.", "byellow", "bold")
     layer_frames((ORBS1, "grey"), (ORBS2, "bwhite"), (ORBS1, "bwhite", "bold"))
-    toa_tell(
+    show_sign(
         m,
         "Orbs wait for you to move",
         [("Step away", "step"), ("Dodge", "sidestep")],
@@ -134,14 +136,14 @@ def _akkha_turn(p: Player, m: Monster) -> None:
     if not m.get("shown"):
         m["shown"] = True
         _akkha_stance(m, "melee")
-    if toa_resolve(p, m):
+    if settle_sign(p, m):
         _akkha_stance(m, AKKHA_CYCLE[(AKKHA_CYCLE.index(m["guard"]) + 1) % 3])
         return
-    limit = 6 - invoked(p, "stay vigilant") - (path_level(p) >= 2)
+    limit = 6 - chosen(p, "stay vigilant") - (path_level(p) >= 2)
     if m["autos"] < limit or m.get("ward"):
         m["autos"] += 1
         style = m["guard"]
-        toa_strike(
+        raid_strike(
             p,
             m,
             style,

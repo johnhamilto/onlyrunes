@@ -7,10 +7,11 @@ from typing import Any
 
 from onlyrunes.content.toa.puzzles import BABOONS, puzzle
 from onlyrunes.content.toa.raid import toa_level
-from onlyrunes.content.toa.state import TOA_AUTO_CLEARS, raid, toa
+from onlyrunes.content.toa.state import toa
 from onlyrunes.core.buttons import Group, room_buttons
 from onlyrunes.core.player import Player
 from onlyrunes.systems.quests.journal import quest_stage
+from onlyrunes.systems.raids.state import raid
 
 
 def _mirrors(state: dict[str, Any]) -> list[Group]:
@@ -79,5 +80,5 @@ def _in_the_raid(p: Player) -> Iterator[Group]:
         yield Group("sarcophagus", "thing", ["claim"])
     elif path in _PUZZLES and state:
         yield from _PUZZLES[path](state)
-        if toa(p)["clears"] >= TOA_AUTO_CLEARS:
+        if toa(p)["clears"] >= 10:
             yield Group("shortcut", "thing", ["solve"])

@@ -6,10 +6,11 @@ import random
 from collections.abc import Callable
 from typing import Any
 
-from onlyrunes.content.toa.state import TOA_AUTO_CLEARS, TOA_PATHS, current_raid, raid, toa
+from onlyrunes.content.toa.state import TOA_PATHS, toa
 from onlyrunes.core.player import Player
 from onlyrunes.core.tables import command
 from onlyrunes.core.term import banner, col, paint, say
+from onlyrunes.systems.raids.state import current_raid, raid
 
 _DIRS = {"e": (0, 1), "w": (0, -1), "n": (-1, 0), "s": (1, 0)}
 _BOUNCE = {
@@ -217,7 +218,7 @@ def puzzle_shown(p: Player) -> None:
     if path and z:
         banner(f"The Path of {path.capitalize()}", color="gold")
         TOA_PUZZLES[path][1](p, z)
-        if toa(p)["clears"] >= TOA_AUTO_CLEARS:
+        if toa(p)["clears"] >= 10:
             say("  You know these tombs now: 'solve' does it for you.", "grey")
 
 
@@ -338,7 +339,7 @@ def cmd_solve(p: Player, arg: str) -> bool | None:
     if not path:
         say("There is nothing here to do that to.", "grey")
         return None
-    if toa(p)["clears"] < TOA_AUTO_CLEARS:
-        say(f"You can skip the puzzles after {TOA_AUTO_CLEARS} finished raids.", "byellow")
+    if toa(p)["clears"] < 10:
+        say(f"You can skip the puzzles after {10} finished raids.", "byellow")
         return None
     return _puzzle_done(p, path)

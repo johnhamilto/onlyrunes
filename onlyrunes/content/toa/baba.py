@@ -9,20 +9,21 @@ from onlyrunes.content.art.tombs_of_amascut import (
     BABA_THROW,
     SARCOPHAGUS_ART,
 )
-from onlyrunes.content.toa.scenes import layer_frames
-from onlyrunes.content.toa.state import invoked, path_level
-from onlyrunes.content.toa.tells import (
-    RAID_BOSSES,
-    RaidBoss,
-    lanes_tell,
-    toa_big,
-    toa_resolve,
-    toa_strike,
-    toa_tell,
-)
+from onlyrunes.content.toa.state import path_level
 from onlyrunes.core.player import Player
 from onlyrunes.core.tables import Monster
 from onlyrunes.core.term import say
+from onlyrunes.systems.raids.scenes import layer_frames
+from onlyrunes.systems.raids.signs import (
+    RAID_BOSSES,
+    RaidBoss,
+    big_hit,
+    lanes_sign,
+    raid_strike,
+    settle_sign,
+    show_sign,
+)
+from onlyrunes.systems.raids.state import chosen
 
 # --- Ba-Ba: slam, rockfall, sarcophagus, and boulders down the slope -----------------
 _BABA_MOVES = [("Back away", "back"), ("Take cover", "cover"), ("Hit the baboon", "baboon")]
@@ -30,7 +31,7 @@ _BABA_MOVES = [("Back away", "back"), ("Take cover", "cover"), ("Hit the baboon"
 
 def _baba_slope(p: Player, m: Monster) -> None:
     m.pop("tell", None)
-    m["rolls"] = 2 + invoked(p, "boulderdash")
+    m["rolls"] = 2 + chosen(p, "boulderdash")
     say(
         "Ba-Ba throws you to the bottom of the slope, and climbs to the top. BOULDERS!",
         "byellow",
@@ -40,11 +41,11 @@ def _baba_slope(p: Player, m: Monster) -> None:
 
 
 def _baba_slam(p: Player, m: Monster) -> None:
-    hard = 0.45 if invoked(p, "shaking things up") else 0.34
+    hard = 0.45 if chosen(p, "shaking things up") else 0.34
 
     def shockwave(p: Player, m: Monster) -> None:
         layer_frames((BABA_SLAM, "bred", "bold"))
-        toa_big(p, m, hard, "The shockwave hits you")
+        big_hit(p, m, hard, "The shockwave hits you")
 
     layer_frames((BABA_ART, "brown"), (BABA_RAISED, "orange", "bold"), delay=0.25)
     say(
@@ -52,7 +53,7 @@ def _baba_slam(p: Player, m: Monster) -> None:
         "byellow",
         "bold",
     )
-    toa_tell(
+    show_sign(
         m,
         "Both fists are up",
         _BABA_MOVES,
@@ -70,12 +71,12 @@ def _baba_rockfall(p: Player, m: Monster) -> None:
         "byellow",
         "bold",
     )
-    toa_tell(
+    show_sign(
         m,
         "A rock is about to fly",
         _BABA_MOVES,
         {"cover"},
-        lambda p, m: toa_big(p, m, 0.30, "The rock hits you"),
+        lambda p, m: big_hit(p, m, 0.30, "The rock hits you"),
         "The rock breaks on the rubble in front of you.",
     )
 
@@ -87,12 +88,12 @@ def _baba_sarcophagus(p: Player, m: Monster) -> None:
         "byellow",
         "bold",
     )
-    toa_tell(
+    show_sign(
         m,
         "A baboon is opening a sarcophagus",
         _BABA_MOVES,
         {"baboon"},
-        lambda p, m: toa_big(p, m, 0.32, "The sarcophagus opens and burns you"),
+        lambda p, m: big_hit(p, m, 0.32, "The sarcophagus opens and burns you"),
         "The baboon drops the lid and runs.",
     )
 
@@ -101,13 +102,13 @@ _BABA_SPECIALS = (_baba_slam, _baba_rockfall, _baba_sarcophagus)
 
 
 def _baba_turn(p: Player, m: Monster) -> None:
-    settled = toa_resolve(p, m)
+    settled = settle_sign(p, m)
     if p.hp <= 0:
         return
     if m.get("rolls"):
         m["rolls"] -= 1
         say("Boulders come down the slope. One lane is open.", "byellow", "bold")
-        lanes_tell(
+        lanes_sign(
             p, m, 4, "boulder", 0.34, "A boulder rolls over you", "The boulders thunder past."
         )
         return
@@ -116,7 +117,7 @@ def _baba_turn(p: Player, m: Monster) -> None:
     m["n"] = m.get("n", 0) + 1
     if m["n"] % (3 - (path_level(p) >= 2)):
         m["hun_style"] = "melee"
-        toa_strike(
+        raid_strike(
             p, m, "melee", 1.0, "Ba-Ba swings a fist", (BABA_ART, "brown"), (BABA_THROW, "orange")
         )
         return

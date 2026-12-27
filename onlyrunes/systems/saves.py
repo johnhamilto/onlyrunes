@@ -57,7 +57,7 @@ _KEYS = (
     "potion_kills",
     "pet",
     "raid",
-    "toa",
+    "raids",
     "bonfire",
     "traps",
     "gwd_kc",
@@ -152,6 +152,8 @@ def deserialize(data: dict[str, Any]) -> Player:
     p.skills = {s: p.skills.get(s, starting_xp[s]) for s in SKILLS}
     p.equipment = {**dict.fromkeys(EQUIP_SLOTS), **p.equipment}
     p.macros = clean_macros(p.macros)
+    if data.get("toa"):  # the first raid's record had a field of its own
+        p.raids.setdefault("toa", _plain(data["toa"]))
     for i in [i for i, v in p.log_first.items() if not v[0]]:
         del p.log_first[i]  # credit for owning it, from the log's first day
         p.loot_log.pop(i, None)

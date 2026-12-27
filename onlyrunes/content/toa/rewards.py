@@ -2,21 +2,14 @@
 
 from __future__ import annotations
 
-from collections.abc import Callable
-from typing import Any
-
 from onlyrunes.core.tables import EFFECT_NOTES, PETS, add_item
 from onlyrunes.systems.combat.specials import SPECIAL_ATTACKS
-from onlyrunes.systems.records.collection_log import LOG_PAGES, log_pages
 
 # Bosses, thresholds, stats and invocation values follow Old School RuneScape,
 # with hitpoints, damage and some defences lowered for a turn-based fight. Each boss runs a fixed cycle. Before
 # a special it shows a sign (m["tell"]), and the player's next action answers it:
 # the right word avoids the damage and costs the attack.
 #
-# p.raid  the raid in progress, or None: {inv, level, done, solved, puzzle, deaths,
-#         points, kit}
-# p.toa   {clears, best, inv}: raids finished, best level beaten, last invocations
 
 
 # --- treasures -----------------------------------------------------------------
@@ -96,22 +89,6 @@ TOA_UNIQUES = {
     "masori chaps": 2,
     "tumeken's shadow": 1,
 }
-_LOG_PAGE = "tombs of amascut"
 PETS["the wardens"] = "tumeken's guardian"
 add_item("tumeken's guardian", 1, members=True, no_ge=True)
 EFFECT_NOTES["tumeken's guardian"] = "a pet from the wardens. 'pet guardian' lets it follow you"
-
-
-# --- the log, and the buttons ------------------------------------------------------------
-@log_pages.around
-def _add_raid_page(inner: Callable[..., Any]) -> dict[str, dict[str, Any]]:
-    if not LOG_PAGES:
-        pets = inner().pop("boss pets")
-        total = sum(TOA_UNIQUES.values())
-        LOG_PAGES[_LOG_PAGE] = {
-            "section": "raids",
-            "from": ["the wardens"],
-            "items": {i: [("the wardens", 0.09 * w / total)] for i, w in TOA_UNIQUES.items()},
-        }
-        LOG_PAGES["boss pets"] = pets
-    return LOG_PAGES
