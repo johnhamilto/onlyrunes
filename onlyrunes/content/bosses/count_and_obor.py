@@ -6,7 +6,7 @@ from onlyrunes.content.art.classic_bosses import BAT_CALM, BAT_DIE1, BAT_DIE2, B
 from onlyrunes.content.bosses.common import drains, frames
 from onlyrunes.core.player import Player
 from onlyrunes.core.tables import BOSS_DEATH, BOSS_INTRO, MONSTER_TURNS, Monster
-from onlyrunes.core.term import bar_meter, paint
+from onlyrunes.core.term import live_meter, paint
 from onlyrunes.systems.combat.attacks import Attack, moveset
 
 
@@ -16,8 +16,7 @@ def _count_lifesteal(p: Player, m: Monster, dmg: int) -> None:
     print(
         "  "
         + paint(f"The Count drinks your blood and heals {heal}!", "bmagenta")
-        + "  "
-        + bar_meter(max(m["cur"], 0), m["hp"], 18, fill_color="bred")
+        + live_meter("", m["cur"], m["hp"], 18, "bred")
     )
 
 

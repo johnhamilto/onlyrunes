@@ -6,7 +6,7 @@ import os
 
 from onlyrunes.core.banners import LOGO
 from onlyrunes.core.player import Player
-from onlyrunes.core.term import paint, rule, show_art
+from onlyrunes.core.term import paint, show_art
 from onlyrunes.systems.commands.dispatch import dispatch
 from onlyrunes.systems.help import intro_tips
 from onlyrunes.systems.saves import SAVE_PATH, load_game
@@ -35,9 +35,6 @@ def run(player: Player, greet: bool = True) -> None:
 
 def main() -> None:
     show_art(LOGO, "gold")
-    print(paint("        Adventures in Gielinor".center(78), "bgreen"))
-    print(paint("   A love letter to Old School RuneScape".center(78), "grey"))
-    rule("brown")
     if os.path.exists(SAVE_PATH):
         choice = input(paint("\nA saved game exists. Load it? (y/n) ", "byellow")).strip().lower()
         player = load_game() if choice.startswith("y") else None

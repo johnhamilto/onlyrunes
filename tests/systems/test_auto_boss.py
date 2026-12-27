@@ -52,7 +52,10 @@ def test_autoeat_off_is_respected():
 
 
 def _labels(p):
-    return [x["label"] for x in json.loads(web_room_actions(p))[0]["actions"]]
+    return [x["cmd"] for x in json.loads(web_room_actions(p))[0]["actions"]]
+
+
+_AUTO = {"fight giant mole auto 5", "fight giant mole auto all"}
 
 
 def test_the_tenth_kill_unlocks_a_boss():
@@ -65,9 +68,9 @@ def test_the_tenth_kill_unlocks_a_boss():
     assert "can be auto-fought!" in t and p.kill_log["giant mole"] == 10, (
         f"tenth kill unlocks it: {t[-300:]}"
     )
-    assert "Auto ×5" in _labels(p) and "Auto all" in _labels(p), f"the button appears: {_labels(p)}"
+    assert set(_labels(p)) >= _AUTO, f"the button appears: {_labels(p)}"
     p.kill_log["giant mole"] = 9
-    assert "Auto ×5" not in _labels(p), "and not before"
+    assert not _AUTO & set(_labels(p)), "and not before"
 
 
 def test_a_boss_run_is_as_long_as_you_ask():

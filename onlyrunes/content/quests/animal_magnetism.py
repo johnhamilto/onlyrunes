@@ -21,7 +21,7 @@ from onlyrunes.core.tables import (
     command,
     npcs_in,
 )
-from onlyrunes.core.term import banner, paint, say
+from onlyrunes.core.term import banner, col, paint, say
 from onlyrunes.systems.quests.journal import complete_quest, quest_stage
 from onlyrunes.systems.records.recipes import recipe_source
 from onlyrunes.systems.skills.gathering import cmd_chop
@@ -132,7 +132,7 @@ def _offer_magnetism(p: Player) -> None:
             "bmagenta",
         )
         return
-    banner("Quest Start: Animal Magnetism", color="purple", line_color="bmagenta")
+    banner("Quest Start: Animal Magnetism", color="purple")
     say(
         'Ava: "Picture a backpack that catches your arrows after you '
         "fire them. I need something undead to power it. Chickens are "
@@ -274,7 +274,7 @@ def cmd_translate(p: Player, arg: str) -> bool | None:
         return None
     guess = [c for c in arg.upper() if c.isalpha()]
     if not guess:
-        banner("Ava's research notes", color="purple", line_color="bmagenta")
+        banner("Ava's research notes", color="purple")
         for row in ("A B C", "D E F", "G H I"):
             print("      " + paint(row, "byellow"))
         say("  Press exactly three buttons.")
@@ -343,7 +343,7 @@ def cmd_ava(p: Player, arg: str) -> bool | None:
             keeps = ITEMS["ava's " + d]["equip"]["ammo_save"]
             print(
                 "  "
-                + paint(f"{d:12}", "bwhite")
+                + paint(f"{col(d, 12)}", "bwhite")
                 + paint(f"ranged {lvl}, keeps {keeps:.0%}", "bcyan")
                 + "  "
                 + paint(" + ".join(cost), "grey")
@@ -395,11 +395,9 @@ def _workshop_buttons(p: Player) -> list[Group]:
         return []
     stage, buttons = _am_stage(p), []
     if stage == "twigs" and not p.has("undead twigs"):
-        buttons = [("Chop undead tree", "chop undead tree")]
+        buttons = ["chop undead tree"]
     elif stage == "notes":
-        buttons = [("Read notes", "translate")]
+        buttons = ["translate"]
     elif stage == "complete":
-        buttons = [
-            (f"Make {d}", f"ava {d}") for d in ("accumulator", "assembler") if not ava_short(p, d)
-        ]
-    return [Group("Ava's workshop", "gather", buttons)] if buttons else []
+        buttons = [f"ava {d}" for d in ("accumulator", "assembler") if not ava_short(p, d)]
+    return [Group("Ava's workshop", "thing", [*buttons])] if buttons else []

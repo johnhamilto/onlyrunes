@@ -7,7 +7,7 @@ from typing import Any
 from onlyrunes.core.hooks import extensible
 from onlyrunes.core.player import Player
 from onlyrunes.core.tables import ROOMS, command
-from onlyrunes.core.term import banner, paint, say
+from onlyrunes.core.term import banner, col, paint, say
 
 # 'plant <seed>' at a patch, adventure elsewhere, come back and 'harvest'.
 # 'farm' shows every patch you own, anywhere in the world.
@@ -49,7 +49,7 @@ def farm_gate(p: Player) -> bool:
 def cmd_farm(p: Player, arg: str) -> bool | None:
     if not farm_gate(p):
         return None
-    banner("Your Patches", color="green", line_color="green")
+    banner("Your Patches", color="green")
     farm = p.farm
     if not farm:
         say(
@@ -72,9 +72,9 @@ def cmd_farm(p: Player, arg: str) -> bool | None:
         )
         print(
             "  "
-            + paint(f"{ROOMS[room]['name']:22}", "white")
-            + paint(f"{ptype:10}", "grey")
-            + paint(f"{name:12}", "green")
+            + paint(f"{col(ROOMS[room]['name'], 22)}", "white")
+            + paint(f"{col(ptype, 10)}", "grey")
+            + paint(f"{col(name, 12)}", "green")
             + state
         )
     say(f"  Lifetime crops harvested: {p.crops}", "grey")

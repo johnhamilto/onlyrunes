@@ -11,16 +11,21 @@ from onlyrunes.systems.combat.boss_access import boss_auto_block
 from onlyrunes.systems.house.upgrades import room_view
 from onlyrunes.systems.quests.spawns import room_monsters
 
+#: who a description means by its crowds
+_CROWD = {
+    "man": ("townsfolk", "locals", "people", "men", "pedestrians"),
+    "woman": ("women", "townswomen"),
+    "guard": ("guardsmen", "watchmen", "guards"),
+}
+
 
 @room_buttons(order=10)
 def _monsters(p: Player) -> Iterator[Group]:
     for name in room_monsters(p):
-        auto = [("Auto ×5", f"fight {name} auto 5"), ("Auto all", f"fight {name} auto all")]
+        auto = [f"fight {name} auto 5", f"fight {name} auto all"]
         if MONSTERS[name].get("boss") and boss_auto_block(p, name):
             auto = []  # bosses: after enough kills
-        yield Group(
-            name, "monster", [("Attack", f"fight {name}"), *auto, ("Examine", f"examine {name}")]
-        )
+        yield Group(name, "npc", [f"fight {name}", *auto, f"examine {name}"])
 
 
 @room_buttons(order=30)
@@ -30,14 +35,14 @@ def _people(p: Player) -> Iterator[Group]:
     keys = npc if isinstance(npc, list) else [npc]
     for key in keys:
         name = NPC_NAMES.get(key, "someone to talk to")
-        yield Group(name, "npc", [("Talk", f"talk {name}" if len(keys) > 1 else "talk")])
+        yield Group(name, "npc", [(f"talk {name}", f"talk {name}" if len(keys) > 1 else "talk")])
     for target in room.get("pickpocket", []):
-        yield Group(target, "npc", [("Pickpocket", f"pickpocket {target}")])
+        yield Group(target, "npc", [f"pickpocket {target}"], words=_CROWD.get(target, ()))
     for stall in room.get("stalls", []):
-        yield Group(stall, "gather", [("Steal", f"steal {stall}")])
+        yield Group(stall, "thing", [f"steal {stall}"])
 
 
 @room_buttons(order=60)
 def _slayer_rewards(p: Player) -> Iterator[Group]:
     if p.location == "edgeville" and p.members:
-        yield Group("slayer rewards", "npc", [("Browse", "slayerbuy")])
+        yield Group("slayer rewards", "npc", ["slayerbuy"])

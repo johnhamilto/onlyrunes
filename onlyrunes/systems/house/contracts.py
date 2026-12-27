@@ -7,7 +7,7 @@ import random
 from onlyrunes.core.belongings import CarpentryJob
 from onlyrunes.core.player import Player
 from onlyrunes.core.tables import ROOMS, command
-from onlyrunes.core.term import XP_RATE, banner, paint, say
+from onlyrunes.core.term import XP_RATE, banner, col, paint, say
 from onlyrunes.systems.house.upgrades import plank_xp
 from onlyrunes.systems.world.travel import cmd_travel
 
@@ -43,7 +43,7 @@ def job_text(job: CarpentryJob) -> str:
 
 def _contract_status(p: Player) -> None:
     c = p.carpentry
-    banner("Carpentry contracts", color="brown", line_color="brown")
+    banner("Carpentry contracts", color="brown")
     if c.job:
         say(f"  {c.job.tier.capitalize()} job: {job_text(c.job)}.", "bwhite")
         say(
@@ -61,8 +61,8 @@ def _contract_status(p: Player) -> None:
         ok = p.lvl("construction") >= lvl
         print(
             "  "
-            + paint(f"{tier:9} lvl {lvl:<3}", "bgreen" if ok else "grey")
-            + f"{plank + 's':16} "
+            + paint(f"{col(tier, 9)} lvl {lvl:<3}", "bgreen" if ok else "grey")
+            + f"{col(plank + 's', 16)} "
             + paint(f"+{bonus * XP_RATE:,} xp bonus, {pts} points", "bcyan")
         )
     say(f"  {c.done} finished, {c.points} points. 'contract shop' spends them.", "grey")
@@ -141,7 +141,9 @@ def _contract_shop(p: Player, want: str) -> None:
     item = next((i for i in CARPENTER_SHOP if want and want in i), None)
     if not item:
         for name, (cost, what) in CARPENTER_SHOP.items():
-            print(f"  {name:20} " + paint(f"{cost} points", "teal") + "  " + paint(what, "grey"))
+            print(
+                f"  {col(name, 20)} " + paint(f"{cost} points", "teal") + "  " + paint(what, "grey")
+            )
         say(f"  You have {c.points}. 'contract buy <item>'.", "grey")
         return
     if p.location not in CARPENTERS:

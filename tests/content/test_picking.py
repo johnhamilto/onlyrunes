@@ -32,6 +32,6 @@ def test_the_page_and_the_room_show_it():
     out = output(cmd_look, p, "")
     assert "'pick': banana" in out, f"look lists picks: {out}"
     chips = json.loads(web_room_actions(p))
-    assert any(c["actions"][0]["label"] == "Pick" for c in chips), (
+    assert any(c["actions"][0]["cmd"] == "pick banana" for c in chips), (
         f"web Pick chip: {[c['name'] for c in chips]}"
     )

@@ -276,7 +276,7 @@ QUEST_HINTS["theatre_of_blood"] = {
 def talk_tob_lady(p: Player) -> None:
     stage = quest_stage(p, "theatre_of_blood")
     if stage == "not_started":
-        banner("Quest Start: The Theatre of Blood", color="purple", line_color="bmagenta")
+        banner("Quest Start: The Theatre of Blood", color="purple")
         say(
             'The Lady smiles, all teeth: "An outsider, seeking the '
             "stage? How BRAVE. Three acts, adventurer — the Maiden, "
@@ -334,7 +334,7 @@ def _next_act(p: Player, target: str) -> None:
         cmd_look(p, "")
     elif target == "verzik vitur" and stage == "verzik":
         show_art(ART_QUEST, "gold", center=True)
-        banner("THEATRE COMPLETE: VERZIK VITUR SLAIN", color="byellow", line_color="gold")
+        banner("THEATRE COMPLETE: VERZIK VITUR SLAIN", color="byellow")
         say(
             "Verzik Vitur falls from her own stage to silence, then to a "
             "roar — and the SCYTHE OF VITUR is yours, still warm. The "

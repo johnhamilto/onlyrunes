@@ -11,15 +11,15 @@ from onlyrunes.systems.house.upgrades import room_view
 from onlyrunes.systems.skills.farming import SEEDS, crop_name, patch_seed, patch_state
 from onlyrunes.systems.skills.gardeners import GARDENERS
 
-_ANIMALS: dict[str, list[tuple[str, Button]]] = {
+_ANIMALS: dict[str, list[tuple[str, str, str, tuple[str, ...]]]] = {
     "lumbridge_farm": [
-        ("chicken coop", ("Collect egg", "collect")),
-        ("cow", ("Milk", "milk")),
-        ("wheat field", ("Pick", "pick")),
-        ("sheep", ("Shear", "shear")),
+        ("chicken coop", "thing", "collect", ("coop", "hens", "eggs")),
+        ("dairy cow", "npc", "milk", ("cow", "cows")),
+        ("wheat field", "thing", "pick", ("wheat",)),
+        ("sheep", "npc", "shear", ()),
     ],
-    "cow_field": [("sheep", ("Shear", "shear"))],
-    "windmill": [("hopper", ("Mill flour", "mill"))],
+    "cow_field": [("sheep", "npc", "shear", ())],
+    "windmill": [("hopper", "thing", "mill", ())],
 }
 
 
@@ -27,39 +27,45 @@ _ANIMALS: dict[str, list[tuple[str, Button]]] = {
 def _gathering(p: Player) -> Iterator[Group]:
     room = room_view(p)
     for tree in room.get("trees", []):
+        name = "trees" if tree == "tree" else f"{tree} trees"
         yield Group(
-            "tree" if tree == "tree" else f"{tree} tree",
-            "tree",
-            [("Chop", f"chop {tree}"), ("All", f"chop {tree} all")],
+            name, "thing", [f"chop {tree}", f"chop {tree} all"], words=(tree, f"{tree}s", "trees")
         )
     for rock in room.get("rocks", []):
         yield Group(
-            f"{rock} rocks", "rock", [("Mine", f"mine {rock}"), ("All", f"mine {rock} all")]
+            f"{rock.removesuffix(' rock')} rocks",
+            "thing",
+            [f"mine {rock}", f"mine {rock} all"],
+            words=(rock,),
         )
     if room.get("fish_tools"):
-        yield Group("fishing spot", "fish", [("Fish", "fish"), ("All", "fish all")])
+        yield Group(
+            "fishing spot",
+            "thing",
+            ["fish", "fish all"],
+            words=("fishing spots", "fishing", "fish", "anglers", "fishermen"),
+        )
 
 
 @room_buttons(order=40)
 def _plants(p: Player) -> Iterator[Group]:
     for item in room_view(p).get("pick", []):
-        yield Group(item, "gather", [("Pick", f"pick {item}")])
+        yield Group(item, "thing", [f"pick {item}"])
 
 
 def _patch(p: Player, kind: str) -> Group:
     crop, seed = p.farm.get(f"{p.location}:{kind}"), patch_seed(p, kind)
     farm = f"farm {crop_name(seed)}" if seed else f"farm {kind}"
-    everything = ("All", farm + " all")
+    name, note, buttons = f"{kind} patch", "empty", ["farm"]
     if crop:
         ready, left = patch_state(p, crop)
-        return Group(
-            f"{crop_name(crop['seed'])} " + ("ready" if ready else f"~{left}"),
-            "gather",
-            [("Pick" if ready else "Water", farm), everything],
-        )
+        grown = crop_name(crop["seed"])
+        note = f"{grown}, ready" if ready else f"{grown}, about {left} actions left"
+        verb = "pick" if ready else "water"
+        return Group(name, "thing", [(f"{verb} {grown}", farm), f"{farm} all"], note)
     if seed:
-        return Group(f"{kind} patch", "gather", [(f"Plant {crop_name(seed)}", farm), everything])
-    return Group(f"{kind} patch", "gather", [("No seeds", "farm")])
+        return Group(name, "thing", [(f"plant {crop_name(seed)}", farm), f"{farm} all"], note)
+    return Group(name, "thing", [*buttons], note)
 
 
 @room_buttons(order=41)
@@ -72,20 +78,20 @@ def _patches(p: Player) -> Iterator[Group]:
 def _gardeners(p: Player) -> Iterator[Group]:
     if p.location in GARDENERS and p.members:
         name, level, fee = GARDENERS[p.location]
-        button = ("Hire?", "hire")
+        button: Button = "hire"
         if p.location in p.gardeners:
-            button = ("Report", "gardeners")
+            button = "gardeners"
         elif p.lvl("farming") >= level and p.has("coins", fee):
-            button = (f"Hire ({fee:,})", "hire gardener")
-        yield Group(name, "gather", [button])
+            button = (f"hire gardener ({fee:,} gp)", "hire gardener")
+        yield Group(name, "npc", [button])
     parts = sum(p.count(i) for i in MOLE_PARTS)
     if p.location == "falador_park" and parts:
-        yield Group(f"mole parts {parts}", "gather", [("Trade", "wyson all")])
+        yield Group("Wyson the gardener", "npc", ["wyson all"], words=("Wyson",))
     if room_view(p).get("bank") and p.gardeners and any(p.has(seed) for seed in SEEDS):
-        yield Group("seeds", "gather", [("Bank them", "deposit seeds")])
+        yield Group("your seeds", "thing", ["deposit seeds"])
 
 
 @room_buttons(order=80)
 def _animals(p: Player) -> Iterator[Group]:
-    for name, button in _ANIMALS.get(p.location, []):
-        yield Group(name, "gather", [button])
+    for name, kind, command, words in _ANIMALS.get(p.location, []):
+        yield Group(name, kind, [command], words=words)

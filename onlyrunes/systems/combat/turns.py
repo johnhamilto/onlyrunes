@@ -38,7 +38,10 @@ def poison_bites(p: Player) -> bool:
 def monster_turn(p: Player, m: Monster) -> Outcome:
     """Everything between your action and your next one."""
     if m.pop("stunned", None):  # dazed by Torag's hammers etc.
-        print("  " + paint(f"The {m['name']} reels, dazed — it misses its turn!", "teal"))
+        print(
+            "  "
+            + paint(f"{the(m)[0].upper()}{the(m)[1:]} reels, dazed — it misses its turn!", "teal")
+        )
     else:
         m["turn"] = m.get("turn", 0) + 1
         MONSTER_TURNS.get(m["name"], ordinary_turn)(p, m)
@@ -90,7 +93,7 @@ def ring_of_life(p: Player) -> bool:
         spend_ring(p, "ring of life")
     p.combat = None
     clear_status(p)
-    banner("RING OF LIFE", color="bgreen", line_color="green")
+    banner("RING OF LIFE", color="bgreen")
     say(
         ("Your defence cape" if cape else "The ring flares, crumbles to dust — and")
         + " whisks you to Lumbridge, "

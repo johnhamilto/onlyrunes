@@ -1,7 +1,7 @@
 // Several commands in a row, for the player's own buttons and for 'a; b' in the box.
 import { handleLine, redraw } from "./play.js";
 import { playing, state } from "./state.js";
-import { echo, prompt, term, toEnd } from "./terminal.js";
+import { echo, write } from "./log.js";
 
 // Each step waits for the last one (animations, auto-fights) to finish. The
 // chain stops if a step fails (unless goOn), a fight starts, you die, or you do
@@ -15,7 +15,7 @@ export const runSteps = async (steps, goOn = false) => {
   const pause = (ms) => new Promise(r => setTimeout(r, ms));
   const stop = (why, at) => {
     state.chain = null;
-    term.write("\r\x1b[K\x1b[93m(" + why + ")\x1b[0m\r\n"); prompt(); toEnd();
+    write("\n" + why);
     return at;
   };
   const send = async (cmd) => {       // false if something else took over
@@ -47,7 +47,7 @@ export const runSteps = async (steps, goOn = false) => {
     if (state.chain !== me) return steps.length;
     if (!await send(steps[i])) return steps.length;
     if (state.lastFailed && !goOn)
-      return steps.length > 1 ? stop("Stopped at: " + steps[i], i) : i;
+      return steps.length > 1 ? stop("Stopped at: " + steps[i] + ".", i) : i;
   }
   state.chain = null;
   return steps.length;

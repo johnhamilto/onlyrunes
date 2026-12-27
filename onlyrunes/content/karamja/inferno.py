@@ -257,7 +257,7 @@ def _inferno_challenge(p: Player) -> None:
             "byellow",
         )
         return
-    banner("THE INFERNO", color="bred", line_color="red")
+    banner("THE INFERNO", color="bred")
     say(
         'TzHaar-Ket-Keh: "The Fight Caves was the door, JalYt. This is '
         'the furnace. Eight waves. ZUK waits at the bottom."',
@@ -298,7 +298,7 @@ def _inferno_on_kill(p: Player, target: str) -> None:
     else:
         p.inferno_wave = 0
         show_art(ART_QUEST, "gold", center=True)
-        banner("THE INFERNO — EXTINGUISHED", color="bred", line_color="red")
+        banner("THE INFERNO — EXTINGUISHED", color="bred")
         p.add("infernal cape")
         log_loot(p, "infernal cape", 1, "tzkal-zuk")
         say(

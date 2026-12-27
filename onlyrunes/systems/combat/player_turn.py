@@ -9,7 +9,7 @@ from onlyrunes.core.gear import equip_stats
 from onlyrunes.core.hooks import extensible
 from onlyrunes.core.player import Player, on_task, trophy
 from onlyrunes.core.tables import SPELLS, Monster
-from onlyrunes.core.term import bar_meter, paint, session
+from onlyrunes.core.term import live_meter, paint, session
 from onlyrunes.systems.combat.foes import refuses_to_die, the
 from onlyrunes.systems.combat.formulas import accuracy, player_attack
 from onlyrunes.systems.combat.gear_effects import barrows_set, barrows_set_proc
@@ -139,9 +139,9 @@ def _hit_effects(p: Player, m: Monster, kind: str, dmg: int) -> None:
 
 def _say_hit(m: Monster, atype: str, dmg: int, max_hit: int) -> None:
     if dmg == 0:
-        text = paint(f"Your {VERB[atype]} glances off the {m['name']}. (0)", "grey")
+        text = paint(f"Your {VERB[atype]} glances off {the(m)}. (0)", "grey")
     elif max_hit and dmg >= max_hit:
         text = paint(f"★ MAX HIT! You {VERB[atype]} {the(m)} for {dmg}!", "byellow", "bold")
     else:
         text = paint(f"You {VERB[atype]} {the(m)} for {dmg}!", "bgreen")
-    print("  " + text + "  " + bar_meter(max(m["cur"], 0), m["hp"], 18, fill_color="bred"))
+    print("  " + text + live_meter("", m["cur"], m["hp"], 18, "bred"))

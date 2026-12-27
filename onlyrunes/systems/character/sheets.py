@@ -6,13 +6,12 @@ from onlyrunes.core.gear import EQUIP_SLOTS
 from onlyrunes.core.parsing import resolve_skill
 from onlyrunes.core.player import Player
 from onlyrunes.core.tables import ALL_QUESTS, BOSSES, ITEMS, ROOMS, command
-from onlyrunes.core.term import banner, bar_meter, paint, say
+from onlyrunes.core.term import banner, bar_meter, col, link, paint, say, session
 from onlyrunes.core.xp import MEMBERS_SKILLS, SKILLS, xp_progress
 from onlyrunes.systems.combat.foes import STYLE_COLOR
 from onlyrunes.systems.quests.journal import quest_points, quest_stage
 from onlyrunes.systems.records.achievements import ACHIEVEMENTS
 from onlyrunes.systems.records.collection_log import log_count, log_items, log_pages, log_rank
-from onlyrunes.systems.records.examine import item_rarity_color
 from onlyrunes.systems.records.goals import next_goal
 
 # skill -> theme colour for the stats screen
@@ -105,10 +104,12 @@ def cmd_stats(p: Player, arg: str = "") -> None:
     for s in SKILLS:
         total += p.lvl(s)
         total_xp += p.skills[s]
-        label = paint(f"{s:12}", SKILL_COLOR.get(s, "white"))
+        label = col(link(s, "go", f"stats {s}"), 12)
+        label = label if session.web else paint(label, SKILL_COLOR.get(s, "white"))
         cols.append(f"{label}{paint(f'{p.lvl(s):2}', 'bwhite', 'bold')}")
-    for i in range(0, len(cols), 3):
-        print("  " + "   ".join(cols[i : i + 3]))
+    across = 2 if session.web else 3
+    for i in range(0, len(cols), across):
+        print("  " + "".join(col(c) for c in cols[i : i + across]).rstrip())
     print(
         "\n  "
         + paint(f"Total level: {total}", "gold", "bold")
@@ -142,9 +143,8 @@ def cmd_inventory(p: Player, arg: str) -> None:
         worth = ITEMS.get(item, {}).get("value", 0) * q
         print(
             "  "
-            + paint(item, item_rarity_color(item))
-            + paint(qty, "grey")
-            + paint(f"   ({worth:,} gp)" if worth >= 50 else "", "grey")
+            + col(link(item, "item", f"item:{item}") + paint(qty, "grey"))
+            + paint(f"({worth:,} gp)" if worth >= 50 else "", "grey")
         )
 
 
@@ -152,7 +152,8 @@ def cmd_inventory(p: Player, arg: str) -> None:
 def cmd_equipment(p: Player, _a: str) -> None:
     banner("Worn Equipment")
     for slot in EQUIP_SLOTS:
-        say(f"  {slot:7}: {p.equipment[slot] or '(empty)'}")
+        worn = p.equipment[slot]
+        print(f"  {col(slot, 7)}" + (link(worn, "item", f"item:{worn}") if worn else "(empty)"))
     eb = p.equip_bonus
     say("")
     print(
@@ -224,11 +225,11 @@ def cmd_me(p: Player, _a: str) -> None:
         ("Location", ROOMS[p.location]["name"] + ("  ·  member" if p.members else "")),
     ]
     for k, v in rows:
-        print("  " + paint(f"{k:13}", "byellow") + paint(v, "white"))
+        print("  " + paint(f"{col(k, 13)}", "byellow") + paint(v, "white"))
     first = p.log_first
     if first:
         say("  Latest log find: " + list(first)[-1], "grey")
     if bosses:
         say("  Bosses: " + ", ".join(sorted(bosses)), "grey")
-    print("  " + paint("Next up      ", "bcyan", "bold") + paint(next_goal(p), "bcyan"))
+    print("  " + paint(col("Next up", 13), "bcyan", "bold") + paint(next_goal(p), "bcyan"))
     say("  ('stats' for skills, 'quests', 'achievements', 'bestiary', 'log')", "grey")

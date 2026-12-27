@@ -6,7 +6,7 @@ import random
 
 from onlyrunes.core.player import Player
 from onlyrunes.core.tables import MONSTER_EFFECTS, Monster, add_mob, command
-from onlyrunes.core.term import paint, say
+from onlyrunes.core.term import col, paint, say
 from onlyrunes.systems.records.guide import ItemGuide, guide_rows
 
 TOKKUL_SHOP = {"obsidian cape": 9000, "toktz-ket-xil": 12000, "toktz-xil-ak": 15000}
@@ -21,7 +21,7 @@ def cmd_redeem(p: Player, arg: str) -> bool | None:
     if not want:
         say("The TzHaar armoury (pay in tokkul — 'redeem <item>'):", "orange", "bold")
         for it, cost in TOKKUL_SHOP.items():
-            say(f"  {it:<16} {cost:,} tokkul", "grey")
+            say(f"  {col(it, 16)} {cost:,} tokkul", "grey")
         say(f"  (You carry {p.count('tokkul'):,} tokkul.)", "grey")
         return None
     match = next((it for it in TOKKUL_SHOP if want in it), None)

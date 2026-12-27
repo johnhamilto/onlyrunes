@@ -5,7 +5,7 @@ from __future__ import annotations
 from onlyrunes.core.banners import ART_QUEST
 from onlyrunes.core.player import Player
 from onlyrunes.core.tables import ALL_QUESTS, QUEST_HINTS, QUEST_POINTS, QUEST_STARTS, command
-from onlyrunes.core.term import banner, paint, say, show_art
+from onlyrunes.core.term import banner, col, paint, say, show_art
 
 
 def quest_stage(p: Player, key: str) -> str:
@@ -27,7 +27,7 @@ def cmd_quests(p: Player, _a: str) -> None:
         st = st.replace("_", " ")
         color = {"complete": "bgreen", "started": "byellow"}.get(st, "grey")
         print(
-            f"  {title:20} "
+            f"  {col(title, 20)} "
             + paint(st, color)
             + paint(f"  ({QUEST_POINTS.get(key, 1)} qp)", "grey")
         )
@@ -62,7 +62,7 @@ def complete_quest(
 ) -> None:
     """Finish a quest: the scroll, what happened, then the experience and items it gives."""
     show_art(ART_QUEST, "gold", center=True)
-    banner(f"QUEST COMPLETE: {ALL_QUESTS[key]}", color="byellow", line_color="gold")
+    banner(f"QUEST COMPLETE: {ALL_QUESTS[key]}", color="byellow")
     say(text, *styles)
     for skill, amount in (xp or {}).items():
         p.gain_xp(skill, amount)

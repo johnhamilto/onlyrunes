@@ -66,7 +66,7 @@ def web_commands() -> str:
 
 
 def web_panel(player: Player) -> str:
-    """Live sidebar data: goal, slayer standing, farm patches, traps."""
+    """What the second column of a wide screen lists: goal, task, farm, traps, pack."""
     task = player.slayer_task
     patches = []
     for pid, crop in sorted(player.farm.items()):
@@ -105,5 +105,6 @@ def web_panel(player: Player) -> str:
             "points": player.slayer_points,
             "patches": patches,
             "traps": traps,
+            "pack": sorted((name, n) for name, n in player.inventory.items() if name != "coins"),
         }
     )

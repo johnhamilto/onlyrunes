@@ -63,7 +63,7 @@ def cmd_upgrades(p: Player, arg: str) -> None:
         return
     if name:
         _lvl, _skills, mats, _xp, perk = HOUSE_UPGRADES[name]
-        banner(name.title(), color="brown", line_color="brown")
+        banner(name.title(), color="brown")
         say(f"  {perk[0].upper() + perk[1:]}.", "bcyan")
         if has_upgrade(p, name):
             say("  Built.", "bgreen")
@@ -77,7 +77,7 @@ def cmd_upgrades(p: Player, arg: str) -> None:
             "byellow" if need + short else "bgreen",
         )
         return
-    banner("House upgrades", color="brown", line_color="brown")
+    banner("House upgrades", color="brown")
     for n, (lvl, skills, _m, _x, perk) in HOUSE_UPGRADES.items():
         need, short = upgrade_short(p, n)
         others = ", ".join(

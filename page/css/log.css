@@ -1,0 +1,31 @@
+/* The story: what the game prints, in reading type, with words that can be tapped. */
+#log { flex: 1; overflow-y: auto; overscroll-behavior: contain; margin: 0 calc(-1 * var(--side));
+  padding: 0 var(--side); scrollbar-width: none; }
+#log.below { mask-image: linear-gradient(#000 calc(100% - 40px), #0000); -webkit-mask-image: linear-gradient(#000 calc(100% - 40px), #0000); }
+#log::-webkit-scrollbar { display: none; }
+#log:focus-visible { outline-offset: -2px; }
+#log > :first-child { margin-top: 12px; }
+#log > :last-child { margin-bottom: 14px; }
+#log p { margin: 3px 0 0; text-wrap: pretty; overflow-wrap: break-word; }
+#log .gap { margin-top: .72em; }
+#log h2 { margin: 1em 0 0; font-size: 1.22em; line-height: 1.25; font-weight: 650;
+  color: var(--bright); text-wrap: balance; }
+#log h2 + p, #log h2 + .cells { margin-top: 3px; }
+#log .said { margin-top: 1.15em; font-style: italic; color: var(--muted); }
+#log strong { font-weight: 600; }
+#log .cells { display: grid; column-gap: 1.1em; row-gap: 2px; margin: .5em 0 0;
+  font-variant-numeric: lining-nums tabular-nums; }
+#log .cells > span { text-wrap: pretty; }
+#log pre { margin: .7em 0 0; font-family: var(--mono); line-height: 1.25; tab-size: 4; }
+#log pre.art { overflow: hidden; font-size: 14px; }
+
+/* Underlined means it can be tapped. The padding makes the target taller than the line. */
+.link { cursor: pointer; text-decoration: underline; text-decoration-thickness: 1px;
+  text-decoration-color: color-mix(in srgb, currentColor 45%, transparent);
+  text-underline-offset: .2em; padding: .2em 0; -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation; }
+.link.on { background: currentColor; text-decoration: none; }
+.link.on > i { color: var(--ground); font-style: normal; }
+.link > i { font-style: normal; }
+.link.old { color: inherit; text-decoration: none; cursor: auto; }
+@media (hover: hover) { .link:not(.old):hover { text-decoration-color: currentColor; } }

@@ -1,31 +1,18 @@
 // The player's own buttons: one tap runs one or more commands.
 // They are kept in the save (Player.macros), so 'save export' moves them.
-import { pageActions } from "./actions.js";
-import { drawBox, forgetFailed, input, setBox } from "./box.js";
-import { byId, capital, element, root } from "./dom.js";
-import { onRefresh, persist, playing, state } from "./state.js";
+import { forgetFailed, input, setBox } from "./box.js";
+import { asPanel, capital, element, isTouch, root, showPanel } from "./dom.js";
+import { addPanel } from "./play.js";
+import { persist, playing, refreshUI, state } from "./state.js";
 import { runSteps, splitSteps } from "./steps.js";
-import { toEnd } from "./terminal.js";
 
-const bar = byId("macrobar"), list = bar.querySelector(".mlist");
-const panel = document.createElement("div"); panel.id = "macros";
-document.body.append(panel);
+const panel = asPanel("macros", "Your buttons");
 const button = (text, fn, cls) => {
   const b = element("button", cls, text); b.addEventListener("click", fn); return b;
 };
 const all = () => state.player ? JSON.parse(state.game.web_macros(state.player)) : [];
-const store = (m) => { state.game.web_macros(state.player, JSON.stringify(m)); persist(); draw(); };
-let shown = "";
-const draw = () => {
-  const m = playing() ? all() : [];
-  bar.classList.toggle("on", m.length > 0);
-  const key = JSON.stringify(m);
-  if (key === shown) return;      // keep buttons in place under fast fingers
-  shown = key; list.textContent = "";
-  m.forEach(([name], i) => {
-    const b = element("button", "", name); b.dataset.macro = i; list.append(b);
-  });
-};
+const store = (m) => { state.game.web_macros(state.player, JSON.stringify(m)); persist(); refreshUI(); };
+export const macroNames = () => all().map(([name]) => name);
 export const runMacro = (i) => {
   const m = all()[i];
   if (m && playing() && !state.animating) {
@@ -33,9 +20,9 @@ export const runMacro = (i) => {
     runSteps(m[1], m[2] === true);
   }
 };
-const close = () => { root.classList.remove("macros"); pageActions(); toEnd(); drawBox(); };
+const close = () => { showPanel("macros", false); if (!isTouch()) input.focus(); };
 const show = () => {
-  root.classList.remove("menu"); root.classList.add("macros");
+  showPanel("macros", true); (panel.querySelector(".go") || panel).focus();
   input.blur(); panel.scrollTop = 0;
 };
 export const openMacros = () => {
@@ -114,5 +101,5 @@ export const editMacro = (text, at) => {
 window.addEventListener("keydown", (e) => {
   if (e.key === "Escape" && root.classList.contains("macros")) close();
 });
-
-onRefresh(draw);
+addPanel("buttons", () => { openMacros(); });
+addPanel("button", (steps) => { if (steps) editMacro(steps); else openMacros(); });

@@ -109,8 +109,9 @@ For show only for now. Perks for finished pages or ranks may come later.
   change touches; run the whole suite for combat or save changes.
 - Push and move on. No need to wait for or check the deploy.
 - Old saves must load.
-- New commands need suggestions in the command box, and new buttons must fit a
-  390px-wide screen.
+- New commands need completions, and what a place offers needs a word to tap. No
+  menus or bars of buttons: the text is the interface.
+- Check both layouts: a phone and a computer.
 
 ## Sources
 

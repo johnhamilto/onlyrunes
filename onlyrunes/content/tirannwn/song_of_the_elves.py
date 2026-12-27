@@ -170,7 +170,7 @@ add_boss(
 def talk_eluned(p: Player) -> None:
     stage = quest_stage(p, "song_of_the_elves")
     if stage == "not_started":
-        banner("Quest Start: Song of the Elves", color="purple", line_color="bmagenta")
+        banner("Quest Start: Song of the Elves", color="purple")
         say(
             'Eluned: "Prifddinas has been sealed for an age — and what '
             "seals it is no gate. A FRAGMENT OF SEREN, our own goddess's "

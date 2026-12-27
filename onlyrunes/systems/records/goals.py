@@ -232,7 +232,7 @@ def next_goal(p: Player) -> str:
 
 @command("goal", "goals", "hint")
 def cmd_goal(p: Player, _a: str) -> None:
-    banner("Next Up", color="bcyan", line_color="teal")
+    banner("Next Up", color="bcyan")
     say("  " + next_goal(p), "bcyan")
     say("  ('quests', 'me' and 'stats' for the full picture)", "grey")
 

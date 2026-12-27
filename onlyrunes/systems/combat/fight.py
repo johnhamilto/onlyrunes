@@ -5,19 +5,18 @@ from __future__ import annotations
 import random
 from collections.abc import Callable
 
-from onlyrunes.core.banners import ART_SWORDS
 from onlyrunes.core.hooks import extensible
 from onlyrunes.core.player import Player
-from onlyrunes.core.tables import HANDLERS, ITEMS, MONSTER_ART, PRAYERS, Monster
-from onlyrunes.core.term import banner, bar_meter, paint, say, show_art
+from onlyrunes.core.tables import HANDLERS, ITEMS, PRAYERS, Monster
+from onlyrunes.core.term import bar_meter, paint, say, session
 from onlyrunes.systems.character.consumables import foods_carried, heal_top
 from onlyrunes.systems.character.food import autoeat_bite
 from onlyrunes.systems.combat.auto_gear import auto_kit
 from onlyrunes.systems.combat.defeat import duel_loss, handle_death
-from onlyrunes.systems.combat.foes import STYLE_COLOR, new_monster
+from onlyrunes.systems.combat.foes import new_monster, the
 from onlyrunes.systems.combat.formulas import style_atk_bonus
 from onlyrunes.systems.combat.player_turn import resolve_player_hit
-from onlyrunes.systems.combat.showcase import fallback_art, play_boss_intro
+from onlyrunes.systems.combat.showcase import play_boss_intro, show_portrait
 from onlyrunes.systems.combat.specials import SPECIAL_ATTACKS, do_special, spec_cost
 from onlyrunes.systems.combat.status import clear_status
 from onlyrunes.systems.combat.turns import monster_turn, poison_bites, ring_of_life
@@ -34,6 +33,8 @@ def _foe(p: Player) -> Monster:
 
 @extensible
 def combat_prompt(p: Player) -> None:
+    if session.web:  # the page shows all of this beside the text
+        return
     m = _foe(p)
     print()
     print(
@@ -81,46 +82,31 @@ def combat_prompt(p: Player) -> None:
     )
 
 
+def _could_use(p: Player, weak: str | None) -> bool:
+    """Is another way to swing the same weapon better here?"""
+    return p.style == "melee" and weak in ("stab", "slash", "crush") and weak != p.attack_type
+
+
 @extensible
 def start_combat(p: Player, mname: str) -> None:
     m = p.combat = new_monster(p, mname)
     auto_kit(p, m)
     if m.get("boss"):
         play_boss_intro(mname)
-    elif mname in MONSTER_ART:
-        show_art(MONSTER_ART[mname], "bred")
-    else:
-        fam = fallback_art(mname)  # family silhouette beats bare swords
-        show_art(fam or ART_SWORDS, "bred" if fam else "grey")
-    lvl = m.get("level")
-    title = f"{mname.upper()}" + (f"  (lvl {lvl})" if lvl else "")
-    banner(title, color="bred", line_color="red")
+    elif not p.kill_log.get(mname):
+        show_portrait(mname)
+    level = f" (level {m['level']})" if m.get("level") else ""
     weak = m.get("weakness")
-    if weak:
-        hint = (
-            ""
-            if p.style != "melee"
-            else paint(
-                f"  (try 'style {weak}')" if weak in ("stab", "slash", "crush") else "", "grey"
-            )
-        )
-        print("  " + paint(f"Weakness: {weak}", "byellow") + hint)
-    print(
-        "  "
-        + paint("Style: ", "grey")
-        + paint(p.style, STYLE_COLOR.get(p.style, "white"), "bold")
-        + paint(f" / {p.attack_type}", "grey")
-        + paint("   ('auto' fights with 'fight <foe> auto')", "grey")
+    print()
+    say(
+        f"{the(m)[0].upper()}{the(m)[1:]}{level} turns on you."
+        + (f" It is weak to {weak}." if weak else "")
+        + (f" 'style {weak}'" if _could_use(p, weak) else ""),
+        "white",
+        "bold",
     )
     if style_atk_bonus(p) < 0:  # off-style gear sabotages accuracy
-        print(
-            "  "
-            + paint(
-                f"⚠ Your gear has poor {p.style} attack — expect "
-                f"misses. Wear {p.style} gear (see 'equipment').",
-                "byellow",
-            )
-        )
+        say(f"Your gear is poor for {p.style}: expect misses. 'gear {p.style}'", "byellow")
     combat_prompt(p)
 
 

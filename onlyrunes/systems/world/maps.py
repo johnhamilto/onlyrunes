@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from onlyrunes.core.player import Player
 from onlyrunes.core.tables import REGIONS, ROOMS, SPELLS, command
-from onlyrunes.core.term import banner, paint, say
+from onlyrunes.core.term import banner, paint, print_drawing, say
 
 REGION_MAP = r"""
                    [Wilderness]  [Grand Exch]
@@ -68,10 +68,10 @@ def local_compass(p: Player) -> str:
 def show_automap(p: Player) -> None:
     mode = p.automap
     if mode == "compass":
-        print(local_compass(p))
+        print_drawing(local_compass(p))
     elif mode == "full":
-        print(render_region_map(REGIONS.get(p.location, "")))
-        print(local_compass(p))
+        print_drawing(render_region_map(REGIONS.get(p.location, "")))
+        print_drawing(local_compass(p))
 
 
 @command("map")
@@ -82,8 +82,8 @@ def cmd_map(p: Player, arg: str) -> None:
         say(f"Auto-map is now: {p.automap}", "bgreen")
         return
     region = REGIONS.get(p.location, "")
-    banner("World Map of Gielinor", color="bcyan", line_color="teal")
-    print(render_region_map(region))
+    banner("World Map of Gielinor", color="bcyan")
+    print_drawing(render_region_map(region))
     print(
         "  "
         + paint("You are in: ", "grey")
@@ -91,7 +91,7 @@ def cmd_map(p: Player, arg: str) -> None:
         + paint(f"  ·  {ROOMS[p.location]['name']}", "white")
     )
     print()
-    print(local_compass(p))
+    print_drawing(local_compass(p))
     say("\n  tip: 'map off|compass|full' sets the mini-map shown on each move.", "grey")
 
 

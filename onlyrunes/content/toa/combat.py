@@ -18,7 +18,7 @@ from onlyrunes.content.toa.tells import RAID_BOSSES
 from onlyrunes.core.banners import ART_DEATH
 from onlyrunes.core.player import Player
 from onlyrunes.core.tables import MONSTERS, Monster
-from onlyrunes.core.term import banner, paint, say, show_art
+from onlyrunes.core.term import banner, paint, say, session, show_art
 from onlyrunes.systems.character.consumables import foods_carried
 from onlyrunes.systems.character.food import cmd_eat
 from onlyrunes.systems.combat.boss_access import boss_auto_block, has_unlock
@@ -142,12 +142,9 @@ def _prompt_with_sign(inner: Callable[..., Any], p: Player) -> None:
     if m.get("pos"):
         print("  " + paint(f"You are in the {m['pos']}.", "white"))
     if tell:
-        print(
-            "  "
-            + paint(f"» {tell['ask']}: ", "byellow", "bold")
-            + paint(" · ".join(c for _l, c in tell["choices"]), "bwhite")
-        )
-    elif m.get("always"):
+        choices = "" if session.web else ": " + " · ".join(c for _l, c in tell["choices"])
+        say(tell["ask"] + choices, "byellow", "bold")
+    elif m.get("always") and not session.web:
         print("  " + paint("Move: " + " · ".join(c for _l, c in m["always"]), "grey"))
 
 
@@ -237,14 +234,14 @@ def _die_in_raid(inner: Callable[..., Any], p: Player) -> Any:
     if limit and r["deaths"] >= limit:
         end_raid(p)
         p.location = "toa_lobby"
-        banner("THE RAID IS OVER", color="bred", line_color="red")
+        banner("THE RAID IS OVER", color="bred")
         say(
             f"{r['deaths']} deaths was your limit. The Tombs put you outside, with your things.",
             "byellow",
         )
     else:
         p.location = "toa_nexus"
-        banner("YOU HAVE DIED", color="bred", line_color="red")
+        banner("YOU HAVE DIED", color="bred")
         say(
             "You wake in the nexus with your things. What you finished stays finished, and "
             "the boss is whole again. (-20% points"

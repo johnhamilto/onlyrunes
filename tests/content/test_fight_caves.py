@@ -179,11 +179,11 @@ def test_death_ends_the_run():
 def test_the_page_and_the_save_know_the_wave():
     p = _challenger()
     chips = json.loads(web_room_actions(p))
-    labels = [x["actions"][0]["label"] for x in chips]
-    assert "Challenge" in labels, f"web Challenge chip: {labels}"
+    labels = [x["actions"][0]["cmd"] for x in chips]
+    assert "challenge" in labels, f"web Challenge chip: {labels}"
     p.cave_wave = 4
     chips = json.loads(web_room_actions(p))
-    labels = [x["actions"][0]["label"] for x in chips]
-    assert "Next wave" in labels, f"web Next-wave chip mid-run: {labels}"
+    labels = [x["actions"][0]["cmd"] for x in chips]
+    assert "next" in labels, f"web Next-wave chip mid-run: {labels}"
     p2 = deserialize(serialize(p))
     assert p2.cave_wave == 4, "round-trip keeps wave"

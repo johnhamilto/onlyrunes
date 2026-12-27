@@ -71,7 +71,7 @@ def _lay_the_feast(p: Player) -> None:
 def talk_brundt(p: Player) -> None:
     stage = quest_stage(p, "fremennik_trials")
     if stage == "not_started":
-        banner("Quest Start: The Fremennik Trials", color="purple", line_color="bmagenta")
+        banner("Quest Start: The Fremennik Trials", color="purple")
         say(
             'Brundt the Chieftain: "An outerlander wants to sail OUR '
             "waters? Then become one of us. Three trials: the HUNT, the "

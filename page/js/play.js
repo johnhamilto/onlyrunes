@@ -1,28 +1,25 @@
 // Sends lines to the game and shows the replies; keeps auto-fights, repeated skilling
 // and journeys going, one kill, action or room every beat.
-import { showStop } from "./actions.js";
 import { show } from "./animation.js";
-import { byId } from "./dom.js";
+import { echo, fromStart, write } from "./log.js";
 import { exportSave, loadFromCode, pickFile } from "./saves.js";
 import { persist, playing, refreshUI, SAVE_KEY, state } from "./state.js";
-import { echo, prompt, toEnd, write } from "./terminal.js";
+
 
 const DIED = /YOU HAVE DIED/;
-const grey = (s) => `\r\n\x1b[90m${s}\x1b[0m\r\n`;
+const grey = (s) => `\n\x1b[90m${s}\x1b[0m`;
 
-export const redraw = () => { toEnd(); refreshUI(); };
+export const redraw = refreshUI;
 
 // ---- runs ----
 let timer = null;
 const cancelRun = () => {
   clearTimeout(timer); timer = null;
   state.autoRunning = false;
-  showStop(false);
 };
 const scheduleRun = (beat) => {
   clearTimeout(timer);
   state.autoRunning = true;
-  showStop(true);
   timer = setTimeout(() => {
     timer = null;
     if (!playing()) return;
@@ -33,32 +30,30 @@ const scheduleRun = (beat) => {
       state.autoRunning = reply.auto;
       redraw();
       if (reply.auto) scheduleRun(reply.beat);
-      else { showStop(false); prompt(); }
     });
   }, beat || 400);
 };
 
 // ---- one line, by what the page is waiting for ----
-export const askName = () => { write("\r\nWhat is your name, adventurer? "); state.mode = "name"; };
+export const askName = () => { write("\nWhat is your name, adventurer?"); state.mode = "name"; redraw(); };
 
 const answerLoad = (line) => {
   const t = line.trim().toLowerCase();
-  if (t === "" || t.startsWith("y")) {        // Enter = resume (protects saves)
+  if (t === "" || /^(y|load)/.test(t)) {        // Enter = resume (protects saves)
     try {
       state.player = state.game.player_from_json(localStorage.getItem(SAVE_KEY));
       state.mode = "play";
       write(state.game.web_resume(state.player));
-      prompt();
       redraw();
     } catch (e) {
       write(grey("That save was unreadable; starting fresh."));
       askName();
     }
-  } else if (t.startsWith("n")) {
-    byId("actions").innerHTML = "";
-    askName();                                // explicit no = new game
+  } else if (/^(n|start)/.test(t)) {
+    write("\nA new game replaces the saved one as soon as you give a name. To keep the saved one, reload the page.");
+    askName();
   } else {
-    write("\r\nLoad your saved game? (Y/n) ");  // anything else: ask again
+    write("\nLoad your saved game? Answer yes or no.");  // anything else: ask again
   }
 };
 
@@ -67,44 +62,48 @@ const answerName = (line) => {
   write(state.game.web_welcome(state.player));
   state.mode = "play";
   persist();
-  write("\r\n"); prompt(); redraw();
+  redraw();
 };
 
-const backToPlay = () => { state.mode = "play"; prompt(); redraw(); };
+const backToPlay = () => { state.mode = "play"; redraw(); };
 const answerImport = (line) => {
   const v = line.trim(), low = v.toLowerCase();
   if (low === "file" || low === "upload") { pickFile(backToPlay); return; }
-  if (low === "" || low === "cancel") write("\r\nImport cancelled.\r\n");
+  if (low === "" || low === "cancel") write("\nImport cancelled.");
   else loadFromCode(v);
   backToPlay();
 };
 
 // commands about the browser's own saves; the game never sees them
 const SAVE_COMMANDS = {
-  "save export": () => { exportSave(); prompt(); },
+  "save export": exportSave,
   "save import": () => {
-    write("\r\n\x1b[90mPaste your save code + Enter, or type \x1b[0m'file'\x1b[90m to upload, or \x1b[0m'cancel'\x1b[90m:\x1b[0m\r\n");
+    write("\nPaste your save code and press Enter, or choose the file.");
     state.mode = "import";
   },
   save: () => {
     persist();
-    write("\r\n\x1b[92mSaved in this browser. (Use 'save export' to back up off-device.)\x1b[0m\r\n");
-    prompt();
+    write("\nSaved in this browser. Use 'save export' to make a copy to keep.");
   },
   load: () => {
     write(grey("Your game auto-saves here every turn. Use 'save import' to restore a backup."));
-    prompt();
   },
 };
 SAVE_COMMANDS.export = SAVE_COMMANDS.backup = SAVE_COMMANDS["save export"];
 SAVE_COMMANDS.import = SAVE_COMMANDS.restore = SAVE_COMMANDS["save import"];
 
+// commands that open a panel: `opens` gets what follows the word
+const PANELS = {};
+export const addPanel = (word, opens) => { PANELS[word] = opens; };
+
 const playLine = (line) => {
   const command = line.trim(), low = command.toLowerCase();
+  const word = low.split(" ")[0];
+  if (Object.hasOwn(PANELS, word) && PANELS[word](command.slice(word.length).trim()) !== false) return;
   if (Object.hasOwn(SAVE_COMMANDS, low)) { SAVE_COMMANDS[low](); return; }
   let reply;
   try { reply = JSON.parse(state.game.web_command(state.player, command)); }
-  catch (e) { write("\r\n\x1b[91mError: " + e + "\x1b[0m\r\n"); prompt(); return; }
+  catch (e) { write("\n\x1b[91mError: " + e + "\x1b[0m"); return; }
   state.lastText = reply.text;
   state.lastFailed = !!reply.failed;
   if (DIED.test(reply.text)) state.died = true;
@@ -112,13 +111,13 @@ const playLine = (line) => {
     persist();
     if (reply.alive) {
       state.steady = reply.auto && reply.steady ? (low || " ") : "";
-      if (reply.auto) scheduleRun(reply.beat);    // no prompt yet
-      else prompt();
+      if (reply.auto) scheduleRun(reply.beat);
     } else {
-      write(grey("(refresh the page to begin a new adventure)"));
+      write(grey("Refresh the page to begin a new adventure."));
       state.mode = "ended";
     }
     redraw();
+    if (!reply.auto && !state.inCombat) fromStart();
   });
 };
 

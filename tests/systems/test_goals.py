@@ -143,6 +143,6 @@ def test_where_the_goal_is_shown():
     out = output(cmd_goal, p, "")
     assert "Next Up" in out, f"goal command works: {out}"
     out = output(resume_summary, p)
-    assert "Next up:" in out, f"welcome-back shows the goal: {out}"
+    assert "Win your first fight" in out, f"welcome-back shows the goal: {out}"
     out = output(cmd_me, p, "")
     assert "Next up" in out, f"me shows the goal: {out}"

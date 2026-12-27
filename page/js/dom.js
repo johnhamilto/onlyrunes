@@ -12,15 +12,19 @@ export const element = (tag, cls, text) => {
   return e;
 };
 
+// A panel covers the page, which then takes no focus.
+export const showPanel = (name, on) => {
+  root.classList.toggle(name, on);
+  for (const e of document.querySelectorAll("main, #notes")) e.inert = on;
+};
+export const asPanel = (id, label) => {
+  const e = element("div", "panel");
+  e.id = id; e.setAttribute("role", "dialog"); e.setAttribute("aria-modal", "true"); e.setAttribute("aria-label", label);
+  document.body.append(e);
+  return e;
+};
 export const panelOpen = () => root.classList.contains("lookup") || root.classList.contains("macros");
 
-// ---- touch layout ----
-// Any coarse-pointer device (unfolded phones and tablets are wider than 640px too)
-// and narrow windows.
-export const isMobile = window.matchMedia("(max-width: 640px)").matches
-  || /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
-export const touchQuery = window.matchMedia("(pointer: coarse), (max-width: 640px)");
-export const isTouch = () => root.classList.contains("touch");
-const setTouch = () => root.classList.toggle("touch", touchQuery.matches);
-setTouch();
-touchQuery.addEventListener("change", setTouch);
+// On a touch screen the keyboard opens only when you tap the command line.
+const coarse = window.matchMedia("(pointer: coarse)");
+export const isTouch = () => coarse.matches;

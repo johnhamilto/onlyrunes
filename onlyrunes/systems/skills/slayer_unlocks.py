@@ -6,7 +6,7 @@ from collections.abc import Callable
 
 from onlyrunes.core.player import Player
 from onlyrunes.core.tables import command
-from onlyrunes.core.term import banner, paint, say
+from onlyrunes.core.term import banner, col, paint, say
 from onlyrunes.systems.combat.boss_access import (
     AUTO_BOSS_DRAIN,
     SLAYER_UNLOCKS,
@@ -45,12 +45,12 @@ def cmd_auto(p: Player, arg: str) -> bool | None:
         p.auto_off = off if on else off + [unlock]
         say(f"{unlock.capitalize()} is {'ON' if on else 'OFF'}.", "bcyan")
         return None
-    banner("Slayer unlocks", color="teal", line_color="teal")
+    banner("Slayer unlocks", color="teal")
     print("  " + paint(f"Your points: {p.slayer_points}", "white"))
     for name, (cost, desc) in SLAYER_UNLOCKS.items():
         state = f"{cost} pts" if not has_unlock(p, name) else "on" if auto_on(p, name) else "off"
         print(
-            f"  {name:13} "
+            f"  {col(name, 13)} "
             + paint(f"{state:>6}", "bgreen" if state == "on" else "teal")
             + "  "
             + paint(desc, "grey")

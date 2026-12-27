@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from onlyrunes.core.animation import animate, tint
-from onlyrunes.core.banners import ART_VICTORY
+from onlyrunes.core.banners import ART_SWORDS
 from onlyrunes.core.tables import BOSS_DEATH, BOSS_INTRO, FAMILY_ART, MONSTER_ART
 from onlyrunes.core.term import say, show_art
 
@@ -39,10 +39,9 @@ def play_boss_intro(name: str) -> None:
 
 
 def play_boss_death(name: str) -> None:
-    """Death throes animation, finishing on a golden VICTORY."""
+    """Death throes animation."""
     builder = BOSS_DEATH.get(name, _generic_boss_death)
     animate(builder(name), delay=0.18, center=True)
-    show_art(ART_VICTORY, "gold", center=True)
 
 
 def fallback_art(name: str) -> str | None:
@@ -60,3 +59,9 @@ RANK_COLOR = {
     "elite": "bred",
     "boss": "bmagenta",
 }
+
+
+def show_portrait(name: str) -> None:
+    """A monster's picture, for the first time that you fight it."""
+    art = MONSTER_ART.get(name) or fallback_art(name)
+    show_art(art or ART_SWORDS, "bred" if art else "grey")

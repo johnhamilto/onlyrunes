@@ -4,11 +4,10 @@ from __future__ import annotations
 
 import random
 
-from onlyrunes.core.banners import ART_VICTORY
 from onlyrunes.core.hooks import Event, extensible
 from onlyrunes.core.player import Player, cape_perk, wears_ring
 from onlyrunes.core.tables import ITEMS, SPELLS, Monster
-from onlyrunes.core.term import paint, say, show_art
+from onlyrunes.core.term import link, paint, say, session
 from onlyrunes.systems.character.consumables import potions_wear_off
 from onlyrunes.systems.combat.boss_access import BOSS_AUTO_KILLS, has_unlock
 from onlyrunes.systems.combat.foes import the
@@ -23,8 +22,6 @@ on_kill: Event[[Player, str]] = Event()  # a monster has died (player, monster)
 def victory(p: Player, m: Monster) -> None:
     if m.get("boss"):
         play_boss_death(m["name"])
-    else:
-        show_art(ART_VICTORY, "gold", center=True)
     say(f"You have defeated {the(m)}!", "bgreen", "bold")
     p.kills += 1
     log = p.kill_log
@@ -45,7 +42,10 @@ def victory(p: Player, m: Monster) -> None:
                 "bmagenta",
                 "bold",
             )
+    session.xp_tally = {}
     _award_combat_xp(p, m["hp"])
+    _say_xp(session.xp_tally)
+    session.xp_tally = None
     potions_wear_off(p)
     bonfire_burns(p)
     if p.blessed > 0:  # the restoration pool wears off
@@ -75,8 +75,20 @@ def _award_combat_xp(p: Player, mhp: int) -> None:
     p.gain_xp("hitpoints", cxp / 3)
 
 
+def _say_xp(gained: dict[str, int]) -> None:
+    """All of it on one line."""
+    if session.quiet or not gained:
+        return
+    if len(gained) > 1 and len(set(gained.values())) == 1:
+        *most, last = gained
+        text = f"+{next(iter(gained.values()))} xp in {', '.join(most)} and {last}"
+    else:
+        text = ", ".join(f"+{amount} {skill} xp" for skill, amount in gained.items())
+    print(paint("  " + text, "bcyan"))
+
+
 def _roll_drops(p: Player, m: Monster) -> None:
-    got = False
+    got: list[str] = []
     total = 0
     for item, lo, hi, chance in m["drops"]:
         if random.random() < chance:
@@ -90,14 +102,12 @@ def _roll_drops(p: Player, m: Monster) -> None:
                 total += value
                 if item != "coins" and value >= 5000:  # rare/valuable highlight
                     print("  " + paint(f"✦ Valuable drop: {item} x{qty}!", "gold", "bold"))
-                else:
-                    tint = "gold" if item == "coins" else "byellow"
-                    print("  " + paint(f"Loot: {item} x{qty}", tint))
-                got = True
+                got.append(link(item, "item", f"item:{item}") + (f" x{qty:,}" if qty > 1 else ""))
     if not got:
         say("  No loot this time.", "grey")
-    elif total > 0:
-        print("  " + paint(f"Loot value: {total:,} gp", "grey"))
+    else:
+        worth = paint(f"  ({total:,} gp)", "grey") if total else ""
+        print("  Loot: " + ", ".join(got) + worth)
 
 
 AFTER_SLAYER = 20  # for listeners that speak after the slayer count

@@ -13,7 +13,7 @@ from dataclasses import dataclass
 from onlyrunes.core.completions import completions
 from onlyrunes.core.player import Player
 from onlyrunes.core.tables import HANDLERS, ROOMS
-from onlyrunes.core.term import strip_ansi
+from onlyrunes.core.term import HEADING, strip_ansi
 from onlyrunes.systems.house.upgrades import room_view
 from onlyrunes.systems.saves import serialize
 from onlyrunes.web.verbs import COMBAT_VERBS, READ_ONLY, SETTINGS, canonical_verb
@@ -121,6 +121,8 @@ def _failed_in_a_fight(a: Attempt) -> bool:
 
 
 def _nothing_happened(a: Attempt) -> bool:
+    if HEADING in a.text:  # it printed a list, such as 'pray' alone
+        return False
     if a.attempted or a.p.hp < a.hp or a.changed or "You equip the " in a.text:  # already worn
         return False
     if a.base in SETTINGS and not a.bare:  # already set that way

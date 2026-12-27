@@ -8,7 +8,7 @@ from onlyrunes.core.belongings import SlayerTask
 from onlyrunes.core.hooks import extensible
 from onlyrunes.core.player import Player, cape_perk
 from onlyrunes.core.tables import MONSTERS, ROOMS, SLAYER_TARGETS, command
-from onlyrunes.core.term import banner, paint, say
+from onlyrunes.core.term import banner, col, paint, say
 from onlyrunes.systems.combat.victory import on_kill
 from onlyrunes.systems.house.cape_rack import some_more
 from onlyrunes.systems.quests.kills import SLAYER_POINTS
@@ -24,7 +24,7 @@ def _give_task(p: Player, master: str, targets: list[str], lo: int, hi: int) -> 
     mon = random.choice(targets)
     amt = random.randint(lo, hi)
     p.slayer_task = SlayerTask(monster=mon, amount=amt, remaining=amt)
-    banner("Slayer Assignment", color="teal", line_color="teal")
+    banner("Slayer Assignment", color="teal")
     say(f'{master}: "Your task: slay {amt} {mon}s."', "teal")
     homes = _task_homes(mon)
     if homes:
@@ -72,7 +72,7 @@ def _complete_task(p: Player, target: str, amount: int) -> None:
     if cape_perk(p, "slayer"):
         pts += some_more(pts)
     p.slayer_points += pts
-    banner("SLAYER TASK COMPLETE", color="teal", line_color="teal")
+    banner("SLAYER TASK COMPLETE", color="teal")
     say(
         f"You finish your task of {amount} {target}s! "
         f"+{pts} Slayer points (total {p.slayer_points}). See a Slayer "
@@ -91,7 +91,7 @@ def cmd_task(p: Player, _a: str) -> None:
     if not p.members:
         say("Slayer is members-only. Type 'membership' to unlock it.", "bmagenta")
         return
-    banner("Slayer", color="teal", line_color="teal")
+    banner("Slayer", color="teal")
     print(
         "  "
         + paint(f"Slayer level {p.lvl('slayer')}", "teal")
@@ -156,10 +156,12 @@ def cmd_slayerbuy(p: Player, arg: str) -> bool | None:
         return None
     want = arg.strip().lower()
     if not want:
-        banner("Slayer Rewards", color="teal", line_color="teal")
+        banner("Slayer Rewards", color="teal")
         print("  " + paint(f"Your points: {p.slayer_points}", "white"))
         for name, (cost, desc) in SLAYER_REWARDS.items():
-            print(f"  {name:14} " + paint(f"{cost:>3} pts", "teal") + "  " + paint(desc, "grey"))
+            print(
+                f"  {col(name, 14)} " + paint(f"{cost:>3} pts", "teal") + "  " + paint(desc, "grey")
+            )
         say("  Buy with 'slayerbuy <reward>'.", "grey")
         return None
     reward = next((n for n in SLAYER_REWARDS if want in n), None)

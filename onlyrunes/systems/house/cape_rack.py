@@ -6,7 +6,7 @@ import random
 
 from onlyrunes.core.player import Player, has_upgrade, racked
 from onlyrunes.core.tables import command
-from onlyrunes.core.term import banner, paint, say
+from onlyrunes.core.term import banner, col, paint, say
 from onlyrunes.core.xp import SKILLS
 
 # A perk works while the cape is worn, or from anywhere once it hangs on the rack
@@ -51,12 +51,12 @@ def cmd_rack(p: Player, arg: str) -> bool | None:
         return None
     want = arg.strip().lower().replace(" cape", "")
     if not want:
-        banner("Cape rack", color="gold", line_color="brown")
+        banner("Cape rack", color="gold")
         for s in SKILLS:
             up = s in racked(p)
             print(
                 "  "
-                + paint(("✓ " if up else "  ") + f"{s:13}", "bgreen" if up else "grey")
+                + paint(("✓ " if up else "  ") + f"{col(s, 13)}", "bgreen" if up else "grey")
                 + paint(CAPE_PERKS[s], "bcyan" if up else "grey")
             )
         say(

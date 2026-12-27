@@ -11,11 +11,11 @@ import io
 import json
 from typing import Any
 
+import onlyrunes.web.panels
+import onlyrunes.web.room  # noqa: F401  (links the words of a room)
 from onlyrunes.core.banners import LOGO
 from onlyrunes.core.player import Player
-from onlyrunes.core.tables import ROOMS
-from onlyrunes.core.term import banner, bar_meter, paint, rule, session, show_art
-from onlyrunes.core.xp import SKILLS
+from onlyrunes.core.term import banner, say, session, show_art
 from onlyrunes.systems.commands.dispatch import dispatch
 from onlyrunes.systems.commands.runs import auto_step, run_beat
 from onlyrunes.systems.help import intro_tips
@@ -27,6 +27,7 @@ from onlyrunes.systems.world.look import cmd_look
 from onlyrunes.web.actions import web_room_actions
 from onlyrunes.web.chain import suggest_chain
 from onlyrunes.web.lookup import web_lookup
+from onlyrunes.web.offers import web_offers
 from onlyrunes.web.outcome import Attempt, command_failed, progress
 from onlyrunes.web.status import web_commands, web_panel, web_status
 
@@ -42,6 +43,7 @@ __all__ = [
     "web_lookup",
     "web_macros",
     "web_new_player",
+    "web_offers",
     "web_panel",
     "web_resume",
     "web_room_actions",
@@ -70,13 +72,17 @@ def _capture(fn: Any, *args: Any, **kwargs: Any) -> Any:
 
 
 def web_logo() -> Any:
-    """Splash logo + tagline for the title screen."""
+    """The title, and what this is."""
 
     def _show() -> None:
         show_art(LOGO, "gold")
-        print(paint("        Adventures in Gielinor".center(78), "bgreen"))
-        print(paint("   A love letter to Old School RuneScape".center(78), "grey"))
-        rule("brown")
+        print()
+        say("A text adventure in a world that is totally not Gielinor.", "white")
+        say(
+            "An unofficial fork of OnlyRunes, a fan-made tribute and parody. It is not "
+            "affiliated with, endorsed by or connected to Jagex Ltd. or RuneScape.",
+            "grey",
+        )
 
     return _capture(_show)
 
@@ -89,43 +95,17 @@ def web_welcome(player: Player) -> Any:
     """Welcome line + getting-started guide + room, for a brand-new session."""
 
     def _show() -> None:
-        print(
-            paint(f"\nWelcome to Gielinor, {player.name}! ", "bgreen", "bold")
-            + paint("New here? This will get you going:", "grey")
-        )
+        banner(f"Welcome, {player.name}")
         intro_tips()
-        print()
         cmd_look(player, "")
 
     return _capture(_show)
 
 
 def resume_summary(player: Player) -> None:
-    """Print a 'welcome back' status block + current room (shared web/CLI)."""
-    done = sum(1 for s in player.quests.values() if s == "complete")
-    total_lvl = sum(player.lvl(s) for s in SKILLS)
-    banner(f"Welcome back, {player.name}!", color="gold")
-    print(
-        "  "
-        + paint("Combat level ", "white")
-        + paint(str(player.combat_level()), "byellow", "bold")
-        + paint("    Hitpoints ", "white")
-        + bar_meter(player.hp, player.max_hp, 16)
-        + paint(f"    Coins: {player.coins:,}", "gold")
-    )
-    print(
-        "  "
-        + paint(f"Total level: {total_lvl}", "white")
-        + paint(f"    Quests completed: {done}", "bmagenta")
-        + paint(f"    Style: {player.style}", "grey")
-    )
-    print(
-        "  "
-        + paint("You were last at: ", "grey")
-        + paint(ROOMS[player.location]["name"], "bcyan", "bold")
-    )
-    print("  " + paint("Next up: ", "bcyan", "bold") + paint(next_goal(player), "bcyan"))
+    """Greet a player who comes back, and show the room."""
     print()
+    say(f"Welcome back, {player.name}. {next_goal(player)}", "white")
     cmd_look(player, "")
 
 

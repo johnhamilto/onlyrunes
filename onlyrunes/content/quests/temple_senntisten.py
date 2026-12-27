@@ -28,7 +28,7 @@ def talk_ali_wise(p: Player) -> None:
                 "bmagenta",
             )
         else:
-            banner("Quest Start: The Temple at Senntisten", color="purple", line_color="bmagenta")
+            banner("Quest Start: The Temple at Senntisten", color="purple")
             say(
                 'Ali the Wise: "You opened the black pyramid. Something left it. A man '
                 "calling himself Dr Nabanik has since bought every map of a buried "
@@ -143,7 +143,7 @@ def cmd_ritual(p: Player, arg: str) -> bool | None:
         return None
     order = arg.lower().replace(",", " ").split()
     if not order:
-        banner("The four seals", color="purple", line_color="bmagenta")
+        banner("The four seals", color="purple")
         say("  Touch the seals of blood, ice, shadow and smoke, each once.")
         say("  Blood follows directly after shadow.")
         say("  Ice is neither first nor last.")

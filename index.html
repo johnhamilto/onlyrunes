@@ -6,71 +6,31 @@
 <link rel="icon" type="image/png" sizes="192x192" href="page/favicon.png">
 <link rel="apple-touch-icon" href="page/favicon.png">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#231f19">
 <title>OnlyRunes (unofficial fork)</title>
 <meta name="description" content="OnlyRunes: a browser text adventure inspired by Old School RuneScape. Train skills, fight monsters, complete quests, unlock members content.">
-<link rel="preload" as="font" type="font/woff2" crossorigin href="https://cdn.jsdelivr.net/gh/cormullion/juliamono@master/webfonts/JuliaMono-Regular.woff2">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/xterm@5.3.0/css/xterm.min.css">
+<link rel="preload" as="font" type="font/woff2" crossorigin href="page/fonts/alegreya.woff2">
 <link rel="stylesheet" href="page/css/page.css">
-<link rel="stylesheet" href="page/css/controls.css">
-<link rel="stylesheet" href="page/css/touch.css">
-<link rel="stylesheet" href="page/css/lookup.css">
+<link rel="stylesheet" href="page/css/log.css">
+<link rel="stylesheet" href="page/css/command.css">
+<link rel="stylesheet" href="page/css/panels.css">
 </head>
 <body>
-  <header>
-    <h1><span class="of">Only</span>Runes<sup id="betaTag" style="display:none;color:#ff9e3d;font-size:14px;font-weight:600;margin-left:6px;letter-spacing:1px;">BETA</sup></h1>
-    <p class="tag">A text adventure in a world that's totally not Gielinor</p>
-  </header>
-
-  <div id="frame">
-  <main id="shell">
-    <div id="statusbar">
-      <span><span class="lbl">Lvl</span> <b id="st-cb">1</b></span>
-      <span><span class="lbl">HP</span> <span class="meter"><i id="hpfill" class="m-hp"></i></span> <b id="st-hp">10/10</b></span>
-      <span><span class="lbl">Pray</span> <span class="meter"><i id="prayfill" class="m-pray"></i></span> <b id="st-pray">1/1</b></span>
-      <span><span class="lbl">Energy</span> <span class="meter"><i id="runfill" class="m-run"></i></span> <b id="st-energy">100</b></span>
-      <span><span class="lbl">Spec</span> <span class="meter"><i id="specfill" class="m-spec"></i></span> <b id="st-spec">100%</b></span>
-      <span><span class="lbl">GP</span> <b id="st-gp">0</b></span>
-      <span><span class="lbl">at</span> <b id="st-loc">—</b></span>
-      <span class="lbl" id="st-style"></span>
-      <span id="st-foe" style="display:none"><span class="lbl">vs</span> <b id="foe-name">—</b> <span class="meter"><i id="foefill" class="m-foe"></i></span> <b id="foe-hp"></b></span>
-      <span id="afflict"></span>
-    </div>
-    <div id="terminal" aria-label="Game terminal"></div>
-    <div id="macrobar"><div class="mlist"></div><button id="macroEdit" aria-label="Edit your buttons">✎</button></div>
-    <div id="assist"><div class="top2"><div class="hint2" role="status"></div><button id="saveBtn">Save as button</button></div><div class="row2"></div></div>
-    <div id="inputbar">
-      <button id="menuBtn" class="btn" aria-label="Menu">☰</button>
+  <main>
+    <p id="status"></p>
+    <div id="log" role="log" aria-live="polite" aria-label="The story so far" tabindex="0"></div>
+    <div id="row" role="group" aria-label="What you can do next"></div>
+    <div id="command">
+      <span aria-hidden="true">&gt;</span>
       <div id="cmdWrap"><div id="cmdView" aria-hidden="true"></div>
-      <input id="cmdInput" type="text" placeholder="Type a command, e.g. look"
-             autocomplete="off" autocorrect="off" autocapitalize="off"
-             spellcheck="false" enterkeyhint="send" aria-label="Command input">
-      <button id="clearBtn" aria-label="Clear the command">✕</button></div>
-      <button id="sendBtn">Send</button>
+      <input id="cmdInput" type="text" placeholder="Type a command" autocomplete="off"
+             autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="send"
+             aria-label="Command"></div>
+      <button id="clearBtn" aria-label="Clear the command">✕</button>
     </div>
-    <p class="hint">Type a command and press <b>Send</b> (or tap a button below).
-      <span class="kbd">↑</span><span class="kbd">↓</span> history ·
-      <span class="kbd">Tab</span> autocomplete ·
-      <span class="kbd">Enter</span> on empty repeats. Try <b>help</b>,
-      <b>look</b>, <b>map</b>, <b>fight</b>. Progress auto-saves;
-      <b>save export</b> / <b>save import</b> moves it between devices.</p>
-    <div id="navbar"></div>
-    <div id="quickbar"></div>
-    <div id="actions"></div>
   </main>
+  <aside id="notes" aria-label="Your notes"></aside>
 
-  <aside id="sidepanel" aria-label="Live journal"></aside>
-  </div>
-
-  <footer>
-    OnlyRunes is a fan-made tribute and parody. It is <b>not</b> affiliated with,
-    endorsed by, or connected to Jagex Ltd. or RuneScape. "RuneScape" is a
-    trademark of Jagex. This is an unofficial fork of
-    <a href="https://github.com/OnlyRunes/onlyrunes">OnlyRunes</a> with a touch layout
-    and other changes (<a href="https://github.com/johnhamilto/onlyrunes">source</a>).
-  </footer>
-
-  <script src="https://cdn.jsdelivr.net/npm/xterm@5.3.0/lib/xterm.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/xterm-addon-fit@0.8.0/lib/xterm-addon-fit.js"></script>
   <script src="https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js"></script>
   <script type="module" src="page/js/main.js"></script>
 </body>

@@ -53,7 +53,7 @@ def cmd_duel(p: Player, arg: str) -> None:
     p.take("coins", stake)
     rule = random.choice(DUEL_RULES)
     p.duel = {"stake": stake, "rule": rule}
-    banner("DUEL!", color="gold", line_color="gold")
+    banner("DUEL!", color="gold")
     say(f"Stake: {stake:,} coins.  House rule: {rule.upper()}.", "gold", "bold")
     start_combat(p, "arena duelist")
     # the house matches champions to your measure
@@ -74,7 +74,7 @@ def _duel_won(p: Player, target: str) -> None:
         winnings = duel["stake"] * 2
         p.add("coins", winnings)
         p.duel = None
-        banner("DUEL WON", color="gold", line_color="gold")
+        banner("DUEL WON", color="gold")
         say(f"The crowd roars! The Duelmaster pays out {winnings:,} coins.", "gold", "bold")
 
 

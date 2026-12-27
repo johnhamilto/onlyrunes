@@ -18,7 +18,7 @@ from onlyrunes.systems.world.membership import ALTARS
 def talk_oneiromancer(p: Player) -> None:
     stage = quest_stage(p, "lunar_diplomacy")
     if stage == "not_started":
-        banner("Quest Start: Lunar Diplomacy", color="purple", line_color="bmagenta")
+        banner("Quest Start: Lunar Diplomacy", color="purple")
         say(
             'The Oneiromancer: "Outsider. Our magic is dreamt, not '
             "memorised — and no one wields it who has not faced the "

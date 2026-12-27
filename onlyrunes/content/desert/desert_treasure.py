@@ -326,7 +326,7 @@ QUEST_HINTS["desert_treasure"] = {
 def talk_archaeologist(p: Player) -> None:
     stage = quest_stage(p, "desert_treasure")
     if stage == "not_started":
-        banner("Quest Start: Desert Treasure", color="purple", line_color="bmagenta")
+        banner("Quest Start: Desert Treasure", color="purple")
         say(
             'The Archaeologist: "Four DIAMONDS — blood, ice, smoke, '
             "shadow — each guarded by something that should be dead. "

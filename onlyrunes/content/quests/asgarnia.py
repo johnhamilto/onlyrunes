@@ -25,7 +25,7 @@ from onlyrunes.systems.quests.searching import searches
 def talk_squire(p: Player) -> None:
     stage = quest_stage(p, "knights_sword")
     if stage == "not_started":
-        banner("Quest Start: The Knight's Sword", color="purple", line_color="bmagenta")
+        banner("Quest Start: The Knight's Sword", color="purple")
         say(
             "Squire: \"I've lost Sir Vyvin's family sword — I'm ruined! Only "
             "an IMCANDO DWARF could reforge such a blade. THURGO, the last of "
@@ -89,7 +89,7 @@ def talk_thurgo(p: Player) -> None:
             p.take("iron bar", 2)
             p.take("blurite ore")
             p.add("knight's sword")
-            banner("Thurgo forges the blade!", color="bcyan", line_color="bcyan")
+            banner("Thurgo forges the blade!", color="bcyan")
             say(
                 "Sparks fly from the Imcando forge. Thurgo hands you a perfect "
                 "KNIGHT'S SWORD — take it to the squire in Falador!",
@@ -107,7 +107,7 @@ def talk_thurgo(p: Player) -> None:
 def talk_osman(p: Player) -> None:
     stage = quest_stage(p, "prince_ali")
     if stage == "not_started":
-        banner("Quest Start: Prince Ali Rescue", color="purple", line_color="bmagenta")
+        banner("Quest Start: Prince Ali Rescue", color="purple")
         say(
             "Osman: \"Prince Ali is held in DRAYNOR's jail by the bandit Lady "
             "Keli! We must smuggle him out in disguise. Bring me 3 BALLS OF "
@@ -326,7 +326,7 @@ def talk_amik(p: Player) -> None:
                 "byellow",
             )
             return
-        banner("Quest Start: Black Knights' Fortress", color="purple", line_color="bmagenta")
+        banner("Quest Start: Black Knights' Fortress", color="purple")
         say(
             'Sir Amik Varze: "The Black Knights are brewing an INVINCIBILITY '
             "POTION in their fortress on Ice Mountain, near the Edgeville "

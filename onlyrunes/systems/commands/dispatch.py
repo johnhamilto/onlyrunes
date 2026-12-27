@@ -32,14 +32,7 @@ def _backup_nudge(p: Player) -> None:
         return
     if p.combat_level() >= 10 or sum(p.lvl(s) for s in SKILLS) >= 60:
         seen.append("backup")
-        print()
-        print(
-            "  "
-            + paint("⚑ Tip: ", "byellow")
-            + paint("you're making progress! Your game saves in this browser only — type ", "grey")
-            + paint("save export", "byellow")
-            + paint(" to back it up so you never lose your character.", "grey")
-        )
+        say("Your game is saved in this browser only. Type 'save export' to back it up.", "grey")
 
 
 _FAREWELL = "Farewell, adventurer. May your bank be ever full."

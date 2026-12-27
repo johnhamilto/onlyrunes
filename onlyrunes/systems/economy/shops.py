@@ -5,7 +5,7 @@ from __future__ import annotations
 from onlyrunes.core.parsing import ASKED, parse_item_qty, resolve_named
 from onlyrunes.core.player import Player
 from onlyrunes.core.tables import ITEMS, ROOMS, SHOPS, command
-from onlyrunes.core.term import banner, paint, say
+from onlyrunes.core.term import banner, col, link, paint, say, session
 
 
 @command("shop", "store")
@@ -24,10 +24,12 @@ def cmd_shop(p: Player, _a: str) -> None:
         affordable = "bwhite" if p.coins >= price else "grey"
         print(
             "  "
-            + paint(f"{item:22}", affordable)
+            + paint(link(item, "item", f"item:{item}"), affordable)
+            + col("", max(1, 22 - len(item)))
             + paint(f"{price:,} coins", "gold" if p.coins >= price else "grey")
         )
-    say("\nUse: buy <item> [n] | sell <item> [n]")
+    if not session.web:
+        say("\nUse: buy <item> [n] | sell <item> [n]")
 
 
 @command("buy")

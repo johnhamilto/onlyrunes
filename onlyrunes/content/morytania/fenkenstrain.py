@@ -12,7 +12,7 @@ from onlyrunes.systems.quests.journal import complete_quest, quest_stage
 def talk_fenkenstrain(p: Player) -> None:
     stage = quest_stage(p, "fenkenstrain")
     if stage == "not_started":
-        banner("Quest Start: Creature of Fenkenstrain", color="purple", line_color="bmagenta")
+        banner("Quest Start: Creature of Fenkenstrain", color="purple")
         say(
             'Dr Fenkenstrain: "Science requires MATERIALS. Bring me five '
             "big bones, a needle and thread, and together we shall give "

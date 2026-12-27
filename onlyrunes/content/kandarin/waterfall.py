@@ -19,7 +19,7 @@ from onlyrunes.systems.quests.searching import searches
 def talk_almera(p: Player) -> None:
     stage = quest_stage(p, "waterfall_quest")
     if stage == "not_started":
-        banner("Quest Start: Waterfall Quest", color="purple", line_color="bmagenta")
+        banner("Quest Start: Waterfall Quest", color="purple")
         say(
             "Almera: \"My boy Hudon's obsessed with the treasure of "
             "BAXTORIAN, the elf-king drowned under these falls. They say "

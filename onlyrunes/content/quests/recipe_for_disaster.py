@@ -335,7 +335,7 @@ def talk_gypsy(p: Player) -> None:
                 "byellow",
             )
             return
-        banner("Quest Start: Recipe for Disaster", color="purple", line_color="bmagenta")
+        banner("Quest Start: Recipe for Disaster", color="purple")
         say(
             "Gypsy Aris: \"The CULINAROMANCER crashed the Duke's banquet "
             "— a chef-mage old as hunger itself. I froze the hall around "

@@ -20,7 +20,7 @@ def cmd_membership(p: Player, arg: str) -> None:
         say("You are already a member! Members areas and skills are unlocked.", "bmagenta")
         return
     p.members = True
-    banner("MEMBERSHIP UNLOCKED", color="bmagenta", line_color="magenta")
+    banner("MEMBERSHIP UNLOCKED", color="bmagenta")
     say(
         "Welcome, member! You can now reach members areas (Deep Dungeon, the "
         "King Black Dragon's lair) and train members skills (thieving, "

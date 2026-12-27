@@ -260,7 +260,7 @@ def talk_dallas(p: Player) -> None:
                 "byellow",
             )
             return
-        banner("Quest Start: Dragon Slayer II", color="purple", line_color="bmagenta")
+        banner("Quest Start: Dragon Slayer II", color="purple")
         say(
             'Dallas Jones: "The Dragonkin built dragons to end us — and '
             "Galvek, their last, still sails the northern sea. His metal "

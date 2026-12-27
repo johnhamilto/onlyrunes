@@ -116,7 +116,7 @@ def test_the_page_and_the_save_know_the_patch():
     p.crops = 3
     output(cmd_plant, p, "onion")
     chips = json.loads(web_room_actions(p))
-    names = " ".join(c["name"] for c in chips)
+    names = " ".join(f"{c['name']} {c['note']}" for c in chips)
     assert "onion" in names, f"web patch chips: {names}"
     p2 = deserialize(serialize(p))
     assert p2.farm == p.farm and p2.actions == p.actions and p2.crops == p.crops, "farm serialized"

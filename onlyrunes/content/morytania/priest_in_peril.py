@@ -184,7 +184,7 @@ NPC_NAMES["drezel"] = "Drezel"
 def talk_roald(p: Player) -> None:
     stage = quest_stage(p, "priest_in_peril")
     if stage == "not_started":
-        banner("Quest Start: Priest in Peril", color="purple", line_color="bmagenta")
+        banner("Quest Start: Priest in Peril", color="purple")
         say(
             'King Roald: "The priest DREZEL, who keeps the temple on the '
             "River Salve east of here, has not reported in weeks. Go east "

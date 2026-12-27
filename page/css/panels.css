@@ -1,0 +1,44 @@
+/* Look up, and your own buttons: the two things that need more than a line of text. */
+.panel { display: none; }
+html.lookup #lookup, html.macros #macros { display: flex; flex-direction: column; position: fixed;
+  z-index: 5; inset: var(--vtop, 0px) 0 auto; height: var(--vh, 100dvh); background: var(--ground);
+  padding: env(safe-area-inset-top) max(16px, calc((100vw - 42em) / 2)) 0; font-size: 1.125rem; }
+html.macros #macros { overflow-y: auto; padding-top: max(14px, env(safe-area-inset-top)); padding-bottom: 40px; }
+.panel button { min-height: 44px; }
+.panel button:disabled { color: var(--muted); cursor: default; }
+.panel :is(input, select, textarea) { font: inherit; font-size: 1.0625rem; color: var(--bright); background: none;
+  border: 0; border-bottom: 1px solid var(--muted); border-radius: 0; height: 44px; width: 100%; padding: 0; }
+.panel :is(input, textarea)::placeholder { color: var(--muted); opacity: 1; }
+.panel select option { background: var(--ground); }
+.panel small, .panel .note { font-size: 1rem; color: var(--muted); }
+#lookup .top { flex: none; display: grid; grid-template-columns: 1fr 1fr; gap: 6px 20px; padding: 6px 0 10px; }
+#lookup .tabs, #lookup input { grid-column: 1 / -1; }
+#lookup .tabs { display: flex; gap: 24px; }
+#lookup .tabs button { color: var(--muted); }
+#lookup .tabs [aria-pressed="true"] { color: var(--bright); text-decoration: underline; text-underline-offset: .3em; }
+#lookup .tabs .close { margin-left: auto; color: var(--ink); }
+#lookup .coins { order: 1; text-align: right; font-size: 1rem; font-variant-numeric: lining-nums tabular-nums; }
+#lookup .say { font-size: 1rem; color: var(--muted); line-height: 1.35; }
+#lookup .list { flex: 1; overflow-y: auto; overscroll-behavior: contain; padding-bottom: 28px;
+  scrollbar-width: thin; scrollbar-color: var(--line) transparent; border-top: 1px solid var(--line); }
+#lookup .row { display: flex; width: 100%; min-height: 46px; align-items: baseline; gap: 14px; padding: 8px 0; text-align: left; }
+#lookup .row b { flex: 1; font-weight: 400; color: var(--bright); }
+#lookup .row small { margin-left: 10px; }
+#lookup .row i { font-style: normal; text-align: right; font-variant-numeric: lining-nums tabular-nums; }
+#lookup .way small, #lookup .way em { display: block; margin: 0; font-style: normal; font-size: 1rem; }
+#lookup .way em { color: var(--green); }
+#lookup .locked b { color: var(--muted); }
+#lookup .more { padding: 0 0 14px; }
+#lookup .more p { margin: 0 0 5px; text-wrap: pretty; }
+#lookup .trade { display: flex; flex-wrap: wrap; gap: 4px 26px; }
+#lookup .trade button:not(:disabled) { color: var(--bright); text-decoration: underline; text-underline-offset: .2em; }
+#macros .bar { display: flex; flex-wrap: wrap; gap: 4px 26px; align-items: center; }
+#macros h2 { flex: 1; margin: 0; font-size: 1.375rem; font-weight: 650; color: var(--bright); }
+#macros .bar button { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .2em; }
+#macros .go { color: var(--bright); font-weight: 600; }
+#macros p { margin: 2px 0 0; text-wrap: pretty; overflow-wrap: anywhere; }
+#macros .item { margin-top: 18px; } #macros .item b { font-weight: 600; color: var(--bright); }
+#macros label { display: block; margin-top: 16px; color: var(--muted); font-size: 1rem; }
+#macros textarea { height: auto; padding: 8px 0; line-height: 1.5; resize: vertical; }
+#macros .check { min-height: 27px; margin: 14px 0 4px; color: var(--red); }
+@media (hover: hover) { .panel button:not(:disabled):hover { color: var(--bright); } }

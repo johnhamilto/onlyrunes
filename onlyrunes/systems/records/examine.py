@@ -6,7 +6,7 @@ from typing import Any
 
 from onlyrunes.core.player import Player
 from onlyrunes.core.tables import ALL_QUESTS, EFFECT_NOTES, ITEMS, MONSTERS, command
-from onlyrunes.core.term import banner, paint, say
+from onlyrunes.core.term import banner, col, paint, say
 from onlyrunes.systems.combat.specials import SPECIAL_ATTACKS
 from onlyrunes.systems.records.collection_log import log_count, log_note, log_pages
 from onlyrunes.systems.records.guide import say_guide
@@ -47,7 +47,7 @@ def _examine_monster(p: Player, name: str) -> None:
     title = name.title()
     if m.get("level"):
         title += f"  —  combat level {m['level']}"
-    banner(title, color="bred", line_color="red")
+    banner(title, color="bred")
     print(
         "  "
         + paint(f"Hitpoints {m['hp']}", "bred")
@@ -157,7 +157,7 @@ def cmd_examine(p: Player, arg: str) -> None:
 def cmd_bestiary(p: Player, _a: str) -> None:
     log = {k: v for k, v in p.kill_log.items() if v > 0}
     total = p.kills
-    banner(f"Bestiary  —  {total:,} kills", color="bred", line_color="red")
+    banner(f"Bestiary  —  {total:,} kills", color="bred")
     if not log:
         say("  You haven't slain anything yet. Go forth and fight!", "grey")
         return
@@ -165,5 +165,5 @@ def cmd_bestiary(p: Player, _a: str) -> None:
     for name, n in sorted(log.items(), key=lambda kv: -kv[1]):
         is_boss = MONSTERS.get(name, {}).get("boss")
         mark = paint(" ☠", "bred") if is_boss else ""
-        print("  " + paint(f"{name:22}", "white") + paint(f"x{n}", "bcyan") + mark)
+        print("  " + paint(f"{col(name, 22)}", "white") + paint(f"x{n}", "bcyan") + mark)
     say("\n  Tip: 'examine <creature>' shows stats, weakness and drops.", "grey")

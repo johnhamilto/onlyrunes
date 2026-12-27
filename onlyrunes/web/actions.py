@@ -1,4 +1,4 @@
-"""What you can do right now, as buttons: your moves in a fight, or what the room has."""
+"""What you can do right now, as commands: your moves in a fight, or what the room has."""
 
 from __future__ import annotations
 
@@ -16,20 +16,20 @@ from onlyrunes.systems.skills.potions import handy_potion
 def _fight(p: Player, m: Monster) -> Group:
     buttons: list[Button] = []
     if m.get("tell"):  # the answers to a boss's sign come first
-        buttons += m["tell"]["choices"]
+        buttons += [(label.lower(), command) for label, command in m["tell"]["choices"]]
     if not m.get("siphon"):
-        buttons += m.get("always") or []
-    buttons.append(("Attack", "attack"))
+        buttons += [command for _label, command in m.get("always") or []]
+    buttons.append("attack")
     special = SPECIAL_ATTACKS.get(p.equipment.get("weapon") or "")
     if special:
-        buttons.append((f"⚡ {special['name']} ({int(p.spec_energy)}%)", "spec"))
+        buttons.append((f"special ({int(p.spec_energy)}%)", "spec"))
     foods, potion = foods_carried(p), handy_potion(p, m)
     if foods:
-        buttons.append(("Eat " + foods[0].replace("saradomin ", ""), f"eat {foods[0]}"))
+        buttons.append(f"eat {foods[0]}")
     if potion:
-        buttons.append(("Drink " + potion.replace(" potion", ""), f"drink {potion}"))
-    buttons += [("Pray", "pray"), ("Examine", f"examine {m['name']}"), ("Flee", "flee")]
-    return Group(f"fighting {m['name']}", "monster", buttons)
+        buttons.append(f"drink {potion}")
+    buttons += ["pray", "flee", f"examine {m['name']}"]
+    return Group(m["name"], "npc", buttons)
 
 
 def web_room_actions(player: Player) -> str:

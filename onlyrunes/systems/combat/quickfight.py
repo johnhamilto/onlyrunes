@@ -4,18 +4,17 @@ from __future__ import annotations
 
 import random
 
-from onlyrunes.core.banners import ART_SWORDS
 from onlyrunes.core.hooks import extensible
 from onlyrunes.core.player import Player
-from onlyrunes.core.tables import MONSTER_ART, MONSTERS, Monster
-from onlyrunes.core.term import banner, bar_meter, paint, show_art
+from onlyrunes.core.tables import MONSTERS, Monster
+from onlyrunes.core.term import say
 from onlyrunes.systems.character.consumables import foods_carried
 from onlyrunes.systems.character.food import autoeat_bite
 from onlyrunes.systems.combat.auto_care import auto_boost, auto_pray, auto_sip
 from onlyrunes.systems.combat.boss_access import AUTO_BOSS_DRAIN, auto_on
-from onlyrunes.systems.combat.foes import new_monster
+from onlyrunes.systems.combat.foes import new_monster, the
 from onlyrunes.systems.combat.player_turn import resolve_player_hit
-from onlyrunes.systems.combat.showcase import fallback_art
+from onlyrunes.systems.combat.showcase import show_portrait
 from onlyrunes.systems.combat.specials import SPECIAL_ATTACKS, do_special, spec_cost
 from onlyrunes.systems.combat.status import clear_status, shake_off
 from onlyrunes.systems.combat.turns import monster_turn, poison_bites, ring_of_life
@@ -45,7 +44,7 @@ def _fight_auto(p: Player, mname: str, ate: dict[str, int] | None = None) -> str
 
     Returns 'won', 'died', 'noattack', 'fled' or 'nofood'."""
     m = new_monster(p, mname)
-    _announce(m)
+    _announce(p, m)
     boss = m.get("boss")
     shake_off(p)
     auto_boost(p, m)
@@ -75,17 +74,12 @@ def _fight_auto(p: Player, mname: str, ate: dict[str, int] | None = None) -> str
     return "won"
 
 
-def _announce(m: Monster) -> None:
+def _announce(p: Player, m: Monster) -> None:
     name = m["name"]
-    if name in MONSTER_ART:
-        show_art(MONSTER_ART[name], "bred")
-    else:
-        fam = fallback_art(name)
-        show_art(fam or ART_SWORDS, "bred" if fam else "grey")
-    lvl = m.get("level")
-    lbl = name.upper() + (f"  (lvl {lvl})" if lvl else "") + "  (auto)"
-    banner(lbl, color="bred", line_color="red")
-    print("  " + paint(f"{name}: ", "white") + bar_meter(m["cur"], m["hp"], 18, fill_color="bred"))
+    if not p.kill_log.get(name):
+        show_portrait(name)
+    level = f" (level {m['level']})" if m.get("level") else ""
+    say(f"You fight {the(m)}{level}.", "white", "bold")
 
 
 def _round(p: Player, m: Monster, ate: dict[str, int] | None) -> str | None:

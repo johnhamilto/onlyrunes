@@ -29,11 +29,7 @@ def start_auto(p: Player, target: str, count: int | None, barrows: bool = False)
     rank = MONSTERS[target].get("rank", "medium")
     p.auto = {"target": target, "count": count, "done": 0, "xp": {}, "loot": {}, "barrows": barrows}
     name = "Barrows brothers" if barrows else target
-    banner(
-        f"Auto-fight: {name}" + (f" \u00d7{count}" if count else ""),
-        color="gold",
-        line_color="brown",
-    )
+    banner(f"Auto-fight: {name}" + (f" \u00d7{count}" if count else ""), color="gold")
     print(
         "  "
         + paint(f"rank: {rank}", RANK_COLOR.get(rank, "white"))

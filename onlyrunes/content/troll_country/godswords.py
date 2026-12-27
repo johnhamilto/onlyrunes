@@ -90,7 +90,7 @@ def _smith_godsword(p: Player, arg: str) -> None:
         p.take(hilt)
         sword = f"{god} godsword"
         p.add(sword)
-        banner(sword.upper(), color="gold", line_color="gold")
+        banner(sword.upper(), color="gold")
         say(
             f"The hilt seats with a sound like a struck bell. The {sword.upper()} is whole again.",
             "gold",

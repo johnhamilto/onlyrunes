@@ -1,6 +1,6 @@
 // Moving a save between devices: a code to copy, or a small file.
 import { persist, state } from "./state.js";
-import { write } from "./terminal.js";
+import { write } from "./log.js";
 
 export const saveCode = () => btoa(unescape(encodeURIComponent(state.game.player_to_json(state.player))));
 
@@ -15,9 +15,8 @@ export const exportSave = () => {
   } catch (e) {}
   let copied = false;
   try { if (navigator.clipboard) { navigator.clipboard.writeText(code); copied = true; } } catch (e) {}
-  write("\r\n\x1b[92mSave exported!\x1b[0m Downloaded \x1b[1monlyrunes-save.txt\x1b[0m"
-    + (copied ? " and copied the code to your clipboard." : ".") + "\r\n");
-  write("\x1b[90mRestore it on any device with 'save import'.\x1b[0m\r\n");
+  write("\nDownloaded onlyrunes-save.txt" + (copied ? " and copied the code to your clipboard" : "")
+    + ". Use 'save import' to restore it on any device.");
 };
 
 export const loadFromCode = (raw) => {
@@ -26,15 +25,14 @@ export const loadFromCode = (raw) => {
   try { const d = decodeURIComponent(escape(atob(raw))); JSON.parse(d); json = d; } catch (e) {}
   if (json === null) { try { JSON.parse(raw); json = raw; } catch (e) {} }
   if (json === null) {
-    write("\r\n\x1b[91mThat doesn't look like a valid OnlyRunes save.\x1b[0m\r\n");
+    write("\n\x1b[91mThat is not an OnlyRunes save. Paste the whole code, or choose the file.\x1b[0m");
     return;
   }
   try {
     state.player = state.game.player_from_json(json); persist();
-    write("\r\n");
     write(state.game.web_resume(state.player));
   } catch (e) {
-    write("\r\n\x1b[91mCouldn't load that save: " + e + "\x1b[0m\r\n");
+    write("\n\x1b[91mThat save could not be loaded: " + e + "\x1b[0m");
   }
 };
 
@@ -43,7 +41,7 @@ export const pickFile = (done) => {
   inp.type = "file"; inp.accept = ".txt,text/plain";
   inp.onchange = () => {
     const f = inp.files && inp.files[0];
-    if (!f) { write("\r\nNo file chosen.\r\n"); done(); return; }
+    if (!f) { write("\nNo file chosen."); done(); return; }
     const reader = new FileReader();
     reader.onload = () => { loadFromCode(reader.result); done(); };
     reader.readAsText(f);

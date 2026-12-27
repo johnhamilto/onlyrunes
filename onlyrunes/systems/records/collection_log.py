@@ -8,7 +8,7 @@ from typing import Any
 from onlyrunes.core.hooks import extensible
 from onlyrunes.core.player import Player
 from onlyrunes.core.tables import BARROWS_GEAR, ITEMS, MONSTERS, command
-from onlyrunes.core.term import banner, bar_meter, paint, say
+from onlyrunes.core.term import banner, bar_meter, col, link, paint, say
 from onlyrunes.systems.quests.spawns import room_monsters
 from onlyrunes.systems.records.achievements import earned_achievements
 from onlyrunes.systems.records.defenders import DEFENDER_ORDER, DRAGON_DEFENDER_CHANCE
@@ -181,7 +181,7 @@ def _log_section(p: Player, section: str) -> None:
         print(
             "  "
             + paint(
-                f"{n:27}",
+                f"{col(n, 27)}",
                 "bgreen" if have == of else "bwhite" if have or _page_kills(p, n) else "grey",
             )
             + " " * (5 - len(f"{have}/{of}"))
@@ -313,9 +313,21 @@ def _log_overview(p: Player) -> None:
     print("  " + _rank_line(p))
     for s in LOG_SECTIONS:
         got = {i for pg in pages.values() if pg["section"] == s for i in pg["items"]}
-        print("   " + paint(f"log {s:10}", "bcyan") + " " + _log_score(log_count(p, got), len(got)))
-    print("   " + paint("log missing", "bcyan") + paint("   pages closest to done", "grey"))
-    print("   " + paint("log recent", "bcyan") + paint("    your latest finds", "grey"))
+        print(
+            "   "
+            + paint(col(link(f"log {s}", "go", f"log {s}"), 15), "bcyan")
+            + _log_score(log_count(p, got), len(got))
+        )
+    print(
+        "   "
+        + paint(col(link("log missing", "go", "log missing"), 15), "bcyan")
+        + paint("pages closest to done", "grey")
+    )
+    print(
+        "   "
+        + paint(col(link("log recent", "go", "log recent"), 15), "bcyan")
+        + paint("your latest finds", "grey")
+    )
     for m in room_monsters(p):
         n = next((k for k, pg in pages.items() if m in pg["from"]), None)
         if n:

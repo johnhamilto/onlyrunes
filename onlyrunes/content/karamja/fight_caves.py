@@ -334,7 +334,7 @@ def cmd_challenge(p: Player, _a: str) -> None:
             "byellow",
         )
         return
-    banner("THE FIGHT CAVES", color="orange", line_color="red")
+    banner("THE FIGHT CAVES", color="orange")
     say('TzHaar-Mej-Jal: "Seven waves. No mercy. Fight good, JalYt!"', "orange", "bold")
     p.cave_wave = 1
     _cave_start_wave(p)
@@ -367,7 +367,7 @@ def _cave_on_kill(p: Player, target: str) -> None:
     else:
         p.cave_wave = 0
         show_art(ART_QUEST, "gold", center=True)
-        banner("THE FIGHT CAVES — CONQUERED", color="orange", line_color="red")
+        banner("THE FIGHT CAVES — CONQUERED", color="orange")
         p.add("fire cape")
         log_loot(p, "fire cape", 1, "tztok-jad")
         say(

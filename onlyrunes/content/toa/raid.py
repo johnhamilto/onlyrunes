@@ -37,7 +37,7 @@ from onlyrunes.core.tables import (
     command,
     npcs_in,
 )
-from onlyrunes.core.term import banner, paint, say
+from onlyrunes.core.term import banner, col, paint, say
 from onlyrunes.systems.combat.victory import AFTER_SLAYER, on_kill
 from onlyrunes.systems.quests.journal import quest_stage
 from onlyrunes.systems.records.collection_log import log_loot
@@ -58,7 +58,7 @@ def _highest_level() -> int:
 
 
 def _list_invocations(chosen: list[str]) -> None:
-    banner("Invocations", color="gold", line_color="brown")
+    banner("Invocations", color="gold")
     group = None
     for n, (lvl, g, text) in INVOCATIONS.items():
         if g and g != group:
@@ -68,7 +68,7 @@ def _list_invocations(chosen: list[str]) -> None:
         print(
             "  "
             + paint("✓ " if on else "  ", "bgreen")
-            + paint(f"{n:18}", "bgreen" if on else "bwhite")
+            + paint(f"{col(n, 18)}", "bgreen" if on else "bwhite")
             + paint(f"+{lvl:<3}", "gold")
             + paint(text, "grey")
         )
@@ -186,7 +186,7 @@ def _show_progress(p: Player) -> None:
         print(
             "  "
             + paint("✓ " if path in r["done"] else "  ", "bgreen")
-            + paint(f"{path.capitalize():9}", "bwhite")
+            + paint(f"{col(path.capitalize(), 9)}", "bwhite")
             + paint(
                 "done"
                 if path in r["done"]
@@ -256,7 +256,7 @@ def _raid_kill(p: Player, target: str) -> None:
         t["best"] = max(t["best"], r["level"])
         r["loot"] = "waiting"
         p.location = "toa_vault"
-        banner("TOMBS OF AMASCUT: COMPLETE", color="byellow", line_color="gold")
+        banner("TOMBS OF AMASCUT: COMPLETE", color="byellow")
         say(
             f"The second Warden falls, and the floor opens onto the vault. Raids finished: "
             f"{t['clears']}. Open the sarcophagus with 'claim'.",

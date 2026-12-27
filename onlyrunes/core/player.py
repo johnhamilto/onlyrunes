@@ -18,7 +18,7 @@ from onlyrunes.core.gear import (
     launcher,
 )
 from onlyrunes.core.tables import ALL_QUESTS, ITEMS, PRAYERS, Monster
-from onlyrunes.core.term import XP_RATE, banner, paint, say, session
+from onlyrunes.core.term import HEADING, XP_RATE, mark, paint, say, session
 from onlyrunes.core.xp import SKILLS, XP_TABLE, level_from_xp, xp_progress
 
 
@@ -214,28 +214,22 @@ class Player:
         amount = int(amount * XP_RATE * (1.05 if has_upgrade(self, "hall of mastery") else 1))
         before = self.lvl(skill)
         self.skills[skill] += amount
-        if not session.quiet:  # batches summarise xp at the end
+        if session.xp_tally is not None:
+            session.xp_tally[skill] = session.xp_tally.get(skill, 0) + amount
+        elif not session.quiet:  # batches summarise xp at the end
             print(paint(f"  +{amount} {skill} xp", "bcyan"))
         after = self.lvl(skill)
         if after > before:
-            animate(
-                [
-                    tint(ART_LEVELUP, "byellow"),
-                    tint(ART_LEVELUP, "bwhite"),
-                    tint(ART_LEVELUP, "gold"),
-                    tint(ART_LEVELUP, "byellow", "bold"),
-                ],
-                delay=0.11,
-                center=True,
-            )
-            banner(
-                f"LEVEL UP!  Your {skill} is now level {after}.", color="byellow", line_color="gold"
+            print(
+                "\n" + mark(HEADING) + paint(f"Your {skill} is now level {after}.", "gold", "bold")
             )
             _, _, _, to_next = xp_progress(self.skills[skill])
             if after >= 99:
-                say(f"  You have mastered {skill} — level 99!", "gold", "bold")
+                art = [tint(ART_LEVELUP, color) for color in ("byellow", "bwhite", "gold")]
+                animate(art, delay=0.11, center=True)
+                say(f"You have mastered {skill}.", "gold", "bold")
             else:
-                say(f"  {to_next:,} xp to level {after + 1}.", "grey")
+                say(f"{to_next:,} xp to level {after + 1}.", "grey")
             if skill == "hitpoints":
                 self.hp = self.max_hp
 

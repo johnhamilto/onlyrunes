@@ -255,7 +255,7 @@ QUEST_HINTS["waterfall_quest"] = {
 def talk_arthur(p: Player) -> None:
     stage = quest_stage(p, "merlins_crystal")
     if stage == "not_started":
-        banner("Quest Start: Merlin's Crystal", color="purple", line_color="bmagenta")
+        banner("Quest Start: Merlin's Crystal", color="purple")
         say(
             'King Arthur: "My wizard MERLIN out-clevered himself and is '
             "sealed in his own crystal atop the tower. Steel won't scratch "

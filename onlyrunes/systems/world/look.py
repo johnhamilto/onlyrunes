@@ -47,26 +47,24 @@ def _patch_line(p: Player, ptype: str) -> str:
     return paint(f"{ptype} patch: {crop['seed'].replace(' seed', '')}{state}", "green")
 
 
-def _own_things(p: Player, r: Room) -> list[str]:
-    """What the player has built, counted or planted here."""
+def counts_here(p: Player, r: Room) -> list[str]:
+    """What the player has built or counted here."""
     here = []
     if p.location == "your_house":
-        built = ", ".join(p.house) if p.house else "none yet — 'build'"
-        here.append(paint(f"furniture: {built}", "brown"))
+        here.append("Furniture: " + (", ".join(p.house) if p.house else "none yet. 'build'"))
     if r.get("gwd"):
         counts = ", ".join(f"{god} {n}" for god, n in sorted(p.gwd_kc.items()) if n)
-        counts = counts or "none — slay followers (10 opens a god's door)"
-        here.append(paint(f"kill count: {counts}", "bmagenta"))
-    return here + [_patch_line(p, ptype) for ptype in r.get("patches", [])]
+        here.append("Kill count: " + (counts or "none. 10 followers open a god's door"))
+    return here
 
 
-@command("look", "l", "exits")
 @extensible
-def cmd_look(p: Player, _a: str) -> None:
+def describe_room(p: Player) -> None:
+    """The room itself. The page has its own way to tell it (web/room.py)."""
     r = ROOMS[p.location]
-    banner(r["name"], color="bcyan", line_color="teal")
+    banner(r["name"], color="bcyan")
     say(r["desc"], "white")
-    here = _facilities(r) + _own_things(p, r)
+    here = _facilities(r) + counts_here(p, r) + [_patch_line(p, k) for k in r.get("patches", [])]
     mons = room_monsters(p)
     if mons:
         here.append(paint("monsters: " + ", ".join(mons), "bred"))
@@ -76,3 +74,9 @@ def cmd_look(p: Player, _a: str) -> None:
         print(paint("\n  Here: ", "grey") + "; ".join(here))
     print(paint("  Exits: ", "grey") + paint(", ".join(r["exits"].keys()), "bcyan"))
     show_automap(p)
+
+
+@command("look", "l", "exits")
+@extensible
+def cmd_look(p: Player, _a: str) -> None:
+    describe_room(p)

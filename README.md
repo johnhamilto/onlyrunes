@@ -4,9 +4,9 @@ A text adventure inspired by Old School RuneScape, in the browser or a terminal.
 Play it at **https://johnhamilto.github.io/onlyrunes/**.
 
 This is an unofficial fork of [OnlyRunes/onlyrunes](https://github.com/OnlyRunes/onlyrunes)
-with a touch layout, a command box that colours and completes what you type, your own
-buttons, auto-fights, a Look Up panel, and more to do at high levels, up to the Tombs of
-Amascut. What comes next is in [ROADMAP.md](ROADMAP.md).
+whose page is the story itself: you tap its words, or type and complete commands. It also has
+auto-fights, commands of your own, a list to look things up in, and more to do at high
+levels, up to the Tombs of Amascut. What comes next is in [ROADMAP.md](ROADMAP.md).
 
 ## Running it
 
@@ -29,7 +29,7 @@ the package into `page/onlyrunes.zip`, which is what the browser loads.
 | `onlyrunes/core/` | What everything stands on: the `Player`, the tables of items, monsters and rooms, events, text output |
 | `onlyrunes/systems/` | The rules: combat, skills, economy, house, travel, quests, records, saves |
 | `onlyrunes/content/` | The world: places, items, monsters, bosses, quests, the raid |
-| `onlyrunes/web/` | What the page asks for: status, buttons, suggestions, the Look Up panel |
+| `onlyrunes/web/` | What the page asks for: the words of a room that can be tapped, what each offers, status, completions, the lists of `lookup` |
 | `page/` | The page's JavaScript modules, styles and packed game. `index.html` is at the top because GitHub Pages serves the top folder |
 | `scripts/` | `scripts/build` packs the game, `scripts/check` tests everything |
 | `tests/` | The tests, in the same folders as the package |
@@ -48,14 +48,14 @@ Nothing replaces another module's function. A feature attaches in one of these w
 | Add a command | `@command("sail", repeats=True)` on a function `(player, argument)`. It returns `True` when it did something, `False` when it tried without luck, `None` when it could not be tried |
 | React to something | `@on_kill.listen()` for a monster's death, `@time_passes.listen()` for each action |
 | Change a rule for one case | `@cmd_light.around` on a function that gets the rest of the rule as its first argument |
-| Offer completions, buttons, item notes, training notes | `@completes`, `@room_buttons`, `@guide_rows.listen`, `@trains` |
+| Offer completions, words to tap in a room, item notes, training notes | `@completes`, `@room_buttons`, `@guide_rows.listen`, `@trains` |
 
 `Event` and `Extensible` are in `onlyrunes/core/hooks.py`.
 
 ## Adding content
 
 One new module is enough. `tests/examples/lighthouse.py` adds a place, an item, a boss, a
-quest and a skill with its command, suggestions and button. To put something like it in the
+quest and a skill with its command, completions and a word to tap. To put something like it in the
 game:
 
 1. Copy it into a folder of `onlyrunes/content/`, and make it yours.
@@ -67,6 +67,27 @@ game:
 
 A new field on `Player` needs a type and a default in `onlyrunes/core/player.py`, and a line
 in `onlyrunes/systems/saves.py` if it should be saved. Old saves get the default.
+
+## How the page works
+
+The game prints text, and `page/js/text.js` turns it into elements. `onlyrunes/core/term.py`
+has what a line can carry besides colour; in a terminal each of these prints plain text:
+
+| To show | Use |
+|---|---|
+| a word that can be tapped | `link(words, kind, target)`: the target is a command, `item:` and a name, or `here:` and the name of a `Group` |
+| a heading, a drawing | `banner(text)`, `show_art(art)` |
+| a table | `col(text, width)` for every cell but the last |
+
+A command in quotes, such as `'goto bank'`, can be tapped without any of these. What a place
+offers is a `Group` from `@room_buttons`. `onlyrunes/web/room.py` links it to the first of its
+`words` in the room's description, or names it after the description, so nothing is out of
+reach. The row above the command line shows exits and the first command of each group, the
+commands of a word that was tapped, the moves of a fight, or completions while you type.
+
+There are two layouts, both in `page/css/page.css`: one column, and from 900 pixels a second
+column with where you are, your health, your next goal, your task, crops and pack. The three
+colours for words that can be tapped (people, things, items) are used for nothing else.
 
 ## How a turn works
 
@@ -99,13 +120,16 @@ GitHub runs `scripts/check` on every push. It covers:
 
 - **Older checks.** `tests/golden/old_checks.tsv` lists all 1,586 checks from before the
   tests moved to pytest, and the test that makes each one now.
-- **Recordings.** `tests/golden/` holds 77 played games. Every reply, button and save must
+- **Recordings.** `tests/golden/` holds 77 played games. Every reply, offer and save must
   still be the same.
 - **Shape.** Layers, no import cycles, functions of at most 60 lines, modules of at most 500.
 - **Types and style.** mypy (strict for `core` and `systems`) and ruff.
-- **The page.** A real browser, 390 pixels wide, plays a fight.
+- **The page.** A real browser plays on a phone by touch, at sizes from 320 pixels to an open
+  iPhone Duo, and on a computer from the keyboard. Every room is checked for a thing or an
+  exit that no word leads to.
 
 ## Licence and trademarks
 
-See [LICENSE](LICENSE). A fan-made parody, not affiliated with or endorsed by Jagex Ltd.
+See [LICENSE](LICENSE). The reading font is Alegreya, under the licence in
+`page/fonts/OFL.txt`. A fan-made parody, not affiliated with or endorsed by Jagex Ltd.
 "RuneScape" is a trademark of Jagex.

@@ -22,6 +22,7 @@ from onlyrunes.web.verbs import COMBAT_VERBS, VERB_HELP, VERB_PLACE, canonical_v
 
 Span = tuple[int, int, str]  # from, to, kind
 Result = dict[str, Any]
+MOST = 30  # offers in the row, which scrolls
 TRADES = ("ge buy", "ge sell", "buy", "sell")
 FROM_PACK = ("ge sell", "sell", "drop", "deposit", "equip", "eat", "drink")
 
@@ -75,7 +76,7 @@ class Line:
         self, offers: list[Offer], base: str, hint: str, more: str = "", ghost: bool = True
     ) -> Result:
         """`base` is the text that the offers replace; `more` follows each of them."""
-        rows = [[base + name + more, name, bool(ok)] for name, _note, ok in offers[:8]]
+        rows = [[base + name + more, name, bool(ok)] for name, _note, ok in offers[:MOST]]
         first = str(rows[0][0]) if rows else ""
         faded = ""
         if (
@@ -164,9 +165,9 @@ def _suggest_verb(line: Line) -> Result:
     if len(line.verb) == 1 or line.base == "inventory" or line.is_exit:
         return line.result(short, before, hint, ghost=False)
     # a complete verb: show what can follow it
-    follow = sorted(completions(line.p, line.base) or [], key=lambda offer: not offer[2])[:6]
+    follow = sorted(completions(line.p, line.base) or [], key=lambda offer: not offer[2])[:20]
     result = line.result(follow, line.low.rstrip() + " ", hint, ghost=False)
-    result["suggest"] += [[before + v[0], v[0], True] for v in short][: 8 - len(follow)]
+    result["suggest"] += [[before + v[0], v[0], True] for v in short][: MOST - len(follow)]
     return result
 
 

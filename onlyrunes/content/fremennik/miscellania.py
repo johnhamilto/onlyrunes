@@ -85,7 +85,7 @@ QUEST_HINTS["throne_of_miscellania"] = {
 def talk_vargas(p: Player) -> None:
     stage = quest_stage(p, "throne_of_miscellania")
     if stage == "not_started":
-        banner("Quest Start: Throne of Miscellania", color="purple", line_color="bmagenta")
+        banner("Quest Start: Throne of Miscellania", color="purple")
         say(
             'King Vargas: "I am unwell, adventurer, and my kingdom '
             "drifts. Show my people you can provide — TEN MAPLE LOGS and "
@@ -170,7 +170,7 @@ def cmd_kingdom(p: Player, arg: str) -> None:
         say(f"The workers turn to {a[1]} — they'll gather {_KINGDOM_YIELD[a[1]]}.", "bgreen")
         return
     pend = _kingdom_pending(p)
-    banner("The Kingdom of Miscellania", color="gold", line_color="brown")
+    banner("The Kingdom of Miscellania", color="gold")
     print(
         "  "
         + paint(f"Coffers: {k.coffers:,} coins", "gold")

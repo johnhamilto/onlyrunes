@@ -1,16 +1,15 @@
 // The Look Up panel: items and prices, monsters, how to train each skill.
 // The data comes from the running game (onlyrunes/web/lookup.py).
-import { pageActions } from "./actions.js";
-import { byId, capital, escapeHtml, number, root } from "./dom.js";
+import { asPanel, byId, capital, escapeHtml, isTouch, number, root, showPanel } from "./dom.js";
+import { addPanel } from "./play.js";
 import { runCommand } from "./run.js";
 import { playing, state } from "./state.js";
-import { toEnd } from "./terminal.js";
 
 let DATA = null;
 const CATS = { "": "All items", own: "Carrying", w: "Weapons and ammo", a: "Armour", f: "Food and potions",
   r: "Runes", t: "Tools", s: "Seeds", m: "Materials and other" };
 const FOES = { "": "All monsters", t: "Turael's tasks", v: "Vannaka's tasks", d: "Duradel's tasks", b: "Bosses" };
-const panel = document.createElement("div"); panel.id = "lookup";
+const panel = asPanel("lookup", "Look up");
 const options = (o) => Object.entries(o).map(([v, l]) => `<option value="${v}">${l}</option>`).join("");
 panel.innerHTML = `<div class="top"><div class="tabs">${["Items", "Monsters", "Skills"].map((n) =>
     `<button data-tab="${n}">${n}</button>`).join("")}<button class="close">Close</button></div>
@@ -19,12 +18,11 @@ panel.innerHTML = `<div class="top"><div class="tabs">${["Items", "Monsters", "S
   <select class="cat" aria-label="Category"></select>
   <select class="sort" aria-label="Sort"></select>
   <span class="coins"></span><span class="say" role="status"></span></div><div class="list"></div>`;
-document.body.append(panel);
 const el = (s) => panel.querySelector(s);
 const save = () => state.player ? JSON.parse(state.game.player_to_json(state.player)) : {};
 const pack = () => save().inventory || {};
 const atGE = () => playing()
-  && byId("st-loc").textContent.trim() === "Grand Exchange";
+  && state.place === "Grand Exchange";
 let openItem = "";
 const details = ([name, price, , , info], have, coins) => {
   const lines = (info ? info.split("|") : []).map((l) => `<p>${escapeHtml(l)}</p>`).join("");
@@ -116,11 +114,11 @@ const drawItems = (keep) => {
 const note = (s) => { el(".say").textContent = s; };
 export const showLookup = (name) => {
   if (!DATA) DATA = JSON.parse(state.game.web_lookup());
-  root.classList.remove("menu"); root.classList.add("lookup");
+  showPanel("lookup", true);
   byId("cmdInput").blur();
   if (name || !el(".cat").options.length) setTab(name || tab); else draw(true);
 };
-const hideItems = () => { el("input").blur(); root.classList.remove("lookup"); pageActions(); toEnd(); };
+const hideItems = () => { el("input").blur(); showPanel("lookup", false); if (!isTouch()) byId("cmdInput").focus(); };
 el("input").addEventListener("input", () => draw());
 el("input").addEventListener("keydown", (e) => { if (e.key === "Enter") e.target.blur(); });
 el(".cat").addEventListener("change", (e) => { chosen[tab] = e.target.value; draw(); });
@@ -143,3 +141,11 @@ el(".list").addEventListener("click", (e) => {
 window.addEventListener("keydown", (e) => {
   if (e.key === "Escape" && root.classList.contains("lookup")) hideItems();
 });
+
+addPanel("lookup", (words) => {
+  const name = Object.keys({ Items: 1, Monsters: 1, Skills: 1 }).find((n) => n.toLowerCase() === words);
+  showLookup(name);
+  if (words && !name) { setTab("Items"); el("input").value = words; draw(); }
+  if (!isTouch()) el("input").focus();
+});
+addPanel("ge", (words) => { if (words || !atGE()) return false; showLookup("Items"); });

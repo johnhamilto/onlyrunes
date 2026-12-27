@@ -57,7 +57,7 @@ def talk_maisa(p: Player) -> None:
                 "bmagenta",
             )
             return
-        banner("Quest Start: Beneath Cursed Sands", color="purple", line_color="bmagenta")
+        banner("Quest Start: Beneath Cursed Sands", color="purple")
         say(
             'Maisa: "A pyramid came up out of the sand at Jaltevas. Our priests went in to pray '
             "and one of them came out wrong. He guards the door now. Put him to rest, and "
@@ -80,7 +80,7 @@ def cmd_dial(p: Player, arg: str) -> bool | None:
         return None
     code = "".join(c for c in arg if c.isdigit())
     if not code:
-        banner("Three dials", color="gold", line_color="brown")
+        banner("Three dials", color="gold")
         say("  Over the dials: a HAWK, an EYE and an ASP, in that order. Below them:")
         say("    hawk + hawk + eye = 11")
         say("    eye + asp = 8")

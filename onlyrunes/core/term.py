@@ -35,6 +35,7 @@ class Session:
     quiet: bool = False  # batches silence each step's chatter
     step_note: str = ""  # a few words from a quiet step, for the run's own line
     attempted: bool = False  # did the last command get as far as trying something?
+    xp_tally: dict[str, int] | None = None  # set while XP is counted for one line
     spell_cast: str | None = None  # by this attack, for its on-hit effect
 
 
@@ -71,6 +72,25 @@ _CODES = {
 }
 
 
+# Marks for the page, which draws the text itself. Outside the browser they are left out.
+HEADING = "\ue000"  # starts a line that is a heading
+ART = "\ue002"  # starts a line of a drawing, which must not wrap
+_LINK = "\ue003{}\ue004{}\ue004{}\ue005"  # kind, target, words
+_MARKS = re.compile("\ue003[^\ue004]*\ue004[^\ue004]*\ue004|[\ue000-\ue005]")
+
+
+def mark(sign: str) -> str:
+    return sign if session.web else ""
+
+
+def link(words: str, kind: str, target: str) -> str:
+    """Words that can be tapped on the page. `kind` sets their colour: npc, thing, item or go.
+
+    The target is a command to run, or `here:` and a name from the room's groups, or
+    `item:` and a name: then the page asks what can be done with it."""
+    return _LINK.format(kind, target, words) if session.web else words
+
+
 def paint(text: str, *styles: str) -> str:
     """Wrap text in ANSI style codes (no-op when colour is disabled)."""
     if not session.color or not styles:
@@ -80,7 +100,7 @@ def paint(text: str, *styles: str) -> str:
 
 
 def strip_ansi(text: str) -> str:
-    return re.sub(r"\033\[[0-9;]*m", "", text)
+    return _MARKS.sub("", re.sub(r"\033\[[0-9;]*m", "", text))
 
 
 def visible_len(text: str) -> int:
@@ -94,32 +114,50 @@ def say(text: str = "", *styles: str) -> None:
     if text == "":
         print()
         return
+    if session.web:
+        print(paint(re.sub(r"\s", " ", str(text)), *styles))
+        return
     wrapped = textwrap.fill(str(text), width=78)
     print(paint(wrapped, *styles) if styles else wrapped)
 
 
-def banner(text: str, color: str = "gold", line_color: str = "brown") -> None:
-    """A framed, centered title bar."""
-    bar = paint("=" * 78, line_color)
-    title = paint(str(text).center(78), color, "bold")
-    print(f"\n{bar}\n{title}\n{bar}")
-
-
-def rule(color: str = "grey") -> None:
-    print(paint("-" * 78, color))
+def banner(text: str, color: str = "gold") -> None:
+    """A heading on a line of its own."""
+    print("\n" + mark(HEADING) + paint(str(text), color, "bold"))
 
 
 def show_art(art: str, *styles: str, center: bool = False) -> None:
     """Print multi-line ASCII art without word-wrapping, optionally tinted."""
     for raw in art.strip("\n").splitlines():
         line = raw.center(78) if center else raw
+        print(mark(ART), end="")
         print(paint(line, *styles) if styles else line)
+
+
+def col(text: str, width: int = 0) -> str:
+    """A cell of a table, with what comes after it in the next column. The page lines the
+    columns up by itself; a terminal pads each to a width."""
+    if session.web:
+        return f"{text}\t"
+    return text.ljust(width) if width else f"{text}   "
+
+
+def print_drawing(text: str) -> None:
+    """Print lines that must stay as they are, such as a map."""
+    print("\n".join(mark(ART) + line for line in text.split("\n")))
 
 
 def an(name: str) -> str:
     """The name with its article: "a ruby", "an iron dagger"."""
     vowel = name.lower().startswith(("a", "e", "i", "o", "u")) and not name.startswith("uni")
     return f"{'an' if vowel else 'a'} {name}"
+
+
+def live_meter(label: str, current: int, maximum: int, width: int, color: str = "bgreen") -> str:
+    """A meter for a fight in a terminal. The page shows the same numbers in its top line."""
+    if session.web:
+        return ""
+    return f"  {paint(label, 'white')}{bar_meter(max(current, 0), maximum, width, color)}"
 
 
 def bar_meter(
@@ -131,6 +169,8 @@ def bar_meter(
 ) -> str:
     """Return a colored [#####-----] style meter."""
     current = max(0, current)
+    if session.web:
+        return f"{current}/{maximum}"
     ratio = (current / maximum) if maximum else 0
     filled = min(width, int(round(ratio * width)))  # food can heal past the maximum
     if ratio > 0.5:

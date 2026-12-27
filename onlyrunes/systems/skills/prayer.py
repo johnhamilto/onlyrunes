@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from onlyrunes.core.player import Player, house_perk
 from onlyrunes.core.tables import CURSES, ITEMS, PRAYERS, ROOMS, command
-from onlyrunes.core.term import banner, paint, say
+from onlyrunes.core.term import banner, col, link, paint, say
 from onlyrunes.systems.quests.journal import quest_stage
 from onlyrunes.systems.world.membership import ALTARS
 
@@ -20,7 +20,7 @@ def _recharge(p: Player) -> None:
 
 
 def _list_prayers(p: Player) -> None:
-    banner("Prayer", color="bmagenta", line_color="magenta")
+    banner("Prayer", color="bmagenta")
     print(
         "  "
         + paint(f"Prayer level {p.lvl('prayer')}", "bmagenta")
@@ -32,7 +32,9 @@ def _list_prayers(p: Player) -> None:
     known = [n for n, row in PRAYERS.items() if p.lvl("prayer") >= row[0] and in_book(p, n)]
     for name in known:
         mark = "x" if name in p.active_prayers else " "
-        print(f"  [{mark}] {name:20} (lvl {PRAYERS[name][0]:2})  {prayer_words(name)}")
+        name_cell = col(f"[{mark}] " + link(name, "go", f"pray {name}"), 25)
+        level = col(f"(lvl {PRAYERS[name][0]})", 9)
+        print(f"  {name_cell}{level}{prayer_words(name)}")
     if not known:
         say("  You haven't unlocked any prayers yet (bury bones to train).", "grey")
     say("\n  'pray <name>' to toggle · 'pray off' · 'pray recharge' at an altar.", "grey")

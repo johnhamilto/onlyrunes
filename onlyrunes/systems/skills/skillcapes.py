@@ -56,7 +56,7 @@ def cmd_skillcape(p: Player, arg: str) -> bool | None:
         return None
     p.take("coins", SKILLCAPE_PRICE)
     p.add(f"{skill} cape")
-    banner("CAPE OF ACCOMPLISHMENT", color="gold", line_color="gold")
+    banner("CAPE OF ACCOMPLISHMENT", color="gold")
     say(
         f"The Wise Old Man drapes the {skill} cape over your shoulders. "
         "Wear it with pride, master.",

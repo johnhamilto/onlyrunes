@@ -5,7 +5,7 @@ from __future__ import annotations
 from onlyrunes.core.hooks import extensible
 from onlyrunes.core.player import Player
 from onlyrunes.core.tables import ALL_QUESTS, command
-from onlyrunes.core.term import banner, paint
+from onlyrunes.core.term import banner, col, paint, say
 from onlyrunes.core.xp import SKILLS
 from onlyrunes.systems.records.conditions import (
     DAGANNOTH_KINGS,
@@ -120,9 +120,7 @@ def check_achievements(p: Player) -> None:
         if key not in have:
             have.append(key)
             title, desc = ACHIEVEMENTS[key]
-            print()
-            banner("ACHIEVEMENT UNLOCKED", color="gold", line_color="byellow")
-            print("  " + paint("★ " + title, "byellow", "bold") + paint("  —  " + desc, "grey"))
+            say(f"★ Achievement: {title}. {desc}", "gold")
 
 
 @command("achievements", "achievement", "diary")
@@ -134,8 +132,13 @@ def cmd_achievements(p: Player, _a: str) -> None:
             print(
                 "  "
                 + paint("★ ", "byellow")
-                + paint(f"{title:18}", "byellow", "bold")
+                + paint(f"{col(title, 18)}", "byellow", "bold")
                 + paint(desc, "grey")
             )
         else:
-            print("  " + paint("☆ ", "grey") + paint(f"{title:18}", "grey") + paint(desc, "grey"))
+            print(
+                "  "
+                + paint("☆ ", "grey")
+                + paint(f"{col(title, 18)}", "grey")
+                + paint(desc, "grey")
+            )

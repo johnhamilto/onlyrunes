@@ -10,10 +10,32 @@ from onlyrunes.core.term import paint, say
 STYLE_COLOR = {"melee": "bred", "ranged": "bgreen", "magic": "bblue"}
 
 
+#: bosses that are called by what they are; the others have a name of their own
+_KINDS = {
+    "king black dragon",
+    "giant mole",
+    "kalphite queen",
+    "chaos elemental",
+    "corporeal beast",
+    "kraken",
+    "thermonuclear smoke devil",
+    "abyssal sire",
+    "grotesque guardians",
+    "fragment of seren",
+    "crystalline hunllef",
+    "jungle demon",
+    "culinaromancer",
+}
+
+
 def the(m: Monster) -> str:
-    """'the cow', but not 'the the nightmare'."""
+    """'the cow', 'the nightmare' and 'General Graardor'."""
     name: str = m["name"]
-    return name if name.startswith("the ") else "the " + name
+    if name.startswith("the "):
+        return name
+    if m.get("boss") and name not in _KINDS:
+        return " ".join(w if w == "the" else w[0].upper() + w[1:] for w in name.split())
+    return "the " + name
 
 
 @extensible
@@ -51,7 +73,7 @@ def refuses_to_die(p: Player, m: Monster) -> None:
         print(
             "  "
             + paint(
-                f"The {m['name']} starts to crumble \u2014 "
+                f"{the(m)[0].upper()}{the(m)[1:]} starts to crumble \u2014 "
                 f"then its stone knits back together! "
                 f"(finish it with a {m['finisher']})",
                 "byellow",

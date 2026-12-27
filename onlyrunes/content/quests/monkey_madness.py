@@ -212,7 +212,7 @@ QUEST_HINTS["monkey_madness"] = {
 def talk_narnode(p: Player) -> None:
     stage = quest_stage(p, "monkey_madness")
     if stage == "not_started":
-        banner("Quest Start: Monkey Madness", color="purple", line_color="bmagenta")
+        banner("Quest Start: Monkey Madness", color="purple")
         say(
             'King Narnode: "My 10th squad flew east and never returned. '
             "The wreckage points to APE ATOLL — an island that kills "

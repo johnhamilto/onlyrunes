@@ -41,7 +41,7 @@ def _workshop_build(inner: Callable[..., bool | None], p: Player, arg: str) -> b
     if name == "bird table":
         p.home.nests_at = p.actions
     if not session.quiet:
-        banner(f"Built: {name}", color="gold", line_color="brown")
+        banner(f"Built: {name}", color="gold")
     say(f"Now you have: {perk}.", "bgreen")
     p.gain_xp("construction", plank_xp(p, xp))
     return True

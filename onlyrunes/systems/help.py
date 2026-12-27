@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from onlyrunes.core.player import Player
 from onlyrunes.core.tables import command
-from onlyrunes.core.term import banner, paint, say
+from onlyrunes.core.term import banner, paint, say, session
 
 
 @command("help", "commands", "?")
@@ -48,38 +48,24 @@ GITHUB_ISSUES = "https://github.com/johnhamilto/onlyrunes/issues"
 
 
 def intro_tips() -> None:
-    """A concise getting-started guide for brand-new players."""
-    banner("Getting Started", color="bgreen", line_color="green")
-    for k, v in [
-        (
-            "Move",
-            "type a direction (n/s/e/w) — or tap the arrow buttons. "
-            "'goto <place>' walks anywhere you've been.",
-        ),
-        ("Look", "'look' shows what's here, who's around, and your exits."),
-        ("Fight", "'fight chicken' (or tap a creature). Win XP and loot."),
-        ("Repeat", "Enter on an empty line repeats your last command — great for grinding."),
-        ("Progress", "'me' for your character card; 'stats', 'inventory', 'equipment' for detail."),
-        ("Spend", "'bank' to store loot; 'shop' and 'ge' to buy & sell."),
-        ("Help", "'help' lists every command; 'tutorial' shows this again."),
-    ]:
-        print("  " + paint(f"{k}: ", "byellow") + paint(v, "white"))
-    print(
-        "  "
-        + paint("First goal: ", "bcyan")
-        + paint(
-            "head west to the cow field, win a few fights, then bank your "
-            "loot and cook the raw beef.",
-            "white",
+    """How to play, for somebody new."""
+    if session.web:
+        say(
+            "Tap any underlined word to use it. The line above the command box shows what you "
+            "can do next, and what can follow while you type."
         )
+    else:
+        say("Type what you want to do: a direction to walk, 'look', 'fight cow', 'talk'.")
+    say(
+        "Enter on an empty line repeats your last command. 'help' lists every command, 'me' "
+        "shows your character, and 'goto bank' walks to places you know."
     )
-    print(
-        "  "
-        + paint("⚑ Heads up: ", "byellow")
-        + paint("your progress saves in THIS browser only. Type ", "grey")
-        + paint("save export", "byellow")
-        + paint(" to back it up (vital before switching devices).", "grey")
-    )
+    say("To begin, head west to the cow field and win a few fights.")
+    if session.web:
+        say(
+            "Your progress is saved in this browser only. 'save export' makes a copy to keep.",
+            "grey",
+        )
 
 
 @command("tutorial", "guide", "intro")
@@ -89,7 +75,7 @@ def cmd_tutorial(_p: Player, _a: str) -> None:
 
 @command("feedback", "bug", "report")
 def cmd_feedback(_p: Player, _a: str) -> None:
-    banner("Feedback & Bug Reports", color="bcyan", line_color="teal")
+    banner("Feedback & Bug Reports", color="bcyan")
     say("  Found a bug, got stuck, or have an idea? We'd love to hear it!", "white")
     print("  " + paint("Report it here: ", "white") + paint(GITHUB_ISSUES, "bcyan", "bold"))
     say("  Tip: include what you were doing and (if you can) your character name.", "grey")

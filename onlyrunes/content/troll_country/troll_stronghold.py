@@ -183,7 +183,7 @@ QUEST_HINTS["troll_stronghold"] = {
 def talk_denulth(p: Player) -> None:
     stage = quest_stage(p, "troll_stronghold")
     if stage == "not_started":
-        banner("Quest Start: Troll Stronghold", color="purple", line_color="bmagenta")
+        banner("Quest Start: Troll Stronghold", color="purple")
         say(
             'Denulth: "The trolls have taken GODRIC of the Imperial Guard '
             "and dragged him to their stronghold above Death Plateau. "

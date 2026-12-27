@@ -18,7 +18,7 @@ def handle_death(p: Player) -> None:
         return
     clear_status(p)
     show_art(ART_DEATH, "bred")
-    banner("YOU HAVE DIED", color="bred", line_color="red")
+    banner("YOU HAVE DIED", color="bred")
     say("You wake in Lumbridge, your wounds bound. Your items are safe.", "grey")
     if p.cave_wave:
         p.cave_wave = 0

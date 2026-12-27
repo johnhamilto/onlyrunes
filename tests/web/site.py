@@ -1,7 +1,7 @@
 """The site as GitHub Pages serves it, without the network.
 
-The page loads xterm.js and Pyodide from a CDN. Here the same versions come from the npm
-registry once, and are answered from a local cache."""
+The page loads Pyodide from a CDN. Here the same version comes from the npm registry once,
+and is answered from a local cache."""
 
 from __future__ import annotations
 
@@ -21,11 +21,7 @@ from typing import Any
 ROOT = Path(__file__).parents[2]
 CACHE = Path.home() / ".cache" / "onlyrunes-cdn"
 #: what the page asks the CDN for -> the npm package that holds it, and where in it
-CDN = {
-    r"/npm/(xterm)@(5\.3\.0)/(.+)": "{0}-{1}/{2}",
-    r"/npm/(xterm-addon-fit)@(0\.8\.0)/(.+)": "{0}-{1}/{2}",
-    r"/(pyodide)/v(0\.26\.4)/full/(.+)": "{0}-{1}/{2}",
-}
+CDN = {r"/(pyodide)/v(0\.26\.4)/full/(.+)": "{0}-{1}/{2}"}
 
 
 def cached(package: str, version: str) -> None:
@@ -52,8 +48,6 @@ def answer_cdn(route: Any) -> None:
         if found:
             cached(found[1], found[2])
             path = CACHE / place.format(*found.groups())
-            if not path.exists():  # jsDelivr makes the .min files itself
-                path = path.with_name(path.name.replace(".min.", "."))
             kind = (
                 "application/wasm" if path.suffix == ".wasm" else mimetypes.guess_type(path.name)[0]
             )

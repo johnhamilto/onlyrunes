@@ -10,6 +10,8 @@ export const state = {
   animating: false,     // an animation is playing: input waits
   inCombat: false,
   foe: "",              // who you are fighting
+  exits: [],            // the ways out of it
+  place: "",            // the name of the room
   died: false,          // since the chain of commands started
   lastText: "",         // what the last command printed
   lastFailed: false,
@@ -30,9 +32,10 @@ export const persist = () => {
 const parts = [];
 export const onRefresh = (draw) => parts.push(draw);
 export const refreshUI = () => {
-  if (!state.player || !state.game) return;
   let status = null;
-  try { status = JSON.parse(state.game.web_status(state.player)); } catch (e) { console.error(e); }
+  if (state.player) {
+    try { status = JSON.parse(state.game.web_status(state.player)); } catch (e) { console.error(e); }
+  }
   state.inCombat = !!(status && status.in_combat);
   state.foe = state.inCombat && status.enemy ? status.enemy.name : "";
   for (const draw of parts) {

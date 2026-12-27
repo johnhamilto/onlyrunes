@@ -5,7 +5,7 @@ from __future__ import annotations
 from onlyrunes.core.hooks import extensible
 from onlyrunes.core.player import Player
 from onlyrunes.core.tables import command
-from onlyrunes.core.term import an, banner, paint, say, session
+from onlyrunes.core.term import an, banner, col, paint, say, session
 from onlyrunes.systems.house.upgrades import plank_xp
 from onlyrunes.systems.world.look import cmd_look
 
@@ -64,7 +64,7 @@ def cmd_saw(p: Player, arg: str) -> bool | None:
 
 
 def _list_furniture(p: Player) -> None:
-    banner("Your House — Construction", color="brown", line_color="brown")
+    banner("Your House — Construction", color="brown")
     for name, (lvl, mats, _xp, perk) in FURNITURE.items():
         built = name in p.house
         mark = (paint("✓ ", "bgreen") if built else "") + paint(
@@ -72,7 +72,7 @@ def _list_furniture(p: Player) -> None:
         )
         print(
             "  "
-            + paint(f"{name:17}", "bwhite" if not built else "grey")
+            + paint(f"{col(name, 17)}", "bwhite" if not built else "grey")
             + mark
             + "  "
             + paint(perk, "bcyan")
@@ -121,7 +121,7 @@ def cmd_build(p: Player, arg: str) -> bool | None:
     else:
         p.house.append(name)
         if not session.quiet:
-            banner(f"Built: {name}", color="brown", line_color="brown")
+            banner(f"Built: {name}", color="brown")
         say(f"You hammer the {name} together. ({perk})", "bgreen")
     p.gain_xp("construction", plank_xp(p, xp))
     return True

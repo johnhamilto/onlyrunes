@@ -1,5 +1,5 @@
 // The command box: colouring, suggestions, history and its keys.
-import { byId, isMobile, isTouch, panelOpen, root } from "./dom.js";
+import { byId, element, isTouch, panelOpen } from "./dom.js";
 import { submitInput } from "./play.js";
 import { onRefresh, playing, state } from "./state.js";
 import { runSteps, splitSteps } from "./steps.js";
@@ -14,7 +14,7 @@ const remember = (t) => {
 export const submitFromBox = () => {
   const v = input.value;
   const t = v.trim();
-  if (playing() && t.includes(";")) {        // several commands in one line
+  if (playing() && t.includes(";") && !/^button\s/i.test(t)) {        // several commands in one line
     if (state.animating) return;
     remember(t); state.kept = null; setBox("");
     const steps = splitSteps(t);
@@ -31,8 +31,15 @@ export const submitFromBox = () => {
   if (!isTouch() || document.activeElement === input) input.focus();
 };
 // ---- coloring, suggestions and preview (onlyrunes/web/suggest.py) ----
-let ghost = "";
-const assist = byId("assist");
+const NOTHING = { spans: [], suggest: [], hint: "", ghost: "" };
+let now = NOTHING, after = () => {};
+export const onDraw = (fn) => { after = fn; };
+// What the row needs to know: what can follow, and whether the line can be sent as it is.
+export const typed = () => {
+  const v = input.value, whole = now.spans.length && !now.spans.some(([, kind]) => kind === "bad" || kind === "part");
+  return { suggest: now.suggest, hint: now.hint, ready: v.includes(";") || !!whole,
+    from: v.toLowerCase().split(" ").pop() };
+};
 const viewRoom = () => {
   const c = getComputedStyle(byId("cmdView"));
   return byId("cmdView").clientWidth
@@ -53,40 +60,18 @@ const alignBox = () => {
   byId("cmdWrap").classList.toggle("plain", over && atEnd && !x);
 };
 export const drawBox = () => {
-  const v = input.value, wrap = byId("cmdWrap"),
-        view = byId("cmdView");
-  const focused = document.activeElement === input;
-  let s = { spans: [[v, ""]], suggest: [], hint: "", ghost: "" };
+  const v = input.value, view = byId("cmdView");
+  now = { ...NOTHING, spans: [[v, ""]] };
   if (playing() && v.trim()) {
-    try { s = JSON.parse(state.game.web_suggest(state.player, v)); } catch (e) {}
-  } else if (playing() && focused && isTouch()) {
-    // empty box: offer recent commands
-    if (!root.classList.contains("keep")) s.suggest = [...new Set([...history].reverse())].slice(0, 6).map(c => [c, c, true]);
-    s.hint = s.suggest.length ? "Recent commands" : "";
+    try { now = JSON.parse(state.game.web_suggest(state.player, v)); } catch (e) { console.error(e); }
   }
-  ghost = s.ghost;
-  wrap.classList.toggle("has", !!v);
-  view.textContent = "";
-  const line = document.createElement("div");
-  for (const [text, kind] of [...s.spans, [ghost, "ghost"]]) {
-    const e = document.createElement("span");
-    e.className = kind; e.textContent = text; line.append(e);
-  }
-  view.append(line);
+  byId("command").classList.toggle("has", !!v);
+  const line = element("div");
+  for (const [text, kind] of [...now.spans, [now.ghost, "ghost"]]) line.append(element("span", kind, text));
+  view.replaceChildren(line);
   if (line.offsetWidth > viewRoom()) line.lastChild.textContent = "";
   alignBox(); requestAnimationFrame(alignBox);
-  assist.classList.toggle("on", playing() && (!!v.trim() || (focused && isTouch()
-    && !root.classList.contains("keep"))));
-  assist.querySelector(".hint2").textContent = s.hint;
-  byId("saveBtn").style.display = v.trim() ? "" : "none";
-  const row = assist.querySelector(".row2");
-  row.textContent = "";
-  for (const [fill, label, usable] of s.suggest) {
-    const b = document.createElement("button");
-    b.textContent = label; b.dataset.fill = fill;
-    if (!usable) b.className = "no";
-    row.append(b);
-  }
+  after();
 };
 export const setBox = (v) => {
   input.value = v;
@@ -99,12 +84,6 @@ document.addEventListener("selectionchange", alignBox);
 input.addEventListener("focus", drawBox);
 input.addEventListener("blur", drawBox);
 window.addEventListener("resize", drawBox);
-// Tab: take the faded completion, else the first suggestion
-const tabComplete = () => {
-  const first = assist.querySelector(".row2 button");
-  if (input.value.trim() && first) setBox(first.dataset.fill + " ");
-};
-
 // a command that was left in the box because it failed, once you have moved on
 export const forgetFailed = () => {
   if (state.kept && input.value.trim() === state.kept) setBox("");
@@ -118,11 +97,15 @@ const boxKey = (e) => {
     e.preventDefault(); submitInput(e.key); return;
   }
   if (e.key === "Enter") { e.preventDefault(); submitFromBox(); }
-  else if (e.key === "Tab") { e.preventDefault(); tabComplete(); }
+  else if (e.key === "Tab" && !e.shiftKey) {       // take the first completion, else go to the row
+    e.preventDefault();
+    if (now.suggest.length && input.value.trim()) setBox(now.suggest[0][0].trimEnd() + " ");
+    else byId("row").querySelector("button")?.focus();
+  }
   else if (e.key === "Escape" && input.value) { setBox(""); }
-  else if (e.key === "ArrowRight" && ghost
+  else if (e.key === "ArrowRight" && now.ghost
            && input.selectionStart === input.value.length) {
-    e.preventDefault(); setBox(input.value + ghost + " ");
+    e.preventDefault(); setBox(input.value + now.ghost + " ");
   }
   else if (e.key === "ArrowUp") {
     e.preventDefault();
@@ -151,6 +134,12 @@ window.addEventListener("keydown", (e) => {
   if (e.isTrusted && /^Arrow/.test(e.key)) return;    // leave page scrolling alone
   boxKey(e);
 });
-if (!isMobile) input.focus();   // type into the box, not the terminal
+if (!isTouch()) input.focus();
+// with a keyboard, typing always goes to the command line
+window.addEventListener("keydown", (e) => {
+  if (e.key.length === 1 && e.key !== " " && !e.ctrlKey && !e.metaKey && !e.altKey && !panelOpen()
+      && !isTouch() && document.activeElement !== input) input.focus();
+}, { capture: true });
+byId("clearBtn").addEventListener("click", () => { setBox(""); input.focus(); });
 
 onRefresh(drawBox);

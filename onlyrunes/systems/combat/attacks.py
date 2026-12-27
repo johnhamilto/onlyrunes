@@ -15,7 +15,7 @@ from onlyrunes.core.animation import animate
 from onlyrunes.core.hooks import Event
 from onlyrunes.core.player import Player
 from onlyrunes.core.tables import Monster
-from onlyrunes.core.term import bar_meter, paint, say
+from onlyrunes.core.term import live_meter, paint, say
 from onlyrunes.systems.combat.auto_care import note_threat
 from onlyrunes.systems.combat.formulas import accuracy, dragonfire_adjust, player_def_roll
 
@@ -28,7 +28,7 @@ struck: Event[[Player, Monster, int]] = Event()
 
 # --- damage ----------------------------------------------------------------------
 def hp_bar(p: Player) -> str:
-    return "  " + paint("HP ", "white") + bar_meter(max(p.hp, 0), p.max_hp, 18)
+    return live_meter("HP ", p.hp, p.max_hp, 18)
 
 
 def hurt(p: Player, dmg: int, text: str, *styles: str) -> None:

@@ -9,7 +9,7 @@ from typing import Any
 from onlyrunes.content.toa.state import TOA_AUTO_CLEARS, TOA_PATHS, current_raid, raid, toa
 from onlyrunes.core.player import Player
 from onlyrunes.core.tables import command
-from onlyrunes.core.term import banner, paint, say
+from onlyrunes.core.term import banner, col, paint, say
 
 _DIRS = {"e": (0, 1), "w": (0, -1), "n": (-1, 0), "s": (1, 0)}
 _BOUNCE = {
@@ -99,7 +99,7 @@ def _show_water(p: Player, z: dict[str, Any]) -> None:
     for jar in ("small", "big"):
         full = z["has"][jar]
         print(
-            f"    {jar:6} "
+            f"    {col(jar, 6)} "
             + paint("[" + "~" * full + "." * (z["size"][jar] - full) + "]", "bblue")
             + f" {full}/{z['size'][jar]}"
         )
@@ -184,7 +184,7 @@ def _show_baboons(p: Player, z: dict[str, dict[str, list[str]]]) -> None:
     for s, (k, w) in z["said"].items():
         print(
             "    "
-            + paint(f"{s:5}", {"red": "bred", "grey": "white", "gold": "gold"}[s], "bold")
+            + paint(f"{col(s, 5)}", {"red": "bred", "grey": "white", "gold": "gold"}[s], "bold")
             + f' "{_baboon_says(k, w, s)}"'
         )
     say("  'accuse red' names the cursed one. A wrong answer hurts.", "grey")
@@ -215,7 +215,7 @@ def puzzle(p: Player) -> tuple[str | None, dict[str, Any] | None]:
 def puzzle_shown(p: Player) -> None:
     path, z = puzzle(p)
     if path and z:
-        banner(f"The Path of {path.capitalize()}", color="gold", line_color="brown")
+        banner(f"The Path of {path.capitalize()}", color="gold")
         TOA_PUZZLES[path][1](p, z)
         if toa(p)["clears"] >= TOA_AUTO_CLEARS:
             say("  You know these tombs now: 'solve' does it for you.", "grey")

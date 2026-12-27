@@ -117,7 +117,7 @@ def talk_guildmaster(p: Player) -> None:
             )
             say("  (Check your progress with 'quests'.)", "grey")
             return
-        banner("Quest Start: Dragon Slayer", color="purple", line_color="bmagenta")
+        banner("Quest Start: Dragon Slayer", color="purple")
         say(
             'Guildmaster: "So you seek the right to wear rune armour? Then '
             "hear this: ELVARG, the dragon of Crandor, burned that isle to "
@@ -134,7 +134,7 @@ def talk_guildmaster(p: Player) -> None:
 def talk_oziach(p: Player) -> None:
     stage = quest_stage(p, "dragon_slayer")
     if stage == "started":
-        banner("Dragon Slayer", color="purple", line_color="bmagenta")
+        banner("Dragon Slayer", color="purple")
         say(
             "Oziach: \"Rune armour, is it? Slay ELVARG of Crandor and you've "
             "earned it. But no ship's route to Crandor survives whole — the "
@@ -204,7 +204,7 @@ def talk_klarense(p: Player) -> None:
     p.take("steel bar", 2)
     for i in MAP_PIECES:
         p.take(i)
-    banner("The Lady Lumbridge is seaworthy!", color="bcyan", line_color="bcyan")
+    banner("The Lady Lumbridge is seaworthy!", color="bcyan")
     say(
         "You hammer steel plate over her hull and chart the reef from the "
         "three map pieces. Klarense signs her over. Crandor lies dead ahead — "

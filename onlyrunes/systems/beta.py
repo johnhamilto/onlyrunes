@@ -52,7 +52,7 @@ def cmd_devmax(p: Player, arg: str) -> None:
         ]
         if combat:
             p.autocast = max(combat, key=lambda s: SPELLS[s]["max"])
-    banner("DEV MODE", color="bmagenta", line_color="purple")
+    banner("DEV MODE", color="bmagenta")
     say(
         f"All skills set to 99, members unlocked, all quests complete, best "
         f"{p.style} gear equipped.",

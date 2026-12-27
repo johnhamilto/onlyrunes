@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from onlyrunes.core.player import Player
-from onlyrunes.core.term import bar_meter, paint
+from onlyrunes.core.term import live_meter, paint
 from onlyrunes.systems.character.consumables import potion_on
 
 
@@ -47,7 +47,5 @@ def tick_poison(p: Player) -> None:
     print(
         "  "
         + paint(f"Poison courses through you for {dmg}.", "bgreen")
-        + "  "
-        + paint("HP ", "white")
-        + bar_meter(max(p.hp, 0), p.max_hp, 18)
+        + live_meter("HP ", p.hp, p.max_hp, 18)
     )

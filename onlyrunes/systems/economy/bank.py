@@ -5,7 +5,7 @@ from __future__ import annotations
 from onlyrunes.core.parsing import ASKED, resolve_named
 from onlyrunes.core.player import Player
 from onlyrunes.core.tables import ITEMS, command
-from onlyrunes.core.term import banner, paint, say
+from onlyrunes.core.term import banner, col, link, paint, say, session
 from onlyrunes.systems.house.upgrades import room_view
 from onlyrunes.systems.records.examine import item_rarity_color
 from onlyrunes.systems.skills.farming import SEEDS
@@ -33,12 +33,13 @@ def cmd_bank(p: Player, arg: str = "") -> None:
             worth = ITEMS.get(item, {}).get("value", 0) * q
             print(
                 "  "
-                + paint(f"{item} x{q}", item_rarity_color(item))
-                + paint(f"   ({worth:,} gp)" if worth else "", "grey")
+                + col(paint(link(item, "item", f"item:{item}") + f" x{q}", item_rarity_color(item)))
+                + paint(f"({worth:,} gp)" if worth else "", "grey")
             )
         if len(shown) > 40:
             say(f"  ...and {len(shown) - 40} more — narrow it down with 'bank <name>'.", "grey")
-    say("\nUse: deposit <item> [n|all] | withdraw <item> [n|all] | deposit all | bank <filter>")
+    if not session.web:
+        say("\nUse: deposit <item> [n|all] | withdraw <item> [n|all] | deposit all | bank <filter>")
 
 
 @command("deposit")

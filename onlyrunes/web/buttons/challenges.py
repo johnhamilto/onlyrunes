@@ -15,15 +15,20 @@ from onlyrunes.systems.house.upgrades import room_view
 def _waves(p: Player) -> Iterator[Group]:
     room = room_view(p)
     if room.get("agility_course"):
-        yield Group("obstacle course", "gather", [("Run a lap", "agility")])
+        yield Group(
+            "obstacle course",
+            "thing",
+            ["agility"],
+            words=("rooftop course", "agility course", "course"),
+        )
     for flag, name, wave in (
         ("fight_caves", "the Fight Caves", p.cave_wave),
         ("inferno", "the Inferno", p.inferno_wave),
     ):
         if room.get(flag) and wave:
-            yield Group(f"wave {wave}", "monster", [("Next wave", "next")])
+            yield Group(f"wave {wave}", "npc", ["next"])
         elif room.get(flag):
-            yield Group(name, "monster", [("Challenge", "challenge")])
+            yield Group(name, "npc", ["challenge"])
 
 
 @room_buttons(order=70)
@@ -32,9 +37,9 @@ def _barrows(p: Player) -> Iterator[Group]:
         return
     left = [brother for brother in BROTHERS if brother not in p.barrows]
     if not left:
-        yield Group("the crypt chest", "gather", [("Loot chest", "loot")])
+        yield Group("the crypt chest", "thing", ["loot"], words=("chest",))
         return
-    buttons = [(f"Dig ({left[0].split(' ')[0]})", "dig")]
+    buttons = [(f"dig ({left[0].split(' ')[0]})", "dig")]
     if not any(boss_auto_block(p, brother) for brother in left):
-        buttons.append(("Auto", "dig auto"))
-    yield Group(f"burial mounds ({len(left)} left)", "monster", buttons)
+        buttons.append(("dig auto", "dig auto"))
+    yield Group("burial mounds", "npc", [*buttons], f"{len(left)} left", ("mounds",))

@@ -38,7 +38,7 @@ NPC_NAMES.update(
 def talk_cook(p: Player) -> None:
     stage = quest_stage(p, "cooks_assistant")
     if stage == "not_started":
-        banner("Quest Start: Cook's Assistant", color="purple", line_color="bmagenta")
+        banner("Quest Start: Cook's Assistant", color="purple")
         say(
             "\"It's the Duke's birthday and I've ruined the cake! Fetch me an "
             "EGG, a BUCKET OF MILK and a POT OF FLOUR. The farm is past "
@@ -70,7 +70,7 @@ def talk_cook(p: Player) -> None:
 def talk_farmer(p: Player) -> None:
     stage = quest_stage(p, "sheep_shearer")
     if stage == "not_started":
-        banner("Quest Start: Sheep Shearer", color="purple", line_color="bmagenta")
+        banner("Quest Start: Sheep Shearer", color="purple")
         say(
             'Farmer Fred: "Shear my sheep and spin the wool — bring me 6 balls '
             "of wool and I'll reward you.\" ('shear' sheep, then 'spin' wool at "
@@ -96,7 +96,7 @@ def talk_farmer(p: Player) -> None:
 def talk_doric(p: Player) -> None:
     stage = quest_stage(p, "dorics_quest")
     if stage == "not_started":
-        banner("Quest Start: Doric's Quest", color="purple", line_color="bmagenta")
+        banner("Quest Start: Doric's Quest", color="purple")
         say(
             'Doric: "Use my anvils? First fetch me 6 CLAY, 4 COPPER ORE and 2 '
             'IRON ORE for my work."'
@@ -124,7 +124,7 @@ def talk_doric(p: Player) -> None:
 def talk_romeo(p: Player) -> None:
     stage = quest_stage(p, "romeo_juliet")
     if stage == "not_started":
-        banner("Quest Start: Romeo & Juliet", color="purple", line_color="bmagenta")
+        banner("Quest Start: Romeo & Juliet", color="purple")
         say(
             "Romeo: \"Find my Juliet and bring me a MESSAGE of her love! She's "
             'in the house west of here." (He gives you a token to find her.)'
@@ -149,7 +149,7 @@ def talk_romeo(p: Player) -> None:
 def talk_morgan(p: Player) -> None:
     stage = quest_stage(p, "vampyre_slayer")
     if stage == "not_started":
-        banner("Quest Start: Vampyre Slayer", color="purple", line_color="bmagenta")
+        banner("Quest Start: Vampyre Slayer", color="purple")
         say(
             'Morgan: "Count Draynor, a vampyre, terrorises us! Take this STAKE '
             'and a HAMMER, and slay him in the manor to the north!"'
@@ -181,7 +181,7 @@ def need_msg(npc: str, missing: list[str]) -> None:
 def talk_aereck(p: Player) -> None:
     stage = quest_stage(p, "restless_ghost")
     if stage == "not_started":
-        banner("Quest Start: The Restless Ghost", color="purple", line_color="bmagenta")
+        banner("Quest Start: The Restless Ghost", color="purple")
         say(
             'Father Aereck: "A ghost haunts my graveyard! He lost his SKULL — '
             "it's down in the Varrock sewers. 'search' there, fetch it, and lay "
@@ -209,7 +209,7 @@ def talk_aereck(p: Player) -> None:
 def talk_sedridor(p: Player) -> None:
     stage = quest_stage(p, "rune_mysteries")
     if stage == "not_started":
-        banner("Quest Start: Rune Mysteries", color="purple", line_color="bmagenta")
+        banner("Quest Start: Rune Mysteries", color="purple")
         say(
             'Sedridor: "Take this AIR TALISMAN, study it, and bring it back — '
             "and I'll teach you the secret of runecrafting.\""
@@ -236,7 +236,7 @@ def talk_mizgog(p: Player) -> None:
     stage = quest_stage(p, "imp_catcher")
     beads = ["red bead", "yellow bead", "black bead", "white bead"]
     if stage == "not_started":
-        banner("Quest Start: Imp Catcher", color="purple", line_color="bmagenta")
+        banner("Quest Start: Imp Catcher", color="purple")
         say(
             'Wizard Mizgog: "Those imps stole my magic beads! Bring me a RED, '
             'YELLOW, BLACK and WHITE bead — slay the imps here to get them."'
@@ -263,7 +263,7 @@ def talk_aggie(p: Player) -> None:
     stage = quest_stage(p, "witch_potion")
     need = ["raw rat meat", "bucket of milk", "egg"]
     if stage == "not_started":
-        banner("Quest Start: Witch's Potion", color="purple", line_color="bmagenta")
+        banner("Quest Start: Witch's Potion", color="purple")
         say(
             "Aggie: \"Brew my potion and I'll boost your magic. Bring me RAW RAT "
             'MEAT, a BUCKET OF MILK and an EGG."'
@@ -290,7 +290,7 @@ def talk_oddenstein(p: Player) -> None:
     stage = quest_stage(p, "ernest_chicken")
     parts = ["oil can", "pressure gauge", "rubber tube"]
     if stage == "not_started":
-        banner("Quest Start: Ernest the Chicken", color="purple", line_color="bmagenta")
+        banner("Quest Start: Ernest the Chicken", color="purple")
         say(
             'Professor Oddenstein: "My machine turned Ernest into a chicken! '
             "To fix it, 'search' the manor for an OIL CAN, a PRESSURE GAUGE and "

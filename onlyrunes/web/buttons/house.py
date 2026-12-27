@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from collections.abc import Iterator
 
-from onlyrunes.core.buttons import Group, room_buttons
+from onlyrunes.core.buttons import Button, Group, room_buttons
 from onlyrunes.core.player import Player, has_upgrade
 from onlyrunes.core.xp import SKILLS
 from onlyrunes.systems.house.building import FURNITURE, SAW
@@ -21,17 +21,17 @@ def _carpentry(p: Player) -> Iterator[Group]:
     if p.location == "sawmill":
         for logs in SAW:
             if p.has(logs):
-                yield Group(logs, "gather", [("Saw all", f"saw {logs} all")])
+                yield Group(logs, "item", [f"saw {logs} all"])
     elif p.location == "your_house":
         yield from _your_house(p)
     elif p.location in CARPENTERS:
         job = p.carpentry.job
-        button = ("Go to job", "contract go")
+        button: Button = "contract go"
         if not job:
-            button = ("New job", "contract new")
+            button = "contract new"
         elif job.town == p.location:
-            button = ("Fix", "contract fix")
-        yield Group(CARPENTERS[p.location][1], "npc", [button, ("Contracts", "contract")])
+            button = "contract fix"
+        yield Group(CARPENTERS[p.location][1], "npc", [button, "contract"])
 
 
 def _your_house(p: Player) -> Iterator[Group]:
@@ -41,37 +41,21 @@ def _your_house(p: Player) -> Iterator[Group]:
         for name, (level, mats, xp, _d) in FURNITURE.items()
         if p.lvl("construction") >= level and all(p.has(i, q) for i, q in mats.items())
     ]
-    build = [(f"Build {max(can)[1]}s", f"build {max(can)[1]} all")] if can else []
-    yield Group("your house", "service", [("Plans", "build"), *build])
-    yield Group("projects", "service", [("Upgrades", "upgrades")])
+    build = [f"build {max(can)[1]} all"] if can else []
+    yield Group("your house", "thing", ["build", *build], words=("house",))
+    yield Group("projects", "thing", ["upgrades"])
     nests = nests_ready(p)
     cape = any(p.has(f"{skill} cape") for skill in SKILLS)
     for name, ready, button in (
-        ("bird table", nests, (f"Nests ({nests})", "nests")),
-        ("pool", has_upgrade(p, "restoration pool"), ("Bathe", "bathe")),
-        (
-            "pantry",
-            has_upgrade(p, "pantry") and meals_ready(p) and p.hp < p.max_hp + 10,
-            ("Feast", "feast"),
-        ),
-        (
-            "servant",
-            has_upgrade(p, "servant") and any(p.has(logs) for logs in SAW),
-            ("Saw logs", "servant"),
-        ),
-        (
-            "rune altar",
-            has_upgrade(p, "rune altar") and p.has("rune essence"),
-            ("Craft", "craftrune all"),
-        ),
-        (
-            "cape rack",
-            has_upgrade(p, "cape rack"),
-            ("Hang capes", "rack all") if cape else ("Look", "rack"),
-        ),
+        ("bird table", nests, (f"nests ({nests})", "nests")),
+        ("pool", has_upgrade(p, "restoration pool"), "bathe"),
+        ("pantry", has_upgrade(p, "pantry") and meals_ready(p) and p.hp < p.max_hp + 10, "feast"),
+        ("servant", has_upgrade(p, "servant") and any(p.has(logs) for logs in SAW), "servant"),
+        ("rune altar", has_upgrade(p, "rune altar") and p.has("rune essence"), "craftrune all"),
+        ("cape rack", has_upgrade(p, "cape rack"), "rack all" if cape else "rack"),
     ):
         if ready:
-            yield Group(name, "service", [button])
+            yield Group(name, "thing", [button])
     if has_upgrade(p, "boss portals"):
         for boss in portal_rooms(p):
-            yield Group(boss, "service", [("Portal", f"portal {boss}")])
+            yield Group(boss, "thing", [f"portal {boss}"])

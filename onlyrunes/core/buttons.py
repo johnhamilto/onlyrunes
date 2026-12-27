@@ -1,7 +1,8 @@
-"""The page's buttons for where you are: each part of the game adds its own.
+"""What you can do where you are: each part of the game adds its own.
 
-A module that adds a place or a machine can register its buttons here, next to the
-commands that they run."""
+A module that adds a place or a machine can register what it offers here, next to the
+commands themselves. The page links the name to the words in the room's description, and
+lists the commands above the command line."""
 
 from __future__ import annotations
 
@@ -10,22 +11,27 @@ from dataclasses import dataclass, field
 
 from onlyrunes.core.player import Player
 
-Button = tuple[str, str]  # the label, and the command it runs
+#: a command, or what to call it on the page and the command
+Button = str | tuple[str, str]
 
 
 @dataclass
 class Group:
-    """One thing here, and what you can do with it. `kind` sets its colour on the page."""
+    """One thing here, and what you can do with it, the likeliest first."""
 
     name: str
-    kind: str  # monster, npc, tree, rock, fish, gather or service
+    kind: str  # npc (somebody, or something alive) or thing: this sets its colour
     buttons: list[Button] = field(default_factory=list)
+    note: str = ""  # how it is now, such as "ready"
+    words: tuple[str, ...] = ()  # what a room's description may call it instead
 
     def as_dict(self) -> dict[str, object]:
+        pairs = [(b, b) if isinstance(b, str) else b for b in self.buttons]
         return {
             "name": self.name,
             "kind": self.kind,
-            "actions": [{"label": label, "cmd": command} for label, command in self.buttons],
+            "note": self.note,
+            "actions": [{"text": text, "cmd": command} for text, command in pairs],
         }
 
 

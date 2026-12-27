@@ -158,7 +158,7 @@ def cmd_loot(p: Player, _a: str) -> None:
     p.barrows = []
     p.barrows_loots = p.barrows_loots + 1
     show_art(ART_QUEST, "gold", center=True)
-    banner("THE BARROWS CHEST", color="purple", line_color="bmagenta")
+    banner("THE BARROWS CHEST", color="purple")
     coins = random.randint(4000, 20000)
     p.add("coins", coins)
     say(f"  Coins x{coins:,}", "gold")

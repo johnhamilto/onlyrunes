@@ -59,8 +59,8 @@ def test_the_room_lists_them():
     out = output(cmd_look, p, "")
     assert "steal" in out and "gem stall" in out, f"look lists stalls: {out}"
     chips = json.loads(web_room_actions(p))
-    labels = [c["actions"][0]["label"] for c in chips if c["kind"] == "gather"]
-    assert labels.count("Steal") == 3, f"web Steal chips: {labels}"
+    labels = [c["actions"][0]["text"].split()[0] for c in chips]
+    assert labels.count("steal") == 3, f"web Steal chips: {labels}"
 
 
 def test_tea_is_food():

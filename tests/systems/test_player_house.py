@@ -116,7 +116,7 @@ def test_who_may_build_and_teleport_home():
 def test_the_house_is_shown_and_saved():
     p = _homeowner()
     out = output(cmd_look, p, "")
-    assert "furniture:" in out and "portal chamber" in out, f"look lists furniture: {out}"
+    assert "Furniture:" in out and "portal chamber" in out, f"look lists furniture: {out}"
     p2 = deserialize(serialize(p))
     assert p2.house == p.house, "house serialized"
     old = deserialize({k: v for k, v in serialize(p).items() if k != "house"})

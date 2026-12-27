@@ -76,7 +76,7 @@ def _boats(p: Player, _verb: str) -> list[Offer]:
 @room_buttons(order=45)
 def _harbour(p: Player) -> Iterator[Group]:
     if p.location == "lighthouse":
-        yield Group("harbour", "gather", [("Sail", "sail"), ("All", "sail all")])
+        yield Group("harbour", "thing", ["sail", "sail all"])
 
 
 # ---- a boss --------------------------------------------------------------------------

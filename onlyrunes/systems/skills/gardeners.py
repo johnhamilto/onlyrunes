@@ -6,7 +6,7 @@ import random
 
 from onlyrunes.core.player import Player
 from onlyrunes.core.tables import ROOMS, command
-from onlyrunes.core.term import banner, paint, say
+from onlyrunes.core.term import banner, col, paint, say
 from onlyrunes.systems.house.upgrades import room_view
 from onlyrunes.systems.skills.farming import SEEDS, best_seed, crop_name, farm_gate
 from onlyrunes.systems.world.clock import time_passes
@@ -77,7 +77,7 @@ def gardener_report(p: Player) -> None:
             work.append(f"{crop_name(crop['seed'])} (~{left})" if crop else f"no {t} seeds")
         print(
             "  "
-            + paint(f"{GARDENERS[room][0]:9}", "bcyan")
+            + paint(f"{col(GARDENERS[room][0], 9)}", "bcyan")
             + paint(f"{ROOMS[room]['name']}: " + ", ".join(work), "grey")
         )
     seeds = sum(q for i, q in p.bank.items() if i in SEEDS and SEEDS[i][0] != "tree")
@@ -93,13 +93,13 @@ def gardener_report(p: Player) -> None:
 def cmd_gardeners(p: Player, _a: str) -> None:
     if not farm_gate(p):
         return
-    banner("Gardeners", color="green", line_color="green")
+    banner("Gardeners", color="green")
     mine = p.gardeners
     for room, (name, lvl, fee) in GARDENERS.items():
         if room not in mine:
             print(
                 "  "
-                + paint(f"{name:9}", "bwhite" if p.lvl("farming") >= lvl else "grey")
+                + paint(f"{col(name, 9)}", "bwhite" if p.lvl("farming") >= lvl else "grey")
                 + paint(
                     f"{ROOMS[room]['name']}: farming {lvl}, {fee:,} coins"
                     + (" (needs the garden)" if room == "your_house" else ""),
