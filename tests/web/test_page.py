@@ -229,6 +229,55 @@ def test_a_line_marks_where_the_newest_answer_starts(phone: Screen) -> None:
     assert again["marks"] == 1 and again["said"] == "", f"Enter alone starts a new answer: {again}"
 
 
+GAP = "(l => l.scrollHeight - l.scrollTop - l.clientHeight)(document.querySelector('#log'))"
+
+
+def test_the_story_follows_until_you_scroll_up_yourself(phone: Screen) -> None:
+    page = phone.page
+    for _ in range(3):
+        phone.type("look")
+    # what is below the story comes and goes, and text arrives in the same moment
+    phone.ask("""async () => {
+        const log = document.querySelector('#log'), strip = document.querySelector('#row');
+        const frame = () => new Promise((r) => requestAnimationFrame(r));
+        for (const height of [300, 46, 260, 60]) {
+            strip.style.height = height + 'px'; await frame();
+            strip.style.height = '46px'; log.scrollTop; strip.style.height = height + 'px';
+            await frame(); await frame();
+        }
+        strip.style.height = ''; await frame(); await frame();
+        log.scrollTop -= 60; await frame(); await frame();   // as a browser may do by itself
+    }""")
+    page.wait_for_timeout(100)
+    phone.ask("import('./page/js/log.js').then((m) => m.write('\\nSomething happens.'))")
+    page.wait_for_timeout(100)
+    assert phone.ask(GAP) < 24, "nothing but your own scrolling stops it"
+    phone.ask("""() => { const log = document.querySelector('#log');
+        log.dispatchEvent(new WheelEvent('wheel', { deltaY: -200 })); log.scrollTop -= 200; }""")
+    page.wait_for_timeout(100)
+    phone.ask("import('./page/js/log.js').then((m) => m.write('\\nMore happens.'))")
+    page.wait_for_timeout(100)
+    assert phone.ask(GAP) > 100, "scrolling up to read holds it there"
+    phone.type("look")
+    assert phone.ask(GAP) < 24, "and the next command brings it back"
+
+
+def test_the_row_only_says_stop_on_a_journey(phone: Screen) -> None:
+    phone.ask("""() => { window.rows = new Set();
+        new MutationObserver(() => window.__onlyrunes.state.autoRunning
+            && window.rows.add(document.querySelector('#row').innerText.trim()))
+            .observe(document.querySelector('#row'), { childList: true }) }""")
+    phone.type("travel varrock")
+    phone.page.wait_for_function("!window.__onlyrunes.state.autoRunning", timeout=30_000)
+    phone.settle()
+    said = phone.page.inner_text("#log")[-500:]
+    assert phone.ask("[...window.rows]") == ["stop"], said
+    assert len(phone.row) > 3, "what you can do is back on arrival"
+    phone.type("goto lumbridge cow field")
+    phone.page.wait_for_function("!window.__onlyrunes.state.autoRunning", timeout=30_000)
+    phone.settle()
+
+
 def test_look_up_opens_and_closes(phone: Screen) -> None:
     phone.type("lookup rune scimitar")
     phone.tap("#lookup .row >> nth=0")

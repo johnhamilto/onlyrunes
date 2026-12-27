@@ -84,7 +84,8 @@ A command in quotes, such as `'goto bank'`, can be tapped without any of these. 
 offers is a `Group` from `@room_buttons`. `onlyrunes/web/room.py` links it to the first of its
 `words` in the room's description, or names it after the description, so nothing is out of
 reach. In a fight, a strip above the row shows both healths. The row above the command line shows exits and the first command of each group, the
-commands of a word that was tapped, the moves of a fight, or completions while you type.
+commands of a word that was tapped, the moves of a fight, or completions while you type. On a
+journey it only offers to stop.
 
 There are two layouts, both in `page/css/page.css`: one column, and from 900 pixels a second
 column with where you are, your health, your next goal, your task, crops and pack. The three

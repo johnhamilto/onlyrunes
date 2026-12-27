@@ -10,10 +10,14 @@ let said = null;                  // the command that the newest text answers
 
 export const toEnd = () => { if (follow) log.scrollTop = log.scrollHeight; };
 let last = 0;
+let byHand = false;
+for (const kind of ["wheel", "touchmove", "pointerdown", "keydown"])
+  log.addEventListener(kind, () => { byHand = true; }, { passive: true });
 log.addEventListener("scroll", () => {
   const atEnd = log.scrollTop + log.clientHeight >= log.scrollHeight - 24;
-  // only scrolling up stops it: the row can also grow and leave less room for the story
-  if (atEnd) follow = true; else if (log.scrollTop < last - 1) follow = false;
+  // The browser also moves the story, when the row or the strip above it changes height.
+  // Only a hand on it counts as wanting to read further up.
+  if (atEnd) follow = true; else if (byHand && log.scrollTop < last) follow = false;
   last = log.scrollTop;
   log.classList.toggle("below", !atEnd);
 }, { passive: true });
@@ -41,16 +45,17 @@ export const append = (...elements) => {
 };
 export const write = (text) => append(...blocks(String(text)));
 export const echo = (command) => {
-  follow = true;
+  follow = true; byHand = false;
   said?.classList.remove("now");
   said = element("p", "said now", command);   // empty when Enter alone repeats an action
   append(said);
 };
-// An answer longer than the screen is read from its start, not from its end.
+// A long list, such as 'help', is read from its start. Anything that nearly fits ends at the
+// bottom: how much room there is changes with the row, and the line shows where to start.
 export const fromStart = () => {
   if (!follow || !said?.isConnected) return;
   const top = said.offsetTop - log.offsetTop - 6;
-  if (log.scrollHeight - top > log.clientHeight) { log.scrollTop = top; follow = false; }
+  if (log.scrollHeight - top > log.clientHeight * 1.5) { log.scrollTop = top; follow = false; }
 };
 // Words about a place mean nothing once you have left it. After a journey of several
 // rooms, only what follows the last room's name is about where you are.

@@ -1,7 +1,7 @@
 // The row above the command line: what you can do next, or what can follow while you type.
 import { input, onDraw, onTab, setBox, submitFromBox, typed } from "./box.js";
 import { byId, element } from "./dom.js";
-import { retire } from "./log.js";
+import { retire, toEnd } from "./log.js";
 import { macroNames, runMacro } from "./macros.js";
 import { submitInput } from "./play.js";
 import { runCommand } from "./run.js";
@@ -35,6 +35,8 @@ const contents = () => {
   if (!playing()) return [];
   if (input.value.trim()) return forTyping();
   if (chosen) return chosen.offers;
+  // on a journey the places go by too fast to use what they offer
+  if (state.autoRunning && state.steady) return [{ text: "stop", cmd: "stop", cls: "red" }];
   const now = state.inCombat ? offers(groups()[0]) : forRoom();
   return state.autoRunning ? [{ text: "stop", cmd: "stop", cls: "red" }, ...now] : now;
 };
@@ -73,6 +75,7 @@ export const drawRow = () => {
   fade();
   document.querySelectorAll(".link.on").forEach((e) => e.classList.remove("on"));
   if (chosen) chosen.link.classList.add("on");
+  toEnd();                                  // the row may have grown
 };
 // ---- Tab goes through what is in the row, and fills in each word without a space ----
 // cycle: { words: [button], at, typed: what was in the box before, value: what is in it now }
