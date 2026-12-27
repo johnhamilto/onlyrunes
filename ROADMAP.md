@@ -20,7 +20,7 @@ stop early, and supplies that help with Nex and the raid.
 |---|---|---|
 | Mining | 70, adamantite | Runite ore (85) |
 | Smithing | 75, adamant platebody | Rune bar (85), then rune gear (85 to 99) |
-| Herblore | 96, overload | Done: twelve higher potions, December 2026 |
+| Herblore | 96, overload | Done: eleven higher potions, December 2026 |
 | Farming | 85, torstol | Done: trees, gardeners, and seeds for every herb |
 | Agility | 52, Wilderness course | Rooftops: Seers' Village (60), Pollnivneach (70), Rellekka (80), Ardougne (90) |
 | Runecrafting | 65, death runes | Blood runes |
