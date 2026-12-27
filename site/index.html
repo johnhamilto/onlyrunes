@@ -1039,7 +1039,7 @@
     // Touch acts on finger-down, per finger, so fast taps and several fingers
     // all register. Holding a repeatable action repeats it until release, or
     // until that action is no longer on screen.
-    const REPEAT = /^(attack|spec|chop|mine|fish|pickpocket|steal|pick|agility|collect|milk|shear)\b/;
+    const REPEAT = /^(attack|spec|chop|mine|fish|pickpocket|steal|pick|agility|farm|collect|milk|shear)\b/;
     const press = (b) => {
       const ui = b.dataset.ui;
       if (ui === "more") { actPage++; pageActions(); return; }

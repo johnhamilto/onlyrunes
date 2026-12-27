@@ -143,7 +143,8 @@ def _recipes():
         yield ("craftrune", rune, 1, {"rune essence": 1}, f"runecrafting {lvl}",
                f"the {rune[:-5]} altar")
     for seed, (_patch, lvl, _px, crop, *_r) in SEEDS.items():
-        yield f"plant {seed}", crop, 0, {seed: 1}, f"farming {lvl}", "a patch"
+        yield (f"farm {_crop_name(seed)}", crop, 0, {seed: 1}, f"farming {lvl}",
+               f"{'an' if _patch == 'allotment' else 'a'} {_patch} patch")
     yield ("bless spirit shield", "blessed spirit shield", 1,
            {"spirit shield": 1, "holy elixir": 1}, "prayer 85", "an altar")
     for kind, (lvl, arrow, n, old, coins) in AVA_DEVICES.items():
@@ -238,6 +239,13 @@ def _build_guide():
             put(i, "get", f"'settrap {prey}', hunter {lvl}")
     for i, _w in _NEST_LOOT:
         put(i, "get", "bird's nests, a rare find while chopping trees")
+    for i in WYSON_NEST:
+        put(i, "get", "Wyson in Falador Park, for mole claws and skins")
+    for i in MOLE_PARTS:
+        put(i, "use", "'wyson all' in Falador Park: a nest of seeds for each")
+    for i, d in SEEDS.items():
+        if d[0] != "tree":
+            put(i, "use", "'deposit seeds' for your gardeners to plant")
     for i in BARROWS_GEAR:
         put(i, "get", "the Barrows chest ('loot' after all six brothers)")
     for i in DEFENDER_ORDER:

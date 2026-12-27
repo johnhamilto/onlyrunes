@@ -265,9 +265,15 @@ def _lookup_skills():
             lv, xp, _dmg = AGILITY_COURSE if course is True else course
             rows.append((lv, "agility at " + r["name"], xp, ""))
     add("agility", [members, "A failed lap gives half XP."], rows)
-    add("farming", [members, "XP is the average harvest. Planting gives a "
-                    "little more."],
-        [(s[1], "plant " + n, s[6] * (s[4] + s[5]) / 2, where("patches", s[0]))
+    add("farming", [
+        members, "'farm <seed>' plants, waters and picks. XP is per harvest; "
+        "watering a crop adds more, and makes it grow twice as fast.",
+        "Trees grow slowly by themselves. The XP is for the grown tree.",
+        "Gardeners plant the seeds in your bank and bank the harvest, with no XP "
+        "for you: " + ", ".join(f"{ROOMS[r]['name']} (level {lv}, {fee:,} coins)"
+                                for r, (_n, lv, fee) in GARDENERS.items()) + ".",
+        "Wyson in Falador Park trades mole claws and skins for seeds."],
+        [(s[1], "farm " + _crop_name(n), _crop_xp(n, (s[4] + s[5]) / 2), where("patches", s[0]))
          for n, s in SEEDS.items()])
     add("construction", [
         members, "Build in your house, reached from Rimmington. Build a piece "

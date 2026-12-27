@@ -111,7 +111,7 @@ def cmd_plant(p, arg):
     p.farm[pid] = {"seed": seed, "at": getattr(p, "actions", 0)}
     say(f"You sow the {seed} into the {ptype} patch. It will be ready in "
         f"about {grow} actions — go adventure and come back!", "green")
-    p.gain_xp("farming", max(4, xp // 2))
+    p.gain_xp("farming", _plant_xp(seed))
     return True
 
 
@@ -138,13 +138,7 @@ def cmd_harvest(p, arg):
             say(f"The {name} isn't ready — about {left} actions to go.",
                 "byellow")
             continue
-        _t, _l, _g, product, lo, hi, xp = SEEDS[crop["seed"]]
-        qty = random.randint(lo, hi)
-        p.add(product, qty)
-        del p.farm[f"{p.location}:{ptype}"]
-        p.crops = getattr(p, "crops", 0) + qty
-        say(f"You harvest {qty}x {product} from the {ptype} patch!", "bgreen")
-        p.gain_xp("farming", xp * qty)
+        _pick_crop(p, ptype, crop)
         harvested = True
     return True if harvested else None
 
@@ -156,14 +150,16 @@ def cmd_farm(p, _a):
     farm = getattr(p, "farm", {})
     if not farm:
         say("  Nothing planted anywhere. Patches: Lumbridge farm, Falador "
-            "Park, Catherby, Ardougne, Canifis. Get seeds from the Draynor "
+            "Park, Catherby, Ardougne, Canifis; trees also in Varrock, "
+            "Taverley and the Gnome Stronghold. Stand at one and 'farm <seed>'. "
+            "Get seeds from the Draynor "
             "seed stall, the Falador Park shop, or drops.", "grey")
         return
     for pid, crop in sorted(farm.items()):
         room, ptype = pid.split(":")
         ready, left = _patch_state(p, crop)
         name = crop["seed"].replace(" seed", "")
-        state = paint("READY — go 'harvest'!", "bgreen", "bold") if ready \
+        state = paint("READY — 'farm' it!", "bgreen", "bold") if ready \
             else paint(f"~{left} actions to go", "byellow")
         print("  " + paint(f"{ROOMS[room]['name']:22}", "white")
               + paint(f"{ptype:10}", "grey")

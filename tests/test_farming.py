@@ -111,7 +111,7 @@ p.add("onion seed")
 run(a.cmd_plant, p, "onion")
 chips = json.loads(a.web_room_actions(p))
 names = " ".join(c["name"] for c in chips)
-check("web patch chips", "allotment" in names, names)
+check("web patch chips", "onion" in names, names)
 p2 = a.deserialize(a.serialize(p))
 check("farm serialized", p2.farm == p.farm and p2.actions == p.actions
       and p2.crops == p.crops)

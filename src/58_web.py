@@ -308,7 +308,7 @@ def web_panel(player):
         room, ptype = pid.split(":")
         ready, left = _patch_state(player, crop)
         patches.append({"place": ROOMS[room]["name"], "type": ptype,
-                        "crop": crop["seed"].replace(" seed", ""),
+                        "crop": _crop_name(crop["seed"]),
                         "ready": ready, "left": left})
     traps = []
     for slot in sorted(getattr(player, "traps", {}), key=int):
@@ -392,18 +392,7 @@ def web_room_actions(player):
     for item in r.get("pick", []):
         out.append({"name": item, "kind": "gather",
                     "actions": [{"label": "Pick", "cmd": f"pick {item}"}]})
-    for ptype in r.get("patches", []):
-        crop = getattr(player, "farm", {}).get(f"{player.location}:{ptype}")
-        if crop:
-            ready, left = _patch_state(player, crop)
-            nm = crop["seed"].replace(" seed", "")
-            out.append({"name": f"{ptype}: {nm}"
-                        + ("" if ready else f" (~{left})"), "kind": "gather",
-                        "actions": [{"label": "Harvest",
-                                     "cmd": f"harvest {ptype}"}]})
-        else:
-            out.append({"name": f"{ptype} patch", "kind": "gather",
-                        "actions": [{"label": "Plant", "cmd": "farm"}]})
+    out += _farm_actions(player)
     if r.get("agility_course"):
         out.append({"name": "obstacle course", "kind": "gather",
                     "actions": [{"label": "Run a lap", "cmd": "agility"}]})

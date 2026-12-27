@@ -4003,6 +4003,7 @@ def _teleport_for(dest_room):
 
 def _regen_energy(p):
     p.actions = getattr(p, "actions", 0) + 1     # the world's clock ticks
+    _bank_work(p)
     if getattr(p, "run_energy", 100) < 100:
         p.run_energy = min(100, p.run_energy + ENERGY_REGEN)
     # special energy and hitpoints recover slowly, out of combat only
@@ -4163,9 +4164,9 @@ def cmd_look(p, _a):
             services.append(paint(
                 f"{ptype} patch: {crop['seed'].replace(' seed', '')}"
                 + (" — READY ('harvest')" if ready
-                   else f" (~{left} actions to grow)"), "green"))
+                   else f" (~{left} actions; 'farm {ptype}' waters it)"), "green"))
         else:
-            services.append(paint(f"{ptype} patch: empty — 'plant <seed>'",
+            services.append(paint(f"{ptype} patch: empty — 'farm <seed>'",
                                   "green"))
     mons = _room_monsters(p)
     if mons:
@@ -5321,6 +5322,7 @@ def cmd_bank(p, arg=""):
         return
     total = sum(ITEMS.get(i, {}).get("value", 0) * q for i, q in p.bank.items())
     banner(f"Bank of Gielinor — {len(p.bank)} stack(s), worth ~{total:,} gp")
+    _gardener_haul(p)
     if not p.bank:
         say("Your bank is empty.")
     else:
@@ -5355,6 +5357,14 @@ def cmd_deposit(p, arg):
             del p.inventory[item]
             moved += 1
         say(f"You deposit everything ({moved} stacks).")
+        return
+    if arg in ("seeds", "seeds all"):
+        seeds = {i: q for i, q in p.inventory.items() if i in SEEDS}
+        for i, q in seeds.items():
+            p.take(i, q)
+            p.bank[i] = p.bank.get(i, 0) + q
+        say("Deposited " + ", ".join(f"{q:,} {i}" for i, q in seeds.items()) + "."
+            if seeds else "You carry no seeds.")
         return
     parts = arg.rsplit(" ", 1)
     if len(parts) == 2 and (parts[1].isdigit() or parts[1] == "all"):
@@ -6680,6 +6690,8 @@ def serialize(p):
             "barrows_loots": getattr(p, "barrows_loots", 0),
             "actions": getattr(p, "actions", 0),
             "farm": dict(getattr(p, "farm", {})),
+            "gardeners": copy.deepcopy(getattr(p, "gardeners", None) or {}),
+            "garden_haul": dict(getattr(p, "garden_haul", None) or {}),
             "crops": getattr(p, "crops", 0),
             "house": list(getattr(p, "house", [])),
             "carpentry": dict(_carpentry(p)),
@@ -6753,6 +6765,8 @@ def deserialize(data):
     p.actions = data.get("actions", 0)
     p.farm = data.get("farm", {})
     p.crops = data.get("crops", 0)
+    p.gardeners = data.get("gardeners") or {}
+    p.garden_haul = data.get("garden_haul") or {}
     p.house = data.get("house", [])
     p.carpentry = data.get("carpentry")
     p.home, p.blessed = data.get("home"), data.get("blessed", 0)
@@ -6836,7 +6850,7 @@ def cmd_help(_p, _a):
                     "bury [bones], smelt <bar>, smith <metal> <item>, spin, tan, "
                     "craft <item>, cut <gem>, fletch <bow>, craftrune, "
                     "skillcape <skill>, "
-                    "plant <seed>, harvest, farm (your patches), "
+                    "farm <seed> (plant, water, pick), farm (your patches), gardeners, "
                     "saw <logs>, build (your house), home, "
                     "settrap <creature>, check (traps) — "
                     "add a count, or 'all' to go on until you stop: 'mine iron 10', 'cook all'",
@@ -7282,6 +7296,7 @@ BATCHABLE = {"chop", "cut", "mine", "fish", "cook", "smelt", "smith", "bury",
 INSTANT = {"saw", "tan"}    # paid services without XP: the whole order at once
 REPEAT_SECONDS = 0.4
 
+_STEP_NOTE = [""]    # a few words from a quiet action for the run's own line
 _ATTEMPT = [False]  # did the last command get as far as trying something?
 
 
@@ -7432,6 +7447,7 @@ def _repeat_step(p):
             _repeat_finish(p, "You stop: badly hurt, and out of food.")
             return
     hp, xp = p.hp, sum(p.skills.values())
+    _STEP_NOTE[0] = ""
     r, used, made = _quietly(p, handler, arg)
     if r is None:                   # blocked: no materials, tool or level
         _repeat_finish(p)
@@ -7448,7 +7464,8 @@ def _repeat_step(p):
         a["done"] += 1
     planned = None if a["count"] is None else a["count"] - a["done"]
     gained = sum(p.skills.values()) - xp
-    got = [f"+{q:,} {i}" for i, q in made.items()]
+    got = [_STEP_NOTE[0]] if _STEP_NOTE[0] else []
+    got += [f"+{q:,} {i}" for i, q in made.items()]
     if gained:
         got.append(f"+{int(gained):,} xp")
     if p.hp < hp:
@@ -7901,7 +7918,7 @@ def web_panel(player):
         room, ptype = pid.split(":")
         ready, left = _patch_state(player, crop)
         patches.append({"place": ROOMS[room]["name"], "type": ptype,
-                        "crop": crop["seed"].replace(" seed", ""),
+                        "crop": _crop_name(crop["seed"]),
                         "ready": ready, "left": left})
     traps = []
     for slot in sorted(getattr(player, "traps", {}), key=int):
@@ -7985,18 +8002,7 @@ def web_room_actions(player):
     for item in r.get("pick", []):
         out.append({"name": item, "kind": "gather",
                     "actions": [{"label": "Pick", "cmd": f"pick {item}"}]})
-    for ptype in r.get("patches", []):
-        crop = getattr(player, "farm", {}).get(f"{player.location}:{ptype}")
-        if crop:
-            ready, left = _patch_state(player, crop)
-            nm = crop["seed"].replace(" seed", "")
-            out.append({"name": f"{ptype}: {nm}"
-                        + ("" if ready else f" (~{left})"), "kind": "gather",
-                        "actions": [{"label": "Harvest",
-                                     "cmd": f"harvest {ptype}"}]})
-        else:
-            out.append({"name": f"{ptype} patch", "kind": "gather",
-                        "actions": [{"label": "Plant", "cmd": "farm"}]})
+    out += _farm_actions(player)
     if r.get("agility_course"):
         out.append({"name": "obstacle course", "kind": "gather",
                     "actions": [{"label": "Run a lap", "cmd": "agility"}]})
@@ -10428,7 +10434,7 @@ def cmd_plant(p, arg):
     p.farm[pid] = {"seed": seed, "at": getattr(p, "actions", 0)}
     say(f"You sow the {seed} into the {ptype} patch. It will be ready in "
         f"about {grow} actions — go adventure and come back!", "green")
-    p.gain_xp("farming", max(4, xp // 2))
+    p.gain_xp("farming", _plant_xp(seed))
     return True
 
 
@@ -10455,13 +10461,7 @@ def cmd_harvest(p, arg):
             say(f"The {name} isn't ready — about {left} actions to go.",
                 "byellow")
             continue
-        _t, _l, _g, product, lo, hi, xp = SEEDS[crop["seed"]]
-        qty = random.randint(lo, hi)
-        p.add(product, qty)
-        del p.farm[f"{p.location}:{ptype}"]
-        p.crops = getattr(p, "crops", 0) + qty
-        say(f"You harvest {qty}x {product} from the {ptype} patch!", "bgreen")
-        p.gain_xp("farming", xp * qty)
+        _pick_crop(p, ptype, crop)
         harvested = True
     return True if harvested else None
 
@@ -10473,14 +10473,16 @@ def cmd_farm(p, _a):
     farm = getattr(p, "farm", {})
     if not farm:
         say("  Nothing planted anywhere. Patches: Lumbridge farm, Falador "
-            "Park, Catherby, Ardougne, Canifis. Get seeds from the Draynor "
+            "Park, Catherby, Ardougne, Canifis; trees also in Varrock, "
+            "Taverley and the Gnome Stronghold. Stand at one and 'farm <seed>'. "
+            "Get seeds from the Draynor "
             "seed stall, the Falador Park shop, or drops.", "grey")
         return
     for pid, crop in sorted(farm.items()):
         room, ptype = pid.split(":")
         ready, left = _patch_state(p, crop)
         name = crop["seed"].replace(" seed", "")
-        state = paint("READY — go 'harvest'!", "bgreen", "bold") if ready \
+        state = paint("READY — 'farm' it!", "bgreen", "bold") if ready \
             else paint(f"~{left} actions to go", "byellow")
         print("  " + paint(f"{ROOMS[room]['name']:22}", "white")
               + paint(f"{ptype:10}", "grey")
@@ -12408,6 +12410,302 @@ QUEST_TALK["godric"] = talk_godric
 
 
 # ===========================================================================
+#  COLLECTION LOG
+# ===========================================================================
+# p.loot_log   {item: how many monsters, chests and minigames gave} (all loot)
+# p.log_first  {item: [where, kill count]} for log items, in the order found
+# p.log_last   {page: kill count at its last log item}, for the dry streak
+# As in Old School, an item counts everywhere it is listed once it is found.
+
+LOG_SECTIONS = ("bosses", "raids", "minigames", "monsters")
+# Boss drops above 1 in 10 that still belong in the log.
+_LOG_ALSO = {"godsword shard", "odium shard", "malediction shard", "mole claw",
+             "mole skin", "god cape", "god staff"}
+_LOG_ONCE = {"elvarg", "galvek"}        # quest fights that cannot be repeated
+_LOG_GROUPS = {"dagannoth rex": "dagannoth kings", "dagannoth prime": "dagannoth kings",
+               "dagannoth supreme": "dagannoth kings",
+               "iron dragon": "metal dragons", "steel dragon": "metal dragons",
+               "mithril dragon": "metal dragons", "rune dragon": "metal dragons",
+               "adamant dragon": "metal dragons", "kolodion": "mage arena",
+               "verzik vitur": "theatre of blood"}
+# Share of the log needed for each rank, best first (Old School's rank names).
+LOG_RANKS = ((0.9, "Gilded"), (0.8, "Dragon"), (0.65, "Rune"), (0.5, "Adamant"),
+             (0.4, "Mithril"), (0.3, "Black"), (0.2, "Steel"), (0.1, "Iron"),
+             (0.05, "Bronze"))
+_LOG_PAGES = {}
+
+
+def _log_pages():
+    """{page: {"section", "from": [monsters], "items": {item: [(source, chance)]}}}"""
+    if _LOG_PAGES:
+        return _LOG_PAGES
+    pages = {}
+
+    def put(page, section, source, item, chance):
+        pg = pages.setdefault(page, {"section": section, "from": [], "items": {}})
+        if source not in pg["from"]:
+            pg["from"].append(source)
+        pg["items"].setdefault(item, []).append((source, chance))
+
+    for m, d in MONSTERS.items():
+        if m in _LOG_ONCE:
+            continue
+        for item, _lo, _hi, c in d.get("drops") or []:
+            if d.get("boss"):
+                keep = 0 < c <= 0.1 or item in _LOG_ALSO
+            else:
+                keep = 0 < c <= 0.05 and (item == "giant key" or
+                                          ITEMS[item]["value"] >= 2000)
+            if keep:
+                put(_LOG_GROUPS.get(m, m), "raids" if m == "verzik vitur" else
+                    "bosses" if d.get("boss") else "monsters", m, item, c)
+    for item in BARROWS_GEAR:
+        put("barrows", "minigames", "barrows", item, 0.30 / len(BARROWS_GEAR))
+    put("fight caves", "minigames", "tztok-jad", "fire cape", 1)
+    put("inferno", "minigames", "tzkal-zuk", "infernal cape", 1)
+    for item in DEFENDER_ORDER:
+        put("warriors' guild", "minigames", "cyclops", item,
+            DRAGON_DEFENDER_CHANCE if item == "dragon defender" else 0.20)
+    put("pyramid plunder", "minigames", "pyramid plunder", "pharaoh's sceptre", 0.04)
+    _LOG_PAGES.update(sorted(pages.items()))
+    return _LOG_PAGES
+
+
+def _log_items():
+    return {i for pg in _log_pages().values() for i in pg["items"]}
+
+
+def _source_kills(p, source):
+    if source == "barrows":
+        return getattr(p, "barrows_loots", 0)
+    return (getattr(p, "kill_log", None) or {}).get(source, 0)
+
+
+def _page_kills(p, page):
+    return sum(_source_kills(p, s) for s in _log_pages()[page]["from"])
+
+
+def _log_count(p, items):
+    """How many of these log items the player has found."""
+    return sum(1 for i in items if i in (getattr(p, "log_first", None) or {}))
+
+
+def _log_rank(p):
+    items = _log_items()
+    share = _log_count(p, items) / len(items)
+    return next((name for need, name in LOG_RANKS if share >= need), "")
+
+
+def _log_loot(p, item, qty, source):
+    """Called wherever loot is handed out. Records it, and announces the first
+    of each log item. An auto-fight hides its own text, so it repeats
+    p.log_news afterwards."""
+    if item == "coins" or qty <= 0:
+        return
+    p.loot_log = getattr(p, "loot_log", None) or {}
+    p.loot_log[item] = p.loot_log.get(item, 0) + qty
+    if item not in _log_items():
+        return
+    p.log_first = getattr(p, "log_first", None) or {}
+    p.log_last = getattr(p, "log_last", None) or {}
+    pages = _log_pages()
+    mine = [n for n, pg in pages.items() if item in pg["items"]]
+    for n in mine:
+        if source in pages[n]["from"]:
+            p.log_last[n] = _page_kills(p, n)
+    if item in p.log_first:
+        return
+    rank = _log_rank(p)
+    p.log_first[item] = [source, _source_kills(p, source)]
+    news = [(f"\u2605 COLLECTION LOG: {item} ({_log_count(p, _log_items())}"
+             f"/{len(_log_items())})", "gold")]
+    for n in mine:
+        have, of = _log_count(p, pages[n]["items"]), len(pages[n]["items"])
+        if have == of:
+            news.append((f"\u2605 PAGE COMPLETE: {n} ({of}/{of})", "bgreen"))
+        elif source in pages[n]["from"]:
+            news.append((f"  {n}: {have}/{of}", "bcyan"))
+    if _log_rank(p) != rank:
+        news.append((f"\u2605 COLLECTION RANK: {_log_rank(p)}", "bmagenta"))
+    for text, color in news:
+        print("  " + paint(text, color, "bold"))
+    p.log_news = (getattr(p, "log_news", None) or []) + news
+
+
+# --- reading it -------------------------------------------------------------------
+def _log_score(have, of):
+    return paint(f"{have}/{of}", "bgreen" if have == of else
+                 "byellow" if have else "grey")
+
+
+def _log_kills_text(p, page):
+    n = _page_kills(p, page)
+    what = {"barrows": "chest"}.get(page, "kill")
+    return f"{n:,} {what}{'s' if n != 1 else ''}" if n else ""
+
+
+def _log_section(p, section):
+    pages = {n: pg for n, pg in _log_pages().items() if pg["section"] == section}
+    items = {i for pg in pages.values() for i in pg["items"]}
+    banner(f"Log: {section}  ({_log_count(p, items)}/{len(items)})", color="gold")
+    for n, pg in pages.items():
+        have, of = _log_count(p, pg["items"]), len(pg["items"])
+        print("  " + paint(f"{n:27}", "bgreen" if have == of else
+                           "bwhite" if have or _page_kills(p, n) else "grey")
+              + " " * (5 - len(f"{have}/{of}")) + _log_score(have, of)
+              + paint("  " + _log_kills_text(p, n), "grey"))
+    say("  'log <name>' opens a page.", "grey")
+
+
+def _log_page(p, page):
+    pg = _log_pages()[page]
+    have, of = _log_count(p, pg["items"]), len(pg["items"])
+    banner(f"Log: {page}  ({have}/{of})", color="bgreen" if have == of else "gold")
+    kills = _page_kills(p, page)
+    if kills:
+        last = (getattr(p, "log_last", None) or {}).get(page)
+        print("  " + paint(_log_kills_text(p, page), "bcyan") + paint(
+            "" if last is None else f"  ({kills - last:,} since the last log item)",
+            "grey"))
+    first = getattr(p, "log_first", None) or {}
+    for i, sources in pg["items"].items():
+        if i in first:
+            where, at = first[i]
+            print("  " + paint(f"\u2713 {i}", "bgreen")
+                  + paint(f" x{p.loot_log.get(i, 1):,}", "white")
+                  + paint(f"  first: {where}" + (f", kill {at:,}" if at and
+                          where != "barrows" else f", chest {at:,}" if at else "")
+                          , "grey"))
+            continue
+        miss = 1.0
+        for s, c in sources:
+            miss *= (1 - c) ** _source_kills(p, s)
+        best = max(c for _s, c in sources)
+        if page == "warriors' guild":
+            note, miss = f"1 in {round(1 / best)}, one tier at a time", 1.0
+        else:
+            note = "sure to drop" if best >= 1 else f"1 in {round(1 / best):,}"
+        if len(pg["from"]) > 1:
+            note += " from " + ", ".join(s for s, _c in sources)
+        print("  " + paint(f"\u00b7 {i}", "white") + paint(
+            f"  {note}" + (f"; {1 - miss:.0%} would have it by now"
+                           if miss < 0.995 and best < 1 else ""), "grey"))
+
+
+def _log_missing(p):
+    rows = []
+    for n, pg in _log_pages().items():
+        left = [i for i in pg["items"] if i not in (getattr(p, "log_first", None) or {})]
+        if left and (len(left) < len(pg["items"]) or _page_kills(p, n)):
+            rows.append((len(left), n, left))
+    banner("Log: closest to done", color="gold")
+    if not rows:
+        say("  No page is started yet. 'log bosses' lists them.", "grey")
+    for _k, n, left in sorted(rows)[:10]:
+        say(f"  {n}: " + ", ".join(left[:4])
+            + (f" and {len(left) - 4} more" if len(left) > 4 else ""), "white")
+
+
+def _log_recent(p):
+    first = getattr(p, "log_first", None) or {}
+    banner("Log: latest finds", color="gold")
+    if not first:
+        say("  Nothing yet.", "grey")
+    for i in list(first)[::-1][:12]:
+        where, at = first[i]
+        print("  " + paint(i, "bwhite") + paint(
+            f"  {where}" + (f", {'chest' if where == 'barrows' else 'kill'} {at:,}"
+                            if at else ""), "grey"))
+
+
+def cmd_log(p, arg):
+    want = " ".join(arg.lower().split())
+    pages, items = _log_pages(), _log_items()
+    if want in LOG_SECTIONS:
+        return _log_section(p, want)
+    if want in ("missing", "next"):
+        return _log_missing(p)
+    if want in ("recent", "latest"):
+        return _log_recent(p)
+    if want:
+        mine = {m: n for n, pg in pages.items() for m in pg["from"]}
+        for pool in (pages, mine, items):
+            hits = [want] if want in pool else [n for n in pool if want in n]
+            opened = sorted({mine.get(h, h) if pool is mine else h for h in hits})
+            if len(opened) > 1:
+                say("Which one? " + ", ".join(opened[:12]), "grey")
+                return
+            if opened and pool is items:
+                item = opened[0]
+                n = (getattr(p, "loot_log", None) or {}).get(item, 0)
+                say(f"{item}: " + (f"{n:,} found" if item in (
+                    getattr(p, "log_first", None) or {}) else "not found yet") + ".", "bwhite")
+                say("  Pages: " + ", ".join(k for k in pages
+                                            if item in pages[k]["items"]), "grey")
+                return
+            if opened:
+                return _log_page(p, opened[0])
+        say(f"No such log page or item: {want}. ('log' lists the sections.)")
+        return
+    have, rank = _log_count(p, items), _log_rank(p)
+    banner(f"Collection log  ({have}/{len(items)})", color="gold")
+    done = sum(_log_count(p, pg["items"]) == len(pg["items"]) for pg in pages.values())
+    print("  " + bar_meter(have, len(items), 18) + paint(
+        f"   {done}/{len(pages)} pages", "white"))
+    nxt = next(((need, r) for need, r in LOG_RANKS[::-1] if have < need * len(items)), None)
+    print("  " + paint(f"Rank: {rank or 'none yet'}", "bmagenta") + (paint(
+        f"   {-(-nxt[0] * len(items) // 1) - have:.0f} more for {nxt[1]}", "grey")
+        if nxt else ""))
+    for s in LOG_SECTIONS:
+        got = {i for pg in pages.values() if pg["section"] == s for i in pg["items"]}
+        print("   " + paint(f"log {s:10}", "bcyan") + " "
+              + _log_score(_log_count(p, got), len(got)))
+    print("   " + paint("log missing", "bcyan") + paint("   pages closest to done", "grey"))
+    print("   " + paint("log recent", "bcyan") + paint("    your latest finds", "grey"))
+    for m in _room_monsters(p):
+        n = next((k for k, pg in pages.items() if m in pg["from"]), None)
+        if n:
+            print("   " + paint(f"log {n}", "bcyan") + "  " + _log_score(
+                _log_count(p, pages[n]["items"]), len(pages[n]["items"]))
+                + paint("  (here)", "grey"))
+
+
+for _v in ("log", "clog", "collection"):
+    HANDLERS[_v] = cmd_log
+
+
+def _log_note(p, item):
+    """For 'examine <item>'."""
+    if item not in _log_items():
+        return ""
+    n = (getattr(p, "loot_log", None) or {}).get(item, 0)
+    return "collection log: " + (f"found, {n:,} in all" if item in (
+        getattr(p, "log_first", None) or {}) else "not found yet")
+
+
+# --- achievements -------------------------------------------------------------------
+ACHIEVEMENTS.update({
+    "log_page": ("Page Turner", "Finish a page of your collection log."),
+    "log_half": ("Curator", "Fill half of your collection log."),
+    "log_full": ("Completionist", "Fill every slot in your collection log."),
+})
+_earned_before_log = _earned_achievements
+
+
+def _earned_achievements(p):                        # noqa: F811 (wraps prior)
+    got = _earned_before_log(p)
+    first = getattr(p, "log_first", None)
+    if first:
+        items = _log_items()
+        have = _log_count(p, items)
+        if any(all(i in first for i in pg["items"]) for pg in _log_pages().values()):
+            got.add("log_page")
+        if have * 2 >= len(items):
+            got.add("log_half")
+        if have == len(items):
+            got.add("log_full")
+    return got
+# ===========================================================================
 #  KANDARIN COMPLETION  (Camelot, the Waterfall, gnomes, and two guilds)
 # ===========================================================================
 # Camelot rises by Seers' Village; Baxtorian Falls thunders north of
@@ -13009,301 +13307,378 @@ TRAVEL_NAMES.append("Shilo")
 
 
 # ===========================================================================
-#  COLLECTION LOG
+#  FARMING, SECOND PASS: 'farm <seed>', trees, gardeners and Wyson
 # ===========================================================================
-# p.loot_log   {item: how many monsters, chests and minigames gave} (all loot)
-# p.log_first  {item: [where, kill count]} for log items, in the order found
-# p.log_last   {page: kill count at its last log item}, for the dry streak
-# As in Old School, an item counts everywhere it is listed once it is found.
 
-LOG_SECTIONS = ("bosses", "raids", "minigames", "monsters")
-# Boss drops above 1 in 10 that still belong in the log.
-_LOG_ALSO = {"godsword shard", "odium shard", "malediction shard", "mole claw",
-             "mole skin", "god cape", "god staff"}
-_LOG_ONCE = {"elvarg", "galvek"}        # quest fights that cannot be repeated
-_LOG_GROUPS = {"dagannoth rex": "dagannoth kings", "dagannoth prime": "dagannoth kings",
-               "dagannoth supreme": "dagannoth kings",
-               "iron dragon": "metal dragons", "steel dragon": "metal dragons",
-               "mithril dragon": "metal dragons", "rune dragon": "metal dragons",
-               "adamant dragon": "metal dragons", "kolodion": "mage arena",
-               "verzik vitur": "theatre of blood"}
-# Share of the log needed for each rank, best first (Old School's rank names).
-LOG_RANKS = ((0.9, "Gilded"), (0.8, "Dragon"), (0.65, "Rune"), (0.5, "Adamant"),
-             (0.4, "Mithril"), (0.3, "Black"), (0.2, "Steel"), (0.1, "Iron"),
-             (0.05, "Bronze"))
-_LOG_PAGES = {}
+# Seeds nobody sells. A tree's last number is the XP for the whole tree, where
+# a crop's is per item picked. Levels and XP are Old School's.
+_NEW_SEEDS = {
+    "irit seed": (("herb", 44, 65, "grimy irit", 3, 5, 48.5), 60),
+    "kwuarm seed": (("herb", 56, 65, "grimy kwuarm", 3, 5, 78), 200),
+    "cadantine seed": (("herb", 67, 70, "grimy cadantine", 3, 5, 120), 300),
+    "acorn": (("tree", 15, 240, "oak logs", 10, 20, 467.3), 50),
+    "willow seed": (("tree", 30, 360, "willow logs", 10, 20, 1456.5), 200),
+    "maple seed": (("tree", 45, 480, "maple logs", 10, 20, 3403.4), 1000),
+    "yew seed": (("tree", 60, 600, "yew logs", 10, 20, 7069.9), 8000),
+    "magic seed": (("tree", 75, 720, "magic logs", 10, 20, 13768.3), 25000),
+}
+for _s, (_row, _v) in _NEW_SEEDS.items():
+    SEEDS[_s] = _row
+    add_item(_s, _v, members=True, no_ge=True)
+_SEED_ALIAS = {"oak": "acorn", "oak seed": "acorn", "oak tree": "acorn"}
+WATER_XP = 0.5              # of the crop's XP per item, for each watering
 
+for _rm in ("lumbridge_farm", "varrock_square", "falador_park", "taverley",
+            "tree_gnome_stronghold"):
+    ROOMS[_rm].setdefault("patches", [])
+    ROOMS[_rm]["patches"] = ROOMS[_rm]["patches"] + ["tree"]
+    ROOMS[_rm]["desc"] += " There is room to grow a tree here."
 
-def _log_pages():
-    """{page: {"section", "from": [monsters], "items": {item: [(source, chance)]}}}"""
-    if _LOG_PAGES:
-        return _LOG_PAGES
-    pages = {}
-
-    def put(page, section, source, item, chance):
-        pg = pages.setdefault(page, {"section": section, "from": [], "items": {}})
-        if source not in pg["from"]:
-            pg["from"].append(source)
-        pg["items"].setdefault(item, []).append((source, chance))
-
-    for m, d in MONSTERS.items():
-        if m in _LOG_ONCE:
-            continue
-        for item, _lo, _hi, c in d.get("drops") or []:
-            if d.get("boss"):
-                keep = 0 < c <= 0.1 or item in _LOG_ALSO
-            else:
-                keep = 0 < c <= 0.05 and (item == "giant key" or
-                                          ITEMS[item]["value"] >= 2000)
-            if keep:
-                put(_LOG_GROUPS.get(m, m), "raids" if m == "verzik vitur" else
-                    "bosses" if d.get("boss") else "monsters", m, item, c)
-    for item in BARROWS_GEAR:
-        put("barrows", "minigames", "barrows", item, 0.30 / len(BARROWS_GEAR))
-    put("fight caves", "minigames", "tztok-jad", "fire cape", 1)
-    put("inferno", "minigames", "tzkal-zuk", "infernal cape", 1)
-    for item in DEFENDER_ORDER:
-        put("warriors' guild", "minigames", "cyclops", item,
-            DRAGON_DEFENDER_CHANCE if item == "dragon defender" else 0.20)
-    put("pyramid plunder", "minigames", "pyramid plunder", "pharaoh's sceptre", 0.04)
-    _LOG_PAGES.update(sorted(pages.items()))
-    return _LOG_PAGES
+_NEST_LOOT += [("acorn", 10), ("willow seed", 6), ("maple seed", 3),
+               ("irit seed", 3), ("kwuarm seed", 2), ("cadantine seed", 1),
+               ("yew seed", 1), ("magic seed", 0.5)]
+for _mob, _seed, _ch in (("chaos druid", "irit seed", 0.05),
+                         ("aberrant spectre", "irit seed", 0.08),
+                         ("aberrant spectre", "kwuarm seed", 0.06),
+                         ("aberrant spectre", "cadantine seed", 0.04)):
+    MONSTERS[_mob]["drops"].append((_seed, 1, 1, _ch))
 
 
-def _log_items():
-    return {i for pg in _log_pages().values() for i in pg["items"]}
+def _crop_name(seed):
+    return "oak" if seed == "acorn" else seed.replace(" seed", "")
 
 
-def _source_kills(p, source):
-    if source == "barrows":
-        return getattr(p, "barrows_loots", 0)
-    return (getattr(p, "kill_log", None) or {}).get(source, 0)
+def _plant_xp(seed):
+    xp = SEEDS[seed][6]
+    return xp / 100 if SEEDS[seed][0] == "tree" else max(4, xp // 2)
 
 
-def _page_kills(p, page):
-    return sum(_source_kills(p, s) for s in _log_pages()[page]["from"])
+def _crop_xp(seed, qty):
+    return SEEDS[seed][6] * (1 if SEEDS[seed][0] == "tree" else qty)
 
 
-def _log_count(p, items):
-    """How many of these log items the player has found."""
-    return sum(1 for i in items if i in (getattr(p, "log_first", None) or {}))
+def _best_seed(p, ptype, store):
+    """The highest-level seed of this kind in a store that the player can plant."""
+    own = [s for s in SEEDS if store.get(s, 0) > 0 and SEEDS[s][0] == ptype
+           and p.lvl("farming") >= SEEDS[s][1]]
+    return max(own, key=lambda s: SEEDS[s][1], default=None)
 
 
-def _log_rank(p):
-    items = _log_items()
-    share = _log_count(p, items) / len(items)
-    return next((name for need, name in LOG_RANKS if share >= need), "")
+def _patch_seed(p, ptype):
+    """What 'farm <patch>' would sow: the crop in it again, or the best held."""
+    crop = getattr(p, "farm", {}).get(f"{p.location}:{ptype}")
+    if crop and p.has(crop["seed"]):
+        return crop["seed"]
+    return _best_seed(p, ptype, p.inventory)
 
 
-def _log_loot(p, item, qty, source):
-    """Called wherever loot is handed out. Records it, and announces the first
-    of each log item. An auto-fight hides its own text, so it repeats
-    p.log_news afterwards."""
-    if item == "coins" or qty <= 0:
-        return
-    p.loot_log = getattr(p, "loot_log", None) or {}
-    p.loot_log[item] = p.loot_log.get(item, 0) + qty
-    if item not in _log_items():
-        return
-    p.log_first = getattr(p, "log_first", None) or {}
-    p.log_last = getattr(p, "log_last", None) or {}
-    pages = _log_pages()
-    mine = [n for n, pg in pages.items() if item in pg["items"]]
-    for n in mine:
-        if source in pages[n]["from"]:
-            p.log_last[n] = _page_kills(p, n)
-    if item in p.log_first:
-        return
-    rank = _log_rank(p)
-    p.log_first[item] = [source, _source_kills(p, source)]
-    news = [(f"\u2605 COLLECTION LOG: {item} ({_log_count(p, _log_items())}"
-             f"/{len(_log_items())})", "gold")]
-    for n in mine:
-        have, of = _log_count(p, pages[n]["items"]), len(pages[n]["items"])
-        if have == of:
-            news.append((f"\u2605 PAGE COMPLETE: {n} ({of}/{of})", "bgreen"))
-        elif source in pages[n]["from"]:
-            news.append((f"  {n}: {have}/{of}", "bcyan"))
-    if _log_rank(p) != rank:
-        news.append((f"\u2605 COLLECTION RANK: {_log_rank(p)}", "bmagenta"))
-    for text, color in news:
-        print("  " + paint(text, color, "bold"))
-    p.log_news = (getattr(p, "log_news", None) or []) + news
+def _find_seed(p, want, patches):
+    want = _SEED_ALIAS.get(want, want)
+    if want in SEEDS:
+        return want
+    hits = [s for s in SEEDS if want in s]
+    return min(hits, key=lambda s: (SEEDS[s][0] not in patches, not p.has(s),
+                                    not s.startswith(want)), default=None)
 
 
-# --- reading it -------------------------------------------------------------------
-def _log_score(have, of):
-    return paint(f"{have}/{of}", "bgreen" if have == of else
-                 "byellow" if have else "grey")
+_farm_list = cmd_farm
 
 
-def _log_kills_text(p, page):
-    n = _page_kills(p, page)
-    what = {"barrows": "chest"}.get(page, "kill")
-    return f"{n:,} {what}{'s' if n != 1 else ''}" if n else ""
-
-
-def _log_section(p, section):
-    pages = {n: pg for n, pg in _log_pages().items() if pg["section"] == section}
-    items = {i for pg in pages.values() for i in pg["items"]}
-    banner(f"Log: {section}  ({_log_count(p, items)}/{len(items)})", color="gold")
-    for n, pg in pages.items():
-        have, of = _log_count(p, pg["items"]), len(pg["items"])
-        print("  " + paint(f"{n:27}", "bgreen" if have == of else
-                           "bwhite" if have or _page_kills(p, n) else "grey")
-              + " " * (5 - len(f"{have}/{of}")) + _log_score(have, of)
-              + paint("  " + _log_kills_text(p, n), "grey"))
-    say("  'log <name>' opens a page.", "grey")
-
-
-def _log_page(p, page):
-    pg = _log_pages()[page]
-    have, of = _log_count(p, pg["items"]), len(pg["items"])
-    banner(f"Log: {page}  ({have}/{of})", color="bgreen" if have == of else "gold")
-    kills = _page_kills(p, page)
-    if kills:
-        last = (getattr(p, "log_last", None) or {}).get(page)
-        print("  " + paint(_log_kills_text(p, page), "bcyan") + paint(
-            "" if last is None else f"  ({kills - last:,} since the last log item)",
-            "grey"))
-    first = getattr(p, "log_first", None) or {}
-    for i, sources in pg["items"].items():
-        if i in first:
-            where, at = first[i]
-            print("  " + paint(f"\u2713 {i}", "bgreen")
-                  + paint(f" x{p.loot_log.get(i, 1):,}", "white")
-                  + paint(f"  first: {where}" + (f", kill {at:,}" if at and
-                          where != "barrows" else f", chest {at:,}" if at else "")
-                          , "grey"))
-            continue
-        miss = 1.0
-        for s, c in sources:
-            miss *= (1 - c) ** _source_kills(p, s)
-        best = max(c for _s, c in sources)
-        if page == "warriors' guild":
-            note, miss = f"1 in {round(1 / best)}, one tier at a time", 1.0
-        else:
-            note = "sure to drop" if best >= 1 else f"1 in {round(1 / best):,}"
-        if len(pg["from"]) > 1:
-            note += " from " + ", ".join(s for s, _c in sources)
-        print("  " + paint(f"\u00b7 {i}", "white") + paint(
-            f"  {note}" + (f"; {1 - miss:.0%} would have it by now"
-                           if miss < 0.995 and best < 1 else ""), "grey"))
-
-
-def _log_missing(p):
-    rows = []
-    for n, pg in _log_pages().items():
-        left = [i for i in pg["items"] if i not in (getattr(p, "log_first", None) or {})]
-        if left and (len(left) < len(pg["items"]) or _page_kills(p, n)):
-            rows.append((len(left), n, left))
-    banner("Log: closest to done", color="gold")
-    if not rows:
-        say("  No page is started yet. 'log bosses' lists them.", "grey")
-    for _k, n, left in sorted(rows)[:10]:
-        say(f"  {n}: " + ", ".join(left[:4])
-            + (f" and {len(left) - 4} more" if len(left) > 4 else ""), "white")
-
-
-def _log_recent(p):
-    first = getattr(p, "log_first", None) or {}
-    banner("Log: latest finds", color="gold")
-    if not first:
-        say("  Nothing yet.", "grey")
-    for i in list(first)[::-1][:12]:
-        where, at = first[i]
-        print("  " + paint(i, "bwhite") + paint(
-            f"  {where}" + (f", {'chest' if where == 'barrows' else 'kill'} {at:,}"
-                            if at else ""), "grey"))
-
-
-def cmd_log(p, arg):
+def cmd_farm(p, arg):                               # noqa: F811 (wraps prior)
+    """One command for a patch: sow it, water it while it grows, and once it is
+    ready pick it and sow again."""
     want = " ".join(arg.lower().split())
-    pages, items = _log_pages(), _log_items()
-    if want in LOG_SECTIONS:
-        return _log_section(p, want)
-    if want in ("missing", "next"):
-        return _log_missing(p)
-    if want in ("recent", "latest"):
-        return _log_recent(p)
-    if want:
-        mine = {m: n for n, pg in pages.items() for m in pg["from"]}
-        for pool in (pages, mine, items):
-            hits = [want] if want in pool else [n for n in pool if want in n]
-            opened = sorted({mine.get(h, h) if pool is mine else h for h in hits})
-            if len(opened) > 1:
-                say("Which one? " + ", ".join(opened[:12]), "grey")
-                return
-            if opened and pool is items:
-                item = opened[0]
-                n = (getattr(p, "loot_log", None) or {}).get(item, 0)
-                say(f"{item}: " + (f"{n:,} found" if item in (
-                    getattr(p, "log_first", None) or {}) else "not found yet") + ".", "bwhite")
-                say("  Pages: " + ", ".join(k for k in pages
-                                            if item in pages[k]["items"]), "grey")
-                return
-            if opened:
-                return _log_page(p, opened[0])
-        say(f"No such log page or item: {want}. ('log' lists the sections.)")
+    if not want:
+        _farm_list(p, "")
+        if getattr(p, "members", False):
+            _gardener_report(p)
         return
-    have, rank = _log_count(p, items), _log_rank(p)
-    banner(f"Collection log  ({have}/{len(items)})", color="gold")
-    done = sum(_log_count(p, pg["items"]) == len(pg["items"]) for pg in pages.values())
-    print("  " + bar_meter(have, len(items), 18) + paint(
-        f"   {done}/{len(pages)} pages", "white"))
-    nxt = next(((need, r) for need, r in LOG_RANKS[::-1] if have < need * len(items)), None)
-    print("  " + paint(f"Rank: {rank or 'none yet'}", "bmagenta") + (paint(
-        f"   {-(-nxt[0] * len(items) // 1) - have:.0f} more for {nxt[1]}", "grey")
-        if nxt else ""))
-    for s in LOG_SECTIONS:
-        got = {i for pg in pages.values() if pg["section"] == s for i in pg["items"]}
-        print("   " + paint(f"log {s:10}", "bcyan") + " "
-              + _log_score(_log_count(p, got), len(got)))
-    print("   " + paint("log missing", "bcyan") + paint("   pages closest to done", "grey"))
-    print("   " + paint("log recent", "bcyan") + paint("    your latest finds", "grey"))
-    for m in _room_monsters(p):
-        n = next((k for k, pg in pages.items() if m in pg["from"]), None)
-        if n:
-            print("   " + paint(f"log {n}", "bcyan") + "  " + _log_score(
-                _log_count(p, pages[n]["items"]), len(pages[n]["items"]))
-                + paint("  (here)", "grey"))
+    if not _farm_gate(p):
+        return
+    patches = _room_view(p).get("patches", [])
+    if not patches:
+        say("There's no farming patch here. ('farm' lists them.)", "grey")
+        return
+    if want in ("allotment", "herb", "tree"):
+        ptype, seed = want, _patch_seed(p, want)
+    else:
+        seed = _find_seed(p, want, patches)
+        if not seed:
+            say(f"No such seed: {want}.")
+            return
+        ptype = SEEDS[seed][0]
+    if ptype not in patches:
+        say(f"There's no {ptype} patch here. This place has: "
+            + ", ".join(patches) + ".", "byellow")
+        return
+    if seed and p.lvl("farming") < SEEDS[seed][1]:
+        say(f"You need farming level {SEEDS[seed][1]} to plant {seed}.", "byellow")
+        return
+    pid = f"{p.location}:{ptype}"
+    crop = p.farm.get(pid)
+    if crop and not _patch_state(p, crop)[0]:
+        crop["at"] -= 1                 # this action counts twice for it
+        left = max(0, _patch_state(p, crop)[1] - 1)
+        _STEP_NOTE[0] = f"watered {_crop_name(crop['seed'])}, {left} to go"
+        say(f"You water the {_crop_name(crop['seed'])}. (~{left} actions to go)",
+            "green")
+        if ptype != "tree":
+            p.gain_xp("farming", SEEDS[crop["seed"]][6] * WATER_XP)
+        return False
+    if crop:
+        _pick_crop(p, ptype, crop)
+    if not seed or not p.has(seed):
+        if crop:
+            say("You have no more seeds for it.", "grey")
+            return True
+        say(f"You have no {seed or ptype + ' seeds you can plant'}. Seeds come from "
+            "the shop in Falador Park, the Draynor stall, bird's nests, monsters "
+            "and Wyson.", "byellow")
+        return
+    p.take(seed)
+    p.farm[pid] = {"seed": seed, "at": getattr(p, "actions", 0)}
+    say(f"You plant the {seed}. (~{SEEDS[seed][2]} actions; 'farm {ptype}' again "
+        "waters it)", "green")
+    p.gain_xp("farming", _plant_xp(seed))
+    return True
 
 
-for _v in ("log", "clog", "collection"):
-    HANDLERS[_v] = cmd_log
+def _pick_crop(p, ptype, crop):
+    _t, _l, _g, product, lo, hi, _x = SEEDS[crop["seed"]]
+    qty = random.randint(lo, hi)
+    p.add(product, qty)
+    del p.farm[f"{p.location}:{ptype}"]
+    p.crops = getattr(p, "crops", 0) + (1 if ptype == "tree" else qty)
+    say(f"The {_crop_name(crop['seed'])} tree is fully grown. You take {qty} "
+        f"{product}." if ptype == "tree" else
+        f"You harvest {qty}x {product} from the {ptype} patch!", "bgreen")
+    p.gain_xp("farming", _crop_xp(crop["seed"], qty))
 
 
-def _log_note(p, item):
-    """For 'examine <item>'."""
-    if item not in _log_items():
-        return ""
-    n = (getattr(p, "loot_log", None) or {}).get(item, 0)
-    return "collection log: " + (f"found, {n:,} in all" if item in (
-        getattr(p, "log_first", None) or {}) else "not found yet")
+HANDLERS["farm"] = HANDLERS["patches"] = cmd_farm
+BATCHABLE.add("farm")
+
+# ===========================================================================
+#  BANK WORKERS
+# ===========================================================================
+# People you hire once, who then work from your bank. Each entry in BANK_WORK
+# is called once per player action. Gardeners are the first kind.
+
+# place: (name, farming level, fee). They keep beds of their own next to yours,
+# one for each crop patch in the place, and leave trees to you.
+GARDENERS = {
+    "lumbridge_farm": ("Fayeth", 5, 500),
+    "falador_park": ("Elstan", 20, 5000),
+    "catherby": ("Dantaera", 35, 25000),
+    "ardougne": ("Kragen", 50, 75000),
+    "canifis": ("Lyra", 65, 200000),
+    "your_house": ("Alain", 80, 500000),
+}
 
 
-# --- achievements -------------------------------------------------------------------
-ACHIEVEMENTS.update({
-    "log_page": ("Page Turner", "Finish a page of your collection log."),
-    "log_half": ("Curator", "Fill half of your collection log."),
-    "log_full": ("Completionist", "Fill every slot in your collection log."),
-})
-_earned_before_log = _earned_achievements
+def _gardener_beds(room):
+    kinds = ["allotment", "herb"] if room == "your_house" else ROOMS[room]["patches"]
+    return [t for t in kinds if t != "tree"]
 
 
-def _earned_achievements(p):                        # noqa: F811 (wraps prior)
-    got = _earned_before_log(p)
-    first = getattr(p, "log_first", None)
-    if first:
-        items = _log_items()
-        have = _log_count(p, items)
-        if any(all(i in first for i in pg["items"]) for pg in _log_pages().values()):
-            got.add("log_page")
-        if have * 2 >= len(items):
-            got.add("log_half")
-        if have == len(items):
-            got.add("log_full")
-    return got
+def _garden_work(p):
+    now = getattr(p, "actions", 0)
+    for beds in (getattr(p, "gardeners", None) or {}).values():
+        for ptype, crop in beds.items():
+            if crop and now - crop["at"] >= SEEDS[crop["seed"]][2]:
+                _t, _l, _g, product, lo, hi, _x = SEEDS[crop["seed"]]
+                qty = random.randint(lo, hi)
+                p.bank[product] = p.bank.get(product, 0) + qty
+                p.garden_haul = getattr(p, "garden_haul", None) or {}
+                p.garden_haul[product] = p.garden_haul.get(product, 0) + qty
+                crop = beds[ptype] = None
+            if not crop:
+                seed = _best_seed(p, ptype, p.bank)
+                if seed:
+                    p.bank[seed] -= 1
+                    if not p.bank[seed]:
+                        del p.bank[seed]
+                    beds[ptype] = {"seed": seed, "at": now}
+
+
+BANK_WORK = [_garden_work]
+
+
+def _bank_work(p):
+    for job in BANK_WORK:
+        job(p)
+
+
+def _gardener_haul(p):
+    """Say what came in since the last look."""
+    haul = getattr(p, "garden_haul", None)
+    if haul:
+        say("  Your gardeners put in your bank: "
+            + ", ".join(f"{q:,} {i}" for i, q in haul.items()) + ".", "bgreen")
+        p.garden_haul = {}
+
+
+def _gardener_report(p):
+    mine = getattr(p, "gardeners", None) or {}
+    if not mine:
+        say("  Gardeners plant the seeds in your bank and bring the harvest there. "
+            "'gardeners' lists who you can hire.", "grey")
+        return
+    for room, beds in mine.items():
+        work = []
+        for t, crop in beds.items():
+            left = crop and max(0, SEEDS[crop["seed"]][2]
+                                - getattr(p, "actions", 0) + crop["at"])
+            work.append(f"{_crop_name(crop['seed'])} (~{left})" if crop
+                        else f"no {t} seeds")
+        print("  " + paint(f"{GARDENERS[room][0]:9}", "bcyan") + paint(
+            f"{ROOMS[room]['name']}: " + ", ".join(work), "grey"))
+    seeds = sum(q for i, q in p.bank.items() if i in SEEDS and SEEDS[i][0] != "tree")
+    say(f"  {seeds:,} seeds left in the bank for them ('deposit seeds' adds yours). "
+        "They only plant what you could.", "grey")
+    _gardener_haul(p)
+
+
+def cmd_gardeners(p, _a):
+    if not _farm_gate(p):
+        return
+    banner("Gardeners", color="green", line_color="green")
+    mine = getattr(p, "gardeners", None) or {}
+    for room, (name, lvl, fee) in GARDENERS.items():
+        if room not in mine:
+            print("  " + paint(f"{name:9}", "bwhite" if p.lvl("farming") >= lvl
+                               else "grey") + paint(
+                f"{ROOMS[room]['name']}: farming {lvl}, {fee:,} coins"
+                + (" (needs the garden)" if room == "your_house" else ""), "grey"))
+    say("  Go there and 'hire gardener'. You pay once.", "grey")
+    if mine:
+        _gardener_report(p)
+
+
+def cmd_hire(p, arg):
+    if not _farm_gate(p):
+        return
+    who = GARDENERS.get(p.location)
+    if not who or not _room_view(p).get("patches"):
+        say("There's no gardener here to hire. 'gardeners' lists them.", "grey")
+        return
+    name, lvl, fee = who
+    p.gardeners = getattr(p, "gardeners", None) or {}
+    if p.location in p.gardeners:
+        say(f"{name} already works for you.", "grey")
+        return
+    if not arg.strip():
+        say(f"{name}: \"{fee:,} coins, once, and farming {lvl} so you know good "
+            "work when you see it. Bank your seeds and I'll plant them in my own "
+            f"beds and bank the harvest.\" ('hire gardener')", "bgreen")
+        return
+    if p.lvl("farming") < lvl:
+        say(f"{name} works for farmers of level {lvl} and up.", "byellow")
+        return
+    if not p.has("coins", fee):
+        say(f"{name} asks {fee:,} coins. You have {p.coins:,}.", "byellow")
+        return
+    p.take("coins", fee)
+    p.gardeners[p.location] = {t: None for t in _gardener_beds(p.location)}
+    say(f"{name} shakes your hand. Seeds in your bank will now be planted here, "
+        "and the harvest goes to your bank.", "bgreen", "bold")
+    return True
+
+
+HANDLERS["hire"] = cmd_hire
+HANDLERS["gardeners"] = HANDLERS["gardener"] = cmd_gardeners
+
+# ===========================================================================
+#  WYSON: mole parts for seed nests
+# ===========================================================================
+MOLE_PARTS = ("mole claw", "mole skin")
+# seed: (weight, how many)
+WYSON_NEST = {
+    "sweetcorn seed": (100, 3), "watermelon seed": (120, 3), "acorn": (80, 1),
+    "tarromin seed": (60, 2), "ranarr seed": (60, 1), "willow seed": (50, 1),
+    "irit seed": (45, 1), "kwuarm seed": (35, 1), "maple seed": (30, 1),
+    "cadantine seed": (25, 1), "yew seed": (14, 1), "magic seed": (6, 1),
+}
+
+
+def talk_wyson(p):
+    n = sum(p.count(i) for i in MOLE_PARTS)
+    say("Wyson: \"That mole ruined my lawn. Bring me its claws and skins and "
+        "I'll give you a nest of seeds for each.\"", "bgreen")
+    say(f"  You carry {n:,}. 'wyson all' trades them.", "grey")
+
+
+def cmd_wyson(p, arg):
+    if p.location != "falador_park":
+        say("Wyson works in Falador Park.", "grey")
+        return
+    want, n = _split_count(arg)
+    have = sum(p.count(i) for i in MOLE_PARTS)
+    if want and not any(want in i for i in MOLE_PARTS):
+        say("Wyson only wants mole claws and mole skins.", "grey")
+        return
+    parts = [i for i in MOLE_PARTS if not want or want in i]
+    n = have if n is None else n
+    got, used = {}, 0
+    for i in parts:
+        q = min(p.count(i), n - used)
+        if q > 0:
+            p.take(i, q)
+            used += q
+    if not used:
+        say("You have no mole parts. The Giant Mole is under the hill ('dig').",
+            "byellow")
+        return
+    for s in random.choices(list(WYSON_NEST), [w for w, _q in WYSON_NEST.values()],
+                            k=used):
+        got[s] = got.get(s, 0) + WYSON_NEST[s][1]
+    for s, q in got.items():
+        p.add(s, q)
+    say(f"Wyson takes {used:,} mole part{'s' if used != 1 else ''}. In the nests: "
+        + ", ".join(f"{q:,} {s}" for s, q in sorted(
+            got.items(), key=lambda x: -SEEDS[x[0]][1])) + ".", "bgreen")
+    return True
+
+
+HANDLERS["wyson"] = cmd_wyson
+QUEST_TALK["wyson"] = talk_wyson
+NPC_NAMES["wyson"] = "Wyson the gardener"
+ROOMS["falador_park"]["npc"] = "wyson"
+ROOMS["falador_park"]["desc"] += " Wyson, the head gardener, glares at the molehill."
+
+
+def _farm_actions(p):
+    """Page buttons for the patches, the gardener and Wyson."""
+    out = []
+    for ptype in _room_view(p).get("patches", []):
+        crop = getattr(p, "farm", {}).get(f"{p.location}:{ptype}")
+        seed = _patch_seed(p, ptype)
+        what = f"farm {_crop_name(seed)}" if seed else f"farm {ptype}"
+        if crop:
+            ready, left = _patch_state(p, crop)
+            name = f"{_crop_name(crop['seed'])} " + ("ready" if ready else f"~{left}")
+            acts = [("Pick" if ready else "Water", what), ("All", what + " all")]
+        elif seed:
+            name, acts = f"{ptype} patch", [(f"Plant {_crop_name(seed)}", what),
+                                            ("All", what + " all")]
+        else:
+            name, acts = f"{ptype} patch", [("No seeds", "farm")]
+        out.append((name, acts))
+    if p.location in GARDENERS and getattr(p, "members", False):
+        name, lvl, fee = GARDENERS[p.location]
+        hired = p.location in (getattr(p, "gardeners", None) or {})
+        can = p.lvl("farming") >= lvl and p.has("coins", fee)
+        out.append((name, [("Report", "gardeners") if hired else
+                           (f"Hire ({fee:,})", "hire gardener") if can else
+                           ("Hire?", "hire")]))
+    if p.location == "falador_park" and any(p.has(i) for i in MOLE_PARTS):
+        out.append((f"mole parts {sum(p.count(i) for i in MOLE_PARTS)}",
+                    [("Trade", "wyson all")]))
+    if _room_view(p).get("bank") and getattr(p, "gardeners", None) \
+            and any(p.has(s) for s in SEEDS):
+        out.append(("seeds", [("Bank them", "deposit seeds")]))
+    return [{"name": n, "kind": "gather",
+             "actions": [{"label": l, "cmd": c} for l, c in acts]} for n, acts in out]
 # ===========================================================================
 #  MORYTANIA COMPLETION  (Phasmatys, Fenkenstrain, Mos Le'Harmless, SLEPE)
 # ===========================================================================
@@ -13986,7 +14361,8 @@ def _recipes():
         yield ("craftrune", rune, 1, {"rune essence": 1}, f"runecrafting {lvl}",
                f"the {rune[:-5]} altar")
     for seed, (_patch, lvl, _px, crop, *_r) in SEEDS.items():
-        yield f"plant {seed}", crop, 0, {seed: 1}, f"farming {lvl}", "a patch"
+        yield (f"farm {_crop_name(seed)}", crop, 0, {seed: 1}, f"farming {lvl}",
+               f"{'an' if _patch == 'allotment' else 'a'} {_patch} patch")
     yield ("bless spirit shield", "blessed spirit shield", 1,
            {"spirit shield": 1, "holy elixir": 1}, "prayer 85", "an altar")
     for kind, (lvl, arrow, n, old, coins) in AVA_DEVICES.items():
@@ -14081,6 +14457,13 @@ def _build_guide():
             put(i, "get", f"'settrap {prey}', hunter {lvl}")
     for i, _w in _NEST_LOOT:
         put(i, "get", "bird's nests, a rare find while chopping trees")
+    for i in WYSON_NEST:
+        put(i, "get", "Wyson in Falador Park, for mole claws and skins")
+    for i in MOLE_PARTS:
+        put(i, "use", "'wyson all' in Falador Park: a nest of seeds for each")
+    for i, d in SEEDS.items():
+        if d[0] != "tree":
+            put(i, "use", "'deposit seeds' for your gardeners to plant")
     for i in BARROWS_GEAR:
         put(i, "get", "the Barrows chest ('loot' after all six brothers)")
     for i in DEFENDER_ORDER:
@@ -18686,9 +19069,15 @@ def _lookup_skills():
             lv, xp, _dmg = AGILITY_COURSE if course is True else course
             rows.append((lv, "agility at " + r["name"], xp, ""))
     add("agility", [members, "A failed lap gives half XP."], rows)
-    add("farming", [members, "XP is the average harvest. Planting gives a "
-                    "little more."],
-        [(s[1], "plant " + n, s[6] * (s[4] + s[5]) / 2, where("patches", s[0]))
+    add("farming", [
+        members, "'farm <seed>' plants, waters and picks. XP is per harvest; "
+        "watering a crop adds more, and makes it grow twice as fast.",
+        "Trees grow slowly by themselves. The XP is for the grown tree.",
+        "Gardeners plant the seeds in your bank and bank the harvest, with no XP "
+        "for you: " + ", ".join(f"{ROOMS[r]['name']} (level {lv}, {fee:,} coins)"
+                                for r, (_n, lv, fee) in GARDENERS.items()) + ".",
+        "Wyson in Falador Park trades mole claws and skins for seeds."],
+        [(s[1], "farm " + _crop_name(n), _crop_xp(n, (s[4] + s[5]) / 2), where("patches", s[0]))
          for n, s in SEEDS.items()])
     add("construction", [
         members, "Build in your house, reached from Rimmington. Build a piece "
@@ -18750,7 +19139,9 @@ _VERB_HELP = {
     "task": "Your slayer task", "auto": "Your slayer unlocks, on or off", "slayerbuy": "Spend slayer points",
     "pickpocket": "Pick a pocket", "steal": "Steal from a stall",
     "plant": "Plant a seed", "harvest": "Harvest a patch",
-    "farm": "Check your patches", "saw": "Saw logs into planks",
+    "farm": "Plant, water or pick a patch; alone, lists yours",
+    "hire": "Hire the gardener here", "gardeners": "Who plants from your bank",
+    "wyson": "Trade mole parts for seeds", "saw": "Saw logs into planks",
     "build": "Build furniture at home", "contract": "Carpentry jobs in three towns",
     "ava": "Make an ammo-saving backpack", "translate": "Work out Ava's notes",
     "upgrades": "Big projects for your house", "nests": "Empty the bird table",
@@ -18869,7 +19260,8 @@ def _command_pool(p, verb):
     if verb == "stats":
         return [(s, f"Level {lv(s)}", True) for s in SKILLS]
     if verb in ("inventory", "drop", "deposit"):
-        return _have(p, inv, lambda i: f"You have {p.count(i):,}, worth "
+        return ([("seeds", "All your seeds, for the gardeners", True)]
+                if verb == "deposit" and any(i in SEEDS for i in inv) else []) + _have(p, inv, lambda i: f"You have {p.count(i):,}, worth "
                      f"{ITEMS.get(i, {}).get('value', 0) * p.count(i):,}")
     if verb == "sell":
         return _have(p, [i for i in inv if i != "coins"], lambda i:
@@ -19050,9 +19442,19 @@ def _command_pool(p, verb):
     if verb == "enchant":
         return [(b, *_recipe(p, "magic", need, {b: 1, **runes}, xp))
                 for b, (_m, need, xp, runes) in ENCHANT.items()]
-    if verb == "plant":
-        return [(i, *_recipe(p, "farming", d[1], {i: 1}, d[2] // 2))
-                for i, d in SEEDS.items()]
+    if verb in ("plant", "farm"):
+        here = r.get("patches", [])
+        return ([(t, "Plant, water or pick this patch", True) for t in here]
+                if verb == "farm" else []) \
+            + [(i if verb == "plant" else _crop_name(i),
+                *_recipe(p, "farming", d[1], {i: 1}, _plant_xp(i)))
+               for i, d in SEEDS.items()]
+    if verb == "hire":
+        who = GARDENERS.get(p.location)
+        return [("gardener", f"{who[0]}: farming {who[1]}, {who[2]:,} coins",
+                 lv("farming") >= who[1] and p.coins >= who[2])] if who else []
+    if verb == "wyson":
+        return [("all", "Trade every mole part you carry", True)]
     if verb == "saw":
         return _have(p, _SAW, lambda i: f"{_SAW[i][1]} coins each. "
                      f"You have {p.count(i):,}")
@@ -19426,7 +19828,7 @@ def web_suggest(player, text):
 _READ_ONLY = {"look", "stats", "inventory", "equipment", "quests",
               "achievements", "examine", "use", "log", "bestiary", "map", "automap", "rest",
               "task", "save", "load", "tutorial", "feedback", "help", "stop",
-              "goal", "me", "farm", "kingdom", "membership", "talk", "search",
+              "goal", "me", "farm", "gardeners", "kingdom", "membership", "talk", "search",
               "check", "bank", "shop"}
 _SETTINGS = {"style", "autocast", "train", "gear", "autoeat"}
 _REFUSAL = re.compile(r"\s*(There's no |No such |No one by that name"
@@ -19464,6 +19866,10 @@ def _command_failed(p, line, before, hp, fighting, attempted, text):
             or "nothing to translate" in text
     if verb in _HOME_LISTS and (len(parts) == 1 or verb.startswith("upgrade")):
         return bool(_REFUSAL.match(strip_ansi(text).strip())) or "No such" in text
+    if base == "farm" and len(parts) > 1:
+        return not attempted and _progress(p) == before
+    if verb == "hire" and len(parts) == 1:
+        return "asks" not in text and "coins, once" not in text
     if verb == "ge" and len(parts) == 1:
         return not _room_view(p).get("ge")
     if verb == "dummy":

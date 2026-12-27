@@ -306,6 +306,7 @@ def _teleport_for(dest_room):
 
 def _regen_energy(p):
     p.actions = getattr(p, "actions", 0) + 1     # the world's clock ticks
+    _bank_work(p)
     if getattr(p, "run_energy", 100) < 100:
         p.run_energy = min(100, p.run_energy + ENERGY_REGEN)
     # special energy and hitpoints recover slowly, out of combat only
@@ -466,9 +467,9 @@ def cmd_look(p, _a):
             services.append(paint(
                 f"{ptype} patch: {crop['seed'].replace(' seed', '')}"
                 + (" — READY ('harvest')" if ready
-                   else f" (~{left} actions to grow)"), "green"))
+                   else f" (~{left} actions; 'farm {ptype}' waters it)"), "green"))
         else:
-            services.append(paint(f"{ptype} patch: empty — 'plant <seed>'",
+            services.append(paint(f"{ptype} patch: empty — 'farm <seed>'",
                                   "green"))
     mons = _room_monsters(p)
     if mons:
@@ -1624,6 +1625,7 @@ def cmd_bank(p, arg=""):
         return
     total = sum(ITEMS.get(i, {}).get("value", 0) * q for i, q in p.bank.items())
     banner(f"Bank of Gielinor — {len(p.bank)} stack(s), worth ~{total:,} gp")
+    _gardener_haul(p)
     if not p.bank:
         say("Your bank is empty.")
     else:
@@ -1658,6 +1660,14 @@ def cmd_deposit(p, arg):
             del p.inventory[item]
             moved += 1
         say(f"You deposit everything ({moved} stacks).")
+        return
+    if arg in ("seeds", "seeds all"):
+        seeds = {i: q for i, q in p.inventory.items() if i in SEEDS}
+        for i, q in seeds.items():
+            p.take(i, q)
+            p.bank[i] = p.bank.get(i, 0) + q
+        say("Deposited " + ", ".join(f"{q:,} {i}" for i, q in seeds.items()) + "."
+            if seeds else "You carry no seeds.")
         return
     parts = arg.rsplit(" ", 1)
     if len(parts) == 2 and (parts[1].isdigit() or parts[1] == "all"):

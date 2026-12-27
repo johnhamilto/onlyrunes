@@ -35,7 +35,9 @@ _VERB_HELP = {
     "task": "Your slayer task", "auto": "Your slayer unlocks, on or off", "slayerbuy": "Spend slayer points",
     "pickpocket": "Pick a pocket", "steal": "Steal from a stall",
     "plant": "Plant a seed", "harvest": "Harvest a patch",
-    "farm": "Check your patches", "saw": "Saw logs into planks",
+    "farm": "Plant, water or pick a patch; alone, lists yours",
+    "hire": "Hire the gardener here", "gardeners": "Who plants from your bank",
+    "wyson": "Trade mole parts for seeds", "saw": "Saw logs into planks",
     "build": "Build furniture at home", "contract": "Carpentry jobs in three towns",
     "ava": "Make an ammo-saving backpack", "translate": "Work out Ava's notes",
     "upgrades": "Big projects for your house", "nests": "Empty the bird table",
@@ -154,7 +156,8 @@ def _command_pool(p, verb):
     if verb == "stats":
         return [(s, f"Level {lv(s)}", True) for s in SKILLS]
     if verb in ("inventory", "drop", "deposit"):
-        return _have(p, inv, lambda i: f"You have {p.count(i):,}, worth "
+        return ([("seeds", "All your seeds, for the gardeners", True)]
+                if verb == "deposit" and any(i in SEEDS for i in inv) else []) + _have(p, inv, lambda i: f"You have {p.count(i):,}, worth "
                      f"{ITEMS.get(i, {}).get('value', 0) * p.count(i):,}")
     if verb == "sell":
         return _have(p, [i for i in inv if i != "coins"], lambda i:
@@ -335,9 +338,19 @@ def _command_pool(p, verb):
     if verb == "enchant":
         return [(b, *_recipe(p, "magic", need, {b: 1, **runes}, xp))
                 for b, (_m, need, xp, runes) in ENCHANT.items()]
-    if verb == "plant":
-        return [(i, *_recipe(p, "farming", d[1], {i: 1}, d[2] // 2))
-                for i, d in SEEDS.items()]
+    if verb in ("plant", "farm"):
+        here = r.get("patches", [])
+        return ([(t, "Plant, water or pick this patch", True) for t in here]
+                if verb == "farm" else []) \
+            + [(i if verb == "plant" else _crop_name(i),
+                *_recipe(p, "farming", d[1], {i: 1}, _plant_xp(i)))
+               for i, d in SEEDS.items()]
+    if verb == "hire":
+        who = GARDENERS.get(p.location)
+        return [("gardener", f"{who[0]}: farming {who[1]}, {who[2]:,} coins",
+                 lv("farming") >= who[1] and p.coins >= who[2])] if who else []
+    if verb == "wyson":
+        return [("all", "Trade every mole part you carry", True)]
     if verb == "saw":
         return _have(p, _SAW, lambda i: f"{_SAW[i][1]} coins each. "
                      f"You have {p.count(i):,}")
@@ -711,7 +724,7 @@ def web_suggest(player, text):
 _READ_ONLY = {"look", "stats", "inventory", "equipment", "quests",
               "achievements", "examine", "use", "log", "bestiary", "map", "automap", "rest",
               "task", "save", "load", "tutorial", "feedback", "help", "stop",
-              "goal", "me", "farm", "kingdom", "membership", "talk", "search",
+              "goal", "me", "farm", "gardeners", "kingdom", "membership", "talk", "search",
               "check", "bank", "shop"}
 _SETTINGS = {"style", "autocast", "train", "gear", "autoeat"}
 _REFUSAL = re.compile(r"\s*(There's no |No such |No one by that name"
@@ -749,6 +762,10 @@ def _command_failed(p, line, before, hp, fighting, attempted, text):
             or "nothing to translate" in text
     if verb in _HOME_LISTS and (len(parts) == 1 or verb.startswith("upgrade")):
         return bool(_REFUSAL.match(strip_ansi(text).strip())) or "No such" in text
+    if base == "farm" and len(parts) > 1:
+        return not attempted and _progress(p) == before
+    if verb == "hire" and len(parts) == 1:
+        return "asks" not in text and "coins, once" not in text
     if verb == "ge" and len(parts) == 1:
         return not _room_view(p).get("ge")
     if verb == "dummy":

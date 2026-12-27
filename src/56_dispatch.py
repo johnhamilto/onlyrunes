@@ -21,7 +21,7 @@ def cmd_help(_p, _a):
                     "bury [bones], smelt <bar>, smith <metal> <item>, spin, tan, "
                     "craft <item>, cut <gem>, fletch <bow>, craftrune, "
                     "skillcape <skill>, "
-                    "plant <seed>, harvest, farm (your patches), "
+                    "farm <seed> (plant, water, pick), farm (your patches), gardeners, "
                     "saw <logs>, build (your house), home, "
                     "settrap <creature>, check (traps) — "
                     "add a count, or 'all' to go on until you stop: 'mine iron 10', 'cook all'",
@@ -467,6 +467,7 @@ BATCHABLE = {"chop", "cut", "mine", "fish", "cook", "smelt", "smith", "bury",
 INSTANT = {"saw", "tan"}    # paid services without XP: the whole order at once
 REPEAT_SECONDS = 0.4
 
+_STEP_NOTE = [""]    # a few words from a quiet action for the run's own line
 _ATTEMPT = [False]  # did the last command get as far as trying something?
 
 
@@ -617,6 +618,7 @@ def _repeat_step(p):
             _repeat_finish(p, "You stop: badly hurt, and out of food.")
             return
     hp, xp = p.hp, sum(p.skills.values())
+    _STEP_NOTE[0] = ""
     r, used, made = _quietly(p, handler, arg)
     if r is None:                   # blocked: no materials, tool or level
         _repeat_finish(p)
@@ -633,7 +635,8 @@ def _repeat_step(p):
         a["done"] += 1
     planned = None if a["count"] is None else a["count"] - a["done"]
     gained = sum(p.skills.values()) - xp
-    got = [f"+{q:,} {i}" for i, q in made.items()]
+    got = [_STEP_NOTE[0]] if _STEP_NOTE[0] else []
+    got += [f"+{q:,} {i}" for i, q in made.items()]
     if gained:
         got.append(f"+{int(gained):,} xp")
     if p.hp < hp:

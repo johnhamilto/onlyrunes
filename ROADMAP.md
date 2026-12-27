@@ -21,15 +21,14 @@ stop early, and supplies that help with Nex and the raid.
 | Mining | 70, adamantite | Runite ore (85) |
 | Smithing | 75, adamant platebody | Rune bar (85), then rune gear (85 to 99) |
 | Herblore | 66, super defence | Restore potion, super restore, Saradomin brew |
-| Farming | 47, watermelon | Seeds for every herb the potions need |
+| Farming | 75, magic trees | Started: trees, gardeners, irit to cadantine. Left: seeds for the herbs of the new potions |
 | Agility | 52, Wilderness course | Rooftops: Seers' Village (60), Pollnivneach (70), Rellekka (80), Ardougne (90) |
 | Runecrafting | 65, death runes | Blood runes |
 | Construction | Trainable to 99 since December 2026 | Done: twenty house upgrades that need other skills |
 
 Build in this order:
 
-1. **Drop tracking.** Record boss drops in the save from now on. Nothing is
-   shown yet. See update 3 for why this goes first.
+1. **Drop tracking.** Done, with the collection log (update 3).
 2. **Restore potion.** Restores drained stats and takes a turn to drink. The
    auto potions unlock should use it. In a simulation of 300 Nex fights per
    level, four potions restoring 25 levels each raised wins from 4% to 55% at
@@ -74,7 +73,7 @@ dying partway never traps the player.
 minigames and monsters. `log <page>`, `log missing` and `log recent` go deeper.
 The save records all loot from kills, so later pages can count it too. New rare
 drops join the log by themselves (rules at the top of
-`src/81_collection_log.py`). Buying an item never
+`src/79_collection_log.py`). Buying an item never
 counts.
 
 For show only for now. Perks for finished pages or ranks may come later.

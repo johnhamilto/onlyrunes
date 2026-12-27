@@ -30,7 +30,7 @@ PLACES = {"clean": None, "brew": None, "craft": None, "enchant": None, "cut": No
 tried = 0
 for cmd, made, n, needs, _skill, where in a._recipes():
     verb = cmd.split()[0]
-    if verb == "plant":
+    if verb == "farm":
         continue                        # grows over time: test_farming covers it
     p = a.Player("T")
     p.members = True

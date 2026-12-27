@@ -22,6 +22,8 @@ def serialize(p):
             "barrows_loots": getattr(p, "barrows_loots", 0),
             "actions": getattr(p, "actions", 0),
             "farm": dict(getattr(p, "farm", {})),
+            "gardeners": copy.deepcopy(getattr(p, "gardeners", None) or {}),
+            "garden_haul": dict(getattr(p, "garden_haul", None) or {}),
             "crops": getattr(p, "crops", 0),
             "house": list(getattr(p, "house", [])),
             "carpentry": dict(_carpentry(p)),
@@ -95,6 +97,8 @@ def deserialize(data):
     p.actions = data.get("actions", 0)
     p.farm = data.get("farm", {})
     p.crops = data.get("crops", 0)
+    p.gardeners = data.get("gardeners") or {}
+    p.garden_haul = data.get("garden_haul") or {}
     p.house = data.get("house", [])
     p.carpentry = data.get("carpentry")
     p.home, p.blessed = data.get("home"), data.get("blessed", 0)
