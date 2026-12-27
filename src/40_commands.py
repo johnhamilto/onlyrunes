@@ -254,6 +254,7 @@ def cmd_pickpocket(p, arg):
         return False
 
 
+@extensible
 def cmd_agility(p, arg):
     if not p.members:
         say("Agility is a members skill. Type 'membership' to unlock it.",
@@ -415,6 +416,7 @@ def cmd_rest(p, _a):
             _steady_run(p, {"rest": True})
 
 
+@extensible
 def cmd_look(p, _a):
     r = ROOMS[p.location]
     banner(r["name"], color="bcyan", line_color="teal")
@@ -472,6 +474,7 @@ def cmd_look(p, _a):
     _show_automap(p)
 
 
+@extensible
 def cmd_go(p, arg):
     r = ROOMS[p.location]
     d = arg.strip().lower()
@@ -811,6 +814,7 @@ def cmd_equipment(p, _a):
                        f"(change with 'style stab|slash|crush')", "grey"))
 
 
+@extensible
 def cmd_equip(p, arg):
     item = arg.strip().lower()
     if not item:
@@ -907,6 +911,7 @@ def cmd_autocast(p, arg):
 
 
 # --- gathering ------------------------------------------------------------
+@extensible
 def cmd_chop(p, arg):
     a = arg.strip().lower()
     if a and _gem_uncut(a):             # 'cut sapphire' = gem cutting
@@ -1041,6 +1046,7 @@ def cmd_cook(p, arg):
     return False
 
 
+@extensible
 def cmd_light(p, arg):
     if not p.find_tool("tinderbox"):
         say("You need a tinderbox.")
@@ -1228,6 +1234,7 @@ CRAFT_RECIPES = {
 }
 
 
+@extensible
 def cmd_craft(p, arg):
     name = arg.strip().lower()
     name = {"body": "leather body", "leather": "leather body"}.get(name, name)
@@ -1315,12 +1322,14 @@ def cmd_craftrune(p, _a):
 
 
 # --- eating, magic utility ------------------------------------------------
+@extensible
 def _foods(p):
     """Every food in the pack, the one that heals most first."""
     return sorted((i for i in p.inventory if "heal" in ITEMS.get(i, {})),
                   key=lambda i: -ITEMS[i]["heal"])
 
 
+@extensible
 def cmd_eat(p, arg):
     item = arg.strip().lower()
     foods = _foods(p)
@@ -1467,6 +1476,7 @@ def _boost_amount(p, skill, tier):
     return (5 + int(base * 0.15)) if tier >= 1 else (3 + int(base * 0.10))
 
 
+@extensible
 def cmd_drink(p, arg):
     name = arg.strip().lower()
     pots = [i for i in p.inventory if ITEMS.get(i, {}).get("potion")]
@@ -1878,6 +1888,7 @@ def cmd_ge(p, arg):
 
 
 # --- combat & farm actions ------------------------------------------------
+@extensible
 def _handle_death(p):
     if p.god:        # [dev] god mode refuses death
         p.hp = p.max_hp
@@ -1979,7 +1990,7 @@ def _auto_step(p):
     with contextlib.redirect_stdout(buf):
         res = fight_auto(p, target, ate)
         if res == "won":
-            _quest_on_kill(p, target)
+            on_kill(p, target)
     if res == "died":
         _auto_finish(p, "died")
         return
@@ -2131,6 +2142,7 @@ def cmd_fight(p, arg):
     _start_auto(p, target, count)
 
 
+@extensible
 def cmd_collect(p, _a):
     if p.location != "lumbridge_farm":
         say("There are no eggs here.")

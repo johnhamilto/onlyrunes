@@ -332,6 +332,7 @@ def web_panel(player):
     })
 
 
+@extensible
 def web_room_actions(player):
     """Interactable entities in the current room, for clickable UI chips."""
     # in interactive combat, show the combat moves instead of room entities

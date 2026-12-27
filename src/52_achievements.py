@@ -57,6 +57,7 @@ ACHIEVEMENTS = {
 }
 
 
+@extensible
 def _earned_achievements(p):
     got = set()
     total = sum(p.base_lvl(s) for s in SKILLS)

@@ -62,7 +62,7 @@ def _fish_pick(p, want):
     return max(able, key=lambda x: x[1][1])
 
 
-def cmd_fish(p, arg):                               # noqa: F811 (replaces prior)
+def cmd_fish(p, arg):
     pick = _fish_pick(p, arg.strip().lower())
     if isinstance(pick, str):
         say(pick)
@@ -101,12 +101,12 @@ def _harpoon_seconds(p, arg):
 
 
 CRYSTAL_HARPOON = {"dragon harpoon": 1, "crystal shard": 40}
-_craft_rest = cmd_craft
 
 
-def cmd_craft(p, arg):                              # noqa: F811 (wraps prior)
+@cmd_craft.around
+def _supplies_craft(inner, p, arg):
     if "harpoon" not in arg.lower():
-        return _craft_rest(p, arg)
+        return inner(p, arg)
     if p.lvl("crafting") < 76:
         say("You need crafting level 76 to sing a crystal harpoon.", "byellow")
         return

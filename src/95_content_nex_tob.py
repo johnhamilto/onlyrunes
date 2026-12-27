@@ -167,11 +167,11 @@ ROOMS["gwd_entrance"]["desc"] += (" A side-passage of black ice descends to "
 REGIONS.update({"ancient_prison": "Wilderness", "nex_lair": "Wilderness"})
 
 # spiritual warriors here feed the 'ancient' kill count that opens Nex's door
-_prev_victory_nex = _victory
 
 
-def _victory(p, m):                                 # noqa: F811 (wraps prior)
-    _prev_victory_nex(p, m)
+@_victory.around
+def _nex_tob_victory(inner, p, m):
+    inner(p, m)
     if m["name"] == "spiritual warrior" and p.location == "ancient_prison":
         kc = p.gwd_kc
         if kc is None:
@@ -397,11 +397,10 @@ for _b, _room, _stg in [("the maiden", "tob_maiden", "maiden"),
 
 
 # --- kill hook: act by act, then the matriarch ----------------------------------------
-_prev_quest_on_kill_tob = _quest_on_kill
 
 
-def _quest_on_kill(p, target):                      # noqa: F811 (wraps prior)
-    _prev_quest_on_kill_tob(p, target)
+@on_kill.listen
+def _nex_tob_kill(p, target):
     stage = _q(p, "theatre_of_blood")
     if target == "the maiden" and stage == "maiden":
         p.quests["theatre_of_blood"] = "xarpus"

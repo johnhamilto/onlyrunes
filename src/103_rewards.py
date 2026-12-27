@@ -197,11 +197,11 @@ NPC_NAMES["grace"] = "Grace"
 ROOMS["burthorpe"]["npc"] = _npcs("burthorpe") + ["grace"]
 ROOMS["burthorpe"]["desc"] += " GRACE sits on a roof, buying marks."
 
-_lap_plain = cmd_agility
 
 
-def cmd_agility(p, arg):                            # noqa: F811 (wraps prior)
-    r = _lap_plain(p, arg)
+@cmd_agility.around
+def _rewards_agility(inner, p, arg):
+    r = inner(p, arg)
     if r and p.location in ROOFTOPS and p.lap[1] == 0 \
             and p.location == p.lap[0] and random.random() < MARK_CHANCE:
         p.add("mark of grace")
@@ -209,15 +209,13 @@ def cmd_agility(p, arg):                            # noqa: F811 (wraps prior)
     return r
 
 
-for _v in [v for v, f in HANDLERS.items() if f is _lap_plain]:
-    HANDLERS[_v] = cmd_agility
-
-_equip_one = cmd_equip
 
 
-def cmd_equip(p, arg):                              # noqa: F811 (wraps prior)
+
+@cmd_equip.around
+def _rewards_equip(inner, p, arg):
     if arg.strip().lower() != "graceful":
-        return _equip_one(p, arg)
+        return inner(p, arg)
     own = [f"graceful {s}" for s in GRACE if p.has(f"graceful {s}")]
     if not own:
         say("You carry no graceful clothes. (Grace in Burthorpe has them)", "byellow")
@@ -227,8 +225,6 @@ def cmd_equip(p, arg):                              # noqa: F811 (wraps prior)
     say("You put on: " + ", ".join(own) + ".", "bgreen")
 
 
-for _v in [v for v, f in HANDLERS.items() if f is _equip_one]:
-    HANDLERS[_v] = cmd_equip
 
 # ===========================================================================
 #  BOSS PETS
@@ -256,11 +252,10 @@ for _boss, _pet in PETS.items():
     ITEMS[_pet]["no_ge"] = True
     EFFECT_NOTES[_pet] = f"a pet from {_boss}. 'pet {_pet}' lets it follow you"
 MONSTERS["nex"]["drops"] = [d for d in MONSTERS["nex"]["drops"] if d[0] != "nexling"]
-_quest_kill_petless = _quest_on_kill
 
 
-def _quest_on_kill(p, target):                      # noqa: F811 (wraps prior)
-    _quest_kill_petless(p, target)
+@on_kill.listen
+def _rewards_kill(p, target):
     pet = PETS.get(target)
     if pet and pet not in p.owned and random.random() < PET_CHANCE:
         p.add(pet)
@@ -286,25 +281,23 @@ def cmd_pet(p, arg):
 
 
 HANDLERS["pet"] = HANDLERS["pets"] = cmd_pet
-_look_petless = cmd_look
 
 
-def cmd_look(p, arg):                               # noqa: F811 (wraps prior)
-    r = _look_petless(p, arg)
+@cmd_look.around
+def _rewards_look(inner, p, arg):
+    r = inner(p, arg)
     pet = p.pet
     if pet:
         say(f"  {pet[0].upper() + pet[1:]} is with you.", "grey")
     return r
 
 
-for _v in [v for v, f in HANDLERS.items() if f is _look_petless]:
-    HANDLERS[_v] = cmd_look
-_log_pages_petless = _log_pages
 
 
-def _log_pages():                                   # noqa: F811 (wraps prior)
+@_log_pages.around
+def _rewards_log_pages(inner):
     if not _LOG_PAGES:
-        _log_pages_petless()
+        inner()
         # last, so that a boss's own page is found first
         _LOG_PAGES["boss pets"] = {"section": "bosses", "from": list(PETS), "items": {
             pet: [(boss, PET_CHANCE)] for boss, pet in PETS.items()}}

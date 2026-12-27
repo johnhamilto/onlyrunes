@@ -96,14 +96,14 @@ check("credit for owning is removed, real drops stay", list(q.log_first) == ["ab
 p = player()
 p.inventory["rune defender"] = 1
 real, a.random.random = a.random.random, lambda: 0.0
-quiet(a._quest_on_kill, p, "cyclops")
+quiet(a.on_kill, p, "cyclops")
 p2 = player()
 p2.log_first = {d: ["cyclops", 1] for d in a.DEFENDER_ORDER[:-1]}
 a.random.random = lambda: 0.05
-quiet(a._quest_on_kill, p2, "cyclops")
+quiet(a.on_kill, p2, "cyclops")
 check("dragon is rarer than the rest", not p2.has("dragon defender"))
 a.random.random = lambda: 0.0
-quiet(a._quest_on_kill, p2, "cyclops")
+quiet(a.on_kill, p2, "cyclops")
 check("dragon defender after rune", p2.has("dragon defender")
       and "dragon defender" in p2.log_first)
 a.random.random = real

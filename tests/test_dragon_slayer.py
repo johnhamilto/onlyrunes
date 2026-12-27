@@ -70,7 +70,7 @@ check("melzar piece", p.has("melzar's map piece"), out)
 p.location = "draynor_manor"
 out = run(a.cmd_search, p, "")
 check("lozar piece", p.has("lozar's map piece"), out)
-out = run(a._quest_on_kill, p, "goblin")
+out = run(a.on_kill, p, "goblin")
 check("wormbrain piece", p.has("wormbrain's map piece"), out)
 
 # --- 6. klarense: needs materials, then sells the ship ----------------------

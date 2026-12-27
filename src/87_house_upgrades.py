@@ -146,21 +146,21 @@ def cmd_upgrades(p, arg):
         "cost, 'build <name>' builds it.", "grey")
 
 
-_build_furniture = cmd_build
 
 
-def cmd_build(p, arg):                              # noqa: F811 (wraps prior)
+@cmd_build.around
+def _workshop_build(inner, p, arg):
     want = arg.strip().lower()
     name = want if want in HOUSE_UPGRADES else None
     if want and not name and not any(want in f for f in FURNITURE):
         name = next((n for n in HOUSE_UPGRADES if want in n), None)
     if not name:
-        r = _build_furniture(p, arg)
+        r = inner(p, arg)
         if not want and not _QUIET and p.location == "your_house":
             say("  'upgrades' lists twenty bigger projects.", "grey")
         return r
     if not p.members or p.location != "your_house":
-        return _build_furniture(p, "crude chair")     # says why not
+        return inner(p, "crude chair")     # says why not
     if _has_upgrade(p, name):
         say(f"You already have the {name}.", "grey")
         return
@@ -288,10 +288,10 @@ def _ammo_mats(ammo):
     return {bar: 1, "feather": n, **({"logs": 1} if "arrow" in ammo else {})}
 
 
-_fletch_bows = cmd_fletch
 
 
-def cmd_fletch(p, arg):                             # noqa: F811 (wraps prior)
+@cmd_fletch.around
+def _workshop_fletch(inner, p, arg):
     name = arg.strip().lower()
     name = name[:-1] if name.endswith("arrows") else name
     if name in FLETCH_AMMO:
@@ -313,7 +313,7 @@ def cmd_fletch(p, arg):                             # noqa: F811 (wraps prior)
         p.gain_xp("fletching", xp)
         return True
     before = dict(p.inventory)
-    made = _fletch_bows(p, arg)
+    made = inner(p, arg)
     if made and _house_perk(p, "fletching bench") and random.random() < 0.10:
         for i, q in before.items():
             if p.count(i) < q:

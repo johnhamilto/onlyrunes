@@ -85,14 +85,14 @@ run(p, "light yew logs")
 check("ice melts for five", not p.has("yew logs") and a._q(p, "temple_senntisten") == "thawed")
 p = a.player_from_json(a.player_to_json(p))
 check("the demon wakes", "ice demon" in a._room_monsters(p))
-quiet(a._quest_on_kill, p, "ice demon")
-quiet(a._quest_on_kill, p, "ice demon")
+quiet(a.on_kill, p, "ice demon")
+quiet(a.on_kill, p, "ice demon")
 check("one horn", p.count("frostenhorn") == 1)
 p.barrows = list(a.BROTHERS)[:4]
-quiet(a._quest_on_kill, p, list(a.BROTHERS)[4])
+quiet(a.on_kill, p, list(a.BROTHERS)[4])
 check("five brothers: no icon", not p.has("barrows icon"))
 p.barrows = list(a.BROTHERS)[:5]
-quiet(a._quest_on_kill, p, list(a.BROTHERS)[5])
+quiet(a.on_kill, p, list(a.BROTHERS)[5])
 check("six: icon", p.count("barrows icon") == 1)
 p.location = "senntisten"
 fit = [o for o in itertools.permutations(a._SEALS) if o.index("blood") == o.index("shadow") + 1

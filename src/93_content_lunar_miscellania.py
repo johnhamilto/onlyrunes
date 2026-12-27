@@ -150,10 +150,10 @@ def cmd_kingdom(p, arg):
 HANDLERS["kingdom"] = cmd_kingdom
 HANDLERS["rule"] = cmd_kingdom
 
-_prev_cmd_collect_misc = cmd_collect
 
 
-def cmd_collect(p, _a):                              # noqa: F811 (wraps prior)
+@cmd_collect.around
+def _miscellania_collect(inner, p, _a):
     if p.location == "miscellania" and \
             _q(p, "throne_of_miscellania") == "complete" and \
             p.kingdom:
@@ -177,7 +177,7 @@ def cmd_collect(p, _a):                              # noqa: F811 (wraps prior)
             p.add(gem)
             say(f"A grateful islander adds an {gem} to the pile.", "bcyan")
         return
-    _prev_cmd_collect_misc(p, _a)
+    inner(p, _a)
 
 
 HANDLERS["collect"] = cmd_collect
@@ -361,11 +361,10 @@ def _astral_altar(p):
 
 
 # --- kill hook: out-dream yourself ---------------------------------------------------
-_prev_quest_on_kill_lunar = _quest_on_kill
 
 
-def _quest_on_kill(p, target):                      # noqa: F811 (wraps prior)
-    _prev_quest_on_kill_lunar(p, target)
+@on_kill.listen
+def _miscellania_kill(p, target):
     if target == "me" and _q(p, "lunar_diplomacy") == "dream":
         show_art(ART_QUEST, "gold", center=True)
         banner("QUEST COMPLETE: Lunar Diplomacy", color="byellow",

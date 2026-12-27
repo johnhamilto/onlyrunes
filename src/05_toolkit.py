@@ -1,4 +1,44 @@
 # ===========================================================================
+#  EXTENSION POINTS
+# ===========================================================================
+class Event(Generic[P]):
+    """Something that happens. Listeners run in the order they were added."""
+
+    def __init__(self) -> None:
+        self._listeners: list[Callable[P, object]] = []
+
+    def listen(self, fn: Callable[P, object]) -> Callable[P, object]:
+        self._listeners.append(fn)
+        return fn
+
+    def __call__(self, *args: P.args, **kwargs: P.kwargs) -> None:
+        for fn in self._listeners:
+            fn(*args, **kwargs)
+
+
+class Extensible(Generic[P, R]):
+    """A rule that other modules may change without replacing it.
+
+    A layer takes the rest of the rule as its first argument, and decides whether
+    and when to call it. The layer added last is asked first."""
+
+    def __init__(self, fn: Callable[P, R]) -> None:
+        self.base = self._run = fn
+        self.__name__, self.__doc__ = fn.__name__, fn.__doc__
+
+    def around(self, layer: Callable[Concatenate[Callable[P, R], P], R]
+               ) -> Callable[Concatenate[Callable[P, R], P], R]:
+        self._run = partial(layer, self._run)
+        return layer
+
+    def __call__(self, *args: P.args, **kwargs: P.kwargs) -> R:
+        return self._run(*args, **kwargs)
+
+
+extensible = Extensible
+
+
+# ===========================================================================
 #  COLOR & TEXT-ART TOOLKIT
 # ===========================================================================
 # ANSI colors that gracefully disable when output isn't an interactive

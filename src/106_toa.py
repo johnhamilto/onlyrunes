@@ -215,14 +215,14 @@ def _toa_turn(p, m):
 
 
 # --- your hits: guards, wards and thresholds -----------------------------------
-_hit_before_toa = _resolve_player_hit
 
 
-def _resolve_player_hit(p, m, acc_mult=1.0, dmg_mult=1.0):  # noqa: F811 (wraps prior)
+@_resolve_player_hit.around
+def _toa_resolve_player_hit(inner, p, m, acc_mult=1.0, dmg_mult=1.0):
     if not m.get("toa"):
-        return _hit_before_toa(p, m, acc_mult, dmg_mult)
+        return inner(p, m, acc_mult, dmg_mult)
     before = m["cur"]
-    r = _hit_before_toa(p, m, acc_mult, dmg_mult)
+    r = inner(p, m, acc_mult, dmg_mult)
     m.pop("stunned", None)                  # nothing here can be frozen
     dealt = before - m["cur"]
     if r == "noattack" or dealt <= 0:
@@ -781,11 +781,11 @@ def _toa_bosses():
 
 
 _toa_bosses()
-_new_monster_plain = _new_monster
 
 
-def _new_monster(mname):                            # noqa: F811 (wraps prior)
-    m = _new_monster_plain(mname)
+@_new_monster.around
+def _toa_new_monster(inner, mname):
+    m = inner(mname)
     if m.get("toa"):
         m["gates"] = list(_TOA_GATES[m["toa"]])
         lvl = _TOA_NOW[0]
@@ -818,11 +818,11 @@ def _toa_accept(p, m, raw):
     return True
 
 
-_prompt_before_toa = _combat_prompt
 
 
-def _combat_prompt(p):                              # noqa: F811 (wraps prior)
-    _prompt_before_toa(p)
+@_combat_prompt.around
+def _toa_combat_prompt(inner, p):
+    inner(p)
     m = p.combat
     if not m or not m.get("toa"):
         return
@@ -845,28 +845,28 @@ def _toa_fight_buttons(m):
                 [] if m.get("siphon") else m.get("always") or [])]
 
 
-_start_combat_plain = _start_combat
 
 
-def _start_combat(p, mname):                        # noqa: F811 (wraps prior)
+@_start_combat.around
+def _toa_start_combat(inner, p, mname):
     _toa_set(p)
-    return _start_combat_plain(p, mname)
+    return inner(p, mname)
 
 
-_fight_auto_before_toa = fight_auto
 
 
-def fight_auto(p, mname, ate=None):                 # noqa: F811 (wraps prior)
+@fight_auto.around
+def _toa_fight_auto(inner, p, mname, ate=None):
     _toa_set(p)
-    return _fight_auto_before_toa(p, mname, ate)
+    return inner(p, mname, ate)
 
 
-_auto_block_plain = _boss_auto_block
 
 
-def _boss_auto_block(p, boss):                      # noqa: F811 (wraps prior)
+@_boss_auto_block.around
+def _toa_boss_auto_block(inner, p, boss):
     if not MONSTERS[boss].get("toa"):
-        return _auto_block_plain(p, boss)
+        return inner(p, boss)
     t = _toa(p)
     if t["clears"] < TOA_AUTO_CLEARS:
         return (f"it can't be auto-fought until you have finished the raid {TOA_AUTO_CLEARS} "
@@ -878,70 +878,66 @@ def _boss_auto_block(p, boss):                      # noqa: F811 (wraps prior)
     return None
 
 
-_foods_plain = _foods
 
 
-def _foods(p):                                      # noqa: F811 (wraps prior)
-    food = _foods_plain(p)
+@_foods.around
+def _toa_foods(inner, p):
+    food = inner(p)
     if p.raid:
         food = [i for i in food if not _inv(p, "dehydration" if i == "saradomin brew"
                                             else "on a diet")]
     return food
 
 
-_eat_plain = cmd_eat
 
 
-def cmd_eat(p, arg):                                # noqa: F811 (wraps prior)
+@cmd_eat.around
+def _toa_eat(inner, p, arg):
     if _raid(p) and (_inv(p, "on a diet") or _inv(p, "dehydration")):
         want = arg.strip().lower()
-        held = [i for i in _foods_plain(p) if want in i]
+        held = [i for i in _foods.base(p) if want in i]
         if held and not [i for i in _foods(p) if want in i]:
             say("Your invocations forbid that.", "byellow")
             return
     ambrosia = p.count("ambrosia")
-    r = _eat_plain(p, arg)
+    r = inner(p, arg)
     if p.count("ambrosia") < ambrosia:
         p.prayer_points, p.poison = p.prayer_max(), 0
         say("The ambrosia clears your head. Prayer is full again.", "bmagenta")
     return r
 
 
-for _v in [v for v, f in HANDLERS.items() if f is _eat_plain]:
-    HANDLERS[_v] = cmd_eat
-_drink_plain = cmd_drink
 
 
-def cmd_drink(p, arg):                              # noqa: F811 (wraps prior)
+@cmd_drink.around
+def _toa_drink(inner, p, arg):
     if _raid(p) and _inv(p, "dehydration") and "brew" in (arg or "").lower():
         say("Your invocations forbid that.", "byellow")
         return
-    return _drink_plain(p, arg)
+    return inner(p, arg)
 
 
-for _v in [v for v, f in HANDLERS.items() if f is _drink_plain]:
-    HANDLERS[_v] = cmd_drink
-_spec_cost_plain = _spec_cost
 
 
-def _spec_cost(p, sp):                              # noqa: F811 (wraps prior)
-    return 100 if _inv(p, "overly draining") else _spec_cost_plain(p, sp)
+@_spec_cost.around
+def _toa_spec_cost(inner, p, sp):
+    return 100 if _inv(p, "overly draining") else inner(p, sp)
 
 
-_ring_of_life_plain = _ring_of_life
 
 
-def _ring_of_life(p):                               # noqa: F811 (wraps prior)
-    return False if _raid(p) else _ring_of_life_plain(p)
+@_ring_of_life.around
+def _toa_ring_of_life(inner, p):
+    return False if _raid(p) else inner(p)
 
 
-_death_plain = _handle_death
 
 
-def _handle_death(p):                               # noqa: F811 (wraps prior)
+@_handle_death.around
+def _toa_handle_death(inner, p):
     r = _raid(p)
     if not r or p.god:
-        return _death_plain(p)
+        return inner(p)
     p.combat = None
     _clear_status(p)
     p.stat_drain = {}
@@ -1326,11 +1322,10 @@ def _toa_supplies(p):
         + (" and ambrosia" if share == 3 or len(p.raid["done"]) % 2 == 0 else "") + ".", "bgreen")
 
 
-_quest_kill_before_toa = _quest_on_kill
 
 
-def _quest_on_kill(p, target):                      # noqa: F811 (wraps prior)
-    _quest_kill_before_toa(p, target)
+@on_kill.listen
+def _toa_kill(p, target):
     if target == "menaphite akh" and _q(p, "beneath_cursed_sands") == "akh":
         p.quests["beneath_cursed_sands"] = "door"
         say("The akh comes apart in the wind. Behind it, the pyramid's door has three dials. "
@@ -1449,10 +1444,10 @@ for _path, _boss in TOA_PATHS.items():
 QUEST_SPAWNS.append(("toa_wardens", "the wardens",
                      lambda p: bool(p.raid) and not p.raid["loot"]
                      and len(p.raid["done"]) == 4))
-_go_plain = cmd_go
 
 
-def cmd_go(p, arg):                                 # noqa: F811 (wraps prior)
+@cmd_go.around
+def _toa_go(inner, p, arg):
     here = p.location
     dest = ROOMS[here]["exits"].get(DIRECTIONS.get(arg.strip().lower(), arg.strip().lower()))
     if dest == "toa_wardens" and len((_raid(p) or {"done": ()})["done"]) < 4:
@@ -1461,25 +1456,21 @@ def cmd_go(p, arg):                                 # noqa: F811 (wraps prior)
     if here == "toa_vault" and dest and (p.raid or {}).get("loot") == "waiting":
         say("Open the sarcophagus first ('claim'). It will not wait for you.", "byellow")
         return
-    r = _go_plain(p, arg)
+    r = inner(p, arg)
     _raid(p)                                # walking out ends the raid
     return r
 
 
-for _v in [v for v, f in HANDLERS.items() if f is _go_plain]:
-    HANDLERS[_v] = cmd_go
-_look_before_toa = cmd_look
 
 
-def cmd_look(p, arg):                               # noqa: F811 (wraps prior)
-    r = _look_before_toa(p, arg)
+@cmd_look.around
+def _toa_look(inner, p, arg):
+    r = inner(p, arg)
     if p.raid:
         _puzzle_shown(p)
     return r
 
 
-for _v in [v for v, f in HANDLERS.items() if f is _look_before_toa]:
-    HANDLERS[_v] = cmd_look
 
 # ===========================================================================
 #  BENEATH CURSED SANDS (2 QP, shortened)
@@ -1552,12 +1543,12 @@ def cmd_dial(p, arg):
 HANDLERS["dial"] = cmd_dial
 
 # --- the log, and the buttons ------------------------------------------------------------
-_log_pages_before_toa = _log_pages
 
 
-def _log_pages():                                   # noqa: F811 (wraps prior)
+@_log_pages.around
+def _toa_log_pages(inner):
     if not _LOG_PAGES:
-        pets = _log_pages_before_toa().pop("boss pets")
+        pets = inner().pop("boss pets")
         total = sum(TOA_UNIQUES.values())
         _LOG_PAGES[_LOG_PAGES_TOA] = {"section": "raids", "from": ["the wardens"], "items": {
             i: [("the wardens", 0.09 * w / total)] for i, w in TOA_UNIQUES.items()}}
@@ -1565,11 +1556,11 @@ def _log_pages():                                   # noqa: F811 (wraps prior)
     return _LOG_PAGES
 
 
-_room_actions_plain = web_room_actions
 
 
-def web_room_actions(player):                       # noqa: F811 (wraps prior)
-    out = json.loads(_room_actions_plain(player))
+@web_room_actions.around
+def _toa_web_room_actions(inner, player):
+    out = json.loads(inner(player))
     if player.combat is not None:
         extra = _toa_fight_buttons(player.combat) if player.combat.get("toa") else []
         out[0]["actions"] = extra + out[0]["actions"]

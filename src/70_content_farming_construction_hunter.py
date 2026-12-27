@@ -143,6 +143,7 @@ def cmd_harvest(p, arg):
     return True if harvested else None
 
 
+@extensible
 def cmd_farm(p, _a):
     if not _farm_gate(p):
         return
@@ -265,6 +266,7 @@ def cmd_saw(p, arg):
     return True
 
 
+@extensible
 def cmd_build(p, arg):
     if not p.members:
         say("Construction is a members skill. Type 'membership' to unlock "

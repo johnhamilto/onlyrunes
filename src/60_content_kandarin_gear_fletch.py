@@ -237,6 +237,7 @@ FLETCH_STRING = {
 }
 
 
+@extensible
 def cmd_fletch(p, arg):
     if not p.members:
         say("Fletching is members-only. Type 'membership' to unlock it.", "bmagenta")

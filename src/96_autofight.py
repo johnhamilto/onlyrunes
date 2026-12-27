@@ -40,6 +40,7 @@ def _auto_on(p, unlock):
     return _owns(p, unlock) and unlock not in p.auto_off
 
 
+@extensible
 def _boss_auto_block(p, boss):
     """Why this boss cannot be auto-fought yet, or None."""
     kc = _boss_kills(p, boss)
@@ -87,10 +88,10 @@ def cmd_auto(p, arg):
         "bosses.", "grey")
 
 
-_buy_other_reward = cmd_slayerbuy
 
 
-def cmd_slayerbuy(p, arg):                          # noqa: F811 (wraps prior)
+@cmd_slayerbuy.around
+def _auto_slayerbuy(inner, p, arg):
     want = arg.strip().lower()
     hits = [want] if want in SLAYER_REWARDS else \
         [n for n in SLAYER_REWARDS if want and want in n]
@@ -99,7 +100,7 @@ def cmd_slayerbuy(p, arg):                          # noqa: F811 (wraps prior)
         return False
     if not hits or hits[0] not in SLAYER_UNLOCKS or p.location != "edgeville" \
             or not p.members:
-        return _buy_other_reward(p, hits[0] if hits else arg)
+        return inner(p, hits[0] if hits else arg)
     name = hits[0]
     if _owns(p, name):
         say(f"You already have the {name} unlock.", "grey")
@@ -342,16 +343,16 @@ def _brothers_left(p):
     return [b for b in BROTHERS if b not in set(p.barrows)]
 
 
-_dig_by_hand = cmd_dig
 
 
-def cmd_dig(p, arg):                                # noqa: F811 (wraps prior)
+@cmd_dig.around
+def _auto_dig(inner, p, arg):
     words = arg.lower().split()
     if p.location != "barrows_mounds" or not (set(words) & {"auto", "all"}):
-        return _dig_by_hand(p, arg)
+        return inner(p, arg)
     left = _brothers_left(p)
     if not left:
-        return _dig_by_hand(p, "")
+        return inner(p, "")
     if not p.find_tool("spade"):
         say("You need a spade (general store).", "byellow")
         return False

@@ -83,15 +83,15 @@ def _find_seed(p, want, patches):
                                     not s.startswith(want)), default=None)
 
 
-_farm_list = cmd_farm
 
 
-def cmd_farm(p, arg):                               # noqa: F811 (wraps prior)
+@cmd_farm.around
+def _farming_farm(inner, p, arg):
     """One command for a patch: sow it, water it while it grows, and once it is
     ready pick it and sow again."""
     want = " ".join(arg.lower().split())
     if not want:
-        _farm_list(p, "")
+        inner(p, "")
         if p.members:
             _gardener_report(p)
         return

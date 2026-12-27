@@ -250,6 +250,7 @@ for _b in BROTHERS:
     BOSS_TURN[_b] = _brother_take_turn
 
 # --- dig / loot ------------------------------------------------------------------------
+@extensible
 def cmd_dig(p, arg):
     if p.location == "falador_park":
         if not p.find_tool("spade"):

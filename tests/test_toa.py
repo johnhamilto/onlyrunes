@@ -51,7 +51,7 @@ p.location = "jaltevas"
 check("the akh waits", "menaphite akh" in a._room_monsters(p))
 check("sealed", run(p, "go pyramid")[1]["failed"] or p.location == "jaltevas")
 check("no dials yet", run(p, "dial " + a._DIAL)[1]["failed"])
-quiet(a._quest_on_kill, p, "menaphite akh")
+quiet(a.on_kill, p, "menaphite akh")
 fit = ["".join(map(str, c)) for c in itertools.product(range(10), repeat=3)
        if c[0] * 2 + c[1] == 11 and c[1] + c[2] == 8 and c[2] - c[0] == 1]
 check("one code fits", fit == [a._DIAL], fit)

@@ -347,11 +347,10 @@ QUEST_SPAWNS.append(("prifddinas_gates", "fragment of seren",
 
 
 # --- kill hooks: Seren's fall opens the city; Zalcano pays in xp ------------------
-_prev_quest_on_kill_sote = _quest_on_kill
 
 
-def _quest_on_kill(p, target):                      # noqa: F811  (wraps prior)
-    _prev_quest_on_kill_sote(p, target)
+@on_kill.listen
+def _tirannwn_kill(p, target):
     if target == "fragment of seren" and \
             _q(p, "song_of_the_elves") == "seren":
         show_art(ART_QUEST, "gold", center=True)

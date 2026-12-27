@@ -24,6 +24,7 @@ LOG_RANKS = ((0.9, "Gilded"), (0.8, "Dragon"), (0.65, "Rune"), (0.5, "Adamant"),
 _LOG_PAGES = {}
 
 
+@extensible
 def _log_pages():
     """{page: {"section", "from": [monsters], "items": {item: [(source, chance)]}}}"""
     if _LOG_PAGES:
@@ -275,11 +276,11 @@ ACHIEVEMENTS.update({
     "log_half": ("Curator", "Fill half of your collection log."),
     "log_full": ("Completionist", "Fill every slot in your collection log."),
 })
-_earned_before_log = _earned_achievements
 
 
-def _earned_achievements(p):                        # noqa: F811 (wraps prior)
-    got = _earned_before_log(p)
+@_earned_achievements.around
+def _log_earned_achievements(inner, p):
+    got = inner(p)
     first = p.log_first
     if first:
         items = _log_items()

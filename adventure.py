@@ -30,7 +30,53 @@ import sys
 import textwrap
 import time
 from dataclasses import dataclass, field
-from typing import Any
+from functools import partial
+from typing import Any, Callable, Concatenate, Generic, ParamSpec, TypeVar
+
+P = ParamSpec("P")
+R = TypeVar("R")
+
+
+# ===========================================================================
+#  EXTENSION POINTS
+# ===========================================================================
+class Event(Generic[P]):
+    """Something that happens. Listeners run in the order they were added."""
+
+    def __init__(self) -> None:
+        self._listeners: list[Callable[P, object]] = []
+
+    def listen(self, fn: Callable[P, object]) -> Callable[P, object]:
+        self._listeners.append(fn)
+        return fn
+
+    def __call__(self, *args: P.args, **kwargs: P.kwargs) -> None:
+        for fn in self._listeners:
+            fn(*args, **kwargs)
+
+
+class Extensible(Generic[P, R]):
+    """A rule that other modules may change without replacing it.
+
+    A layer takes the rest of the rule as its first argument, and decides whether
+    and when to call it. The layer added last is asked first."""
+
+    def __init__(self, fn: Callable[P, R]) -> None:
+        self.base = self._run = fn
+        self.__name__, self.__doc__ = fn.__name__, fn.__doc__
+
+    def around(self, layer: Callable[Concatenate[Callable[P, R], P], R]
+               ) -> Callable[Concatenate[Callable[P, R], P], R]:
+        self._run = partial(layer, self._run)
+        return layer
+
+    def __call__(self, *args: P.args, **kwargs: P.kwargs) -> R:
+        return self._run(*args, **kwargs)
+
+
+extensible = Extensible
+
+
 # ===========================================================================
 #  COLOR & TEXT-ART TOOLKIT
 # ===========================================================================
@@ -2936,6 +2982,7 @@ def _the(m):
     return m["name"] if m["name"].startswith("the ") else "the " + m["name"]
 
 
+@extensible
 def _new_monster(mname):
     m = dict(MONSTERS[mname])
     m["cur"] = m["hp"]
@@ -2965,6 +3012,7 @@ def _attack_mods(p, m, kind, att_roll, max_hit):
     return att_roll, max_hit
 
 
+@extensible
 def _resolve_player_hit(p, m, acc_mult=1.0, dmg_mult=1.0):
     """One player swing at m. Prints. Returns 'won', 'noattack', or None.
     acc_mult/dmg_mult let special attacks boost the roll (default: normal)."""
@@ -3095,6 +3143,7 @@ SPECIAL_ATTACKS = {
 }
 
 
+@extensible
 def _spec_cost(p, sp):
     return round(sp["cost"] * (0.9 if _cape(p, "attack") else 1))
 
@@ -3332,6 +3381,7 @@ def _player_recoil(p, m, dmg):
         print("  " + paint("Your ring of recoil bites back for 1.", "teal"))
 
 
+@extensible
 def _ring_of_life(p):
     """At a tenth of your health, a ring of life whisks you to safety."""
     cape = _cape(p, "defence")
@@ -3351,6 +3401,7 @@ def _ring_of_life(p):
     return True
 
 
+@extensible
 def _resolve_monster_hit(p, m):
     """Monster swings at the player. Prints, drains prayer. Returns 'died' or None."""
     if m.pop("stunned", None):           # dazed by Torag's hammers etc.
@@ -3409,6 +3460,7 @@ def _resolve_monster_hit(p, m):
     return "died" if p.hp <= 0 else None
 
 
+@extensible
 def _victory(p, m):
     if m.get("boss"):
         play_boss_death(m["name"])
@@ -3444,6 +3496,7 @@ def _victory(p, m):
         print("  " + paint(f"You recover {heal} HP from the victory.", "grey"))
 
 
+@extensible
 def fight_auto(p, mname, ate=None):
     """_fight_auto, with the auto-fight prayer rules around it: bosses drain
     prayer faster, and your own choice of prayers comes back afterwards."""
@@ -3532,6 +3585,7 @@ def _fight_auto(p, mname, ate=None):
 
 
 # ---- interactive (turn-based) combat -------------------------------------
+@extensible
 def _combat_prompt(p):
     m = p.combat
     print()
@@ -3572,6 +3626,7 @@ def _combat_prompt(p):
                   f" · pray{pray_hint} · flee", "grey"))
 
 
+@extensible
 def _start_combat(p, mname):
     p.combat = _new_monster(mname)
     _auto_kit(p, p.combat)
@@ -3607,7 +3662,7 @@ def _end_combat_victory(p):
     p.combat = None
     _clear_status(p)
     _victory(p, m)
-    _quest_on_kill(p, m["name"])
+    on_kill(p, m["name"])
 
 
 def combat_action(p, raw):
@@ -4080,6 +4135,7 @@ def cmd_pickpocket(p, arg):
         return False
 
 
+@extensible
 def cmd_agility(p, arg):
     if not p.members:
         say("Agility is a members skill. Type 'membership' to unlock it.",
@@ -4241,6 +4297,7 @@ def cmd_rest(p, _a):
             _steady_run(p, {"rest": True})
 
 
+@extensible
 def cmd_look(p, _a):
     r = ROOMS[p.location]
     banner(r["name"], color="bcyan", line_color="teal")
@@ -4298,6 +4355,7 @@ def cmd_look(p, _a):
     _show_automap(p)
 
 
+@extensible
 def cmd_go(p, arg):
     r = ROOMS[p.location]
     d = arg.strip().lower()
@@ -4637,6 +4695,7 @@ def cmd_equipment(p, _a):
                        f"(change with 'style stab|slash|crush')", "grey"))
 
 
+@extensible
 def cmd_equip(p, arg):
     item = arg.strip().lower()
     if not item:
@@ -4733,6 +4792,7 @@ def cmd_autocast(p, arg):
 
 
 # --- gathering ------------------------------------------------------------
+@extensible
 def cmd_chop(p, arg):
     a = arg.strip().lower()
     if a and _gem_uncut(a):             # 'cut sapphire' = gem cutting
@@ -4867,6 +4927,7 @@ def cmd_cook(p, arg):
     return False
 
 
+@extensible
 def cmd_light(p, arg):
     if not p.find_tool("tinderbox"):
         say("You need a tinderbox.")
@@ -5054,6 +5115,7 @@ CRAFT_RECIPES = {
 }
 
 
+@extensible
 def cmd_craft(p, arg):
     name = arg.strip().lower()
     name = {"body": "leather body", "leather": "leather body"}.get(name, name)
@@ -5141,12 +5203,14 @@ def cmd_craftrune(p, _a):
 
 
 # --- eating, magic utility ------------------------------------------------
+@extensible
 def _foods(p):
     """Every food in the pack, the one that heals most first."""
     return sorted((i for i in p.inventory if "heal" in ITEMS.get(i, {})),
                   key=lambda i: -ITEMS[i]["heal"])
 
 
+@extensible
 def cmd_eat(p, arg):
     item = arg.strip().lower()
     foods = _foods(p)
@@ -5293,6 +5357,7 @@ def _boost_amount(p, skill, tier):
     return (5 + int(base * 0.15)) if tier >= 1 else (3 + int(base * 0.10))
 
 
+@extensible
 def cmd_drink(p, arg):
     name = arg.strip().lower()
     pots = [i for i in p.inventory if ITEMS.get(i, {}).get("potion")]
@@ -5704,6 +5769,7 @@ def cmd_ge(p, arg):
 
 
 # --- combat & farm actions ------------------------------------------------
+@extensible
 def _handle_death(p):
     if p.god:        # [dev] god mode refuses death
         p.hp = p.max_hp
@@ -5805,7 +5871,7 @@ def _auto_step(p):
     with contextlib.redirect_stdout(buf):
         res = fight_auto(p, target, ate)
         if res == "won":
-            _quest_on_kill(p, target)
+            on_kill(p, target)
     if res == "died":
         _auto_finish(p, "died")
         return
@@ -5957,6 +6023,7 @@ def cmd_fight(p, arg):
     _start_auto(p, target, count)
 
 
+@extensible
 def cmd_collect(p, _a):
     if p.location != "lumbridge_farm":
         say("There are no eggs here.")
@@ -6370,7 +6437,11 @@ def _room_monsters(p, room=None):
     return base + extra if extra else base
 
 
-def _quest_on_kill(p, target):
+on_kill = Event()
+
+
+@on_kill.listen
+def _story_kills(p, target):
     if target == "count draynor" and _q(p, "vampyre_slayer") == "started":
         show_art(ART_QUEST, "gold", center=True)
         banner("QUEST COMPLETE: Vampyre Slayer", color="byellow", line_color="gold")
@@ -6565,6 +6636,7 @@ ACHIEVEMENTS = {
 }
 
 
+@extensible
 def _earned_achievements(p):
     got = set()
     total = sum(p.base_lvl(s) for s in SKILLS)
@@ -8268,6 +8340,7 @@ def web_panel(player):
     })
 
 
+@extensible
 def web_room_actions(player):
     """Interactable entities in the current room, for clickable UI chips."""
     # in interactive combat, show the combat moves instead of room entities
@@ -8673,6 +8746,7 @@ FLETCH_STRING = {
 }
 
 
+@extensible
 def cmd_fletch(p, arg):
     if not p.members:
         say("Fletching is members-only. Type 'membership' to unlock it.", "bmagenta")
@@ -10235,6 +10309,7 @@ for _b in BROTHERS:
     BOSS_TURN[_b] = _brother_take_turn
 
 # --- dig / loot ------------------------------------------------------------------------
+@extensible
 def cmd_dig(p, arg):
     if p.location == "falador_park":
         if not p.find_tool("spade"):
@@ -10548,6 +10623,7 @@ SLAYER_REWARDS = {
 }
 
 
+@extensible
 def cmd_slayerbuy(p, arg):
     if not p.members:
         say("Slayer is a members skill. Type 'membership' to unlock it.",
@@ -10798,6 +10874,7 @@ def cmd_harvest(p, arg):
     return True if harvested else None
 
 
+@extensible
 def cmd_farm(p, _a):
     if not _farm_gate(p):
         return
@@ -10920,6 +10997,7 @@ def cmd_saw(p, arg):
     return True
 
 
+@extensible
 def cmd_build(p, arg):
     if not p.members:
         say("Construction is a members skill. Type 'membership' to unlock "
@@ -12937,6 +13015,7 @@ LOG_RANKS = ((0.9, "Gilded"), (0.8, "Dragon"), (0.65, "Rune"), (0.5, "Adamant"),
 _LOG_PAGES = {}
 
 
+@extensible
 def _log_pages():
     """{page: {"section", "from": [monsters], "items": {item: [(source, chance)]}}}"""
     if _LOG_PAGES:
@@ -13188,11 +13267,11 @@ ACHIEVEMENTS.update({
     "log_half": ("Curator", "Fill half of your collection log."),
     "log_full": ("Completionist", "Fill every slot in your collection log."),
 })
-_earned_before_log = _earned_achievements
 
 
-def _earned_achievements(p):                        # noqa: F811 (wraps prior)
-    got = _earned_before_log(p)
+@_earned_achievements.around
+def _log_earned_achievements(inner, p):
+    got = inner(p)
     first = p.log_first
     if first:
         items = _log_items()
@@ -13890,15 +13969,15 @@ def _find_seed(p, want, patches):
                                     not s.startswith(want)), default=None)
 
 
-_farm_list = cmd_farm
 
 
-def cmd_farm(p, arg):                               # noqa: F811 (wraps prior)
+@cmd_farm.around
+def _farming_farm(inner, p, arg):
     """One command for a patch: sow it, water it while it grows, and once it is
     ready pick it and sow again."""
     want = " ".join(arg.lower().split())
     if not want:
-        _farm_list(p, "")
+        inner(p, "")
         if p.members:
             _gardener_report(p)
         return
@@ -16052,21 +16131,21 @@ def cmd_upgrades(p, arg):
         "cost, 'build <name>' builds it.", "grey")
 
 
-_build_furniture = cmd_build
 
 
-def cmd_build(p, arg):                              # noqa: F811 (wraps prior)
+@cmd_build.around
+def _workshop_build(inner, p, arg):
     want = arg.strip().lower()
     name = want if want in HOUSE_UPGRADES else None
     if want and not name and not any(want in f for f in FURNITURE):
         name = next((n for n in HOUSE_UPGRADES if want in n), None)
     if not name:
-        r = _build_furniture(p, arg)
+        r = inner(p, arg)
         if not want and not _QUIET and p.location == "your_house":
             say("  'upgrades' lists twenty bigger projects.", "grey")
         return r
     if not p.members or p.location != "your_house":
-        return _build_furniture(p, "crude chair")     # says why not
+        return inner(p, "crude chair")     # says why not
     if _has_upgrade(p, name):
         say(f"You already have the {name}.", "grey")
         return
@@ -16194,10 +16273,10 @@ def _ammo_mats(ammo):
     return {bar: 1, "feather": n, **({"logs": 1} if "arrow" in ammo else {})}
 
 
-_fletch_bows = cmd_fletch
 
 
-def cmd_fletch(p, arg):                             # noqa: F811 (wraps prior)
+@cmd_fletch.around
+def _workshop_fletch(inner, p, arg):
     name = arg.strip().lower()
     name = name[:-1] if name.endswith("arrows") else name
     if name in FLETCH_AMMO:
@@ -16219,7 +16298,7 @@ def cmd_fletch(p, arg):                             # noqa: F811 (wraps prior)
         p.gain_xp("fletching", xp)
         return True
     before = dict(p.inventory)
-    made = _fletch_bows(p, arg)
+    made = inner(p, arg)
     if made and _house_perk(p, "fletching bench") and random.random() < 0.10:
         for i, q in before.items():
             if p.count(i) < q:
@@ -16735,12 +16814,12 @@ def talk_turael_axe(p):
 QUEST_TALK.update({"animal_magnetism": talk_ava, "am_malcolm": talk_malcolm,
                    "am_witch": talk_am_witch, "turael": talk_turael_axe})
 
-_chop_living = cmd_chop
 
 
-def cmd_chop(p, arg):                               # noqa: F811 (wraps prior)
+@cmd_chop.around
+def _curses_chop(inner, p, arg):
     if p.location != "draynor_manor" or "undead" not in (arg.lower() or "undead"):
-        return _chop_living(p, arg)
+        return inner(p, arg)
     if _am_stage(p) != "twigs" or p.has("undead twigs"):
         say("The undead tree creaks. You have no reason to cut it.", "grey")
         return
@@ -16994,16 +17073,16 @@ def _foe_cut(p, m, key):
     return min(0.10, 0.01 * m.get("cursed", 0)) if on else 0
 
 
-_hit_plain = _resolve_player_hit
 
 
-def _resolve_player_hit(p, m, acc_mult=1.0, dmg_mult=1.0):  # noqa: F811 (wraps prior)
+@_resolve_player_hit.around
+def _curses_resolve_player_hit(inner, p, m, acc_mult=1.0, dmg_mult=1.0):
     if _prayer_book(p) != "curses" or not p.active_prayers:
-        return _hit_plain(p, m, acc_mult, dmg_mult)
+        return inner(p, m, acc_mult, dmg_mult)
     p.leeched = min(5, m.get("cursed", 0)) / 100
     guard, before = m["defence"], m["cur"]
     m["defence"] = low = int(guard * (1 - _foe_cut(p, m, "defence")))
-    r = _hit_plain(p, m, acc_mult, dmg_mult)
+    r = inner(p, m, acc_mult, dmg_mult)
     if m["defence"] == low:             # a boss that changes form keeps its new one
         m["defence"] = guard
     dealt = min(before, before - m["cur"])
@@ -17020,18 +17099,18 @@ def _resolve_player_hit(p, m, acc_mult=1.0, dmg_mult=1.0):  # noqa: F811 (wraps 
     return r
 
 
-_struck_plain = _resolve_monster_hit
 
 
-def _resolve_monster_hit(p, m):                     # noqa: F811 (wraps prior)
+@_resolve_monster_hit.around
+def _curses_resolve_monster_hit(inner, p, m):
     if not p.active_prayers:
-        return _struck_plain(p, m)
+        return inner(p, m)
     p.leeched = min(5, m.get("cursed", 0)) / 100
     was, hp, on = (m["attack"], m["max_hit"]), p.hp, list(p.active_prayers)
     cut = max(_foe_cut(p, m, "attack"), _foe_cut(p, m, _threat(m)))
     now = (int(was[0] * (1 - cut)), int(was[1] * (1 - _foe_cut(p, m, "max_hit"))))
     m["attack"], m["max_hit"] = now
-    r = _struck_plain(p, m)
+    r = inner(p, m)
     if (m["attack"], m["max_hit"]) == now:
         m["attack"], m["max_hit"] = was
     lost = hp - p.hp
@@ -17153,11 +17232,10 @@ def talk_nabanik(p):
 
 QUEST_TALK.update({"temple_senntisten": talk_ali_wise, "ts_nabanik": talk_nabanik})
 
-_quest_kill_plain = _quest_on_kill
 
 
-def _quest_on_kill(p, target):                      # noqa: F811 (wraps prior)
-    _quest_kill_plain(p, target)
+@on_kill.listen
+def _curses_kill(p, target):
     if _q(p, "temple_senntisten") not in ("relics", "thawed"):
         return
     if target == "ice demon" and not p.has("frostenhorn"):
@@ -17170,14 +17248,14 @@ def _quest_on_kill(p, target):                      # noqa: F811 (wraps prior)
             "bmagenta", "bold")
 
 
-_light_plain = cmd_light
 
 
-def cmd_light(p, arg):                              # noqa: F811 (wraps prior)
+@cmd_light.around
+def _curses_light(inner, p, arg):
     logs = arg.strip().lower() or "logs"
     if p.location != "ghorrock" or _q(p, "temple_senntisten") != "relics" \
             or "log_fm_xp" not in ITEMS.get(logs, {}):
-        return _light_plain(p, arg)
+        return inner(p, arg)
     if FIRE_LEVELS.get(logs, 1) < 60:
         say(f"The ice drinks the heat of the {logs}. Only yew or magic logs burn hot "
             "enough.", "byellow")
@@ -17185,7 +17263,7 @@ def cmd_light(p, arg):                              # noqa: F811 (wraps prior)
     if p.count(logs) < 5:
         say(f"You need a bigger fire: 5 {logs}. You have {p.count(logs)}.", "byellow")
         return
-    if not _light_plain(p, logs):
+    if not inner(p, logs):
         return
     p.take(logs, 4)
     p.gain_xp("firemaking", 4 * ITEMS[logs]["log_fm_xp"])
@@ -17575,11 +17653,10 @@ QUEST_SPAWNS.append(("ungael_shore", "galvek",
 
 
 # --- quest-on-kill: relic drops, Galvek's fall, Vorkath's trophy --------------
-_prev_quest_on_kill_ds2 = _quest_on_kill
 
 
-def _quest_on_kill(p, target):                      # noqa: F811  (wraps prior)
-    _prev_quest_on_kill_ds2(p, target)
+@on_kill.listen
+def _vorkath_kill(p, target):
     if _q(p, "dragon_slayer_2") == "relics" and target in _METAL_DRAGONS \
             and p.count("dragonkin relic") < 3:
         p.add("dragonkin relic")
@@ -17953,11 +18030,10 @@ QUEST_SPAWNS.append(("prifddinas_gates", "fragment of seren",
 
 
 # --- kill hooks: Seren's fall opens the city; Zalcano pays in xp ------------------
-_prev_quest_on_kill_sote = _quest_on_kill
 
 
-def _quest_on_kill(p, target):                      # noqa: F811  (wraps prior)
-    _prev_quest_on_kill_sote(p, target)
+@on_kill.listen
+def _tirannwn_kill(p, target):
     if target == "fragment of seren" and \
             _q(p, "song_of_the_elves") == "seren":
         show_art(ART_QUEST, "gold", center=True)
@@ -18188,11 +18264,10 @@ QUEST_SPAWNS.append(("jungle_demon_lair", "jungle demon",
 
 
 # --- kill hook: the demon falls, the squad is avenged --------------------------------
-_prev_quest_on_kill_mm = _quest_on_kill
 
 
-def _quest_on_kill(p, target):                      # noqa: F811  (wraps prior)
-    _prev_quest_on_kill_mm(p, target)
+@on_kill.listen
+def _apeatoll_kill(p, target):
     if target == "jungle demon" and _q(p, "monkey_madness") == "demon":
         show_art(ART_QUEST, "gold", center=True)
         banner("QUEST COMPLETE: Monkey Madness", color="byellow",
@@ -18358,10 +18433,10 @@ def cmd_kingdom(p, arg):
 HANDLERS["kingdom"] = cmd_kingdom
 HANDLERS["rule"] = cmd_kingdom
 
-_prev_cmd_collect_misc = cmd_collect
 
 
-def cmd_collect(p, _a):                              # noqa: F811 (wraps prior)
+@cmd_collect.around
+def _miscellania_collect(inner, p, _a):
     if p.location == "miscellania" and \
             _q(p, "throne_of_miscellania") == "complete" and \
             p.kingdom:
@@ -18385,7 +18460,7 @@ def cmd_collect(p, _a):                              # noqa: F811 (wraps prior)
             p.add(gem)
             say(f"A grateful islander adds an {gem} to the pile.", "bcyan")
         return
-    _prev_cmd_collect_misc(p, _a)
+    inner(p, _a)
 
 
 HANDLERS["collect"] = cmd_collect
@@ -18569,11 +18644,10 @@ def _astral_altar(p):
 
 
 # --- kill hook: out-dream yourself ---------------------------------------------------
-_prev_quest_on_kill_lunar = _quest_on_kill
 
 
-def _quest_on_kill(p, target):                      # noqa: F811 (wraps prior)
-    _prev_quest_on_kill_lunar(p, target)
+@on_kill.listen
+def _miscellania_kill(p, target):
     if target == "me" and _q(p, "lunar_diplomacy") == "dream":
         show_art(ART_QUEST, "gold", center=True)
         banner("QUEST COMPLETE: Lunar Diplomacy", color="byellow",
@@ -18818,11 +18892,10 @@ for _b in _RFD_ORDER:
 
 
 # --- kill hook: course by course, then the chef ---------------------------------------
-_prev_quest_on_kill_rfd = _quest_on_kill
 
 
-def _quest_on_kill(p, target):                      # noqa: F811 (wraps prior)
-    _prev_quest_on_kill_rfd(p, target)
+@on_kill.listen
+def _rfd_kill(p, target):
     stage = _q(p, "recipe_for_disaster")
     if target == "agrith-na-na" and stage == "agrith":
         p.quests["recipe_for_disaster"] = "flambeed"
@@ -19023,11 +19096,11 @@ ROOMS["gwd_entrance"]["desc"] += (" A side-passage of black ice descends to "
 REGIONS.update({"ancient_prison": "Wilderness", "nex_lair": "Wilderness"})
 
 # spiritual warriors here feed the 'ancient' kill count that opens Nex's door
-_prev_victory_nex = _victory
 
 
-def _victory(p, m):                                 # noqa: F811 (wraps prior)
-    _prev_victory_nex(p, m)
+@_victory.around
+def _nex_tob_victory(inner, p, m):
+    inner(p, m)
     if m["name"] == "spiritual warrior" and p.location == "ancient_prison":
         kc = p.gwd_kc
         if kc is None:
@@ -19253,11 +19326,10 @@ for _b, _room, _stg in [("the maiden", "tob_maiden", "maiden"),
 
 
 # --- kill hook: act by act, then the matriarch ----------------------------------------
-_prev_quest_on_kill_tob = _quest_on_kill
 
 
-def _quest_on_kill(p, target):                      # noqa: F811 (wraps prior)
-    _prev_quest_on_kill_tob(p, target)
+@on_kill.listen
+def _nex_tob_kill(p, target):
     stage = _q(p, "theatre_of_blood")
     if target == "the maiden" and stage == "maiden":
         p.quests["theatre_of_blood"] = "xarpus"
@@ -19329,6 +19401,7 @@ def _auto_on(p, unlock):
     return _owns(p, unlock) and unlock not in p.auto_off
 
 
+@extensible
 def _boss_auto_block(p, boss):
     """Why this boss cannot be auto-fought yet, or None."""
     kc = _boss_kills(p, boss)
@@ -19376,10 +19449,10 @@ def cmd_auto(p, arg):
         "bosses.", "grey")
 
 
-_buy_other_reward = cmd_slayerbuy
 
 
-def cmd_slayerbuy(p, arg):                          # noqa: F811 (wraps prior)
+@cmd_slayerbuy.around
+def _auto_slayerbuy(inner, p, arg):
     want = arg.strip().lower()
     hits = [want] if want in SLAYER_REWARDS else \
         [n for n in SLAYER_REWARDS if want and want in n]
@@ -19388,7 +19461,7 @@ def cmd_slayerbuy(p, arg):                          # noqa: F811 (wraps prior)
         return False
     if not hits or hits[0] not in SLAYER_UNLOCKS or p.location != "edgeville" \
             or not p.members:
-        return _buy_other_reward(p, hits[0] if hits else arg)
+        return inner(p, hits[0] if hits else arg)
     name = hits[0]
     if _owns(p, name):
         say(f"You already have the {name} unlock.", "grey")
@@ -19631,16 +19704,16 @@ def _brothers_left(p):
     return [b for b in BROTHERS if b not in set(p.barrows)]
 
 
-_dig_by_hand = cmd_dig
 
 
-def cmd_dig(p, arg):                                # noqa: F811 (wraps prior)
+@cmd_dig.around
+def _auto_dig(inner, p, arg):
     words = arg.lower().split()
     if p.location != "barrows_mounds" or not (set(words) & {"auto", "all"}):
-        return _dig_by_hand(p, arg)
+        return inner(p, arg)
     left = _brothers_left(p)
     if not left:
-        return _dig_by_hand(p, "")
+        return inner(p, "")
     if not p.find_tool("spade"):
         say("You need a spade (general store).", "byellow")
         return False
@@ -21259,7 +21332,7 @@ def _fish_pick(p, want):
     return max(able, key=lambda x: x[1][1])
 
 
-def cmd_fish(p, arg):                               # noqa: F811 (replaces prior)
+def cmd_fish(p, arg):
     pick = _fish_pick(p, arg.strip().lower())
     if isinstance(pick, str):
         say(pick)
@@ -21298,12 +21371,12 @@ def _harpoon_seconds(p, arg):
 
 
 CRYSTAL_HARPOON = {"dragon harpoon": 1, "crystal shard": 40}
-_craft_rest = cmd_craft
 
 
-def cmd_craft(p, arg):                              # noqa: F811 (wraps prior)
+@cmd_craft.around
+def _supplies_craft(inner, p, arg):
     if "harpoon" not in arg.lower():
-        return _craft_rest(p, arg)
+        return inner(p, arg)
     if p.lvl("crafting") < 76:
         say("You need crafting level 76 to sing a crystal harpoon.", "byellow")
         return
@@ -21587,11 +21660,11 @@ NPC_NAMES["grace"] = "Grace"
 ROOMS["burthorpe"]["npc"] = _npcs("burthorpe") + ["grace"]
 ROOMS["burthorpe"]["desc"] += " GRACE sits on a roof, buying marks."
 
-_lap_plain = cmd_agility
 
 
-def cmd_agility(p, arg):                            # noqa: F811 (wraps prior)
-    r = _lap_plain(p, arg)
+@cmd_agility.around
+def _rewards_agility(inner, p, arg):
+    r = inner(p, arg)
     if r and p.location in ROOFTOPS and p.lap[1] == 0 \
             and p.location == p.lap[0] and random.random() < MARK_CHANCE:
         p.add("mark of grace")
@@ -21599,15 +21672,13 @@ def cmd_agility(p, arg):                            # noqa: F811 (wraps prior)
     return r
 
 
-for _v in [v for v, f in HANDLERS.items() if f is _lap_plain]:
-    HANDLERS[_v] = cmd_agility
-
-_equip_one = cmd_equip
 
 
-def cmd_equip(p, arg):                              # noqa: F811 (wraps prior)
+
+@cmd_equip.around
+def _rewards_equip(inner, p, arg):
     if arg.strip().lower() != "graceful":
-        return _equip_one(p, arg)
+        return inner(p, arg)
     own = [f"graceful {s}" for s in GRACE if p.has(f"graceful {s}")]
     if not own:
         say("You carry no graceful clothes. (Grace in Burthorpe has them)", "byellow")
@@ -21617,8 +21688,6 @@ def cmd_equip(p, arg):                              # noqa: F811 (wraps prior)
     say("You put on: " + ", ".join(own) + ".", "bgreen")
 
 
-for _v in [v for v, f in HANDLERS.items() if f is _equip_one]:
-    HANDLERS[_v] = cmd_equip
 
 # ===========================================================================
 #  BOSS PETS
@@ -21646,11 +21715,10 @@ for _boss, _pet in PETS.items():
     ITEMS[_pet]["no_ge"] = True
     EFFECT_NOTES[_pet] = f"a pet from {_boss}. 'pet {_pet}' lets it follow you"
 MONSTERS["nex"]["drops"] = [d for d in MONSTERS["nex"]["drops"] if d[0] != "nexling"]
-_quest_kill_petless = _quest_on_kill
 
 
-def _quest_on_kill(p, target):                      # noqa: F811 (wraps prior)
-    _quest_kill_petless(p, target)
+@on_kill.listen
+def _rewards_kill(p, target):
     pet = PETS.get(target)
     if pet and pet not in p.owned and random.random() < PET_CHANCE:
         p.add(pet)
@@ -21676,25 +21744,23 @@ def cmd_pet(p, arg):
 
 
 HANDLERS["pet"] = HANDLERS["pets"] = cmd_pet
-_look_petless = cmd_look
 
 
-def cmd_look(p, arg):                               # noqa: F811 (wraps prior)
-    r = _look_petless(p, arg)
+@cmd_look.around
+def _rewards_look(inner, p, arg):
+    r = inner(p, arg)
     pet = p.pet
     if pet:
         say(f"  {pet[0].upper() + pet[1:]} is with you.", "grey")
     return r
 
 
-for _v in [v for v, f in HANDLERS.items() if f is _look_petless]:
-    HANDLERS[_v] = cmd_look
-_log_pages_petless = _log_pages
 
 
-def _log_pages():                                   # noqa: F811 (wraps prior)
+@_log_pages.around
+def _rewards_log_pages(inner):
     if not _LOG_PAGES:
-        _log_pages_petless()
+        inner()
         # last, so that a boss's own page is found first
         _LOG_PAGES["boss pets"] = {"section": "bosses", "from": list(PETS), "items": {
             pet: [(boss, PET_CHANCE)] for boss, pet in PETS.items()}}
@@ -22335,14 +22401,14 @@ def _toa_turn(p, m):
 
 
 # --- your hits: guards, wards and thresholds -----------------------------------
-_hit_before_toa = _resolve_player_hit
 
 
-def _resolve_player_hit(p, m, acc_mult=1.0, dmg_mult=1.0):  # noqa: F811 (wraps prior)
+@_resolve_player_hit.around
+def _toa_resolve_player_hit(inner, p, m, acc_mult=1.0, dmg_mult=1.0):
     if not m.get("toa"):
-        return _hit_before_toa(p, m, acc_mult, dmg_mult)
+        return inner(p, m, acc_mult, dmg_mult)
     before = m["cur"]
-    r = _hit_before_toa(p, m, acc_mult, dmg_mult)
+    r = inner(p, m, acc_mult, dmg_mult)
     m.pop("stunned", None)                  # nothing here can be frozen
     dealt = before - m["cur"]
     if r == "noattack" or dealt <= 0:
@@ -22901,11 +22967,11 @@ def _toa_bosses():
 
 
 _toa_bosses()
-_new_monster_plain = _new_monster
 
 
-def _new_monster(mname):                            # noqa: F811 (wraps prior)
-    m = _new_monster_plain(mname)
+@_new_monster.around
+def _toa_new_monster(inner, mname):
+    m = inner(mname)
     if m.get("toa"):
         m["gates"] = list(_TOA_GATES[m["toa"]])
         lvl = _TOA_NOW[0]
@@ -22938,11 +23004,11 @@ def _toa_accept(p, m, raw):
     return True
 
 
-_prompt_before_toa = _combat_prompt
 
 
-def _combat_prompt(p):                              # noqa: F811 (wraps prior)
-    _prompt_before_toa(p)
+@_combat_prompt.around
+def _toa_combat_prompt(inner, p):
+    inner(p)
     m = p.combat
     if not m or not m.get("toa"):
         return
@@ -22965,28 +23031,28 @@ def _toa_fight_buttons(m):
                 [] if m.get("siphon") else m.get("always") or [])]
 
 
-_start_combat_plain = _start_combat
 
 
-def _start_combat(p, mname):                        # noqa: F811 (wraps prior)
+@_start_combat.around
+def _toa_start_combat(inner, p, mname):
     _toa_set(p)
-    return _start_combat_plain(p, mname)
+    return inner(p, mname)
 
 
-_fight_auto_before_toa = fight_auto
 
 
-def fight_auto(p, mname, ate=None):                 # noqa: F811 (wraps prior)
+@fight_auto.around
+def _toa_fight_auto(inner, p, mname, ate=None):
     _toa_set(p)
-    return _fight_auto_before_toa(p, mname, ate)
+    return inner(p, mname, ate)
 
 
-_auto_block_plain = _boss_auto_block
 
 
-def _boss_auto_block(p, boss):                      # noqa: F811 (wraps prior)
+@_boss_auto_block.around
+def _toa_boss_auto_block(inner, p, boss):
     if not MONSTERS[boss].get("toa"):
-        return _auto_block_plain(p, boss)
+        return inner(p, boss)
     t = _toa(p)
     if t["clears"] < TOA_AUTO_CLEARS:
         return (f"it can't be auto-fought until you have finished the raid {TOA_AUTO_CLEARS} "
@@ -22998,70 +23064,66 @@ def _boss_auto_block(p, boss):                      # noqa: F811 (wraps prior)
     return None
 
 
-_foods_plain = _foods
 
 
-def _foods(p):                                      # noqa: F811 (wraps prior)
-    food = _foods_plain(p)
+@_foods.around
+def _toa_foods(inner, p):
+    food = inner(p)
     if p.raid:
         food = [i for i in food if not _inv(p, "dehydration" if i == "saradomin brew"
                                             else "on a diet")]
     return food
 
 
-_eat_plain = cmd_eat
 
 
-def cmd_eat(p, arg):                                # noqa: F811 (wraps prior)
+@cmd_eat.around
+def _toa_eat(inner, p, arg):
     if _raid(p) and (_inv(p, "on a diet") or _inv(p, "dehydration")):
         want = arg.strip().lower()
-        held = [i for i in _foods_plain(p) if want in i]
+        held = [i for i in _foods.base(p) if want in i]
         if held and not [i for i in _foods(p) if want in i]:
             say("Your invocations forbid that.", "byellow")
             return
     ambrosia = p.count("ambrosia")
-    r = _eat_plain(p, arg)
+    r = inner(p, arg)
     if p.count("ambrosia") < ambrosia:
         p.prayer_points, p.poison = p.prayer_max(), 0
         say("The ambrosia clears your head. Prayer is full again.", "bmagenta")
     return r
 
 
-for _v in [v for v, f in HANDLERS.items() if f is _eat_plain]:
-    HANDLERS[_v] = cmd_eat
-_drink_plain = cmd_drink
 
 
-def cmd_drink(p, arg):                              # noqa: F811 (wraps prior)
+@cmd_drink.around
+def _toa_drink(inner, p, arg):
     if _raid(p) and _inv(p, "dehydration") and "brew" in (arg or "").lower():
         say("Your invocations forbid that.", "byellow")
         return
-    return _drink_plain(p, arg)
+    return inner(p, arg)
 
 
-for _v in [v for v, f in HANDLERS.items() if f is _drink_plain]:
-    HANDLERS[_v] = cmd_drink
-_spec_cost_plain = _spec_cost
 
 
-def _spec_cost(p, sp):                              # noqa: F811 (wraps prior)
-    return 100 if _inv(p, "overly draining") else _spec_cost_plain(p, sp)
+@_spec_cost.around
+def _toa_spec_cost(inner, p, sp):
+    return 100 if _inv(p, "overly draining") else inner(p, sp)
 
 
-_ring_of_life_plain = _ring_of_life
 
 
-def _ring_of_life(p):                               # noqa: F811 (wraps prior)
-    return False if _raid(p) else _ring_of_life_plain(p)
+@_ring_of_life.around
+def _toa_ring_of_life(inner, p):
+    return False if _raid(p) else inner(p)
 
 
-_death_plain = _handle_death
 
 
-def _handle_death(p):                               # noqa: F811 (wraps prior)
+@_handle_death.around
+def _toa_handle_death(inner, p):
     r = _raid(p)
     if not r or p.god:
-        return _death_plain(p)
+        return inner(p)
     p.combat = None
     _clear_status(p)
     p.stat_drain = {}
@@ -23446,11 +23508,10 @@ def _toa_supplies(p):
         + (" and ambrosia" if share == 3 or len(p.raid["done"]) % 2 == 0 else "") + ".", "bgreen")
 
 
-_quest_kill_before_toa = _quest_on_kill
 
 
-def _quest_on_kill(p, target):                      # noqa: F811 (wraps prior)
-    _quest_kill_before_toa(p, target)
+@on_kill.listen
+def _toa_kill(p, target):
     if target == "menaphite akh" and _q(p, "beneath_cursed_sands") == "akh":
         p.quests["beneath_cursed_sands"] = "door"
         say("The akh comes apart in the wind. Behind it, the pyramid's door has three dials. "
@@ -23569,10 +23630,10 @@ for _path, _boss in TOA_PATHS.items():
 QUEST_SPAWNS.append(("toa_wardens", "the wardens",
                      lambda p: bool(p.raid) and not p.raid["loot"]
                      and len(p.raid["done"]) == 4))
-_go_plain = cmd_go
 
 
-def cmd_go(p, arg):                                 # noqa: F811 (wraps prior)
+@cmd_go.around
+def _toa_go(inner, p, arg):
     here = p.location
     dest = ROOMS[here]["exits"].get(DIRECTIONS.get(arg.strip().lower(), arg.strip().lower()))
     if dest == "toa_wardens" and len((_raid(p) or {"done": ()})["done"]) < 4:
@@ -23581,25 +23642,21 @@ def cmd_go(p, arg):                                 # noqa: F811 (wraps prior)
     if here == "toa_vault" and dest and (p.raid or {}).get("loot") == "waiting":
         say("Open the sarcophagus first ('claim'). It will not wait for you.", "byellow")
         return
-    r = _go_plain(p, arg)
+    r = inner(p, arg)
     _raid(p)                                # walking out ends the raid
     return r
 
 
-for _v in [v for v, f in HANDLERS.items() if f is _go_plain]:
-    HANDLERS[_v] = cmd_go
-_look_before_toa = cmd_look
 
 
-def cmd_look(p, arg):                               # noqa: F811 (wraps prior)
-    r = _look_before_toa(p, arg)
+@cmd_look.around
+def _toa_look(inner, p, arg):
+    r = inner(p, arg)
     if p.raid:
         _puzzle_shown(p)
     return r
 
 
-for _v in [v for v, f in HANDLERS.items() if f is _look_before_toa]:
-    HANDLERS[_v] = cmd_look
 
 # ===========================================================================
 #  BENEATH CURSED SANDS (2 QP, shortened)
@@ -23672,12 +23729,12 @@ def cmd_dial(p, arg):
 HANDLERS["dial"] = cmd_dial
 
 # --- the log, and the buttons ------------------------------------------------------------
-_log_pages_before_toa = _log_pages
 
 
-def _log_pages():                                   # noqa: F811 (wraps prior)
+@_log_pages.around
+def _toa_log_pages(inner):
     if not _LOG_PAGES:
-        pets = _log_pages_before_toa().pop("boss pets")
+        pets = inner().pop("boss pets")
         total = sum(TOA_UNIQUES.values())
         _LOG_PAGES[_LOG_PAGES_TOA] = {"section": "raids", "from": ["the wardens"], "items": {
             i: [("the wardens", 0.09 * w / total)] for i, w in TOA_UNIQUES.items()}}
@@ -23685,11 +23742,11 @@ def _log_pages():                                   # noqa: F811 (wraps prior)
     return _LOG_PAGES
 
 
-_room_actions_plain = web_room_actions
 
 
-def web_room_actions(player):                       # noqa: F811 (wraps prior)
-    out = json.loads(_room_actions_plain(player))
+@web_room_actions.around
+def _toa_web_room_actions(inner, player):
+    out = json.loads(inner(player))
     if player.combat is not None:
         extra = _toa_fight_buttons(player.combat) if player.combat.get("toa") else []
         out[0]["actions"] = extra + out[0]["actions"]

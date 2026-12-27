@@ -128,6 +128,7 @@ def _the(m):
     return m["name"] if m["name"].startswith("the ") else "the " + m["name"]
 
 
+@extensible
 def _new_monster(mname):
     m = dict(MONSTERS[mname])
     m["cur"] = m["hp"]
@@ -157,6 +158,7 @@ def _attack_mods(p, m, kind, att_roll, max_hit):
     return att_roll, max_hit
 
 
+@extensible
 def _resolve_player_hit(p, m, acc_mult=1.0, dmg_mult=1.0):
     """One player swing at m. Prints. Returns 'won', 'noattack', or None.
     acc_mult/dmg_mult let special attacks boost the roll (default: normal)."""
@@ -287,6 +289,7 @@ SPECIAL_ATTACKS = {
 }
 
 
+@extensible
 def _spec_cost(p, sp):
     return round(sp["cost"] * (0.9 if _cape(p, "attack") else 1))
 
@@ -524,6 +527,7 @@ def _player_recoil(p, m, dmg):
         print("  " + paint("Your ring of recoil bites back for 1.", "teal"))
 
 
+@extensible
 def _ring_of_life(p):
     """At a tenth of your health, a ring of life whisks you to safety."""
     cape = _cape(p, "defence")
@@ -543,6 +547,7 @@ def _ring_of_life(p):
     return True
 
 
+@extensible
 def _resolve_monster_hit(p, m):
     """Monster swings at the player. Prints, drains prayer. Returns 'died' or None."""
     if m.pop("stunned", None):           # dazed by Torag's hammers etc.
@@ -601,6 +606,7 @@ def _resolve_monster_hit(p, m):
     return "died" if p.hp <= 0 else None
 
 
+@extensible
 def _victory(p, m):
     if m.get("boss"):
         play_boss_death(m["name"])
@@ -636,6 +642,7 @@ def _victory(p, m):
         print("  " + paint(f"You recover {heal} HP from the victory.", "grey"))
 
 
+@extensible
 def fight_auto(p, mname, ate=None):
     """_fight_auto, with the auto-fight prayer rules around it: bosses drain
     prayer faster, and your own choice of prayers comes back afterwards."""
@@ -724,6 +731,7 @@ def _fight_auto(p, mname, ate=None):
 
 
 # ---- interactive (turn-based) combat -------------------------------------
+@extensible
 def _combat_prompt(p):
     m = p.combat
     print()
@@ -764,6 +772,7 @@ def _combat_prompt(p):
                   f" · pray{pray_hint} · flee", "grey"))
 
 
+@extensible
 def _start_combat(p, mname):
     p.combat = _new_monster(mname)
     _auto_kit(p, p.combat)
@@ -799,7 +808,7 @@ def _end_combat_victory(p):
     p.combat = None
     _clear_status(p)
     _victory(p, m)
-    _quest_on_kill(p, m["name"])
+    on_kill(p, m["name"])
 
 
 def combat_action(p, raw):

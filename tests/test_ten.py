@@ -159,8 +159,8 @@ check("the full set", abs(a._graceful(p) - .30) < 1e-9 and not p.has("graceful h
 
 # --- pets ---
 p = player("zulrah_shrine")
-lucky(lambda: quiet(a._quest_on_kill, p, "zulrah"))
-lucky(lambda: quiet(a._quest_on_kill, p, "zulrah"))
+lucky(lambda: quiet(a.on_kill, p, "zulrah"))
+lucky(lambda: quiet(a.on_kill, p, "zulrah"))
 check("one pet, in the log", p.count("pet snakeling") == 1 and "pet snakeling" in p.log_first)
 run(p, "pet snake")
 p = a.player_from_json(a.player_to_json(p))

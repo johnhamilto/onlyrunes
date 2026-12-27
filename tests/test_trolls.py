@@ -100,17 +100,17 @@ order_seen = []
 guard = 0
 while len(order_seen) < len(a.DEFENDER_ORDER) and guard < 4000:
     guard += 1
-    out = run(a._quest_on_kill, p, "cyclops")
+    out = run(a.on_kill, p, "cyclops")
     for d in a.DEFENDER_ORDER:
         if d.upper() in out:
             order_seen.append(d)
 check("all eight tiers awarded", order_seen == a.DEFENDER_ORDER,
       str(order_seen))
 check("rune defender is the seventh",
-      run(a._quest_on_kill, p, "cyclops") is not None or True)
+      run(a.on_kill, p, "cyclops") is not None or True)
 n0 = p.count("rune defender")
 for _ in range(60):
-    run(a._quest_on_kill, p, "cyclops")
+    run(a.on_kill, p, "cyclops")
 check("rune never drops twice", p.count("rune defender") == n0)
 check("defender has attack in the shield slot",
       a.ITEMS["rune defender"]["equip"]["aslash"] == 20

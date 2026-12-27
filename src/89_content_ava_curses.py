@@ -164,12 +164,12 @@ def talk_turael_axe(p):
 QUEST_TALK.update({"animal_magnetism": talk_ava, "am_malcolm": talk_malcolm,
                    "am_witch": talk_am_witch, "turael": talk_turael_axe})
 
-_chop_living = cmd_chop
 
 
-def cmd_chop(p, arg):                               # noqa: F811 (wraps prior)
+@cmd_chop.around
+def _curses_chop(inner, p, arg):
     if p.location != "draynor_manor" or "undead" not in (arg.lower() or "undead"):
-        return _chop_living(p, arg)
+        return inner(p, arg)
     if _am_stage(p) != "twigs" or p.has("undead twigs"):
         say("The undead tree creaks. You have no reason to cut it.", "grey")
         return
@@ -423,16 +423,16 @@ def _foe_cut(p, m, key):
     return min(0.10, 0.01 * m.get("cursed", 0)) if on else 0
 
 
-_hit_plain = _resolve_player_hit
 
 
-def _resolve_player_hit(p, m, acc_mult=1.0, dmg_mult=1.0):  # noqa: F811 (wraps prior)
+@_resolve_player_hit.around
+def _curses_resolve_player_hit(inner, p, m, acc_mult=1.0, dmg_mult=1.0):
     if _prayer_book(p) != "curses" or not p.active_prayers:
-        return _hit_plain(p, m, acc_mult, dmg_mult)
+        return inner(p, m, acc_mult, dmg_mult)
     p.leeched = min(5, m.get("cursed", 0)) / 100
     guard, before = m["defence"], m["cur"]
     m["defence"] = low = int(guard * (1 - _foe_cut(p, m, "defence")))
-    r = _hit_plain(p, m, acc_mult, dmg_mult)
+    r = inner(p, m, acc_mult, dmg_mult)
     if m["defence"] == low:             # a boss that changes form keeps its new one
         m["defence"] = guard
     dealt = min(before, before - m["cur"])
@@ -449,18 +449,18 @@ def _resolve_player_hit(p, m, acc_mult=1.0, dmg_mult=1.0):  # noqa: F811 (wraps 
     return r
 
 
-_struck_plain = _resolve_monster_hit
 
 
-def _resolve_monster_hit(p, m):                     # noqa: F811 (wraps prior)
+@_resolve_monster_hit.around
+def _curses_resolve_monster_hit(inner, p, m):
     if not p.active_prayers:
-        return _struck_plain(p, m)
+        return inner(p, m)
     p.leeched = min(5, m.get("cursed", 0)) / 100
     was, hp, on = (m["attack"], m["max_hit"]), p.hp, list(p.active_prayers)
     cut = max(_foe_cut(p, m, "attack"), _foe_cut(p, m, _threat(m)))
     now = (int(was[0] * (1 - cut)), int(was[1] * (1 - _foe_cut(p, m, "max_hit"))))
     m["attack"], m["max_hit"] = now
-    r = _struck_plain(p, m)
+    r = inner(p, m)
     if (m["attack"], m["max_hit"]) == now:
         m["attack"], m["max_hit"] = was
     lost = hp - p.hp
@@ -582,11 +582,10 @@ def talk_nabanik(p):
 
 QUEST_TALK.update({"temple_senntisten": talk_ali_wise, "ts_nabanik": talk_nabanik})
 
-_quest_kill_plain = _quest_on_kill
 
 
-def _quest_on_kill(p, target):                      # noqa: F811 (wraps prior)
-    _quest_kill_plain(p, target)
+@on_kill.listen
+def _curses_kill(p, target):
     if _q(p, "temple_senntisten") not in ("relics", "thawed"):
         return
     if target == "ice demon" and not p.has("frostenhorn"):
@@ -599,14 +598,14 @@ def _quest_on_kill(p, target):                      # noqa: F811 (wraps prior)
             "bmagenta", "bold")
 
 
-_light_plain = cmd_light
 
 
-def cmd_light(p, arg):                              # noqa: F811 (wraps prior)
+@cmd_light.around
+def _curses_light(inner, p, arg):
     logs = arg.strip().lower() or "logs"
     if p.location != "ghorrock" or _q(p, "temple_senntisten") != "relics" \
             or "log_fm_xp" not in ITEMS.get(logs, {}):
-        return _light_plain(p, arg)
+        return inner(p, arg)
     if FIRE_LEVELS.get(logs, 1) < 60:
         say(f"The ice drinks the heat of the {logs}. Only yew or magic logs burn hot "
             "enough.", "byellow")
@@ -614,7 +613,7 @@ def cmd_light(p, arg):                              # noqa: F811 (wraps prior)
     if p.count(logs) < 5:
         say(f"You need a bigger fire: 5 {logs}. You have {p.count(logs)}.", "byellow")
         return
-    if not _light_plain(p, logs):
+    if not inner(p, logs):
         return
     p.take(logs, 4)
     p.gain_xp("firemaking", 4 * ITEMS[logs]["log_fm_xp"])

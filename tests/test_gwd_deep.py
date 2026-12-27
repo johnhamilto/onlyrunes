@@ -76,13 +76,13 @@ p = fresh_max()
 p.location = "gwd_entrance"
 # kc only counts inside gwd rooms
 p.location = "lumbridge_castle"
-run(a._quest_on_kill, p, "spiritual warrior")
+run(a.on_kill, p, "spiritual warrior")
 check("no kc outside the dungeon", p.gwd_kc.get("bandos", 0) == 0,
       str(p.gwd_kc))
 p.location = "bandos_stronghold"
 settle(p)
 for _ in range(13):
-    run(a._quest_on_kill, p, "spiritual warrior")
+    run(a.on_kill, p, "spiritual warrior")
 check("kc accumulates past 10", p.gwd_kc["bandos"] == 13)
 out = run(a.cmd_go, p, "door")
 check("door consumes exactly 10", p.gwd_kc["bandos"] == 3

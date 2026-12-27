@@ -210,11 +210,10 @@ QUEST_SPAWNS.append(("jungle_demon_lair", "jungle demon",
 
 
 # --- kill hook: the demon falls, the squad is avenged --------------------------------
-_prev_quest_on_kill_mm = _quest_on_kill
 
 
-def _quest_on_kill(p, target):                      # noqa: F811  (wraps prior)
-    _prev_quest_on_kill_mm(p, target)
+@on_kill.listen
+def _apeatoll_kill(p, target):
     if target == "jungle demon" and _q(p, "monkey_madness") == "demon":
         show_art(ART_QUEST, "gold", center=True)
         banner("QUEST COMPLETE: Monkey Madness", color="byellow",

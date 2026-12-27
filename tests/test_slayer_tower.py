@@ -211,7 +211,7 @@ pts_log = []
 for i in range(1, 11):
     s.slayer_task = {"monster": "cow", "amount": 1, "remaining": 1}
     before = s.slayer_points
-    run(a._quest_on_kill, s, "cow")
+    run(a.on_kill, s, "cow")
     pts_log.append(s.slayer_points - before)
 check("streak counts", s.task_streak == 10, str(s.task_streak))
 check("5th task pays x3", pts_log[4] == pts_log[0] * 3, str(pts_log))

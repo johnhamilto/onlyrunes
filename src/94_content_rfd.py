@@ -229,11 +229,10 @@ for _b in _RFD_ORDER:
 
 
 # --- kill hook: course by course, then the chef ---------------------------------------
-_prev_quest_on_kill_rfd = _quest_on_kill
 
 
-def _quest_on_kill(p, target):                      # noqa: F811 (wraps prior)
-    _prev_quest_on_kill_rfd(p, target)
+@on_kill.listen
+def _rfd_kill(p, target):
     stage = _q(p, "recipe_for_disaster")
     if target == "agrith-na-na" and stage == "agrith":
         p.quests["recipe_for_disaster"] = "flambeed"

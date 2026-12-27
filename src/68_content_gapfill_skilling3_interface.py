@@ -186,6 +186,7 @@ SLAYER_REWARDS = {
 }
 
 
+@extensible
 def cmd_slayerbuy(p, arg):
     if not p.members:
         say("Slayer is a members skill. Type 'membership' to unlock it.",

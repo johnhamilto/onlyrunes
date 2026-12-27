@@ -347,7 +347,11 @@ def _room_monsters(p, room=None):
     return base + extra if extra else base
 
 
-def _quest_on_kill(p, target):
+on_kill = Event()
+
+
+@on_kill.listen
+def _story_kills(p, target):
     if target == "count draynor" and _q(p, "vampyre_slayer") == "started":
         show_art(ART_QUEST, "gold", center=True)
         banner("QUEST COMPLETE: Vampyre Slayer", color="byellow", line_color="gold")
