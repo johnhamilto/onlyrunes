@@ -290,7 +290,7 @@ QUEST_SPAWNS.append(
 
 # --- kill hook: the demon falls, the squad is avenged --------------------------------
 @on_kill.listen(order=AFTER_SLAYER)
-def _apeatoll_kill(p: Player, target: str) -> None:
+def _jungle_demon_kill(p: Player, target: str) -> None:
     if target == "jungle demon" and quest_stage(p, "monkey_madness") == "demon":
         complete_quest(
             p,

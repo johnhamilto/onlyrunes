@@ -1,4 +1,4 @@
-"""Nex & the theatre of blood  (the pre-toa apex)."""
+"""Nex: her four phases, torva armour, and the Ancient Prison with its door of forty kills."""
 
 from __future__ import annotations
 
@@ -189,7 +189,7 @@ REGIONS.update({"ancient_prison": "Wilderness", "nex_lair": "Wilderness"})
 
 # spiritual warriors here feed the 'ancient' kill count that opens Nex's door
 @victory.around
-def _nex_tob_victory(inner: Callable[..., Any], p: Player, m: Monster) -> None:
+def _count_ancient_kill(inner: Callable[..., Any], p: Player, m: Monster) -> None:
     inner(p, m)
     if m["name"] == "spiritual warrior" and p.location == "ancient_prison":
         kc = p.gwd_kc
@@ -197,59 +197,3 @@ def _nex_tob_victory(inner: Callable[..., Any], p: Player, m: Monster) -> None:
             kc = p.gwd_kc = {}
         kc["ancient"] = kc.get("ancient", 0) + 1
         say(f"  Ancient kill count: {kc['ancient']}/40 (the frozen door listens).", "bcyan")
-
-
-# --- the scythe & vampyric arsenal -------------------------------------------------
-add_item(
-    "scythe of vitur",
-    15_000_000,
-    members=True,
-    equip={
-        "slot": "weapon",
-        "astab": 30,
-        "aslash": 110,
-        "acrush": 70,
-        "str": 105,
-        "two_handed": True,
-        "req": {"attack": 80, "strength": 80},
-    },
-)
-EFFECT_NOTES["scythe of vitur"] = (
-    "a vampyre matriarch's scythe — it reaps in a wide arc, the deadliest slash ever forged"
-)
-add_item(
-    "justiciar faceguard",
-    5_000_000,
-    members=True,
-    equip={
-        "slot": "head",
-        "dstab": 65,
-        "dslash": 68,
-        "dcrush": 71,
-        "dmagic": 5,
-        "drange": 70,
-        "req": {"defence": 75},
-    },
-)
-EFFECT_NOTES["justiciar faceguard"] = (
-    "saradomin justiciar plate, recovered from the Theatre — a wall of defence"
-)
-add_item(
-    "avernic defender",
-    4_000_000,
-    members=True,
-    equip={
-        "slot": "shield",
-        "astab": 30,
-        "aslash": 30,
-        "acrush": 30,
-        "str": 8,
-        "dstab": 65,
-        "dslash": 68,
-        "dcrush": 71,
-        "req": {"defence": 70},
-    },
-)
-EFFECT_NOTES["avernic defender"] = (
-    "the finest defender in Gielinor — offhand offence and defence both"
-)

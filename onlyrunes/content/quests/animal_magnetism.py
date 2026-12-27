@@ -247,7 +247,7 @@ QUEST_TALK.update(
 
 
 @cmd_chop.around
-def _curses_chop(inner: Callable[..., Any], p: Player, arg: str) -> bool | None:
+def _chop_undead_tree(inner: Callable[..., Any], p: Player, arg: str) -> bool | None:
     if p.location != "draynor_manor" or "undead" not in (arg.lower() or "undead"):
         return inner(p, arg)
     if _am_stage(p) != "twigs" or p.has("undead twigs"):

@@ -6,7 +6,7 @@ import contextlib
 import io
 import random
 
-from onlyrunes.content.morytania.fenkenstrain import cmd_bless
+from onlyrunes.content.wilderness.boss_loot import cmd_bless
 from onlyrunes.content.wilderness.warlords import _chaos_disrobe
 from onlyrunes.core.player import Player
 from onlyrunes.core.tables import MONSTERS, REGIONS, ROOMS

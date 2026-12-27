@@ -72,7 +72,7 @@ QUEST_TALK.update({"temple_senntisten": talk_ali_wise, "ts_nabanik": talk_nabani
 
 
 @on_kill.listen(order=AFTER_SLAYER)
-def _curses_kill(p: Player, target: str) -> None:
+def _find_relic(p: Player, target: str) -> None:
     if quest_stage(p, "temple_senntisten") not in ("relics", "thawed"):
         return
     if target == "ice demon" and not p.has("frostenhorn"):
@@ -92,7 +92,7 @@ def _curses_kill(p: Player, target: str) -> None:
 
 
 @cmd_light.around
-def _curses_light(inner: Callable[..., Any], p: Player, arg: str) -> bool | None:
+def _melt_the_ice(inner: Callable[..., Any], p: Player, arg: str) -> bool | None:
     logs = arg.strip().lower() or "logs"
     if (
         p.location != "ghorrock"

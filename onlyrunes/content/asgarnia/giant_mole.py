@@ -1,4 +1,4 @@
-"""Regional gap-fill  (the world's completed regions get their missing bits)."""
+"""The Giant Mole, and Falador Park above its lair."""
 
 from __future__ import annotations
 
@@ -7,47 +7,10 @@ import random
 from onlyrunes.content.art.giant_mole import MOLE_ART
 from onlyrunes.content.bosses.common import add_boss, drains, frames
 from onlyrunes.core.player import Player
-from onlyrunes.core.tables import REGIONS, ROOMS, RUNECRAFT, Monster, add_item
+from onlyrunes.core.tables import REGIONS, ROOMS, Monster, add_item
 from onlyrunes.core.term import say
 from onlyrunes.systems.combat.bosses import boss_take_turn
 
-# --- Pickables (data-driven 'pick') ------------------------------------------
-add_item("banana", 2, heal=2)
-ROOMS["lumbridge_farm"]["pick"] = ["grain"]
-ROOMS["draynor_village"]["pick"] = ["grain"]
-ROOMS["karamja_port"]["pick"] = ["banana"]
-ROOMS["karamja_port"]["desc"] += " Banana palms sway overhead."
-ROOMS["seers_village"]["pick"] = ["flax"]
-ROOMS["seers_village"]["desc"] += " A blue flax field ripples south of town."
-ROOMS["falador_east"]["pick"] = ["cabbage"]
-ROOMS["falador_east"]["desc"] += " The famous cabbage patch grows by the wall."
-# --- Fishing spots the regions were missing -----------------------------------
-ROOMS["draynor_village"]["fish_tools"] = ["net"]
-ROOMS["draynor_village"]["desc"] += " Fishing spots bubble along the riverbank."
-ROOMS["karamja_port"]["fish_tools"] = ["net", "rod", "cage", "harpoon"]
-ROOMS["karamja_port"]["desc"] += " The dock heaves with lobster pots and harpoon fishers."
-# --- Edgeville's famous yews ----------------------------------------------------
-ROOMS["edgeville"]["trees"] = ["yew"]
-ROOMS["edgeville"]["desc"] += " A stand of old yews grows south of the bank."
-# --- The Wilderness gets its green dragons + the Chaos Temple -------------------
-ROOMS["deep_wilderness"]["monsters"].append("green dragon")
-ROOMS["deep_wilderness"]["desc"] += " Green dragons wheel over the blasted ground."
-ROOMS.update(
-    {
-        "chaos_temple": dict(
-            name="Chaos Temple",
-            desc="A ruined shrine to the god of chaos, deep in the wastes. "
-            "Burying bones at its blood-stained altar honours something "
-            "hungry. (bones buried here give +50% prayer xp)",
-            exits={"south": "deep_wilderness"},
-            prayer_altar=True,
-            chaos_altar=True,
-            monsters=["dark wizard"],
-        )
-    }
-)
-ROOMS["deep_wilderness"]["exits"]["temple"] = "chaos_temple"
-REGIONS["chaos_temple"] = "Wilderness"
 # --- The Giant Mole beneath Falador Park -----------------------------------------
 add_item("mole claw", 3500)
 add_item("mole skin", 1500)
@@ -149,83 +112,3 @@ ROOMS.update(
 ROOMS["falador_square"]["exits"]["park"] = "falador_park"
 ROOMS["falador_square"]["desc"] += " Falador Park lies north ('park')."
 REGIONS.update({"falador_park": "Falador", "mole_lair": "Falador"})
-# --- High runecrafting altars -------------------------------------------------
-RUNECRAFT.update(
-    {"chaos rune": (35, 8.5), "nature rune": (44, 9), "law rune": (54, 9.5), "death rune": (65, 10)}
-)
-ROOMS["chaos_temple"]["altar"] = "chaos"  # the temple earns its name
-ROOMS["chaos_temple"]["desc"] += (
-    " The blood-stained altar also binds essence into chaos runes ('craftrune')."
-)
-ROOMS.update(
-    {
-        "nature_altar": dict(
-            name="Nature Altar",
-            desc="A living shrine deep in the Karamja jungle, vines coiling "
-            "over ancient stone. ('craftrune' with rune essence)",
-            exits={"out": "brimhaven"},
-            altar="nature",
-            members=True,
-        ),
-        "law_altar": dict(
-            name="Law Altar",
-            desc="A wind-swept holy islet off Catherby's shore, humming with "
-            "order. ('craftrune' with rune essence)",
-            exits={"boat": "catherby"},
-            altar="law",
-            members=True,
-        ),
-        "death_altar": dict(
-            name="Death Altar",
-            desc="A lightless crypt beneath Paterdomus where the air itself "
-            "feels thin. ('craftrune' with rune essence)",
-            exits={"up": "paterdomus"},
-            altar="death",
-            members=True,
-            qlock=(
-                "priest_in_peril",
-                ("complete",),
-                "Drezel bars the crypt stair. (Quest: Priest in Peril)",
-            ),
-        ),
-    }
-)
-ROOMS["brimhaven"]["exits"]["altar"] = "nature_altar"
-ROOMS["brimhaven"]["desc"] += " A vine-choked shrine glows in the jungle ('altar')."
-ROOMS["catherby"]["exits"]["islet"] = "law_altar"
-ROOMS["catherby"]["desc"] += " A ferryman poles out to a holy islet ('islet')."
-ROOMS["paterdomus"]["exits"]["crypt"] = "death_altar"
-REGIONS.update({"nature_altar": "Karamja", "law_altar": "Kandarin", "death_altar": "Morytania"})
-# --- Wilderness agility course (level 52; great xp, real teeth) ---------------
-ROOMS.update(
-    {
-        "wilderness_course": dict(
-            name="Wilderness Agility Course",
-            desc="A gauntlet of rope swings and log balances strung over a "
-            "ravine in the wastes. Only the sure-footed survive. "
-            "('agility' to run a lap)",
-            exits={"south": "deep_wilderness"},
-            agility_course=(52, 48, 9),
-        )
-    }
-)
-ROOMS["deep_wilderness"]["exits"]["course"] = "wilderness_course"
-ROOMS["deep_wilderness"]["desc"] += (
-    " Ropes and logs of an agility course sway over a ravine ('course')."
-)
-REGIONS["wilderness_course"] = "Wilderness"
-# --- Slayer rewards (Vannaka trades slayer points) ------------------------------
-add_item(
-    "slayer helmet",
-    50000,
-    members=True,
-    equip={
-        "dstab": 30,
-        "dslash": 32,
-        "dcrush": 27,
-        "dmagic": -1,
-        "drange": 30,
-        "slot": "head",
-        "req": {"defence": 10},
-    },
-)

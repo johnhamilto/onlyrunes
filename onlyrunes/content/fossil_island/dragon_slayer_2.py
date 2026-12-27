@@ -306,7 +306,7 @@ QUEST_SPAWNS.append(
 
 # --- quest-on-kill: relic drops, Galvek's fall, Vorkath's trophy --------------
 @on_kill.listen(order=AFTER_SLAYER)
-def _vorkath_kill(p: Player, target: str) -> None:
+def _relic_or_galvek_kill(p: Player, target: str) -> None:
     if (
         quest_stage(p, "dragon_slayer_2") == "relics"
         and target in _METAL_DRAGONS

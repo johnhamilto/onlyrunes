@@ -203,7 +203,7 @@ QUEST_SPAWNS.append(
 
 # --- kill hooks: Seren's fall opens the city; Zalcano pays in xp ------------------
 @on_kill.listen(order=AFTER_SLAYER)
-def _tirannwn_kill(p: Player, target: str) -> None:
+def _seren_or_zalcano_kill(p: Player, target: str) -> None:
     if target == "fragment of seren" and quest_stage(p, "song_of_the_elves") == "seren":
         complete_quest(
             p,

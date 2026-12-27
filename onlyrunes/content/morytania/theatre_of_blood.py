@@ -309,7 +309,7 @@ for _b, _room, _stg in [
 
 # --- kill hook: act by act, then the matriarch ----------------------------------------
 @on_kill.listen(order=AFTER_SLAYER)
-def _nex_tob_kill(p: Player, target: str) -> None:
+def _next_act(p: Player, target: str) -> None:
     stage = quest_stage(p, "theatre_of_blood")
     if target == "the maiden" and stage == "maiden":
         p.quests["theatre_of_blood"] = "xarpus"

@@ -199,7 +199,7 @@ ALTARS["lunar_isle"] = _astral_altar
 
 # --- kill hook: out-dream yourself ---------------------------------------------------
 @on_kill.listen(order=AFTER_SLAYER)
-def _miscellania_kill(p: Player, target: str) -> None:
+def _double_kill(p: Player, target: str) -> None:
     if target == "me" and quest_stage(p, "lunar_diplomacy") == "dream":
         complete_quest(
             p,
