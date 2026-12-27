@@ -448,6 +448,8 @@ def web_room_actions(player):
     for name, acts in specials.get(player.location, []):
         out.append({"name": name, "kind": "gather",
                     "actions": [{"label": lbl, "cmd": cmd} for lbl, cmd in acts]})
+    if getattr(player, "members", False):
+        out += _carpentry_actions(player)
     # services
     svc = [("bank", "Bank", "bank"), ("shop", "Shop", "shop"),
            ("ge", "Grand Exchange", "ge"), ("range", "Cook", "cook"),
@@ -464,6 +466,32 @@ def web_room_actions(player):
         out.append({"name": "rest spot", "kind": "service",
                     "actions": [{"label": "Rest (restore energy)", "cmd": "rest"}]})
     return json.dumps(out)
+
+
+def _carpentry_actions(p):
+    """Page buttons for the sawmill, your house and the contract offices."""
+    out = []
+    if p.location == "sawmill":
+        out = [{"name": logs, "kind": "gather",
+                "actions": [{"label": "Saw all", "cmd": f"saw {logs} all"}]}
+               for logs in _SAW if p.has(logs)]
+    elif p.location == "your_house":
+        can = [(xp, n) for n, (lvl, mats, xp, _d) in FURNITURE.items()
+               if p.lvl("construction") >= lvl
+               and all(p.has(i, q) for i, q in mats.items())]
+        out = [{"name": "your house", "kind": "service", "actions":
+                [{"label": "Plans", "cmd": "build"}]
+                + ([{"label": f"Build {max(can)[1]} ×{BATCH_CAP}",
+                     "cmd": f"build {max(can)[1]} all"}] if can else [])}]
+    elif p.location in CARPENTERS:
+        job = _carpentry(p)["job"]
+        act = ("New job", "contract new") if not job else \
+            ("Fix", "contract fix") if job["town"] == p.location else \
+            ("Go to job", "contract go")
+        out = [{"name": CARPENTERS[p.location][1], "kind": "npc", "actions": [
+            {"label": act[0], "cmd": act[1]},
+            {"label": "Contracts", "cmd": "contract"}]}]
+    return out
 
 
 def player_to_json(player):

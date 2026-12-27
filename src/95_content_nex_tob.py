@@ -30,10 +30,13 @@ EFFECT_NOTES["torva platebody"] = ("ancient Zarosian plate torn from Nex — "
 add_item("nexling", 800000, members=True)
 EFFECT_NOTES["nexling"] = "a tiny shadow that followed you out of Nex's prison"
 add_item("zaryte crossbow", 8_000_000, members=True, equip={
-    "slot": "weapon", "arange": 95, "rstr": 65, "two_handed": True,
-    "self_ammo": True, "req": {"ranged": 80}})
-EFFECT_NOTES["zaryte crossbow"] = ("Nex's own crossbow — needs no ammo, its "
-                                   "bolts are drawn from shadow")
+    "slot": "weapon", "arange": 110, "two_handed": True,
+    "req": {"ranged": 80}})
+EFFECT_NOTES["zaryte crossbow"] = ("Nex's own crossbow, the most accurate "
+                                   "there is. Fires every bolt")
+for _a, (_kind, _lvl) in AMMO.items():
+    EFFECT_NOTES[_a] = (f"fired from a {'crossbow' if _kind == 'bolt' else 'bow'} "
+                        f"of level {_lvl} or more")
 
 # --- NEX (four phases behind the frozen door) --------------------------------------
 NEX_ART = r"""

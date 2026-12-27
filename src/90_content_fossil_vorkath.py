@@ -11,8 +11,8 @@
 
 # --- dragon-hunter arsenal ----------------------------------------------------
 add_item("superior dragon bones", 200, members=True, bury=("prayer", 150))
-add_item("dragon bolts", 130, members=True,
-         equip={"slot": "ammo", "rstr": 60})
+add_item("dragon bolts", 400, members=True,
+         equip={"slot": "ammo", "rstr": 122, "req": {"ranged": 64}})
 EFFECT_NOTES["dragon bolts"] = "heavy dragon-tipped bolts for a crossbow"
 add_item("draconic visage", 5000000, members=True)
 EFFECT_NOTES["draconic visage"] = ("an ancient dragon mask — a smith can "

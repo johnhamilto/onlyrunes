@@ -59,14 +59,17 @@ xp0 = p.skills["construction"]
 run(a.cmd_build, p, "crude chair")
 check("chair built + xp", "crude chair" in p.house
       and p.skills["construction"] > xp0)
+xp0 = p.skills["construction"]
+p.add("plank", 2)
 out = run(a.cmd_build, p, "crude chair")
-check("no duplicate builds", "already built" in out, out)
+check("rebuilding gives xp, not a second chair", p.house.count("crude chair") == 1
+      and p.skills["construction"] > xp0, out)
 
 p.add("steel bar", 2); p.add("gold bar", 2); p.add("law rune", 25)
 for f in ("oak bed", "workbench", "kitchen range", "chapel altar",
           "portal chamber"):
     run(a.cmd_build, p, f)
-check("all furniture built", len(p.house) == len(a.FURNITURE), str(p.house))
+check("all furniture built", len(p.house) == 6, str(p.house))
 
 # --- perks --------------------------------------------------------------------
 p.hp = 5

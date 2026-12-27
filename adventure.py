@@ -2451,6 +2451,52 @@ _apply_osrs_gear()
 _apply_osrs_monsters()
 
 
+# --- ammunition: what each launcher fires, and the level it takes -----------
+# As in Old School RuneScape, arrows go in bows and bolts in crossbows, and a
+# launcher only takes ammo up to its own level.
+AMMO = {"bronze arrow": ("arrow", 1), "iron arrow": ("arrow", 1),
+        "steel arrow": ("arrow", 5), "mithril arrow": ("arrow", 20),
+        "adamant arrow": ("arrow", 30), "rune arrow": ("arrow", 40),
+        "adamant bolts": ("bolt", 46), "runite bolts": ("bolt", 61),
+        "dragon bolts": ("bolt", 64)}
+
+
+def _launcher(weapon):
+    """'arrow', 'bolt', 'self' (needs no ammo), or None for other weapons."""
+    eq = ITEMS.get(weapon or "", {}).get("equip", {})
+    if "arange" not in eq or eq.get("slot") != "weapon":
+        return None
+    return "self" if eq.get("self_ammo") else \
+        "bolt" if "crossbow" in weapon else "arrow"
+
+
+def _fits(weapon, ammo):
+    kind, level = AMMO.get(ammo, (None, 0))
+    return kind is not None and _launcher(weapon) == kind and \
+        ITEMS[weapon]["equip"].get("req", {}).get("ranged", 1) >= level
+
+
+def _ammo_need(weapon):
+    names = [a for a in AMMO if _fits(weapon, a)]
+    return "It fires " + ", ".join(
+        a if a.endswith("s") else a + "s" for a in names) + "."
+
+
+def _best_ammo(p, weapon):
+    """The strongest ammo carried (or worn) that this weapon can fire."""
+    have = [a for a in AMMO if _fits(weapon, a)
+            and (p.has(a) or p.equipment.get("ammo") == a)
+            and p.lvl("ranged") >= ITEMS[a]["equip"].get("req", {}).get("ranged", 1)]
+    return max(have, key=lambda a: ITEMS[a]["equip"]["rstr"], default=None)
+
+
+def _ranged_value(weapon, ammo):
+    """How good a launcher is with this ammo: accuracy times strength."""
+    eq = ITEMS[weapon]["equip"]
+    rstr = eq.get("rstr", 0) + (ITEMS[ammo]["equip"]["rstr"] if ammo else 0)
+    return (eq["arange"] + 64) * (rstr + 64)
+
+
 class Player:
     def __init__(self, name="Guest"):
         self.name = name
@@ -2620,7 +2666,7 @@ class Player:
     def equip_bonus(self, field):
         total = 0
         for slot, item in self.equipment.items():
-            if item:
+            if item and (slot != "ammo" or _fits(self.equipment.get("weapon"), item)):
                 total += ITEMS[item].get("equip", {}).get(field, 0)
         return total
 
@@ -2670,6 +2716,9 @@ class Player:
             self.attack_type = _best_attack_type(item)
         if not silent:
             say(f"You equip the {item}.")
+            w = self.equipment.get("weapon")
+            if slot == "ammo" and _launcher(w) and not _fits(w, item):
+                say(f"  Your {w} can't fire them. {_ammo_need(w)}", "byellow")
         return True
 
     def unequip(self, slot):
@@ -2723,18 +2772,24 @@ def _player_attack(p, m):
             say("You need a bow equipped to use ranged.")
             return None
         self_ammo = ITEMS[bow].get("equip", {}).get("self_ammo")
-        if not self_ammo and (not ammo or p.count_ammo() <= 0):
-            say("You're out of arrows!")
-            return None
+        if not self_ammo and not _fits(bow, ammo):    # empty, or the wrong kind
+            ammo = _best_ammo(p, bow)
+            if not ammo:
+                say(f"You have nothing your {bow} can fire. {_ammo_need(bow)}",
+                    "byellow")
+                return None
+            p.equip_item(ammo, silent=True)
+            say(f"You load your {bow} with {ammo}.", "grey")
         acc = p.equip_bonus("arange")
         rstr = p.equip_bonus("rstr")
         eff = p.lvl("ranged") + 9
         att_roll = eff * (acc + 64)
         max_hit = int(0.5 + eff * (rstr + 64) / 640)
         if not self_ammo:               # the blowpipe feeds itself
-            p.take(ammo)  # consume one arrow
-            if p.count(ammo) == 0:
-                p.equipment["ammo"] = None
+            if p.has(ammo):
+                p.take(ammo)  # consume one arrow
+            else:
+                p.equipment["ammo"] = None    # that was the last one
         return ("ranged", "ranged", att_roll, max_hit)
     if p.style == "magic":
         wpn = p.equipment.get("weapon")
@@ -3616,7 +3671,7 @@ def _consume_runes(p, runes):
 # helper bound to Player (ammo count)
 def _count_ammo(self):
     a = self.equipment["ammo"]
-    return self.count(a) if a else 0
+    return self.count(a) + 1 if a else 0     # one is on the string
 
 
 Player.count_ammo = _count_ammo
@@ -6565,6 +6620,7 @@ def serialize(p):
             "farm": dict(getattr(p, "farm", {})),
             "crops": getattr(p, "crops", 0),
             "house": list(getattr(p, "house", [])),
+            "carpentry": dict(_carpentry(p)),
             "traps": dict(getattr(p, "traps", {})),
             "gwd_kc": dict(getattr(p, "gwd_kc", {})),
             "task_streak": getattr(p, "task_streak", 0),
@@ -6631,6 +6687,7 @@ def deserialize(data):
     p.farm = data.get("farm", {})
     p.crops = data.get("crops", 0)
     p.house = data.get("house", [])
+    p.carpentry = data.get("carpentry")
     p.traps = data.get("traps", {})
     p.gwd_kc = data.get("gwd_kc", {})
     p.task_streak = data.get("task_streak", 0)
@@ -6899,6 +6956,13 @@ def _best_gear_for_style(style):
             continue
         if slot not in best_score or sc > best_score[slot]:
             best_score[slot], best[slot] = sc, name
+    if style == "ranged":           # weapon and ammo are chosen as a pair
+        pairs = [(w, a) for w in ITEMS if _launcher(w) for a in
+                 ([None] if _launcher(w) == "self" else AMMO) if a is None or _fits(w, a)]
+        best["weapon"], ammo = max(pairs, key=lambda x: _ranged_value(*x))
+        best.pop("ammo", None)
+        if ammo:
+            best["ammo"] = ammo
     # a two-handed weapon leaves no hand for a shield
     w = best.get("weapon")
     if w and ITEMS[w].get("equip", {}).get("two_handed"):
@@ -6943,6 +7007,16 @@ def cmd_gear(p, arg):
         slot = eq["slot"]
         if slot not in best or sc > best[slot][1]:
             best[slot] = (item, sc)
+    if style == "ranged":           # weapon and ammo are chosen as a pair
+        best.pop("ammo", None)
+        bows = [w for w in pool if _launcher(w) and wearable(w)]
+        pairs = [(w, _best_ammo(p, w)) for w in bows]
+        pairs = [x for x in pairs if x[1] or _launcher(x[0]) == "self"] or pairs
+        if pairs:
+            w, ammo = max(pairs, key=lambda x: _ranged_value(*x))
+            best["weapon"] = (w, 1)
+            if ammo:
+                best["ammo"] = (ammo, 1)
     if "weapon" in best and \
             ITEMS[best["weapon"][0]]["equip"].get("two_handed"):
         best.pop("shield", None)            # both hands on the big one
@@ -7730,6 +7804,8 @@ def web_room_actions(player):
     for name, acts in specials.get(player.location, []):
         out.append({"name": name, "kind": "gather",
                     "actions": [{"label": lbl, "cmd": cmd} for lbl, cmd in acts]})
+    if getattr(player, "members", False):
+        out += _carpentry_actions(player)
     # services
     svc = [("bank", "Bank", "bank"), ("shop", "Shop", "shop"),
            ("ge", "Grand Exchange", "ge"), ("range", "Cook", "cook"),
@@ -7746,6 +7822,32 @@ def web_room_actions(player):
         out.append({"name": "rest spot", "kind": "service",
                     "actions": [{"label": "Rest (restore energy)", "cmd": "rest"}]})
     return json.dumps(out)
+
+
+def _carpentry_actions(p):
+    """Page buttons for the sawmill, your house and the contract offices."""
+    out = []
+    if p.location == "sawmill":
+        out = [{"name": logs, "kind": "gather",
+                "actions": [{"label": "Saw all", "cmd": f"saw {logs} all"}]}
+               for logs in _SAW if p.has(logs)]
+    elif p.location == "your_house":
+        can = [(xp, n) for n, (lvl, mats, xp, _d) in FURNITURE.items()
+               if p.lvl("construction") >= lvl
+               and all(p.has(i, q) for i, q in mats.items())]
+        out = [{"name": "your house", "kind": "service", "actions":
+                [{"label": "Plans", "cmd": "build"}]
+                + ([{"label": f"Build {max(can)[1]} ×{BATCH_CAP}",
+                     "cmd": f"build {max(can)[1]} all"}] if can else [])}]
+    elif p.location in CARPENTERS:
+        job = _carpentry(p)["job"]
+        act = ("New job", "contract new") if not job else \
+            ("Fix", "contract fix") if job["town"] == p.location else \
+            ("Go to job", "contract go")
+        out = [{"name": CARPENTERS[p.location][1], "kind": "npc", "actions": [
+            {"label": act[0], "cmd": act[1]},
+            {"label": "Contracts", "cmd": "contract"}]}]
+    return out
 
 
 def player_to_json(player):
@@ -7907,7 +8009,7 @@ add_item('maple shortbow', 400, equip={'arange': 29, 'slot': 'weapon', 'req': {'
 add_item('magic shortbow', 1600, equip={'arange': 69, 'slot': 'weapon', 'req': {'ranged': 50}}, members=True)
 add_item('rune crossbow', 16200, equip={'arange': 90, 'slot': 'weapon', 'req': {'ranged': 61}}, members=True)
 add_item('runite bolts', 300, equip={'rstr': 115, 'slot': 'ammo', 'req': {'ranged': 61}}, members=True)
-add_item('adamant bolts', 58, equip={'rstr': 100, 'slot': 'ammo', 'req': {'ranged': 36}}, members=True)
+add_item('adamant bolts', 58, equip={'rstr': 100, 'slot': 'ammo', 'req': {'ranged': 46}}, members=True)
 add_item("green d'hide body", 7800, equip={'amagic': -15, 'arange': 15, 'dstab': 18, 'dslash': 27, 'dcrush': 24, 'dmagic': 20, 'drange': 35, 'slot': 'body', 'req': {'ranged': 40, 'defence': 40}})
 add_item("green d'hide chaps", 3900, equip={'amagic': -10, 'arange': 8, 'dstab': 12, 'dslash': 15, 'dcrush': 18, 'dmagic': 8, 'drange': 17, 'slot': 'legs', 'req': {'ranged': 40}})
 add_item("green d'hide vambraces", 2500, equip={'amagic': -10, 'arange': 8, 'dstab': 1, 'dslash': 2, 'dcrush': 2, 'dmagic': 2, 'slot': 'gloves', 'req': {'ranged': 40}})
@@ -10168,23 +10270,31 @@ add_item("oak plank", 120)
 FURNITURE = {
     "crude chair": (1, {"plank": 2}, 58,
                     "somewhere to sit. It's a start."),
-    "oak bed": (10, {"oak plank": 3}, 90,
+    "oak bed": (10, {"oak plank": 3}, 180,
                 "'rest' at home restores EVERYTHING — prayers included"),
-    "workbench": (20, {"oak plank": 4}, 120,
+    "workbench": (20, {"oak plank": 4}, 240,
                   "works as an anvil — 'smith' at home"),
     "kitchen range": (25, {"plank": 4, "steel bar": 1}, 140,
                       "'cook' at home"),
-    "chapel altar": (45, {"oak plank": 6, "gold bar": 1}, 240,
+    "chapel altar": (45, {"oak plank": 6, "gold bar": 1}, 360,
                      "'pray altar' at home restores prayer points"),
-    "portal chamber": (65, {"oak plank": 8, "law rune": 20}, 400,
+    "portal chamber": (65, {"oak plank": 8, "law rune": 20}, 480,
                        "'home' teleports you here from anywhere"),
+    # these are for training: build them again and again
+    "oak table": (22, {"oak plank": 4}, 240, "good for training"),
+    "carved oak table": (31, {"oak plank": 6}, 360, "good for training"),
+    "oak larder": (33, {"oak plank": 8}, 480, "good for training"),
+    "mahogany table": (52, {"mahogany plank": 6}, 840, "good for training"),
+    "teak bench": (66, {"teak plank": 6}, 540, "good for training"),
+    "oak dungeon door": (74, {"oak plank": 10}, 600, "good for training"),
+    "gnome bench": (77, {"mahogany plank": 6}, 840, "good for training"),
 }
 
 ROOMS.update({
     "sawmill": dict(name="Varrock Sawmill",
         desc="A creaking mill north of the Grand Exchange. The operator "
              "saws logs into planks for a fee. ('saw logs [n]' — plain 25gp, "
-             "oak 60gp)",
+             "oak 60gp, teak 125gp, mahogany 375gp)",
         exits={"south": "grand_exchange"}),
     "your_house": dict(name="Your House",
         desc="Your own plot on the edge of Rimmington. What it becomes is "
@@ -10234,24 +10344,25 @@ def cmd_build(p, arg):
             "Rimmington).", "grey")
         return
     want = arg.strip().lower()
+    if not want and _QUIET:
+        return
     if not want:
         banner("Your House — Construction", color="brown", line_color="brown")
         for name, (lvl, mats, xp, perk) in FURNITURE.items():
             built = name in p.house
-            mark = paint("✓ built", "bgreen") if built else \
+            mark = (paint("✓ ", "bgreen") if built else "") + \
                 paint(f"lvl {lvl}: " + ", ".join(f"{q}x {m}"
                       for m, q in mats.items()), "grey")
-            print("  " + paint(f"{name:16}", "bwhite" if not built else "grey")
+            print("  " + paint(f"{name:17}", "bwhite" if not built else "grey")
                   + mark + "  " + paint(perk, "bcyan"))
-        say("  'build <furniture>' — you'll need a hammer. Planks come from "
+        say("  'build <furniture> [n|all]' — you'll need a hammer. Build a "
+            "piece again to replace it: the XP is the same. Planks come from "
             "the Varrock sawmill.", "grey")
         return
-    name = next((f for f in FURNITURE if want in f), None)
+    name = want if want in FURNITURE else \
+        next((f for f in FURNITURE if want in f), None)
     if not name:
         say("You can't build that. ('build' lists your options.)", "grey")
-        return
-    if name in p.house:
-        say(f"Your {name} is already built.", "grey")
         return
     lvl, mats, xp, perk = FURNITURE[name]
     if p.lvl("construction") < lvl:
@@ -10266,10 +10377,14 @@ def cmd_build(p, arg):
         return
     for m, q in mats.items():
         p.take(m, q)
-    p.house.append(name)
-    banner(f"Built: {name}", color="brown", line_color="brown")
-    say(f"You hammer the {name} together. ({perk})", "bgreen")
-    p.gain_xp("construction", xp)
+    if name in p.house:
+        say(f"You take out the old {name} and build a new one.", "bgreen")
+    else:
+        p.house.append(name)
+        if not _QUIET:
+            banner(f"Built: {name}", color="brown", line_color="brown")
+        say(f"You hammer the {name} together. ({perk})", "bgreen")
+    p.gain_xp("construction", _plank_xp(p, xp))
     return True
 
 
@@ -10290,7 +10405,7 @@ def cmd_home(p, _a):
 HANDLERS["saw"] = cmd_saw
 HANDLERS["build"] = cmd_build
 HANDLERS["home"] = cmd_home
-BATCHABLE.add("saw")
+BATCHABLE.update({"saw", "build"})
 
 # ===========================================================================
 #  HUNTER  (the 23rd skill — traps spring on the action clock)
@@ -13957,8 +14072,8 @@ if __name__ == "__main__":
 
 # --- dragon-hunter arsenal ----------------------------------------------------
 add_item("superior dragon bones", 200, members=True, bury=("prayer", 150))
-add_item("dragon bolts", 130, members=True,
-         equip={"slot": "ammo", "rstr": 60})
+add_item("dragon bolts", 400, members=True,
+         equip={"slot": "ammo", "rstr": 122, "req": {"ranged": 64}})
 EFFECT_NOTES["dragon bolts"] = "heavy dragon-tipped bolts for a crossbow"
 add_item("draconic visage", 5000000, members=True)
 EFFECT_NOTES["draconic visage"] = ("an ancient dragon mask — a smith can "
@@ -15594,10 +15709,13 @@ EFFECT_NOTES["torva platebody"] = ("ancient Zarosian plate torn from Nex — "
 add_item("nexling", 800000, members=True)
 EFFECT_NOTES["nexling"] = "a tiny shadow that followed you out of Nex's prison"
 add_item("zaryte crossbow", 8_000_000, members=True, equip={
-    "slot": "weapon", "arange": 95, "rstr": 65, "two_handed": True,
-    "self_ammo": True, "req": {"ranged": 80}})
-EFFECT_NOTES["zaryte crossbow"] = ("Nex's own crossbow — needs no ammo, its "
-                                   "bolts are drawn from shadow")
+    "slot": "weapon", "arange": 110, "two_handed": True,
+    "req": {"ranged": 80}})
+EFFECT_NOTES["zaryte crossbow"] = ("Nex's own crossbow, the most accurate "
+                                   "there is. Fires every bolt")
+for _a, (_kind, _lvl) in AMMO.items():
+    EFFECT_NOTES[_a] = (f"fired from a {'crossbow' if _kind == 'bolt' else 'bow'} "
+                        f"of level {_lvl} or more")
 
 # --- NEX (four phases behind the frozen door) --------------------------------------
 NEX_ART = r"""
@@ -16260,7 +16378,8 @@ def _suited_gear(p, m, base, stance):
     elif p.style == "ranged" and m.get("dragon"):
         bow = next((i for i in pool if slot_of(i) == "weapon"
                     and "arange" in ITEMS[i]["equip"]
-                    and ITEMS[i]["equip"].get("dragon_bane")), None)
+                    and ITEMS[i]["equip"].get("dragon_bane")
+                    and _best_ammo(p, i)), None)
         want["weapon"] = bow or want.get("weapon")
     if _two_handed(want.get("weapon")):
         want["shield"] = None
@@ -16737,9 +16856,14 @@ def _lookup_skills():
         [(s[1], "plant " + n, s[6] * (s[4] + s[5]) / 2, where("patches", s[0]))
          for n, s in SEEDS.items()])
     add("construction", [
-        members, "Build in your house, reached from Rimmington. Each piece can "
-        "be built once.",
-        "Planks come from the sawmill north of the Grand Exchange."],
+        members, "Build in your house, reached from Rimmington. Build a piece "
+        "again as often as you like, for example build oak larder all.",
+        "Planks come from the sawmill north of the Grand Exchange. Teak and "
+        "mahogany grow at Tai Bwo Wannai.",
+        "Contracts give more XP per plank. Get one in Varrock, Falador or "
+        "Ardougne with contract new, then contract go and contract fix. "
+        + " ".join(f"{t.capitalize()}, level {d[0]}: {d[3]} to {d[4]} {d[1]}s, "
+                   f"{d[5] * XP_RATE:,} bonus XP." for t, d in CONTRACTS.items())],
         [(f[0], "build " + n, f[2], mats(f[1])) for n, f in FURNITURE.items()])
     add("hunter", [members, "Set traps at Feldip Hunting Grounds, then check "
                    "them after a few actions."],
@@ -16791,7 +16915,7 @@ _VERB_HELP = {
     "pickpocket": "Pick a pocket", "steal": "Steal from a stall",
     "plant": "Plant a seed", "harvest": "Harvest a patch",
     "farm": "Check your patches", "saw": "Saw logs into planks",
-    "build": "Build furniture at home", "settrap": "Set a hunting trap",
+    "build": "Build furniture at home", "contract": "Carpentry jobs in three towns", "settrap": "Set a hunting trap",
     "check": "Check your traps", "rest": "Recover in a city",
     "map": "World map", "help": "All commands", "me": "Your character",
     "bestiary": "What you have killed", "agility": "Run a lap",
@@ -17081,8 +17205,22 @@ def _command_pool(p, verb):
                      f"You have {p.count(i):,}")
     if verb == "build":
         return [(n, *_recipe(p, "construction", need, mats, xp))
-                for n, (need, mats, xp, _d) in FURNITURE.items()
-                if n not in p.house]
+                for n, (need, mats, xp, _d) in FURNITURE.items()]
+    if verb == "contract":
+        job = _carpentry(p)["job"]
+        office = p.location in CARPENTERS
+        return [("new", "Get a job", office and not job)] + \
+            [(f"new {t}", f"{d[1]}s" if p.lvl("construction") >= d[0]
+              else f"Needs construction {d[0]}",
+              office and not job and p.lvl("construction") >= d[0])
+             for t, d in CONTRACTS.items()] + [
+            ("go", _job_text(job) if job else "No job yet", bool(job)),
+            ("fix", _job_text(job) if job else "No job yet",
+             bool(job) and job["town"] == p.location),
+            ("drop", "Give up the job", bool(job)),
+            ("shop", "Spend carpenter points", True)] + [
+            (f"buy {i}", f"{c} points: {d}", office and _carpentry(p)["points"] >= c)
+            for i, (c, d) in CARPENTER_SHOP.items()]
     if verb == "settrap":
         return [(n, *_recipe(p, "hunter", h[1], {h[0]: 1}, h[3]))
                 for n, h in HUNT.items()]
@@ -17444,6 +17582,11 @@ def _command_failed(p, line, before, hp, fighting, attempted, text):
     base = _canonical_verb(verb)
     if verb == "task" and len(parts) > 1:
         return _progress(p) == before and "already among" not in text
+    if verb == "build" and len(parts) == 1:
+        return p.location != "your_house"
+    if verb in ("contract", "contracts"):
+        return len(parts) > 1 and parts[1] != "shop" \
+            and _progress(p) == before and "already" not in text
     if verb == "auto":
         return len(parts) > 1 and not re.search(r" is (ON|OFF)", strip_ansi(text))
     if verb in ("slayerbuy", "rewards") and len(parts) == 1:
@@ -17459,3 +17602,201 @@ def _command_failed(p, line, before, hp, fighting, attempted, text):
         return " ".join(parts[1:]).lower() not in \
             {n for n, _note, ok in _command_pool(p, base) if ok}
     return True
+# ===========================================================================
+#  CONSTRUCTION TRAINING: hardwoods, and contracts for the carpenters
+# ===========================================================================
+# Levels and XP follow Old School RuneScape. Sawmill fees keep this game's
+# scale, a quarter of the original price.
+
+add_item("teak logs", 80, log_fm_xp=105)
+add_item("mahogany logs", 150, log_fm_xp=157)
+add_item("teak plank", 240)
+add_item("mahogany plank", 575)
+TREES["teak"] = ("teak logs", 35, 85)
+TREES["mahogany"] = ("mahogany logs", 50, 125)
+for _r in ("tai_bwo_wannai", "ape_atoll_beach"):
+    ROOMS[_r]["trees"] = ROOMS[_r].get("trees", []) + ["teak", "mahogany"]
+    ROOMS[_r]["desc"] += " Teak and mahogany trees grow here."
+_SAW["teak logs"] = ("teak plank", 125)
+_SAW["mahogany logs"] = ("mahogany plank", 375)
+
+# --- contracts ----------------------------------------------------------------
+# tier: (level, plank, xp per plank, fewest, most, completion xp, points)
+CONTRACTS = {
+    "beginner": (1, "plank", 29, 8, 12, 500, 2),
+    "novice": (20, "oak plank", 60, 8, 12, 1250, 3),
+    "adept": (50, "teak plank", 90, 9, 14, 2250, 4),
+    "expert": (70, "mahogany plank", 140, 11, 15, 2750, 5),
+}
+# office town: (hub name for 'travel', contractor, the clients there)
+CARPENTERS = {
+    "varrock_square": ("varrock", "Marlo", ("Bob", "Jeff", "Sarah")),
+    "falador_square": ("falador", "Amy", ("Larry", "Norman", "Tau")),
+    "ardougne": ("ardougne", "Ellie", ("Jess", "Noella", "Ross")),
+}
+CARPENTER_SHOP = {
+    "supply crate": (25, "planks for the best contract you can take, and 2 steel bars"),
+    "carpenter's outfit": (500, "+5% Construction XP from planks, always"),
+}
+for _r, (_h, _who, _c) in CARPENTERS.items():
+    ROOMS[_r]["desc"] += f" {_who} hires carpenters here. ('contract')"
+
+
+def _carpentry(p):
+    if not getattr(p, "carpentry", None):
+        p.carpentry = {"job": None, "points": 0, "done": 0, "outfit": False}
+    return p.carpentry
+
+
+def _plank_xp(p, xp):
+    return xp * 1.05 if _carpentry(p)["outfit"] else xp
+
+
+def _best_contract(p):
+    return [t for t, d in CONTRACTS.items() if p.lvl("construction") >= d[0]][-1]
+
+
+def _job_text(job):
+    return (f"{job['client']} in {ROOMS[job['town']]['name']} needs "
+            f"{job['planks']} {CONTRACTS[job['tier']][1]}s"
+            + (" and a steel bar" if job["bars"] else ""))
+
+
+def _contract_status(p):
+    c = _carpentry(p)
+    banner("Carpentry contracts", color="brown", line_color="brown")
+    if c["job"]:
+        say(f"  {c['job']['tier'].capitalize()} job: {_job_text(c['job'])}.", "bwhite")
+        say("  'contract go' travels there, 'contract fix' does the work, "
+            "'contract drop' gives it up.", "grey")
+    else:
+        say("  No job. 'contract new' gets one from Marlo (Varrock), Amy "
+            "(Falador) or Ellie (Ardougne).", "grey")
+    for tier, (lvl, plank, each, _lo, _hi, bonus, pts) in CONTRACTS.items():
+        ok = p.lvl("construction") >= lvl
+        print("  " + paint(f"{tier:9} lvl {lvl:<3}", "bgreen" if ok else "grey")
+              + f"{plank + 's':16} " + paint(f"+{bonus * XP_RATE:,} xp bonus, "
+                                             f"{pts} points", "bcyan"))
+    say(f"  {c['done']} finished, {c['points']} points. "
+        "'contract shop' spends them.", "grey")
+
+
+def _contract_new(p, want):
+    c = _carpentry(p)
+    if c["job"]:
+        say(f"You already have a job: {_job_text(c['job'])}.", "byellow")
+        return
+    if p.location not in CARPENTERS:
+        say("See Marlo (Varrock), Amy (Falador) or Ellie (Ardougne) for work.",
+            "byellow")
+        return
+    tier = next((t for t in CONTRACTS if want and t.startswith(want)), None)
+    if want and not tier:
+        say("Contracts: " + ", ".join(CONTRACTS), "grey")
+        return
+    tier = tier or _best_contract(p)
+    lvl, _plank, _xp, lo, hi, _bonus, _pts = CONTRACTS[tier]
+    if p.lvl("construction") < lvl:
+        say(f"You need construction level {lvl} for {tier} work.", "byellow")
+        return
+    town = random.choice([t for t in CARPENTERS if t != p.location])
+    c["job"] = {"tier": tier, "town": town, "planks": random.randint(lo, hi),
+                "bars": int(random.random() < 0.45),
+                "client": random.choice(CARPENTERS[town][2])}
+    say(f"{CARPENTERS[p.location][1]}: \"{_job_text(c['job'])}.\"", "brown")
+    say("  'contract go' travels there, then 'contract fix'.", "grey")
+
+
+def _contract_fix(p):
+    c = _carpentry(p)
+    job = c["job"]
+    if not job:
+        say("You have no job. 'contract new' gets one.", "byellow")
+        return
+    if p.location != job["town"]:
+        say(f"The job is in {ROOMS[job['town']]['name']}. 'contract go' "
+            "travels there.", "byellow")
+        return
+    if not p.find_tool("hammer"):
+        say("You need a hammer.", "byellow")
+        return
+    _lvl, plank, each, _lo, _hi, bonus, pts = CONTRACTS[job["tier"]]
+    mats = {plank: job["planks"]}
+    if job["bars"]:
+        mats["steel bar"] = 1
+    short = [f"{q - p.count(i)} more {i}" for i, q in mats.items() if not p.has(i, q)]
+    if short:
+        say("You still need: " + ", ".join(short) + ".", "byellow")
+        return
+    for i, q in mats.items():
+        p.take(i, q)
+    c["job"] = None
+    c["done"] += 1
+    c["points"] += pts
+    say(f"You put {job['client']}'s home back together. "
+        f"(-{', '.join(f'{q} {i}' for i, q in mats.items())})", "bgreen")
+    p.gain_xp("construction", _plank_xp(p, each * job["planks"]) + bonus)
+    say(f"  {job['client']} pours you a tea: run energy restored. +{pts} "
+        f"carpenter points ({c['points']}).", "brown")
+    p.run_energy = 100
+
+
+def _contract_shop(p, want):
+    c = _carpentry(p)
+    item = next((i for i in CARPENTER_SHOP if want and want in i), None)
+    if not item:
+        for name, (cost, what) in CARPENTER_SHOP.items():
+            print(f"  {name:20} " + paint(f"{cost} points", "teal")
+                  + "  " + paint(what, "grey"))
+        say(f"  You have {c['points']}. 'contract buy <item>'.", "grey")
+        return
+    if p.location not in CARPENTERS:
+        say("The carpenters sell this in Varrock, Falador and Ardougne.", "byellow")
+        return
+    cost = CARPENTER_SHOP[item][0]
+    if item == "carpenter's outfit" and c["outfit"]:
+        say("You own the carpenter's outfit.", "grey")
+        return
+    if c["points"] < cost:
+        say(f"You need {cost} points ({c['points']} held).", "byellow")
+        return
+    c["points"] -= cost
+    if item == "supply crate":
+        plank, n = CONTRACTS[_best_contract(p)][1], random.randint(8, 12)
+        p.add(plank, n)
+        p.add("steel bar", 2)
+        say(f"The crate holds {n} {plank}s and 2 steel bars.", "bgreen")
+    else:
+        c["outfit"] = True
+        say("The outfit is yours: +5% Construction XP from planks.", "bgreen")
+
+
+def cmd_contract(p, arg):
+    if not getattr(p, "members", False):
+        say("Construction is a members skill. Type 'membership' to unlock "
+            "it.", "bmagenta")
+        return
+    parts = arg.strip().lower().split(maxsplit=1)
+    act, rest = (parts + ["", ""])[:2]
+    if not act:
+        return _contract_status(p)
+    if act in ("new", "get"):
+        return _contract_new(p, rest)
+    if act in ("fix", "finish", "repair"):
+        return _contract_fix(p)
+    if act in ("shop", "buy"):
+        return _contract_shop(p, rest if act == "buy" else "")
+    c = _carpentry(p)
+    if act in ("go", "drop") and not c["job"]:
+        say("You have no job. 'contract new' gets one.", "byellow")
+    elif act == "go":
+        cmd_travel(p, CARPENTERS[c["job"]["town"]][0])
+    elif act == "drop":
+        c["job"] = None
+        say("You give up the job.", "grey")
+    else:
+        say("'contract', 'contract new [tier]', 'contract go', 'contract fix', "
+            "'contract drop' or 'contract shop'.", "grey")
+
+
+HANDLERS["contract"] = HANDLERS["contracts"] = cmd_contract

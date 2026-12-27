@@ -35,7 +35,7 @@ _VERB_HELP = {
     "pickpocket": "Pick a pocket", "steal": "Steal from a stall",
     "plant": "Plant a seed", "harvest": "Harvest a patch",
     "farm": "Check your patches", "saw": "Saw logs into planks",
-    "build": "Build furniture at home", "settrap": "Set a hunting trap",
+    "build": "Build furniture at home", "contract": "Carpentry jobs in three towns", "settrap": "Set a hunting trap",
     "check": "Check your traps", "rest": "Recover in a city",
     "map": "World map", "help": "All commands", "me": "Your character",
     "bestiary": "What you have killed", "agility": "Run a lap",
@@ -325,8 +325,22 @@ def _command_pool(p, verb):
                      f"You have {p.count(i):,}")
     if verb == "build":
         return [(n, *_recipe(p, "construction", need, mats, xp))
-                for n, (need, mats, xp, _d) in FURNITURE.items()
-                if n not in p.house]
+                for n, (need, mats, xp, _d) in FURNITURE.items()]
+    if verb == "contract":
+        job = _carpentry(p)["job"]
+        office = p.location in CARPENTERS
+        return [("new", "Get a job", office and not job)] + \
+            [(f"new {t}", f"{d[1]}s" if p.lvl("construction") >= d[0]
+              else f"Needs construction {d[0]}",
+              office and not job and p.lvl("construction") >= d[0])
+             for t, d in CONTRACTS.items()] + [
+            ("go", _job_text(job) if job else "No job yet", bool(job)),
+            ("fix", _job_text(job) if job else "No job yet",
+             bool(job) and job["town"] == p.location),
+            ("drop", "Give up the job", bool(job)),
+            ("shop", "Spend carpenter points", True)] + [
+            (f"buy {i}", f"{c} points: {d}", office and _carpentry(p)["points"] >= c)
+            for i, (c, d) in CARPENTER_SHOP.items()]
     if verb == "settrap":
         return [(n, *_recipe(p, "hunter", h[1], {h[0]: 1}, h[3]))
                 for n, h in HUNT.items()]
@@ -688,6 +702,11 @@ def _command_failed(p, line, before, hp, fighting, attempted, text):
     base = _canonical_verb(verb)
     if verb == "task" and len(parts) > 1:
         return _progress(p) == before and "already among" not in text
+    if verb == "build" and len(parts) == 1:
+        return p.location != "your_house"
+    if verb in ("contract", "contracts"):
+        return len(parts) > 1 and parts[1] != "shop" \
+            and _progress(p) == before and "already" not in text
     if verb == "auto":
         return len(parts) > 1 and not re.search(r" is (ON|OFF)", strip_ansi(text))
     if verb in ("slayerbuy", "rewards") and len(parts) == 1:

@@ -267,7 +267,8 @@ def _suited_gear(p, m, base, stance):
     elif p.style == "ranged" and m.get("dragon"):
         bow = next((i for i in pool if slot_of(i) == "weapon"
                     and "arange" in ITEMS[i]["equip"]
-                    and ITEMS[i]["equip"].get("dragon_bane")), None)
+                    and ITEMS[i]["equip"].get("dragon_bane")
+                    and _best_ammo(p, i)), None)
         want["weapon"] = bow or want.get("weapon")
     if _two_handed(want.get("weapon")):
         want["shield"] = None

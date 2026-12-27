@@ -280,9 +280,14 @@ def _lookup_skills():
         [(s[1], "plant " + n, s[6] * (s[4] + s[5]) / 2, where("patches", s[0]))
          for n, s in SEEDS.items()])
     add("construction", [
-        members, "Build in your house, reached from Rimmington. Each piece can "
-        "be built once.",
-        "Planks come from the sawmill north of the Grand Exchange."],
+        members, "Build in your house, reached from Rimmington. Build a piece "
+        "again as often as you like, for example build oak larder all.",
+        "Planks come from the sawmill north of the Grand Exchange. Teak and "
+        "mahogany grow at Tai Bwo Wannai.",
+        "Contracts give more XP per plank. Get one in Varrock, Falador or "
+        "Ardougne with contract new, then contract go and contract fix. "
+        + " ".join(f"{t.capitalize()}, level {d[0]}: {d[3]} to {d[4]} {d[1]}s, "
+                   f"{d[5] * XP_RATE:,} bonus XP." for t, d in CONTRACTS.items())],
         [(f[0], "build " + n, f[2], mats(f[1])) for n, f in FURNITURE.items()])
     add("hunter", [members, "Set traps at Feldip Hunting Grounds, then check "
                    "them after a few actions."],

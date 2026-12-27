@@ -179,6 +179,52 @@ _apply_osrs_gear()
 _apply_osrs_monsters()
 
 
+# --- ammunition: what each launcher fires, and the level it takes -----------
+# As in Old School RuneScape, arrows go in bows and bolts in crossbows, and a
+# launcher only takes ammo up to its own level.
+AMMO = {"bronze arrow": ("arrow", 1), "iron arrow": ("arrow", 1),
+        "steel arrow": ("arrow", 5), "mithril arrow": ("arrow", 20),
+        "adamant arrow": ("arrow", 30), "rune arrow": ("arrow", 40),
+        "adamant bolts": ("bolt", 46), "runite bolts": ("bolt", 61),
+        "dragon bolts": ("bolt", 64)}
+
+
+def _launcher(weapon):
+    """'arrow', 'bolt', 'self' (needs no ammo), or None for other weapons."""
+    eq = ITEMS.get(weapon or "", {}).get("equip", {})
+    if "arange" not in eq or eq.get("slot") != "weapon":
+        return None
+    return "self" if eq.get("self_ammo") else \
+        "bolt" if "crossbow" in weapon else "arrow"
+
+
+def _fits(weapon, ammo):
+    kind, level = AMMO.get(ammo, (None, 0))
+    return kind is not None and _launcher(weapon) == kind and \
+        ITEMS[weapon]["equip"].get("req", {}).get("ranged", 1) >= level
+
+
+def _ammo_need(weapon):
+    names = [a for a in AMMO if _fits(weapon, a)]
+    return "It fires " + ", ".join(
+        a if a.endswith("s") else a + "s" for a in names) + "."
+
+
+def _best_ammo(p, weapon):
+    """The strongest ammo carried (or worn) that this weapon can fire."""
+    have = [a for a in AMMO if _fits(weapon, a)
+            and (p.has(a) or p.equipment.get("ammo") == a)
+            and p.lvl("ranged") >= ITEMS[a]["equip"].get("req", {}).get("ranged", 1)]
+    return max(have, key=lambda a: ITEMS[a]["equip"]["rstr"], default=None)
+
+
+def _ranged_value(weapon, ammo):
+    """How good a launcher is with this ammo: accuracy times strength."""
+    eq = ITEMS[weapon]["equip"]
+    rstr = eq.get("rstr", 0) + (ITEMS[ammo]["equip"]["rstr"] if ammo else 0)
+    return (eq["arange"] + 64) * (rstr + 64)
+
+
 class Player:
     def __init__(self, name="Guest"):
         self.name = name
@@ -348,7 +394,7 @@ class Player:
     def equip_bonus(self, field):
         total = 0
         for slot, item in self.equipment.items():
-            if item:
+            if item and (slot != "ammo" or _fits(self.equipment.get("weapon"), item)):
                 total += ITEMS[item].get("equip", {}).get(field, 0)
         return total
 
@@ -398,6 +444,9 @@ class Player:
             self.attack_type = _best_attack_type(item)
         if not silent:
             say(f"You equip the {item}.")
+            w = self.equipment.get("weapon")
+            if slot == "ammo" and _launcher(w) and not _fits(w, item):
+                say(f"  Your {w} can't fire them. {_ammo_need(w)}", "byellow")
         return True
 
     def unequip(self, slot):

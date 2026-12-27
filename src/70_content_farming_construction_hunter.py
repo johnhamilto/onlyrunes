@@ -205,23 +205,31 @@ add_item("oak plank", 120)
 FURNITURE = {
     "crude chair": (1, {"plank": 2}, 58,
                     "somewhere to sit. It's a start."),
-    "oak bed": (10, {"oak plank": 3}, 90,
+    "oak bed": (10, {"oak plank": 3}, 180,
                 "'rest' at home restores EVERYTHING — prayers included"),
-    "workbench": (20, {"oak plank": 4}, 120,
+    "workbench": (20, {"oak plank": 4}, 240,
                   "works as an anvil — 'smith' at home"),
     "kitchen range": (25, {"plank": 4, "steel bar": 1}, 140,
                       "'cook' at home"),
-    "chapel altar": (45, {"oak plank": 6, "gold bar": 1}, 240,
+    "chapel altar": (45, {"oak plank": 6, "gold bar": 1}, 360,
                      "'pray altar' at home restores prayer points"),
-    "portal chamber": (65, {"oak plank": 8, "law rune": 20}, 400,
+    "portal chamber": (65, {"oak plank": 8, "law rune": 20}, 480,
                        "'home' teleports you here from anywhere"),
+    # these are for training: build them again and again
+    "oak table": (22, {"oak plank": 4}, 240, "good for training"),
+    "carved oak table": (31, {"oak plank": 6}, 360, "good for training"),
+    "oak larder": (33, {"oak plank": 8}, 480, "good for training"),
+    "mahogany table": (52, {"mahogany plank": 6}, 840, "good for training"),
+    "teak bench": (66, {"teak plank": 6}, 540, "good for training"),
+    "oak dungeon door": (74, {"oak plank": 10}, 600, "good for training"),
+    "gnome bench": (77, {"mahogany plank": 6}, 840, "good for training"),
 }
 
 ROOMS.update({
     "sawmill": dict(name="Varrock Sawmill",
         desc="A creaking mill north of the Grand Exchange. The operator "
              "saws logs into planks for a fee. ('saw logs [n]' — plain 25gp, "
-             "oak 60gp)",
+             "oak 60gp, teak 125gp, mahogany 375gp)",
         exits={"south": "grand_exchange"}),
     "your_house": dict(name="Your House",
         desc="Your own plot on the edge of Rimmington. What it becomes is "
@@ -271,24 +279,25 @@ def cmd_build(p, arg):
             "Rimmington).", "grey")
         return
     want = arg.strip().lower()
+    if not want and _QUIET:
+        return
     if not want:
         banner("Your House — Construction", color="brown", line_color="brown")
         for name, (lvl, mats, xp, perk) in FURNITURE.items():
             built = name in p.house
-            mark = paint("✓ built", "bgreen") if built else \
+            mark = (paint("✓ ", "bgreen") if built else "") + \
                 paint(f"lvl {lvl}: " + ", ".join(f"{q}x {m}"
                       for m, q in mats.items()), "grey")
-            print("  " + paint(f"{name:16}", "bwhite" if not built else "grey")
+            print("  " + paint(f"{name:17}", "bwhite" if not built else "grey")
                   + mark + "  " + paint(perk, "bcyan"))
-        say("  'build <furniture>' — you'll need a hammer. Planks come from "
+        say("  'build <furniture> [n|all]' — you'll need a hammer. Build a "
+            "piece again to replace it: the XP is the same. Planks come from "
             "the Varrock sawmill.", "grey")
         return
-    name = next((f for f in FURNITURE if want in f), None)
+    name = want if want in FURNITURE else \
+        next((f for f in FURNITURE if want in f), None)
     if not name:
         say("You can't build that. ('build' lists your options.)", "grey")
-        return
-    if name in p.house:
-        say(f"Your {name} is already built.", "grey")
         return
     lvl, mats, xp, perk = FURNITURE[name]
     if p.lvl("construction") < lvl:
@@ -303,10 +312,14 @@ def cmd_build(p, arg):
         return
     for m, q in mats.items():
         p.take(m, q)
-    p.house.append(name)
-    banner(f"Built: {name}", color="brown", line_color="brown")
-    say(f"You hammer the {name} together. ({perk})", "bgreen")
-    p.gain_xp("construction", xp)
+    if name in p.house:
+        say(f"You take out the old {name} and build a new one.", "bgreen")
+    else:
+        p.house.append(name)
+        if not _QUIET:
+            banner(f"Built: {name}", color="brown", line_color="brown")
+        say(f"You hammer the {name} together. ({perk})", "bgreen")
+    p.gain_xp("construction", _plank_xp(p, xp))
     return True
 
 
@@ -327,7 +340,7 @@ def cmd_home(p, _a):
 HANDLERS["saw"] = cmd_saw
 HANDLERS["build"] = cmd_build
 HANDLERS["home"] = cmd_home
-BATCHABLE.add("saw")
+BATCHABLE.update({"saw", "build"})
 
 # ===========================================================================
 #  HUNTER  (the 23rd skill — traps spring on the action clock)

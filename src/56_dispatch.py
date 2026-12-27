@@ -214,6 +214,13 @@ def _best_gear_for_style(style):
             continue
         if slot not in best_score or sc > best_score[slot]:
             best_score[slot], best[slot] = sc, name
+    if style == "ranged":           # weapon and ammo are chosen as a pair
+        pairs = [(w, a) for w in ITEMS if _launcher(w) for a in
+                 ([None] if _launcher(w) == "self" else AMMO) if a is None or _fits(w, a)]
+        best["weapon"], ammo = max(pairs, key=lambda x: _ranged_value(*x))
+        best.pop("ammo", None)
+        if ammo:
+            best["ammo"] = ammo
     # a two-handed weapon leaves no hand for a shield
     w = best.get("weapon")
     if w and ITEMS[w].get("equip", {}).get("two_handed"):
@@ -258,6 +265,16 @@ def cmd_gear(p, arg):
         slot = eq["slot"]
         if slot not in best or sc > best[slot][1]:
             best[slot] = (item, sc)
+    if style == "ranged":           # weapon and ammo are chosen as a pair
+        best.pop("ammo", None)
+        bows = [w for w in pool if _launcher(w) and wearable(w)]
+        pairs = [(w, _best_ammo(p, w)) for w in bows]
+        pairs = [x for x in pairs if x[1] or _launcher(x[0]) == "self"] or pairs
+        if pairs:
+            w, ammo = max(pairs, key=lambda x: _ranged_value(*x))
+            best["weapon"] = (w, 1)
+            if ammo:
+                best["ammo"] = (ammo, 1)
     if "weapon" in best and \
             ITEMS[best["weapon"][0]]["equip"].get("two_handed"):
         best.pop("shield", None)            # both hands on the big one

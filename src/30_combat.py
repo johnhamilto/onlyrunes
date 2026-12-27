@@ -40,18 +40,24 @@ def _player_attack(p, m):
             say("You need a bow equipped to use ranged.")
             return None
         self_ammo = ITEMS[bow].get("equip", {}).get("self_ammo")
-        if not self_ammo and (not ammo or p.count_ammo() <= 0):
-            say("You're out of arrows!")
-            return None
+        if not self_ammo and not _fits(bow, ammo):    # empty, or the wrong kind
+            ammo = _best_ammo(p, bow)
+            if not ammo:
+                say(f"You have nothing your {bow} can fire. {_ammo_need(bow)}",
+                    "byellow")
+                return None
+            p.equip_item(ammo, silent=True)
+            say(f"You load your {bow} with {ammo}.", "grey")
         acc = p.equip_bonus("arange")
         rstr = p.equip_bonus("rstr")
         eff = p.lvl("ranged") + 9
         att_roll = eff * (acc + 64)
         max_hit = int(0.5 + eff * (rstr + 64) / 640)
         if not self_ammo:               # the blowpipe feeds itself
-            p.take(ammo)  # consume one arrow
-            if p.count(ammo) == 0:
-                p.equipment["ammo"] = None
+            if p.has(ammo):
+                p.take(ammo)  # consume one arrow
+            else:
+                p.equipment["ammo"] = None    # that was the last one
         return ("ranged", "ranged", att_roll, max_hit)
     if p.style == "magic":
         wpn = p.equipment.get("weapon")
@@ -933,7 +939,7 @@ def _consume_runes(p, runes):
 # helper bound to Player (ammo count)
 def _count_ammo(self):
     a = self.equipment["ammo"]
-    return self.count(a) if a else 0
+    return self.count(a) + 1 if a else 0     # one is on the string
 
 
 Player.count_ammo = _count_ammo

@@ -24,7 +24,7 @@ stop early, and supplies that help with Nex and the raid.
 | Farming | 47, watermelon | Seeds for every herb the potions need |
 | Agility | 52, Wilderness course | Rooftops: Seers' Village (60), Pollnivneach (70), Rellekka (80), Ardougne (90) |
 | Runecrafting | 65, death runes | Blood runes |
-| Construction | 65, portal chamber | Two or three rooms with a lasting use |
+| Construction | Trainable to 99 since December 2026 | House upgrades that need other skills to build |
 
 Build in this order:
 
@@ -110,6 +110,9 @@ as found.
   times higher for most gathering (a normal tree gives 125, not 25).
 - Simulate boss win rates before release, with gear equipped through the game so
   the attack style is right.
+- Tests cover edge cases, not every normal path, and stay quick. Run the files a
+  change touches; run the whole suite for combat or save changes.
+- Push and move on. No need to wait for or check the deploy.
 - Old saves must load.
 - New commands need suggestions in the command box, and new buttons must fit a
   390px-wide screen.

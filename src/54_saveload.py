@@ -24,6 +24,7 @@ def serialize(p):
             "farm": dict(getattr(p, "farm", {})),
             "crops": getattr(p, "crops", 0),
             "house": list(getattr(p, "house", [])),
+            "carpentry": dict(_carpentry(p)),
             "traps": dict(getattr(p, "traps", {})),
             "gwd_kc": dict(getattr(p, "gwd_kc", {})),
             "task_streak": getattr(p, "task_streak", 0),
@@ -90,6 +91,7 @@ def deserialize(data):
     p.farm = data.get("farm", {})
     p.crops = data.get("crops", 0)
     p.house = data.get("house", [])
+    p.carpentry = data.get("carpentry")
     p.traps = data.get("traps", {})
     p.gwd_kc = data.get("gwd_kc", {})
     p.task_streak = data.get("task_streak", 0)
