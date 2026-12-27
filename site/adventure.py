@@ -15306,6 +15306,17 @@ for _rm in ("mining_guild", "deep_wilderness"):
 
 def _smith_level(metal, kind):
     return SMITH_LEVELS.get(f"{metal} {kind}", SMITH_METAL_LVL[metal] + SMITH_BARS[kind])
+
+# --- blood runes ----------------------------------------------------------------
+# Old School's Kourend altar gives 23.8 XP an essence; its Meiyerditch one 10.5.
+RUNECRAFT["blood rune"] = (77, 23.8)
+ROOMS["blood_altar"] = dict(name="Blood Altar",
+    desc="A drained cistern below Slepe. The altar in the middle is wet, though "
+         "nothing drips on it. ('craftrune' with rune essence)",
+    exits={"up": "slepe"}, altar="blood", members=True)
+ROOMS["slepe"]["exits"]["cistern"] = "blood_altar"
+ROOMS["slepe"]["desc"] += " Red-stained steps go down to a cistern ('cistern')."
+REGIONS["blood_altar"] = "Morytania"
 # ===========================================================================
 #  DESERT DEEP  (Sophanem, Pyramid Plunder, Desert Treasure -> ANCIENTS)
 # ===========================================================================

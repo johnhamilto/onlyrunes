@@ -23,7 +23,7 @@ stop early, and supplies that help with Nex and the raid.
 | Herblore | 96, overload | Done: eleven higher potions, December 2026 |
 | Farming | 85, torstol | Done: trees, gardeners, and seeds for every herb |
 | Agility | 90, Ardougne rooftop | Done: nine rooftops, and journeys that take time |
-| Runecrafting | 65, death runes | Blood runes |
+| Runecrafting | 77, blood runes | Done: Blood Altar below Slepe |
 | Construction | Trainable to 99 since December 2026 | Done: twenty house upgrades that need other skills |
 
 Build in this order:
@@ -32,7 +32,7 @@ Build in this order:
 2. **Restore potion.** Done, with the super restore and brews.
 3. **Runite mining and smithing.** Done.
 4. **Herbs, seeds and the higher potions.** Done.
-5. **Rooftop courses.** Done. Blood runes are what is left.
+5. **Rooftop courses.** Done, and blood runes too.
 
 **Done when:** each skill in the table has at least one new unlock at 80 or
 above, and Nex is beatable at level 90 with restore potions but still hard
