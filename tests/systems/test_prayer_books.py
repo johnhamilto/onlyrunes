@@ -116,6 +116,15 @@ def test_deflecting():
     )
 
 
+def test_curses_without_a_style_do_nothing_to_verac():
+    p, m = _curser("turmoil"), _cow(attack=10**6, max_hit=60, cursed=10)
+    m["name"] = "verac the defiled"
+    for _ in range(20):
+        p.hp = p.prayer_points = 99
+        captured(resolve_monster_hit, p, m)
+    assert m["cur"] == 10**6 and _foe_cut(p, m, None) == 0
+
+
 def test_auto_prayer_uses_the_deflect_curse():
     m = _cow(atktype=["crush"], attack=10**6, max_hit=60)
     p = _curser()

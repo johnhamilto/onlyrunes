@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import pytest
 from helpers import player, send, send_flat
 
 from onlyrunes.core.tables import ITEMS, SHOPS
@@ -35,3 +36,13 @@ def test_tools_are_no_cheaper_on_the_exchange():
         assert all(ITEMS[n]["value"] >= c for n, c in SHOPS[kind].items()), (
             f"no cheaper on the exchange: {kind}"
         )
+
+
+@pytest.mark.parametrize("line", ["buy rune axe 0", "sell bread 0", "ge buy coal 0"])
+def test_none_of_something_is_refused(line, in_browser):
+    p = player("axe_shop" if "axe" in line or "sell" in line else "grand_exchange", 99, coal=1)
+    p.take("coal")
+    before = (dict(p.inventory), set(p.owned))
+    text, reply = send(p, line)
+    assert "How many" in text or "don't have" in text, text
+    assert (p.inventory, p.owned) == before, "a purchase of none must not unlock the item"

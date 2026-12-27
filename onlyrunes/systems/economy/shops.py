@@ -45,6 +45,9 @@ def cmd_buy(p: Player, arg: str) -> None:
             say("The shopkeeper doesn't sell that. ('shop' lists the stock.)")
             return
         item = found
+    if qty < 1:
+        say("How many? For example: buy bread 5")
+        return
     cost = SHOPS[shop][item] * qty
     if not p.has("coins", cost):
         say(f"That costs {cost:,} coins; you can't afford it. (You have {p.coins:,}.)")
@@ -74,6 +77,9 @@ def cmd_sell(p: Player, arg: str) -> None:
             item = found
     if not p.has(item, qty):
         say(f"You don't have {qty}x {item}.")
+        return
+    if qty < 1:
+        say("How many? For example: sell bread 5")
         return
     price = resale(item) * qty
     p.take(item, qty)

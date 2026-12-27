@@ -85,7 +85,9 @@ def cmd_ge(p: Player, arg: str) -> None:
         if not qty:
             say(f"You don't have any {item}.")
             return
-    if action == "buy":
+    if qty < 1:
+        say("How many? For example: ge buy coal 10")
+    elif action == "buy":
         _ge_buy(p, item, qty)
     elif action == "sell":
         _ge_sell(p, item, qty)

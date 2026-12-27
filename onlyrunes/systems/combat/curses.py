@@ -30,7 +30,7 @@ _FOE = {
 
 def _foe_cut(p: Player, m: Monster, key: str | None) -> float:
     """The share of one of the monster's stats your curses have taken."""
-    on = any(_FOE.get(n) == key for n in p.active_prayers)
+    on = key is not None and any(_FOE.get(n) == key for n in p.active_prayers)
     return min(0.10, 0.01 * m.get("cursed", 0)) if on else 0
 
 
@@ -72,14 +72,16 @@ def _curses_resolve_monster_hit(
         return inner(p, m)
     p.leeched = min(5, m.get("cursed", 0)) / 100
     was, hp, on = (m["attack"], m["max_hit"]), p.hp, list(p.active_prayers)
-    cut = max(_foe_cut(p, m, "attack"), _foe_cut(p, m, threat(m)))
+    style = threat(m)  # None: his attacks go through prayer
+    cut = max(_foe_cut(p, m, "attack"), _foe_cut(p, m, style))
     now = (int(was[0] * (1 - cut)), int(was[1] * (1 - _foe_cut(p, m, "max_hit"))))
     m["attack"], m["max_hit"] = now
     r = inner(p, m)
     if (m["attack"], m["max_hit"]) == now:
         m["attack"], m["max_hit"] = was
     lost = hp - p.hp
-    if lost >= 5 and m["cur"] > 1 and any(n in CURSES and PRAYERS[n][3] == threat(m) for n in on):
+    deflects = style and any(n in CURSES and PRAYERS[n][3] == style for n in on)
+    if deflects and lost >= 5 and m["cur"] > 1:
         back = min(m["cur"] - 1, lost // 5)  # a tenth, before it was halved
         m["cur"] -= back
         print("  " + paint(f"Your curse sends {back} back.", "bmagenta"))
