@@ -1,4 +1,4 @@
-"""Gear effects."""
+"""The set effects of the Barrows brothers' equipment."""
 
 from __future__ import annotations
 

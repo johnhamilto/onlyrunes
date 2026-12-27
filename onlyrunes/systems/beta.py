@@ -1,4 +1,4 @@
-"""Beta."""
+"""Test commands, which only work in the beta: 'maxme', 'spawn' and 'god'."""
 
 from __future__ import annotations
 
@@ -8,6 +8,17 @@ from onlyrunes.core.term import banner, say, session
 from onlyrunes.core.xp import SKILLS, XP_TABLE
 from onlyrunes.systems.character.outfits import best_gear_for_style
 from onlyrunes.systems.character.sheets import cmd_equipment
+
+
+def _wear_the_best(p: Player) -> None:
+    """Take everything off, then put on the best item in the game for each slot."""
+    p.equipment = dict.fromkeys(p.equipment)
+    for item in best_gear_for_style(p.style).values():
+        p.add(item)
+        p.equip_item(item, silent=True)
+    ammo = p.equipment.get("ammo")
+    if p.style == "ranged" and ammo:
+        p.add(ammo, 100000)  # a full quiver
 
 
 @command("maxme", "devmax", "dev")
@@ -31,14 +42,7 @@ def cmd_devmax(p: Player, arg: str) -> None:
         if r in ITEMS:
             p.add(r, 100000)
     p.add("giant key")  # so you can reach Obor's lair to test bosses
-    # wipe loadout, then equip best-in-slot for the active style
-    for slot in list(p.equipment):
-        p.equipment[slot] = None
-    for slot, item in best_gear_for_style(p.style).items():
-        p.add(item)
-        p.equip_item(item, silent=True)
-    if p.style == "ranged" and p.equipment.get("ammo"):
-        p.add(p.equipment["ammo"], 100000)  # a full quiver
+    _wear_the_best(p)
     if p.style == "magic":
         book = p.spellbook
         combat = [

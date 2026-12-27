@@ -1,4 +1,4 @@
-"""Status."""
+"""Poison, prayer drain and the other effects that last from turn to turn."""
 
 from __future__ import annotations
 

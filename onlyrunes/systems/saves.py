@@ -1,4 +1,4 @@
-"""Save / load."""
+"""Turns a player into plain data and back, and keeps it in a file."""
 
 from __future__ import annotations
 
@@ -143,7 +143,7 @@ def deserialize(data: dict[str, Any]) -> Player:
     p.traps = data.get("traps", {})
     p.gwd_kc = data.get("gwd_kc", {})
     p.task_streak = data.get("task_streak", 0)
-    p.slayer_task = data.get("slayer_task", None)
+    p.slayer_task = data.get("slayer_task")
     p.slayer_points = data.get("slayer_points", 0)
     p.achievements = data.get("achievements", [])
     p.kills = data.get("kills", 0)
@@ -165,7 +165,7 @@ def deserialize(data: dict[str, Any]) -> Player:
                 continue
             p.seen.add(room)
     p.autoeat = data.get("autoeat", True)
-    p.kingdom = data.get("kingdom", None)
+    p.kingdom = data.get("kingdom")
     p.unlocks = list(data.get("unlocks") or [])
     p.auto_off = list(data.get("auto_off") or [])
     p.kit_base = data.get("kit_base")

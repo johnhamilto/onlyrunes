@@ -1,8 +1,6 @@
-"""Portal."""
+"""The boss portals: 'portal' goes to a boss you have beaten often enough."""
 
 from __future__ import annotations
-
-from typing import Any
 
 from onlyrunes.core.parsing import pick_boss
 from onlyrunes.core.player import Player
@@ -15,9 +13,9 @@ from onlyrunes.systems.world.look import cmd_look
 from onlyrunes.systems.world.walking import cmd_go
 
 
-def portal_rooms(p: Player) -> dict[str, Any]:
+def portal_rooms(p: Player) -> dict[str, tuple[str, str | None, str]]:
     """{name: (lair, a room next to it, the exit)} for bosses beaten enough."""
-    out = {}
+    out: dict[str, tuple[str, str | None, str]] = {}
     for room, r in ROOMS.items():
         names = [m for m in r.get("monsters", []) if MONSTERS[m].get("boss")]
         if r.get("barrows"):
@@ -29,8 +27,8 @@ def portal_rooms(p: Player) -> dict[str, Any]:
         door = next(
             ((a, d) for a, x in ROOMS.items() for d, to in x["exits"].items() if to == room), None
         )
-        # a lair you dig or squeeze into has no door: (None, None)
-        out.update({n: (room, *(door or (None, None))) for n in names})
+        # a lair you dig or squeeze into has no door: (None, "")
+        out.update({n: (room, *(door or (None, ""))) for n in names})
     return out
 
 

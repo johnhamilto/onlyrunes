@@ -1,4 +1,4 @@
-"""Xp / levels  (old school runescape curve)."""
+"""The skills, and the Old School RuneScape experience curve."""
 
 from __future__ import annotations
 

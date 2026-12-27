@@ -1,4 +1,4 @@
-"""Comforts."""
+"""Pantry, restoration pool and servant: 'feast', 'bathe' and 'servant'."""
 
 from __future__ import annotations
 
@@ -55,19 +55,19 @@ def cmd_servant(p: Player, arg: str) -> bool | None:
     if need_home(p, "servant"):
         return None
     want = arg.strip().lower()
-    logs = [l for l in SAW if p.has(l) and (want in ("", "all") or want in l)]
-    if not logs:
+    kinds = [logs for logs in SAW if p.has(logs) and (want in ("", "all") or want in logs)]
+    if not kinds:
         say("Your servant saws: " + ", ".join(SAW) + ". You have none of those.", "byellow")
         return None
     done = False
-    for l in logs:
-        plank, fee = SAW[l]
+    for logs in kinds:
+        plank, fee = SAW[logs]
         fee = -(-fee * 11 // 10)
-        n = min(p.count(l), p.count("coins") // fee)
+        n = min(p.count(logs), p.count("coins") // fee)
         if not n:
-            say(f"The servant wants {fee} coins for each of the {l}.", "byellow")
+            say(f"The servant wants {fee} coins for each of the {logs}.", "byellow")
             continue
-        p.take(l, n)
+        p.take(logs, n)
         p.take("coins", n * fee)
         p.add(plank, n)
         done = True

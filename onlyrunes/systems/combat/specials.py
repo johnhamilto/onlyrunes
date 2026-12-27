@@ -1,4 +1,4 @@
-"""Specials."""
+"""Special attacks: which weapon has which, their cost, and using one."""
 
 from __future__ import annotations
 
@@ -13,7 +13,7 @@ from onlyrunes.systems.combat.player_turn import resolve_player_hit
 # --- Weapon special attacks (OSRS-style) -----------------------------------
 # weapon -> its special: energy cost (%), number of hits, accuracy/damage
 # multipliers, and an optional extra effect.
-SPECIAL_ATTACKS = {
+SPECIAL_ATTACKS: dict[str, dict[str, Any]] = {
     "dragon dagger": {
         "name": "Puncture",
         "cost": 25,
@@ -84,14 +84,15 @@ SPECIAL_ATTACKS = {
 
 @extensible
 def spec_cost(p: Player, sp: dict[str, Any]) -> int:
-    return round(sp["cost"] * (0.9 if cape_perk(p, "attack") else 1))
+    cost: int = sp["cost"]
+    return round(cost * (0.9 if cape_perk(p, "attack") else 1))
 
 
 @command("spec", "special")
 def cmd_spec(p: Player, _a: str) -> None:
     """Show your weapon's special attack + energy (use 'spec' in combat)."""
     w = p.equipment.get("weapon")
-    sp = SPECIAL_ATTACKS.get(w)
+    sp = SPECIAL_ATTACKS.get(w or "")
     e = int(p.spec_energy)
     print(
         "  "
@@ -113,7 +114,7 @@ def do_special(p: Player, m: Monster) -> str | None:
     """Unleash the equipped weapon's special attack. Returns like an attack:
     'won', 'noattack' (turn not spent), or None."""
     w = p.equipment.get("weapon")
-    sp = SPECIAL_ATTACKS.get(w)
+    sp = SPECIAL_ATTACKS.get(w or "")
     if not sp:
         say("Your weapon has no special attack. ('spec' lists them.)", "grey")
         return "noattack"

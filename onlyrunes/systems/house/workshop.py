@@ -1,9 +1,8 @@
-"""Workshop."""
+"""Lets 'build' make the house upgrades as well as furniture."""
 
 from __future__ import annotations
 
 from collections.abc import Callable
-from typing import Any
 
 from onlyrunes.core.player import Player, has_upgrade
 from onlyrunes.core.tables import HOUSE_UPGRADES
@@ -13,7 +12,7 @@ from onlyrunes.systems.house.upgrades import plank_xp, upgrade_short
 
 
 @cmd_build.around
-def _workshop_build(inner: Callable[..., Any], p: Player, arg: str) -> bool | None:
+def _workshop_build(inner: Callable[..., bool | None], p: Player, arg: str) -> bool | None:
     want = arg.strip().lower()
     name = want if want in HOUSE_UPGRADES else None
     if want and not name and not any(want in f for f in FURNITURE):

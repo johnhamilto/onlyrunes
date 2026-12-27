@@ -1,4 +1,4 @@
-"""Contracts."""
+"""Carpentry contracts: repair jobs in town that pay Construction XP and points."""
 
 from __future__ import annotations
 
@@ -11,7 +11,6 @@ from onlyrunes.core.term import XP_RATE, banner, paint, say
 from onlyrunes.systems.house.upgrades import plank_xp
 from onlyrunes.systems.world.travel import cmd_travel
 
-# --- contracts ----------------------------------------------------------------
 # tier: (level, plank, xp per plank, fewest, most, completion xp, points)
 CONTRACTS = {
     "beginner": (1, "plank", 29, 8, 12, 500, 2),
@@ -59,7 +58,7 @@ def _contract_status(p: Player) -> None:
             "(Falador) or Ellie (Ardougne).",
             "grey",
         )
-    for tier, (lvl, plank, each, _lo, _hi, bonus, pts) in CONTRACTS.items():
+    for tier, (lvl, plank, _each, _lo, _hi, bonus, pts) in CONTRACTS.items():
         ok = p.lvl("construction") >= lvl
         print(
             "  "
@@ -168,22 +167,22 @@ def _contract_shop(p: Player, want: str) -> None:
 
 
 @command("contract", "contracts")
-def cmd_contract(p: Player, arg: str) -> bool | None:
+def cmd_contract(p: Player, arg: str) -> None:
     if not p.members:
         say("Construction is a members skill. Type 'membership' to unlock it.", "bmagenta")
-        return None
+        return
     parts = arg.strip().lower().split(maxsplit=1)
     act, rest = (parts + ["", ""])[:2]
-    if not act:
-        return _contract_status(p)
-    if act in ("new", "get"):
-        return _contract_new(p, rest)
-    if act in ("fix", "finish", "repair"):
-        return _contract_fix(p)
-    if act in ("shop", "buy"):
-        return _contract_shop(p, rest if act == "buy" else "")
     c = p.carpentry
-    if act in ("go", "drop") and not c["job"]:
+    if not act:
+        _contract_status(p)
+    elif act in ("new", "get"):
+        _contract_new(p, rest)
+    elif act in ("fix", "finish", "repair"):
+        _contract_fix(p)
+    elif act in ("shop", "buy"):
+        _contract_shop(p, rest if act == "buy" else "")
+    elif act in ("go", "drop") and not c["job"]:
         say("You have no job. 'contract new' gets one.", "byellow")
     elif act == "go":
         cmd_travel(p, CARPENTERS[c["job"]["town"]][0])
@@ -196,4 +195,3 @@ def cmd_contract(p: Player, arg: str) -> bool | None:
             "'contract drop' or 'contract shop'.",
             "grey",
         )
-    return None

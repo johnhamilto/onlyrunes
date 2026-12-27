@@ -1,4 +1,4 @@
-"""Dispatch."""
+"""Reads one typed line and runs the command it names."""
 
 from __future__ import annotations
 
@@ -19,7 +19,7 @@ from onlyrunes.systems.commands.repeat import (
     start_repeat,
     tally_line,
 )
-from onlyrunes.systems.commands.runs import auto_step, run_kind
+from onlyrunes.systems.commands.runs import auto_step, current_run, run_kind
 from onlyrunes.systems.house.building import FURNITURE
 from onlyrunes.systems.records.achievements import check_achievements
 from onlyrunes.systems.world.clock import pass_time
@@ -85,7 +85,7 @@ def _hurried_or_stopped(player: Player, raw: str) -> bool:
     """A command during a run. Enter, or the same again, hurries it along;
     anything else ends it. True when that was all the command was for."""
     kind = run_kind(player)
-    if not raw or " ".join(raw.lower().split()) == player.auto.get("cmd"):
+    if not raw or " ".join(raw.lower().split()) == current_run(player).get("cmd"):
         if kind.hurried:  # walking and resting cannot be hurried
             auto_step(player)
             pass_time(player)

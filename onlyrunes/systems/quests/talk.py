@@ -1,20 +1,19 @@
-"""Talk."""
+"""'talk': picks who to speak to and starts their conversation."""
 
 from __future__ import annotations
 
 from onlyrunes.core.player import Player
-from onlyrunes.core.tables import NPC_NAMES, QUEST_TALK, ROOMS, command
+from onlyrunes.core.tables import NPC_NAMES, QUEST_TALK, command, npcs_in
 from onlyrunes.core.term import say
 from onlyrunes.systems.quests.journal import quest_stage
 
 
 @command("talk")
 def cmd_talk(p: Player, arg: str = "") -> None:
-    npc = ROOMS[p.location].get("npc")
-    if not npc:
+    npcs = npcs_in(p.location)
+    if not npcs:
         say("There's no one here to talk to.")
         return
-    npcs = npc if isinstance(npc, list) else [npc]
     want = (arg or "").strip().lower()
     if want:  # 'talk <name>' picks a specific person
         picks = [k for k in npcs if want in NPC_NAMES.get(k, k).lower()]

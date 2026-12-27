@@ -1,4 +1,4 @@
-"""Skill cape perks and the cape rack."""
+"""What each skill cape does, and the rack at home that keeps capes working."""
 
 from __future__ import annotations
 

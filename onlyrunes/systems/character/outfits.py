@@ -1,10 +1,10 @@
-"""The world pushes back  (ambushes, training focus, nests, ambience)."""
+"""Picks the best gear for a combat style ('gear'), and what melee trains ('train')."""
 
 from __future__ import annotations
 
 from typing import Any
 
-from onlyrunes.core.gear import AMMO, EQUIP_SLOTS, ammo_fits, launcher, ranged_value
+from onlyrunes.core.gear import AMMO, EQUIP_SLOTS, ammo_fits, equip_stats, launcher, ranged_value
 from onlyrunes.core.player import Player, best_ammo
 from onlyrunes.core.tables import ITEMS, command
 from onlyrunes.core.term import say
@@ -14,25 +14,29 @@ from onlyrunes.systems.character.equipment import cmd_style
 def _gear_score(eq: dict[str, Any], style: str) -> float:
     """How much an equip block helps a combat style (bigger = better)."""
     defsum = sum(eq.get(k, 0) for k in ("dstab", "dslash", "dcrush", "dmagic", "drange"))
+    score: float
     if style == "ranged":
-        return (
+        score = (
             eq.get("arange", 0) * 2
             + eq.get("rstr", 0) * 3
             + defsum * 0.05
             + eq.get("ammo_save", 0) * 10
         )
-    if style == "magic":
-        return eq.get("amagic", 0) * 3 + eq.get("mdmg", 0) * 2 + defsum * 0.05
-    best_atk = max(eq.get("astab", 0), eq.get("aslash", 0), eq.get("acrush", 0))
-    return best_atk + eq.get("str", 0) * 2 + defsum * 0.05
+    elif style == "magic":
+        score = eq.get("amagic", 0) * 3 + eq.get("mdmg", 0) * 2 + defsum * 0.05
+    else:
+        best_atk = max(eq.get("astab", 0), eq.get("aslash", 0), eq.get("acrush", 0))
+        score = best_atk + eq.get("str", 0) * 2 + defsum * 0.05
+    return score
 
 
 def best_gear_for_style(style: str) -> dict[str, str]:
     """Best-in-slot item per equipment slot for a combat style (ignores reqs)."""
-    best, best_score = {}, {}
-    for name, info in ITEMS.items():
-        eq = info.get("equip")
-        slot = eq.get("slot") if eq else None
+    best: dict[str, str] = {}
+    best_score: dict[str, float] = {}
+    for name in ITEMS:
+        eq = equip_stats(name)
+        slot = eq.get("slot")
         if not slot:
             continue
         sc = 0 if eq.get("rune_fed") else _gear_score(eq, style)
@@ -54,9 +58,62 @@ def best_gear_for_style(style: str) -> dict[str, str]:
             best["ammo"] = ammo
     # a two-handed weapon leaves no hand for a shield
     w = best.get("weapon")
-    if w and ITEMS[w].get("equip", {}).get("two_handed"):
+    if equip_stats(w).get("two_handed"):
         best.pop("shield", None)
     return best
+
+
+def can_wear(p: Player, item: str) -> bool:
+    """Wearable, and the player meets every requirement."""
+    eq = equip_stats(item)
+    return (
+        bool(eq)
+        and not (ITEMS[item].get("members") and not p.members)
+        and all(p.lvl(s) >= n for s, n in eq.get("req", {}).items())
+        and (not eq.get("quest") or p.quests.get(eq["quest"]) == "complete")
+    )
+
+
+def _useful(p: Player, item: str) -> bool:
+    """Wearable now, and with the runes it needs, if any."""
+    runes = equip_stats(item).get("rune_fed") or {}
+    return can_wear(p, item) and all(p.has(r, n) for r, n in runes.items())
+
+
+def _best_kit(p: Player, style: str) -> dict[str, str]:
+    """slot -> the best item carried or worn for this style."""
+    pool = [
+        i
+        for i in sorted(set(p.inventory) | set(filter(None, p.equipment.values())))
+        if _useful(p, i)
+    ]
+    best: dict[str, str] = {}
+    best_score: dict[str, float] = {}
+    for item in pool:
+        slot, score = equip_stats(item)["slot"], _gear_score(equip_stats(item), style)
+        if score > best_score.get(slot, 0):
+            best[slot], best_score[slot] = item, score
+    if style == "ranged":  # weapon and ammo are chosen as a pair
+        best.pop("ammo", None)
+        pairs = [(w, best_ammo(p, w)) for w in pool if launcher(w)]
+        pairs = [x for x in pairs if x[1] or launcher(x[0]) == "self"] or pairs
+        if pairs:
+            best["weapon"], ammo = max(pairs, key=lambda x: ranged_value(*x))
+            if ammo:
+                best["ammo"] = ammo
+    if equip_stats(best.get("weapon")).get("two_handed"):
+        best.pop("shield", None)  # both hands on the big one
+    return best
+
+
+_STYLE_NAMES = {
+    "mage": "magic",
+    "range": "ranged",
+    "ranging": "ranged",
+    "melee": "melee",
+    "ranged": "ranged",
+    "magic": "magic",
+}
 
 
 @command("gear", "loadout", "outfit")
@@ -64,72 +121,24 @@ def cmd_gear(p: Player, arg: str) -> None:
     """Equip the best kit you're carrying for a style, and switch to it:
     'gear magic'. The one-command loadout swap (free mid-fight, as in OSRS)."""
     want = arg.strip().lower()
-    style = {
-        "mage": "magic",
-        "range": "ranged",
-        "ranging": "ranged",
-        "melee": "melee",
-        "ranged": "ranged",
-        "magic": "magic",
-    }.get(want)
-    if want and not style:
+    if want and want not in _STYLE_NAMES:
         say(
             "'gear melee', 'gear ranged' or 'gear magic' — equips the best "
             "kit in your pack and switches style.",
             "grey",
         )
         return
-    style = style or p.style
-
-    def wearable(item: str) -> dict[str, Any] | None:
-        info = ITEMS.get(item, {})
-        eq = info.get("equip")
-        if not eq:
-            return None
-        if eq.get("rune_fed") and not all(p.has(r, n) for r, n in eq["rune_fed"].items()):
-            return None
-        if info.get("members") and not p.members:
-            return None
-        if any(p.lvl(sk) < req for sk, req in eq.get("req", {}).items()):
-            return None
-        q = eq.get("quest")
-        if q and p.quests.get(q) != "complete":
-            return None
-        return eq
-
-    pool = sorted(set(p.inventory) | set(filter(None, p.equipment.values())))
-    best = {}
-    for item in pool:
-        eq = wearable(item)
-        if not eq:
-            continue
-        sc = _gear_score(eq, style)
-        if sc <= 0:
-            continue
-        slot = eq["slot"]
-        if slot not in best or sc > best[slot][1]:
-            best[slot] = (item, sc)
-    if style == "ranged":  # weapon and ammo are chosen as a pair
-        best.pop("ammo", None)
-        bows = [w for w in pool if launcher(w) and wearable(w)]
-        pairs = [(w, best_ammo(p, w)) for w in bows]
-        pairs = [x for x in pairs if x[1] or launcher(x[0]) == "self"] or pairs
-        if pairs:
-            w, ammo = max(pairs, key=lambda x: ranged_value(*x))
-            best["weapon"] = (w, 1)
-            if ammo:
-                best["ammo"] = (ammo, 1)
-    if "weapon" in best and ITEMS[best["weapon"][0]]["equip"].get("two_handed"):
-        best.pop("shield", None)  # both hands on the big one
+    style = _STYLE_NAMES[want] if want else p.style
+    best = _best_kit(p, style)
     changes = []
     for slot in EQUIP_SLOTS:  # weapon first: settles 2H/shield
         pick = best.get(slot)
-        if not pick or p.equipment.get(slot) == pick[0]:
+        if not pick or p.equipment.get(slot) == pick:
             continue
         if slot == "ring" and p.equipment.get(slot) == "fused ring":
             continue  # worth more than any single ring
-        if p.equip_item(pick[0], silent=True):
-            changes.append(pick[0])
+        if p.equip_item(pick, silent=True):
+            changes.append(pick)
     if changes:
         say("You kit up: " + ", ".join(changes) + ".", "bcyan")
     else:

@@ -1,10 +1,9 @@
-"""Fight."""
+"""The manual fight: one command, one turn."""
 
 from __future__ import annotations
 
 import random
 from collections.abc import Callable
-from typing import Any
 
 from onlyrunes.core.banners import ART_SWORDS
 from onlyrunes.core.hooks import extensible
@@ -26,10 +25,16 @@ from onlyrunes.systems.combat.victory import on_kill, victory
 from onlyrunes.systems.skills.potions import handy_potion
 
 
-# ---- interactive (turn-based) combat -------------------------------------
+def _foe(p: Player) -> Monster:
+    """The monster in this fight, for code that only runs during one."""
+    if p.combat is None:
+        raise RuntimeError("no fight is in progress")
+    return p.combat
+
+
 @extensible
 def combat_prompt(p: Player) -> None:
-    m = p.combat
+    m = _foe(p)
     print()
     print(
         "  "
@@ -61,7 +66,7 @@ def combat_prompt(p: Player) -> None:
     food_hint = f" ({foods[0]})" if foods else ""
     drink_hint = f" ({pots[0]})" if pots else ""
     pray_hint = f" [{', '.join(p.active_prayers)}]" if p.active_prayers else ""
-    sp = SPECIAL_ATTACKS.get(p.equipment.get("weapon"))
+    sp = SPECIAL_ATTACKS.get(p.equipment.get("weapon") or "")
     spec_hint = ""
     if sp:
         e = int(p.spec_energy)
@@ -78,19 +83,19 @@ def combat_prompt(p: Player) -> None:
 
 @extensible
 def start_combat(p: Player, mname: str) -> None:
-    p.combat = new_monster(p, mname)
-    auto_kit(p, p.combat)
-    if p.combat.get("boss"):
+    m = p.combat = new_monster(p, mname)
+    auto_kit(p, m)
+    if m.get("boss"):
         play_boss_intro(mname)
     elif mname in MONSTER_ART:
         show_art(MONSTER_ART[mname], "bred")
     else:
         fam = fallback_art(mname)  # family silhouette beats bare swords
         show_art(fam or ART_SWORDS, "bred" if fam else "grey")
-    lvl = p.combat.get("level")
+    lvl = m.get("level")
     title = f"{mname.upper()}" + (f"  (lvl {lvl})" if lvl else "")
     banner(title, color="bred", line_color="red")
-    weak = p.combat.get("weakness")
+    weak = m.get("weakness")
     if weak:
         hint = (
             ""
@@ -120,7 +125,7 @@ def start_combat(p: Player, mname: str) -> None:
 
 
 def _end_combat_victory(p: Player) -> None:
-    m = p.combat
+    m = _foe(p)
     p.combat = None
     clear_status(p)
     victory(p, m)
@@ -193,7 +198,7 @@ def combat_action(p: Player, raw: str) -> None:
 
 def _take_turn(p: Player, verb: str, arg: str, raw: str) -> None:
     """An action that costs your turn; then the monster has its own."""
-    m = p.combat
+    m = _foe(p)
     if verb in ("attack", "spec", "eat", "pray", "flee") and p.poison > 0:
         tick_poison(p)
         if p.hp <= 0:
@@ -239,7 +244,9 @@ def _duel_forbids(p: Player, rule: str, why: str) -> bool:
     return False
 
 
-def _swing(p: Player, m: Monster, resolve: Callable[..., Any], frozen: str) -> bool:
+def _swing(
+    p: Player, m: Monster, resolve: Callable[[Player, Monster], str | None], frozen: str
+) -> bool:
     """An attack or a special: frozen solid, it only breaks the ice."""
     if p.frozen:
         p.frozen = False  # one wasted attack, then you thaw
@@ -316,7 +323,7 @@ def _turn_flee(p: Player, _m: Monster, _arg: str) -> bool:
     return False
 
 
-_TURNS: dict[str, Callable[..., bool]] = {
+_TURNS: dict[str, Callable[[Player, Monster, str], bool]] = {
     "attack": _turn_attack,
     "spec": _turn_spec,
     "eat": _turn_eat,

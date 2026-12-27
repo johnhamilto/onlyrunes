@@ -1,4 +1,4 @@
-"""Bosses."""
+"""The turn of a boss that picks from a list of attacks."""
 
 from __future__ import annotations
 

@@ -1,4 +1,4 @@
-"""Interface refinements  (character dashboard + item effect notes)."""
+"""The character pages: 'stats', 'inventory', 'equipment' and 'me'."""
 
 from __future__ import annotations
 
@@ -72,13 +72,14 @@ def _show_skill_detail(p: Player, skill: str) -> None:
 
 
 @command("stats", "skills")
-def cmd_stats(p: Player, arg: str = "") -> bool | None:
+def cmd_stats(p: Player, arg: str = "") -> None:
     skill = resolve_skill(arg)
     if (arg or "").strip():
         if skill:
-            return _show_skill_detail(p, skill)
+            _show_skill_detail(p, skill)
+            return
         say("No such skill. Type 'stats' for the overview, or 'stats <skill>' for detail.", "grey")
-        return None
+        return
     banner(f"{p.name} — Combat level {p.combat_level()}", color="gold")
     print(
         "  "
@@ -114,7 +115,6 @@ def cmd_stats(p: Player, arg: str = "") -> bool | None:
         + paint(f"    Total XP: {total_xp:,}", "white")
     )
     print("  " + paint("Tip: 'stats <skill>' shows xp and progress to the next level.", "grey"))
-    return None
 
 
 @command("inventory", "inv", "i")

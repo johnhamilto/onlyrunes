@@ -1,4 +1,4 @@
-"""Kills."""
+"""Slayer points for a finished task, by the monster's rank."""
 
 from __future__ import annotations
 

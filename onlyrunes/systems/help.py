@@ -1,4 +1,4 @@
-"""Help & dispatch."""
+"""Help: the list of commands, the starting tips and where to report a bug."""
 
 from __future__ import annotations
 

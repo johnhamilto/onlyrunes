@@ -1,4 +1,4 @@
-"""Rings."""
+"""The ring workbench: 'fuse' joins two rings into one, 'unfuse' parts them."""
 
 from __future__ import annotations
 
@@ -23,8 +23,8 @@ def cmd_fuse(p: Player, arg: str) -> None:
     parts = [
         x.strip() for x in re.split(r"\s+(?:with|and|to)\s+|\s*[,+]\s*", arg.lower()) if x.strip()
     ]
-    picks = [pick_boss(x, rings) for x in parts]
-    if len(picks) != 2 or None in picks or picks[0] == picks[1]:
+    picks = [ring for x in parts if (ring := pick_boss(x, rings))]
+    if len(parts) != 2 or len(picks) != 2 or picks[0] == picks[1]:
         say(
             "'fuse <ring> with <ring>': two different rings from your pack, for "
             f"{FUSE_COST:,} coins. You carry: " + (", ".join(rings) or "none") + ".",

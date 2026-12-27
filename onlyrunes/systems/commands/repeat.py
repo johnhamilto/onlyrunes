@@ -1,16 +1,13 @@
-"""Repeat."""
+"""Repeated skilling commands: 'mine iron 10', 'cook all'."""
 
 from __future__ import annotations
 
-from collections.abc import Callable
-from typing import Any
-
 from onlyrunes.core.player import Player
-from onlyrunes.core.tables import HANDLERS, ITEMS
+from onlyrunes.core.tables import HANDLERS, ITEMS, Command
 from onlyrunes.core.term import paint, say, session
 from onlyrunes.core.xp import SKILLS
 from onlyrunes.systems.character.consumables import eat_up
-from onlyrunes.systems.commands.runs import REPEAT_SECONDS, RUNS, RunKind, play_run
+from onlyrunes.systems.commands.runs import REPEAT_SECONDS, RUNS, RunKind, current_run, play_run
 from onlyrunes.systems.skills.fishing import harpoon_seconds
 from onlyrunes.systems.skills.jewellery import gem_uncut
 from onlyrunes.systems.skills.tools import TOOL_SECONDS, best_tool
@@ -30,7 +27,8 @@ def _tool_kind(p: Player, verb: str, arg: str) -> str | None:
 
 def _repeat_beat(p: Player) -> float:
     """Seconds until the next action: a better tool is a faster one."""
-    verb, arg = p.auto["repeat"], p.auto["arg"]
+    run = current_run(p)
+    verb, arg = run["repeat"], run["arg"]
     if verb == "fish":
         return harpoon_seconds(p, arg)
     kind = _tool_kind(p, verb, arg)
@@ -54,7 +52,7 @@ def split_count(arg: str) -> tuple[str, int | None]:
 
 
 def _quietly(
-    p: Player, handler: Callable[..., Any], arg: str
+    p: Player, handler: Command, arg: str
 ) -> tuple[bool | None, dict[str, int], dict[str, int]]:
     """One action without its chatter: (result, what it used, what it made)."""
     before = dict(p.inventory)
@@ -105,7 +103,7 @@ def _summary(p: Player, done: int, inv0: dict[str, int], sk0: dict[str, int]) ->
     )
 
 
-def run_instant(p: Player, handler: Callable[..., Any], arg: str, n: int | None) -> None:
+def run_instant(p: Player, handler: Command, arg: str, n: int | None) -> None:
     """A service that fills the whole order at once."""
     inv0, sk0, done = dict(p.inventory), dict(p.skills), 0
     while n is None or done < n:
@@ -135,7 +133,7 @@ def start_repeat(p: Player, verb: str, arg: str, n: int | None) -> None:
 
 
 def _repeat_finish(p: Player, why: str = "") -> None:
-    a, p.auto = p.auto, None
+    a, p.auto = current_run(p), None
     if a["tries"]:
         _summary(p, a["done"] or a["tries"], a["inv"], a["xp"])
     if why:
@@ -145,7 +143,7 @@ def _repeat_finish(p: Player, why: str = "") -> None:
 def _repeat_step(p: Player) -> None:
     """One action of a repeated skilling command. An action counts when it
     worked or used something up, so 'chop magic 10' ends with ten logs."""
-    a = p.auto
+    a = current_run(p)
     handler, arg = HANDLERS[a["repeat"]], a["arg"]
     if a["hurt"] and p.hp <= p.max_hp * 0.4:
         eat_up(p)
@@ -189,7 +187,7 @@ def _say_repeat_step(
         got.append(f"+{xp:,} xp")
     if lost > 0:
         got.append(f"-{lost} hp ({p.hp}/{p.max_hp})")
-    tally = tally_line(p, p.auto["used"], made, planned)
+    tally = tally_line(p, current_run(p)["used"], made, planned)
     print(
         "  "
         + paint("  ".join(got) or "no luck", "bcyan" if xp else "grey")

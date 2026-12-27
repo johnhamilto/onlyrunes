@@ -1,4 +1,4 @@
-"""Dungeon."""
+"""Training dummies, the trophy hall and the dungeon: 'dummy', 'mount' and 'dungeon'."""
 
 from __future__ import annotations
 
@@ -23,16 +23,16 @@ from onlyrunes.systems.house.upgrades import (
 )
 
 
-# --- training dummies -----------------------------------------------------------
-def _hit_odds(p: Player, m: Monster) -> tuple[float | None, int | str]:
-    """(hit chance, max hit) for the player as they stand, using nothing up."""
+def _hit_odds(p: Player, m: Monster) -> tuple[float, int] | str:
+    """(hit chance, max hit) for the player as they stand, using nothing up; or
+    what stops them from attacking."""
     q = copy.copy(p)
     q.inventory, q.equipment, q.skills = dict(p.inventory), dict(p.equipment), dict(p.skills)
     out = io.StringIO()
     with contextlib.redirect_stdout(out):
         atk = player_attack(q, m)
     if not atk:
-        return None, " ".join(strip_ansi(out.getvalue()).split())
+        return " ".join(strip_ansi(out.getvalue()).split())
     kind, atype, att, top = atk
     att, top = attack_mods(q, m, kind, att, top)
     foe = (m["defence"] + 9) * (m.get("dbonus", {}).get(atype, 0) + 64)
@@ -49,10 +49,11 @@ def cmd_dummy(p: Player, arg: str) -> None:
         say("'dummy <monster>', for example 'dummy hellhound'.", "grey")
         return
     m = new_monster(p, name)
-    chance, top = _hit_odds(p, m)
-    if chance is None:
-        say(top, "byellow")
+    odds = _hit_odds(p, m)
+    if isinstance(odds, str):
+        say(odds, "byellow")
         return
+    chance, top = odds
     each = chance * top / 2
     say(f"Against the {name}, as you are now ({p.style}):", "brown")
     print(f"  Hit chance {chance:.0%}, max hit {top}, about {each:.1f} damage a turn.")
@@ -133,7 +134,7 @@ def cmd_dungeon(p: Player, arg: str) -> None:
         say("  You could add: " + (", ".join(can) or "nothing yet") + ".", "grey")
         say("  'dungeon <monster>' adds one, 'dungeon remove <monster>' frees one.", "grey")
         return
-    cost = DUNGEON_COST.get(MONSTERS[mon].get("rank"), 50_000)
+    cost = DUNGEON_COST.get(MONSTERS[mon].get("rank", ""), 50_000)
     if len(kept) >= 3:
         say("Your dungeon is full. 'dungeon remove <monster>' makes room.", "byellow")
         return

@@ -1,4 +1,4 @@
-"""Player."""
+"""The player: every piece of saved state, levels, prayer, inventory and equipment."""
 
 from __future__ import annotations
 
@@ -7,7 +7,15 @@ from typing import Any
 
 from onlyrunes.core.animation import animate, tint
 from onlyrunes.core.banners import ART_LEVELUP
-from onlyrunes.core.gear import AMMO, EQUIP_SLOTS, ammo_fits, ammo_need, best_attack_type, launcher
+from onlyrunes.core.gear import (
+    AMMO,
+    EQUIP_SLOTS,
+    ammo_fits,
+    ammo_need,
+    best_attack_type,
+    equip_stats,
+    launcher,
+)
 from onlyrunes.core.tables import ALL_QUESTS, ITEMS, PRAYERS, Monster
 from onlyrunes.core.term import XP_RATE, banner, paint, say, session
 from onlyrunes.core.xp import SKILLS, XP_TABLE, level_from_xp, xp_progress
@@ -48,7 +56,7 @@ class Player:
     autocast: str = "wind strike"
     spellbook: str = "standard"  # standard / ancient / lunar
     prayer_book: str = "normal"  # normal / curses
-    prayer_points: int = 1
+    prayer_points: float = 1
     active_prayers: list[str] = field(default_factory=list)
     drain_mult: float = 1  # how fast prayer drains in this fight
     leeched: float = 0  # what the leech curses add
@@ -271,69 +279,76 @@ class Player:
         total = 0
         for slot, item in self.equipment.items():
             if item and (slot != "ammo" or ammo_fits(self.equipment.get("weapon"), item)):
-                total += ITEMS[item].get("equip", {}).get(field, 0)
+                total += equip_stats(item).get(field, 0)
                 if item == "fused ring":
-                    total += sum(
-                        ITEMS[i].get("equip", {}).get(field, 0) for i in self.home["fused"]
-                    )
+                    total += sum(equip_stats(i).get(field, 0) for i in self.home["fused"])
         return total
 
     def equip_item(self, item: str, silent: bool = False) -> bool:
-        info = ITEMS.get(item, {})
-        eq = info.get("equip")
-        if not eq:
-            if not silent:
-                say(f"You can't equip {item}.")
+        if not self._may_equip(item, silent):
             return False
-        if info.get("members") and not self.members:
-            say(f"{item} is members-only. Type 'membership' to unlock it.")
-            return False
-        for skill, req in eq.get("req", {}).items():
-            if self.lvl(skill) < req:
-                say(f"You need {skill} level {req} to wield {item}.")
-                return False
-        qreq = eq.get("quest")
-        if qreq and self.quests.get(qreq) != "complete":
-            say(
-                f"Only those who complete '{ALL_QUESTS.get(qreq, qreq)}' may wear the {item}.",
-                "byellow",
-            )
-            return False
-        if not self.has(item):
-            say(f"You don't have {item}.")
-            return False
-        slot = eq["slot"]
-        # two-handed weapons need both hands; shields evict them right back
-        if slot == "weapon" and eq.get("two_handed") and self.equipment.get("shield"):
-            shield = self.equipment["shield"]
-            self.add(shield)
-            self.equipment["shield"] = None
-            if not silent:
-                say(f"You sling the {shield} on your back — the {item} needs both hands.", "grey")
-        if slot == "shield":
-            w = self.equipment.get("weapon")
-            if w and ITEMS.get(w, {}).get("equip", {}).get("two_handed"):
-                self.add(w)
-                self.equipment["weapon"] = None
-                if not silent:
-                    say(f"You put away the {w} to raise a shield.", "grey")
-        if self.equipment[slot]:
-            self.add(self.equipment[slot])
+        slot = equip_stats(item)["slot"]
+        self._free_hands(item, silent)
+        worn = self.equipment[slot]
+        if worn:
+            self.add(worn)
         self.take(item)
         self.equipment[slot] = item
         if slot == "weapon":  # default to the weapon's best melee type
             self.attack_type = best_attack_type(item)
         if not silent:
             say(f"You equip the {item}.")
-            w = self.equipment.get("weapon")
-            if slot == "ammo" and launcher(w) and not ammo_fits(w, item):
-                say(f"  Your {w} can't fire them. {ammo_need(w)}", "byellow")
+            weapon = self.equipment.get("weapon")
+            if slot == "ammo" and weapon and launcher(weapon) and not ammo_fits(weapon, item):
+                say(f"  Your {weapon} can't fire them. {ammo_need(weapon)}", "byellow")
         return True
 
+    def _may_equip(self, item: str, silent: bool) -> bool:
+        """Carried, wearable, and its requirements met. Says why not."""
+        eq = equip_stats(item)
+        if not eq:
+            if not silent:
+                say(f"You can't equip {item}.")
+            return False
+        if ITEMS[item].get("members") and not self.members:
+            say(f"{item} is members-only. Type 'membership' to unlock it.")
+            return False
+        for skill, req in eq.get("req", {}).items():
+            if self.lvl(skill) < req:
+                say(f"You need {skill} level {req} to wield {item}.")
+                return False
+        quest = eq.get("quest")
+        if quest and self.quests.get(quest) != "complete":
+            say(
+                f"Only those who complete '{ALL_QUESTS.get(quest, quest)}' may wear the {item}.",
+                "byellow",
+            )
+            return False
+        if not self.has(item):
+            say(f"You don't have {item}.")
+            return False
+        return True
+
+    def _free_hands(self, item: str, silent: bool) -> None:
+        """A two-handed weapon puts the shield away, and a shield puts that weapon away."""
+        eq = equip_stats(item)
+        shield, weapon = self.equipment.get("shield"), self.equipment.get("weapon")
+        if eq["slot"] == "weapon" and eq.get("two_handed") and shield:
+            self.add(shield)
+            self.equipment["shield"] = None
+            if not silent:
+                say(f"You sling the {shield} on your back — the {item} needs both hands.", "grey")
+        if eq["slot"] == "shield" and weapon and equip_stats(weapon).get("two_handed"):
+            self.add(weapon)
+            self.equipment["weapon"] = None
+            if not silent:
+                say(f"You put away the {weapon} to raise a shield.", "grey")
+
     def unequip(self, slot: str) -> None:
-        if self.equipment.get(slot):
-            self.add(self.equipment[slot])
-            say(f"You unequip the {self.equipment[slot]}.")
+        item = self.equipment.get(slot)
+        if item:
+            self.add(item)
+            say(f"You unequip the {item}.")
             self.equipment[slot] = None
         else:
             say(f"Nothing equipped in {slot}.")
@@ -348,11 +363,17 @@ def has_upgrade(p: Player, name: str) -> bool:
     return name in p.house
 
 
+def on_task(p: Player, monster: str) -> bool:
+    """Is this what the player's slayer task asks for, with some still to kill?"""
+    task = p.slayer_task
+    return task is not None and task["monster"] == monster and task["remaining"] > 0
+
+
 def trophy(p: Player, m: Monster) -> bool:
-    return m.get("boss") and has_upgrade(p, "trophy hall") and m["name"] in p.home["mounted"]
+    """Does this boss hang in the player's trophy hall?"""
+    return bool(m.get("boss")) and has_upgrade(p, "trophy hall") and m["name"] in p.home["mounted"]
 
 
-# --- ring workbench --------------------------------------------------------------
 def wears_ring(p: Player, name: str) -> bool:
     """Is this ring being worn, alone or as half of a fused ring?"""
     worn = p.equipment.get("ring")
