@@ -146,6 +146,11 @@ def test_both_healths_show_during_a_fight(phone: Screen) -> None:
     assert page.inner_text("#fight .foe").split() == ["Cow", "8/8"], page.inner_text("#fight .foe")
     you = phone.ask("window.__onlyrunes.state.player.hp")
     assert page.inner_text("#fight .you b").split("/")[0] == str(you)
+    prayer = phone.ask("Math.floor(window.__onlyrunes.state.player.prayer_points)")
+    assert page.inner_text("#fight .pray b").split("/")[0] == str(prayer), "prayer, whole points"
+    boxes = [page.locator(f"#fight .{x}").bounding_box() for x in ("you", "pray")]
+    assert boxes[0] and boxes[1] and boxes[0]["x"] == boxes[1]["x"], "under your health"
+    assert boxes[1]["y"] > boxes[0]["y"]
     strip, row = (page.locator(s).bounding_box() for s in ("#fight", "#row"))
     assert strip and row and abs(strip["y"] + strip["height"] - row["y"]) < 2, "beside the commands"
     phone.fits()

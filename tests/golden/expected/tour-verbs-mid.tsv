@@ -160,7 +160,7 @@ type auto 	0ea59458b642	e3b0c44298fc	e3b0c44298fc
 type auto r	93c9306a4a44	e3b0c44298fc	e3b0c44298fc
 type auto an	51ef8515deb0	e3b0c44298fc	e3b0c44298fc
 type auto ra 3	8b5601e0e73d	e3b0c44298fc	e3b0c44298fc
-auto	f7832b73e31d	5eec3b5a4f53	a76522ebc50e
+auto	b4d215869dce	5eec3b5a4f53	a76522ebc50e
 auto gear off	93ad48730344	5eec3b5a4f53	96a208cbe189
 auto prayer off	7e82184252d4	5eec3b5a4f53	e0a87fbd1b8d
 type au	3344f4701ad9	e3b0c44298fc	e3b0c44298fc
@@ -169,7 +169,7 @@ type auto 	0ea59458b642	e3b0c44298fc	e3b0c44298fc
 type auto r	93c9306a4a44	e3b0c44298fc	e3b0c44298fc
 type auto an	51ef8515deb0	e3b0c44298fc	e3b0c44298fc
 type auto ra 3	8b5601e0e73d	e3b0c44298fc	e3b0c44298fc
-auto	4617479121ea	afaa8031f65f	80d8ff3324e8
+auto	b03ac7804dc9	afaa8031f65f	80d8ff3324e8
 auto potions off	9d3a8d8ae278	afaa8031f65f	9afff78672ab
 auto prayer off	7e82184252d4	afaa8031f65f	c36d3570f3f1
 type au	3344f4701ad9	e3b0c44298fc	e3b0c44298fc
@@ -178,7 +178,7 @@ type auto 	0ea59458b642	e3b0c44298fc	e3b0c44298fc
 type auto r	93c9306a4a44	e3b0c44298fc	e3b0c44298fc
 type auto an	51ef8515deb0	e3b0c44298fc	e3b0c44298fc
 type auto ra 3	8b5601e0e73d	e3b0c44298fc	e3b0c44298fc
-auto	071c4fa6e656	c08258a074df	45bdf2cb35e1
+auto	e2510dde23df	c08258a074df	45bdf2cb35e1
 auto prayer off	7e82184252d4	c08258a074df	450fbba278a3
 auto potions on	e869b9ce212a	c08258a074df	ca270e0f3f49
 type au	3344f4701ad9	e3b0c44298fc	e3b0c44298fc
@@ -242,7 +242,7 @@ type automap r	be12c52c78e2	e3b0c44298fc	e3b0c44298fc
 type automap an	9c003797a214	e3b0c44298fc	e3b0c44298fc
 type automap ra 3	9c089473d506	e3b0c44298fc	e3b0c44298fc
 automap	6786b68a8d14	cae857a8ca49	725a5b393918
-auto	4617479121ea	cae857a8ca49	6080a36abd6d
+auto	b03ac7804dc9	cae857a8ca49	6080a36abd6d
 automap full	c37891b2eca9	cae857a8ca49	f1fb096a77ee
 type au	3344f4701ad9	e3b0c44298fc	e3b0c44298fc
 type automap	eae7ddd9c496	e3b0c44298fc	e3b0c44298fc
@@ -3807,7 +3807,7 @@ type rewards 	692c41ff9d9f	e3b0c44298fc	e3b0c44298fc
 type rewards r	cfd705b84bf7	e3b0c44298fc	e3b0c44298fc
 type rewards an	49bfd5f02e9a	e3b0c44298fc	e3b0c44298fc
 type rewards ra 3	0a77c76d041f	e3b0c44298fc	e3b0c44298fc
-rewards	83b82a17ec6f	afaa8031f65f	13cf9872897e
+rewards	30aeb07c8b88	afaa8031f65f	13cf9872897e
 rewards slayer helmet	64340a4baf98	6746f206228d	36e5536cf862
 rewards rock hammer	b71403b473e8	95d7888667af	61e0a54569cf
 type ri	cae4bc49fc3b	e3b0c44298fc	e3b0c44298fc

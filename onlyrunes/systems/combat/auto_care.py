@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from onlyrunes.core.player import Player
 from onlyrunes.core.tables import BROTHERS, POTIONS, PRAYERS, Monster
+from onlyrunes.core.term import say
 from onlyrunes.systems.character.consumables import potion_on
 from onlyrunes.systems.combat.boss_access import auto_on
 from onlyrunes.systems.combat.formulas import monster_atk_type
@@ -105,6 +106,24 @@ def auto_boost(p: Player, m: Monster) -> None:
                 _auto_drink(p, pot)
 
 
+def _sip_prayer(p: Player) -> bool:
+    """A prayer potion, or else a super restore, once a quarter of your prayer is left."""
+    pot = next((n for n in ("prayer potion", "super restore") if p.has(n)), None)
+    if not pot or p.prayer_points > p.prayer_max() * 0.25:
+        return False
+    held = p.count(pot)
+    _auto_drink(p, pot)
+    return p.count(pot) < held  # a raid can forbid it
+
+
+def sip_by_reflex(p: Player) -> bool:
+    """In a fight that you play yourself, for as long as a prayer is on."""
+    if not p.active_prayers or not auto_on(p, "auto potions") or not _sip_prayer(p):
+        return False
+    say("  (auto potions: you drank as your prayer ran low. 'auto potions off' stops it)", "grey")
+    return True
+
+
 def auto_sip(p: Player, m: Monster) -> bool:
     """During the fight. True if the turn went on a drink, as it does when you
     drink by hand."""
@@ -113,12 +132,7 @@ def auto_sip(p: Player, m: Monster) -> bool:
     praying = p.active_prayers or (
         auto_on(p, "auto prayer") and _worth_it(p, m) and threat(m) and p.lvl("prayer") >= 37
     )
-    if (
-        praying
-        and p.prayer_points <= p.prayer_max() * 0.25
-        and (p.has("prayer potion") or p.has("super restore"))
-    ):
-        _auto_drink(p, "prayer potion" if p.has("prayer potion") else "super restore")
+    if praying and _sip_prayer(p):
         return True
     if max(p.stat_drain.values(), default=0) >= AUTO_RESTORE_AT:
         pot = next((n for n in ("restore potion", "super restore") if p.has(n)), None)

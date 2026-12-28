@@ -25,11 +25,12 @@ const drawFight = (st) => {
   fight.hidden = !st.enemy;
   if (!st.enemy) return;
   side(".you", "You", st.hp, st.max_hp);
+  side(".pray", "Prayer", st.prayer, st.prayer_max);
   side(".foe", st.enemy.name, st.enemy.hp, st.enemy.max);
 };
-// hp (unless the fight shows it) and prayer always; the rest only while it matters
+// hp and prayer, unless the fight shows them; the rest only while it matters
 const vitals = (st) => {
-  const all = [...(st.enemy ? [] : [count("hp", st.hp, st.max_hp)]), count("prayer", st.prayer, st.prayer_max)];
+  const all = st.enemy ? [] : [count("hp", st.hp, st.max_hp), count("prayer", st.prayer, st.prayer_max)];
   if (st.energy <= 30) all.push(count("energy", st.energy));
   if (st.poison > 0) all.push(element("span", "red", "poisoned"));
   if (st.frozen) all.push(element("span", "red", "frozen"));
@@ -47,7 +48,8 @@ const when = (one) => one.ready ? element("b", "", "ready") : `about ${one.left}
 const drawNotes = (st) => {
   const d = JSON.parse(state.game.web_panel(state.player)), out = [];
   const add = (title, ...body) => { if (body.length) out.push(element("h3", "", title), ...body); };
-  out.push(...blocks(d.map), paragraph(...joined(vitals(st)), "."));
+  const now = vitals(st);
+  out.push(...blocks(d.map), ...(now.length ? [paragraph(...joined(now), ".")] : []));
   const goal = element("p"); addWords(goal, d.goal); add("Next", goal);
   if (d.task) add("Slayer task", paragraph(`${d.task.remaining} of ${d.task.amount} `, linkTo(d.task.monster, "npc", "task")));
   add("Farm", ...d.patches.map((x) => paragraph(`${x.crop}, ${x.place}: `, when(x))));

@@ -161,7 +161,7 @@ type auto 	0ea59458b642	e3b0c44298fc	e3b0c44298fc
 type auto r	93c9306a4a44	e3b0c44298fc	e3b0c44298fc
 type auto an	51ef8515deb0	e3b0c44298fc	e3b0c44298fc
 type auto ra 3	8b5601e0e73d	e3b0c44298fc	e3b0c44298fc
-auto	f7832b73e31d	5f63b1f959d5	fed263e9ed68
+auto	b4d215869dce	5f63b1f959d5	fed263e9ed68
 auto potions off	9d3a8d8ae278	5f63b1f959d5	a5ea51b81475
 auto prayer off	7e82184252d4	5f63b1f959d5	42b2ff37cf47
 type au	3344f4701ad9	e3b0c44298fc	e3b0c44298fc
@@ -170,7 +170,7 @@ type auto 	0ea59458b642	e3b0c44298fc	e3b0c44298fc
 type auto r	93c9306a4a44	e3b0c44298fc	e3b0c44298fc
 type auto an	51ef8515deb0	e3b0c44298fc	e3b0c44298fc
 type auto ra 3	8b5601e0e73d	e3b0c44298fc	e3b0c44298fc
-auto	5cfc6da8296b	38a522e01bd0	429ba00ed8cf
+auto	f383531f3e70	38a522e01bd0	429ba00ed8cf
 auto prayer off	7e82184252d4	38a522e01bd0	1f9b4b81bd73
 auto potions on	e869b9ce212a	38a522e01bd0	d17bd65307d5
 type au	3344f4701ad9	e3b0c44298fc	e3b0c44298fc
@@ -179,7 +179,7 @@ type auto 	0ea59458b642	e3b0c44298fc	e3b0c44298fc
 type auto r	93c9306a4a44	e3b0c44298fc	e3b0c44298fc
 type auto an	51ef8515deb0	e3b0c44298fc	e3b0c44298fc
 type auto ra 3	8b5601e0e73d	e3b0c44298fc	e3b0c44298fc
-auto	3afaedfcbc42	ab7406ce1032	d3bab6349886
+auto	fe423e6907aa	ab7406ce1032	d3bab6349886
 auto potions on	e869b9ce212a	ab7406ce1032	22d1f31f4606
 auto prayer on	73027a4f0db2	ab7406ce1032	3e43246c3b42
 type au	3344f4701ad9	e3b0c44298fc	e3b0c44298fc
@@ -207,7 +207,7 @@ type autocast r	12c1115a87d8	e3b0c44298fc	e3b0c44298fc
 type autocast an	e0331a117aba	e3b0c44298fc	e3b0c44298fc
 type autocast ra 3	c53c19cf3df6	e3b0c44298fc	e3b0c44298fc
 autocast	1aa07075716b	e064ae6f4cab	6574dcf3d98f
-auto	f7832b73e31d	85b793bdce71	7a3a18b040e5
+auto	b4d215869dce	85b793bdce71	7a3a18b040e5
 autocast wind wave	7f35d3becd10	85b793bdce71	87e9f3f05648
 type au	3344f4701ad9	e3b0c44298fc	e3b0c44298fc
 type autoeat	a8fe45539bac	e3b0c44298fc	e3b0c44298fc
@@ -261,7 +261,7 @@ type automap r	be12c52c78e2	e3b0c44298fc	e3b0c44298fc
 type automap an	9c003797a214	e3b0c44298fc	e3b0c44298fc
 type automap ra 3	9c089473d506	e3b0c44298fc	e3b0c44298fc
 automap	b06d1cdedb2e	01ee34d7905c	f63556af01b1
-auto	f7832b73e31d	01ee34d7905c	13d299f99383
+auto	b4d215869dce	01ee34d7905c	13d299f99383
 automap	b06d1cdedb2e	01ee34d7905c	0c00d7be6cf4
 type av	0be5bf26e380	e3b0c44298fc	e3b0c44298fc
 type ava	05f35e6d993e	e3b0c44298fc	e3b0c44298fc
@@ -3703,7 +3703,7 @@ type redeem an	ca4b5ae3e529	e3b0c44298fc	e3b0c44298fc
 type redeem ra 3	6fbee1b523ce	e3b0c44298fc	e3b0c44298fc
 redeem	7d40cc7746ca	54dae5cd11dd	4a850077a5c7
 remove	7894580c939c	54dae5cd11dd	8366d587513d
-rewards	83b82a17ec6f	3fa67921fdfd	1b5371a68b87
+rewards	30aeb07c8b88	3fa67921fdfd	1b5371a68b87
 type re	6d1c31540152	e3b0c44298fc	e3b0c44298fc
 type remove	5cebe6fe3837	e3b0c44298fc	e3b0c44298fc
 type remove 	139cf1a4748e	e3b0c44298fc	e3b0c44298fc
@@ -3809,7 +3809,7 @@ type rewards 	692c41ff9d9f	e3b0c44298fc	e3b0c44298fc
 type rewards r	cfd705b84bf7	e3b0c44298fc	e3b0c44298fc
 type rewards an	49bfd5f02e9a	e3b0c44298fc	e3b0c44298fc
 type rewards ra 3	0a77c76d041f	e3b0c44298fc	e3b0c44298fc
-rewards	83b82a17ec6f	3fa67921fdfd	166a4fe2aa9e
+rewards	30aeb07c8b88	3fa67921fdfd	166a4fe2aa9e
 rewards mirror shield	410fb9c87664	7c8c2278d117	3d952cf91940
 rewards auto prayer	9f834ebdb2fd	d0a4657c7303	3176499075d7
 type ri	cae4bc49fc3b	e3b0c44298fc	e3b0c44298fc

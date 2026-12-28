@@ -1752,155 +1752,156 @@ attack	ccc2b5571787	6d37c6214bd7	ef2a1ce23abe
 attack	386727fc77de	7db526bcb3b4	766aa4cd96fc
 attack	325f505493b7	6a7c10e5b4ea	9150dcf31e02
 attack	91e4a70607a0	0183ce23621d	c6dbd339dbb8
-right	e5b483c2c1d5	82d746a409c8	87dc7f99105f
-attack	d5cf5e657d7c	3b19bc9be84f	7aeed68aaedd
+right	3989c1f081ed	9a39e14fd78e	6e95c3590b28
+attack	1a9ca74d2cd7	502656e47c4e	d543960458c0
 fight nylocas vasilias	276fbf796f5f	eb9f5a4c73dd	744a38023e2b
-attack	1912a11e15a3	6d72d0e5a181	22786c08241d
-spec	6d3bba36dc66	6d72d0e5a181	ca333f494673
-attack	be6e8704b554	0e86e89c3ce6	828466dd2290
-wait	7378e7aca36f	e0bd03726038	cb1b51418a39
-attack	0a62b0cf1412	4b967de12a7f	c3d36e96143e
-pray	1f683d89da1e	4b967de12a7f	c52caa586e3f
-attack	6898ec5fcadb	75d1746da88c	398fd9054c01
-attack	2840aef0e822	ef82f472250e	1fb76f2c99ec
-attack	ff3466a0fbdb	01afab0f5105	8825d218cf7d
-attack	d417ac3c1aff	ddf647c1bd0b	7a48f9d5c056
-spec	6d3bba36dc66	ddf647c1bd0b	cffaef432e4e
-attack	3f3ce08bff47	acf455a99628	ed323b953dc4
-attack	70c1c0c63d77	62d759f78fca	4702918d5323
-pray	1f683d89da1e	62d759f78fca	ef23b2655081
+attack	9f44769e9551	c161115a0755	22786c08241d
+spec	6d3bba36dc66	c161115a0755	ca333f494673
+attack	73fee1b22bbd	c58f0fba190f	5a7dcd9c1614
+wait	f720916d24c6	d466f00589d9	7bd6ebe2086e
+attack	ba04e8374253	94888f0707aa	1fd34c93bebd
+pray	1f683d89da1e	94888f0707aa	2246b0f604b9
+attack	ac2712935ffb	9063fe06c4bc	1e79e3a41153
+attack	1f7fbbee43b5	43c228d0d0d4	d530143c022b
+attack	82698f93f125	9975ef6104e5	e47a72da02fb
+attack	b8224b69445c	0b03dfac8636	40435dd7ec3a
+spec	6d3bba36dc66	0b03dfac8636	0eedba370a17
+attack	1f9e39c09256	e8c943d7d873	b47413fd6aaa
+attack	58e16a9b10a3	8bd57feab2dc	2844f1cc69b6
+pray	1f683d89da1e	8bd57feab2dc	41cd0811c177
 fight sotetseg	eafd9b4d233e	c58cd2aee95f	208e0bda0c15
-attack	422f05d83551	c775b41fbd86	ce77332347ba
-attack	f3782c324917	560fd51f9535	e97d71d00404
-eat shark	a41d94487890	7cfc2a0615ea	deb35f05868c
-attack	c2467d1af208	f9bd4ca8c95a	2afe44032d8a
-pray	1f683d89da1e	f9bd4ca8c95a	ae155f1db7b1
-pray	1f683d89da1e	f9bd4ca8c95a	2975461f934c
-attack	20603ddb3ff8	ef5611c85488	5af0e6333a0e
-attack	d7fc96aa21d4	3f6182cd0f54	e7d7cb32c988
-attack	bfcbda0487e1	a9953e3d361c	3e538ff86837
-examine sotetseg	e193e6fb010d	a9953e3d361c	c3eba91502da
-attack	05b453a487a8	1295562e2a84	d35283b16f28
-examine sotetseg	e193e6fb010d	1295562e2a84	e7b952abb1b5
-attack	beadbce1d788	fca9ac9c8e75	087f659d5dd9
-fight xarpus	f741b96b317f	1a3aed40d6cb	0f9df94935d0
-attack	c5ee5d671fee	e5a4529de46b	29409258f098
-attack	a9768ddb2265	2d7731ac8ce3	b3da689360af
-attack	385c6282aacd	252a4dd49a55	1feb80ac6581
-attack	7ee3ddc3e5d1	6453c93f5695	3ee19f31623c
-pray	1f683d89da1e	6453c93f5695	25221024e0da
-eat shark	91ef1030e8f2	2bf4604761d8	b05e557039f6
-attack	f4cebb8bb760	4d5075a685f3	9405229ff58a
-attack	6cd461c6e3ce	3dce6c837d24	c6b1e4e1db13
-drink prayer potion	ea6ab2eb6f13	7b7651265a42	494989f24deb
-pray	1f683d89da1e	7b7651265a42	e643579dbae7
-attack	01562e93a9ed	acd1c397d0be	c378f29d2fed
-attack	5b9895c1a1ae	0496cf65fa41	aca494a812fb
-examine xarpus	637c5b3a94ab	0496cf65fa41	b68c77a4efef
-attack	b2e335579e95	808bfbe03157	41480f758c51
-fight verzik vitur	67f05a99d622	78da07562be0	c6b626110e2b
-attack	c0879942b2f8	b39f84002be9	9606ca48cd6d
-drink prayer potion	1b98d5bbe850	7bb7974723ce	e0aea871a8c7
-attack	c77faf87afee	cd3ab4d6a283	6971dcb9cbd6
-attack	a4f2926c5830	ec884b47f2e7	e46f8025206c
-dawnbringer	8f19b7bbfd29	a5f95e56498d	22c3ba9b1fa5
-attack	42d5c9b2c111	9978330108dc	d35c02be5107
-attack	354cb0151609	1366cb47d38a	b1dcf5a666af
-examine verzik vitur	89f592f1e534	1366cb47d38a	0eac68e4d111
-attack	d4e7b040af6b	038350eccade	0ff8ff9a3ce9
-fight kephri	b4b742e7429a	58514a0b3b94	52908191a64a
+attack	d1d50ddc0529	e5923d86d182	96b50322a9e2
+attack	d1d50ddc0529	98d476b71678	1bb6917c7c5e
+eat shark	b2998e9217d8	49a12cf71638	92e90dfeab7d
+attack	f3782c324917	be5f2f5ba008	4179ac719d32
+pray	1f683d89da1e	be5f2f5ba008	6b6c18a2cade
+pray	1f683d89da1e	be5f2f5ba008	14afc5a217a3
+attack	5151521be9d2	97b63b8ed4fc	2c2763479a4e
+attack	28cee876ab13	b9d84ddd42e2	e03ac16dc0cb
+attack	74d3644402b2	003bea1a0629	bf3c5bc6624f
+examine sotetseg	e193e6fb010d	003bea1a0629	db7fad121d0f
+attack	9eb5d6e7bbdb	36543fac95c8	b4621fc3e1e6
+examine sotetseg	e193e6fb010d	36543fac95c8	117ce6e2a4a5
+drink prayer potion	1b6fef0bf9a6	2cf711bfcfcc	a8ac794aed49
+attack	ce395e986046	1ed104d2e46f	571bb02100b0
+fight xarpus	f741b96b317f	1a3aed40d6cb	62af64bf8f3f
+attack	b4afa2009fc7	c0c38162b2b7	1ebf2e06b9aa
+attack	caef40c0d7e6	5218a29b5c77	dacb8e1888bf
+attack	f69fd8676ecc	92466aa173d8	4cb988cece07
+attack	6f857b798081	79e70f143b76	61bd62b32880
+pray	1f683d89da1e	79e70f143b76	a781cdc614f1
+eat shark	7167bd9aa3e3	460be44f59d5	de8d7be8269d
+attack	58cbd73c5f6e	5dbd11d4513c	a5035ec51ce8
+attack	e789fc9b5cfb	dfd2a6cb59dd	948a6159f4c9
+pray	1f683d89da1e	dfd2a6cb59dd	3efbf321d64b
+drink prayer potion	a7c5e72ce8dd	64c6cb9ddefb	7f9e23dc6799
+attack	767be3d2ca50	1edff7c010d2	78b90b4fc3c1
+attack	f297ac963abf	fa4a3f05b3ef	9385966845c6
+attack	28705dc36ee5	22a32f278b21	deb1980c15c0
+drink prayer potion	90233b34c8fc	d57485e7aa71	f6493c7aeaab
+fight verzik vitur	67f05a99d622	ceef665c94cc	40e882cd3a31
+drink prayer potion	051cc3667def	0f7c1b322824	38ad2e537e3b
+eat shark	e601f58b59d0	4ef171c49306	092228f4752e
+attack	a5abf3a28043	346c231be58a	303b4894b363
+attack	9c0024eea96c	ed0711224299	8fed29b10681
+attack	20c627f07eb8	ba430c1dd83a	72ed37a5077a
+attack	9fd89fc0cb5c	662e02cbeb86	fb2974795e86
+drink prayer potion	ee811902c2d5	769ee2f8fae0	323e261c8e52
+attack	ca1897d45e20	f3686484b36b	c26c286e7457
+attack	69b089c94416	ab1d0ef54673	07bb94f27f09
+fight kephri	b4b742e7429a	15138eceee8c	746a0ba85456
 start kephri	d27ff6a3c0b0	e3b0c44298fc	e3b0c44298fc
-attack	ee41700aac12	c38bdb96cad2	eeb5b9b4fc55
-attack	05a6e6c993f6	f5b32f036c84	fd34ff37a2d7
-attack	2bc6af7c7b2c	c2efa604ed91	6d575aaeaa9f
-attack	2a19bd8ec519	1d610cdeb59d	21d2ebc9d39b
-smash	e746bcf22a43	d84f3dedf080	de29231030e5
-attack	91776c77f721	1efb2933dbf2	73dcd86581cd
-attack	2e1713c168bb	4612c7048844	9b61c07f658d
-pray	1f683d89da1e	4612c7048844	0dcc14c211c8
-attack	0c27257c3017	c3cdc66a431b	f21b950516ae
-examine kephri	4d2a0484daf8	c3cdc66a431b	756846e43551
-examine kephri	4d2a0484daf8	c3cdc66a431b	1da2facae3df
-attack	448efc3f0ce7	ba3602dd6e87	b04bef8a1d17
-attack	87e747fc1a7f	ea3a77683fce	9e20e0d89060
-spec	5dc99a4ba246	c8c2f7afae20	f8157d3a3528
-fight akkha	b4b742e7429a	6e70471aabec	483dccd520cf
+attack	e70f2b0db516	2b6dbc0a1d1f	20936c064d8e
+attack	57a2e78a42c1	9d095861d8e2	f08c336dfc94
+attack	ee41700aac12	56303652ff68	a812129c6bdf
+attack	2a19bd8ec519	63732bb186e2	aee70c9ee0e9
+sidestep	4a73b66070e1	7e65485bb422	77dff97d98c8
+attack	05a6e6c993f6	48fc4c6e447f	e19ffcc92293
+pray	1f683d89da1e	48fc4c6e447f	c13a48071a87
+attack	ee981b74fbae	62b7f6b6d3fe	00f22d8d92ff
+examine kephri	4d2a0484daf8	62b7f6b6d3fe	629d33922bef
+examine kephri	4d2a0484daf8	62b7f6b6d3fe	112e741d4e8d
+attack	aa5cb9f3d132	30a38ff16d11	19393835a691
+attack	698c0a4fec56	305246591673	cd58100a4379
+back	38b7ac5e5032	b20e428c4c3b	e8a300a48ae3
+attack	3981fd8f11d3	ad8c0de3bee1	be0095aa2b21
+fight akkha	b4b742e7429a	17e4a7d646d0	bae8be76c4ac
 start akkha	3bc3f334fa16	e3b0c44298fc	e3b0c44298fc
-attack	a9916bed991c	df7f6a6bf7e7	0e3f80737422
-examine akkha	e8c3c157b305	df7f6a6bf7e7	a126d9de99f7
-examine akkha	e8c3c157b305	df7f6a6bf7e7	ca96490dcb59
-drink prayer potion	89059526c7da	cde37553f04f	db00bec8ac3e
-spec	2ff7a0b4afd0	cde37553f04f	9655a504ef7e
-attack	186d0f7be740	1b438e57fb3f	4f0ddb12e8c0
-attack	391e28230be5	7178c3d66546	df945fc1225b
-attack	1de6c28992be	a8d368add9da	a7138ccb4689
-attack	027568128fc4	050c4305d908	f125ca3c32bc
-attack	82c87f0b98e7	c40e1a2e7f53	ff014c079513
-attack	1ae7dde4a05a	f5a7f9540fcb	db843f37a60d
-attack	028025a0a2d1	5616e5c993d0	b150382c9eca
-attack	a6fbfd529fa9	b726ce6e1d92	35938c7f18d2
-pray	1f683d89da1e	b726ce6e1d92	d267545ac5e4
-fight ba-ba	b4b742e7429a	ad6cad0b1562	001140d982f9
+examine akkha	e8c3c157b305	9234235b363d	214c5f504e11
+examine akkha	e8c3c157b305	9234235b363d	9e3f1146c133
+drink prayer potion	33e5165c3cd4	90f77bad7c13	b8a51d74ab4b
+spec	26b0be8b2a10	dddb2e5d7b51	fc725e3a8358
+attack	088656dedf88	8e62ece064aa	a587ec8847be
+attack	169a6aff67bc	c50ee0b3ffdb	dc870fd06bdc
+attack	0f97ab0b381e	4fe512c6ea9a	03c21c2b674c
+attack	7576f3ef6e25	b800d7ef2674	dd98e5545e20
+attack	0fdd70760c99	899ed17d66bc	8af4169924e8
+attack	76eecb55a2de	786cd5ae97b4	ab341b728092
+attack	e2b8aec1991e	ac6198e0ae69	e5429e2c30cd
+attack	f68ca2189dfc	3b937f36124a	2ac3b330a4be
+pray	1f683d89da1e	3b937f36124a	e3d7a6008eae
+pray	1f683d89da1e	3b937f36124a	1642c79642a0
+fight ba-ba	b4b742e7429a	ad6cad0b1562	7f4b2e4e8885
 start ba-ba	f92658b84ced	e3b0c44298fc	e3b0c44298fc
-attack	b0af6e261093	53b4b8134a8a	fe27e0592451
-attack	78861be8dc8f	1012f1129075	47e9a680be64
-attack	7d4c57a0e6a1	fb9a20ad1de7	d39ca5ac87e7
-drink prayer potion	73a40a8e194a	7792529ba910	09485e60b02b
-pray	1f683d89da1e	7792529ba910	f207182ef59a
-spec	c572abb62e6a	7792529ba910	91bf259b116f
-attack	ad8851e443a6	16d057acce18	6c0a5dbddc4d
-attack	3084b63d8835	0cd7c8df0b54	ba6094a0db42
-attack	ffceac8ab8e8	7919a69f9cf0	b6db46815cfc
-examine ba-ba	72e7d8c7aced	7919a69f9cf0	66aa14fa19ec
-drink prayer potion	142b4b5fa030	5e18c779cf57	dc982e3b0a66
-attack	49e12d17abbc	6b1eeac00ba5	c860ac1a4f86
-attack	fdca847f9feb	2b6d069da1c0	9a9a405bf957
-attack	077560a5458a	96f84471f1ff	c6244e4e75cb
-fight zebak	b4b742e7429a	8fbe9d6b9b1d	33ccd080ae6e
+drink prayer potion	df812102bfe5	009b00ef14be	149290fb6e12
+attack	79c3bc6562d6	70837f682d0e	73e4d3712f4d
+attack	aa7ad4c938c7	248a0fb4ff8c	1e4bf3b776b0
+attack	b8426af43d12	97ec8e839d0d	0719ed852f51
+examine ba-ba	72e7d8c7aced	97ec8e839d0d	186ea17c258c
+pray	1f683d89da1e	97ec8e839d0d	07949d6cbcda
+attack	5462031574e3	cb57cf0f2021	e7deab779656
+spec	c572abb62e6a	cb57cf0f2021	327a83e3e6a7
+attack	5896bb2c56e1	e9167e28635c	0c9c7e0120f0
+attack	5333587efb96	7bc4a39a196d	cc18c9b29be1
+attack	3d08301eb5c4	1b529c0c4cdd	5857cf50b19f
+eat shark	7a3012f91ceb	29b21c39cc32	6f0259308e0f
+attack	79a3c9d5f294	29234f35e958	be3a766bd798
+spec	c572abb62e6a	29234f35e958	ab732392cf73
+fight zebak	b4b742e7429a	8fbe9d6b9b1d	ecef6501ec19
 start zebak	8182873cd36a	e3b0c44298fc	e3b0c44298fc
-attack	4588a20651bd	e0aa3c306b61	763d89c5055f
-attack	a7a3e34189e7	4bbcb27d7b90	41d243d3b05f
-eat shark	50d8df58fd41	6e8cb0e06c62	4c67721c6816
-drink prayer potion	0f74a08f31db	7d30f386864e	937e3b1737c6
-spec	046706157fc4	7d30f386864e	d8da885384a6
-attack	67e8cc846292	8cafecc4ebfa	097b874d29f1
-drink prayer potion	9ed1e97f1617	5549b84ef032	332552c7b6fe
-spec	046706157fc4	5549b84ef032	d72516ba1035
-attack	8e0a7e02fc06	e325e2191607	eb42e0ef2840
-attack	d020170745a5	d6c20879849d	940e64459e9f
-spec	046706157fc4	d6c20879849d	4658540d51f7
-attack	209671d4e9b9	a9d796ce3f3b	37930eccdbf8
-examine zebak	6872b470adba	a9d796ce3f3b	f1cf5f79a1bb
-attack	d57bc0eecf14	b1c57e319382	cb0dd2d2ddad
-fight the wardens	b4b742e7429a	7b79c90b4c06	1694564764a2
+drink prayer potion	0ece29307047	316aa1582d59	eeefaae3be74
+attack	806668d3cbbf	387dac8eb9e4	285b76ebd885
+eat shark	99274acdf7f1	9c40dd046a8a	de60b6eb82ba
+drink prayer potion	0f74a08f31db	d82cd14a6613	565986df3458
+spec	046706157fc4	d82cd14a6613	1d9610cfc903
+attack	3e2410e54b9a	9a020ff68580	2e2bcd492816
+drink prayer potion	26122ed4035a	edf0a6b9442c	0133297f3869
+spec	046706157fc4	edf0a6b9442c	d6261a412dfa
+attack	41d3e4bdf72b	19471271cff5	820e3c779498
+attack	eb06aa317f27	6adb655d42b9	b84f9d14baad
+spec	046706157fc4	6adb655d42b9	d45c8bfb0dce
+attack	4fe785c89a8e	633eb68aee73	455142db47c6
+drink prayer potion	9c180773bf9c	04cb03952830	1ae4524d6a27
+spec	046706157fc4	04cb03952830	d51cabeea2b4
+fight the wardens	b4b742e7429a	7b79c90b4c06	61175be62658
 start the wardens	6b3c9e4c7011	e3b0c44298fc	e3b0c44298fc
-attack	56a64c802e33	c931bf98a450	6da3b2b18dfe
-drink prayer potion	94de2b813510	bb72d43fd0fd	be4f0b08ad17
-examine the wardens	aa8a317284c6	bb72d43fd0fd	b9025750a35d
-spec	82c15574ca87	bb72d43fd0fd	7deb143ab2b1
-attack	d8c9824ba774	014d7d490826	e81f0110c843
-attack	454db5e932d1	7d8c9c168a0a	c19a9a21862b
-attack	9b5c6c279f93	bba723e90efe	e32b9f3bb930
-examine the wardens	aa8a317284c6	bba723e90efe	eea76b2c045f
-attack	1ead66ecd6a2	343028e18c8c	024bc15d7f63
-examine the wardens	aa8a317284c6	343028e18c8c	b29752c1446d
-attack	c9f3dd0adc1b	ea7f92abb6c4	6a5fb1026ff4
-spec	82c15574ca87	ea7f92abb6c4	bf4c5854e57f
-attack	bbc84f34f124	ba020f947025	a8de65209045
-attack	454db5e932d1	2a0256ccf47d	af3b88eecda2
-fight menaphite akh	b4b742e7429a	b0aa02306091	43708d0b3d09
+attack	37551d080363	2de2aa65203c	e189a43ae52e
+drink prayer potion	42f2405c24b0	02e6ecc1c2c1	469b1d36c9a4
+examine the wardens	aa8a317284c6	02e6ecc1c2c1	fd5e151321d0
+spec	82c15574ca87	02e6ecc1c2c1	9e33d0d79031
+attack	56a64c802e33	9c50c68248d0	493c7b3ebf77
+attack	d8c9824ba774	b5f381018dbf	b3be51db4498
+attack	d8c9824ba774	26f84ed57bcc	18b1ef15c1ee
+examine the wardens	aa8a317284c6	26f84ed57bcc	9c1c7100a191
+attack	de080d71cc9b	81eae77debb1	05c1e4aa7457
+examine the wardens	aa8a317284c6	81eae77debb1	8549ea188c7c
+attack	454db5e932d1	53315467ef2e	f7cfd65c1f4a
+spec	82c15574ca87	53315467ef2e	6409dc71d76d
+attack	9b5c6c279f93	abeaaff8780e	85062ae58eca
+attack	b386bfff1530	04beb2fca104	6690bfd66de4
+fight menaphite akh	b4b742e7429a	b0aa02306091	13765f8bae19
 start menaphite akh	f2f523e2a7d7	e3b0c44298fc	e3b0c44298fc
-attack	306bb1b2ce9d	bbea7e88ecbe	a9d738a39b1a
-examine menaphite akh	8d2521c0f1b2	bbea7e88ecbe	ae4cddc5954c
-attack	16395461f448	f5b94a2337a1	dfee23f36549
-eat shark	7ed235654cc9	87856785cae7	4e39ba610029
-eat shark	4451e97af094	704a1c96b4e3	932d16972e8a
-examine menaphite akh	8d2521c0f1b2	87856785cae7	f161f221466d
-eat shark	4451e97af094	704a1c96b4e3	4bb247ec095e
-drink prayer potion	36c6e49a5082	990ea28837fc	b6d85d9ff9e9
-spec	36b798614096	6d8cc97d574c	7f26bb895dd2
-attack	c77c80b2653b	b34c98e73353	6e9ff1ff5d99
-spec	7c20a0ed9bdf	b34c98e73353	0a0c829f5f96
-attack	8216b0410160	7c75b7facf17	a8f9c33c3434
-eat shark	ae5006dbf08f	e192bddda892	c5ca5b041dfe
-attack	4a9b87bc3e3a	3009bb0007ef	88b994c2675d
+attack	80f5ab59b231	6eeca40ef184	4ed47edee43b
+examine menaphite akh	8d2521c0f1b2	6eeca40ef184	54e76b4d897c
+attack	7770a937cb9b	24c25ce5bc02	b5ae9bae5b31
+eat shark	820445ed0aba	dda0824ce50f	27551650b8bd
+eat shark	8b7510a8c5ec	89ff647d3600	abe83289d08d
+examine menaphite akh	8d2521c0f1b2	89ff647d3600	7fefd6fd2f54
+eat shark	7aad34eeb888	0d65de4e8d43	002cd3478198
+drink prayer potion	d99cc5761687	cc15e5e3908b	1bd89a1d4309
+spec	b2046b025ce3	657c8257bad5	14a9c0d7be80
+attack	6fefb7bdf70a	998ca60d1ec7	3a3ad4a2b10f
+spec	7c20a0ed9bdf	998ca60d1ec7	a2ab11023d4c
+attack	1fd27ae9cef0	7813779d37f6	d2d418dd3089
+eat shark	da7ab2b965a1	47ea1a99afed	2e851dd66d2b
+attack	cbe2454cb628	ec8871313bcb	3f76beb8956d

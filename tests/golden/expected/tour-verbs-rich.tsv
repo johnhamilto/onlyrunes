@@ -166,7 +166,7 @@ type auto 	0ea59458b642	e3b0c44298fc	e3b0c44298fc
 type auto r	93c9306a4a44	e3b0c44298fc	e3b0c44298fc
 type auto an	51ef8515deb0	e3b0c44298fc	e3b0c44298fc
 type auto ra 3	8b5601e0e73d	e3b0c44298fc	e3b0c44298fc
-auto	f7832b73e31d	e63d38bc4c79	7d8cfff0d5a0
+auto	b4d215869dce	e63d38bc4c79	7d8cfff0d5a0
 auto gear on	369b42b944b2	e63d38bc4c79	eeb790d4c3aa
 auto gear on	369b42b944b2	e63d38bc4c79	7ff1a4c64b27
 autocast	1a87ecedce6d	31d67ac731b3	c1f268d6f06e
@@ -176,7 +176,7 @@ type auto 	0ea59458b642	e3b0c44298fc	e3b0c44298fc
 type auto r	93c9306a4a44	e3b0c44298fc	e3b0c44298fc
 type auto an	51ef8515deb0	e3b0c44298fc	e3b0c44298fc
 type auto ra 3	8b5601e0e73d	e3b0c44298fc	e3b0c44298fc
-auto	f7832b73e31d	ff4a98bc16ae	f13c794e65c3
+auto	b4d215869dce	ff4a98bc16ae	f13c794e65c3
 autocast	1a87ecedce6d	49fc8c908013	3b2acf0772d6
 automap	6786b68a8d14	ff4a98bc16ae	32f900c89955
 auto prayer on	73027a4f0db2	ff4a98bc16ae	62dcb7978cd8
@@ -186,7 +186,7 @@ type auto 	0ea59458b642	e3b0c44298fc	e3b0c44298fc
 type auto r	93c9306a4a44	e3b0c44298fc	e3b0c44298fc
 type auto an	51ef8515deb0	e3b0c44298fc	e3b0c44298fc
 type auto ra 3	8b5601e0e73d	e3b0c44298fc	e3b0c44298fc
-auto	f7832b73e31d	fbddaca41401	9a936b4f997b
+auto	b4d215869dce	fbddaca41401	9a936b4f997b
 auto gear on	369b42b944b2	fbddaca41401	d41bf3b11484
 auto prayer on	73027a4f0db2	fbddaca41401	c381c667f6fe
 auto prayer on	73027a4f0db2	fbddaca41401	a573b52a80fd
@@ -199,7 +199,7 @@ type autocast ra 3	c53c19cf3df6	e3b0c44298fc	e3b0c44298fc
 autocast	1a87ecedce6d	4432ab218090	21382d8176f2
 automap	6786b68a8d14	c3c2d1230d47	e82472587407
 autocast water wave	d9524323b7b4	6dd1afcbee95	b6f5409e4ff7
-auto	f7832b73e31d	6dd1afcbee95	a480960d8a45
+auto	b4d215869dce	6dd1afcbee95	a480960d8a45
 type au	3344f4701ad9	e3b0c44298fc	e3b0c44298fc
 type autocast	576506427c0f	e3b0c44298fc	e3b0c44298fc
 type autocast 	72ef27742722	e3b0c44298fc	e3b0c44298fc
@@ -238,7 +238,7 @@ type autoeat an	e4db8ff1c2f7	e3b0c44298fc	e3b0c44298fc
 type autoeat ra 3	baa01c0e2b00	e3b0c44298fc	e3b0c44298fc
 autoeat	2c24803f74ce	0b5cd71c8403	d7219f60650c
 autoeat off	2c24803f74ce	0b5cd71c8403	cd75ff96c64c
-auto	f7832b73e31d	0b5cd71c8403	995ff7340559
+auto	b4d215869dce	0b5cd71c8403	995ff7340559
 autoeat	d53239d15589	0b5cd71c8403	8084e9031161
 type au	3344f4701ad9	e3b0c44298fc	e3b0c44298fc
 type autoeat	a8fe45539bac	e3b0c44298fc	e3b0c44298fc
@@ -258,7 +258,7 @@ type automap an	9c003797a214	e3b0c44298fc	e3b0c44298fc
 type automap ra 3	9c089473d506	e3b0c44298fc	e3b0c44298fc
 automap	6786b68a8d14	ec8678f381ef	df2d40f9df3f
 autocast	70a12ee6d55f	38d7ba500591	34cf6d417dbe
-auto	f7832b73e31d	ec8678f381ef	a4f756a874f3
+auto	b4d215869dce	ec8678f381ef	a4f756a874f3
 automap	6786b68a8d14	ec8678f381ef	900a6ac2c54f
 type au	3344f4701ad9	e3b0c44298fc	e3b0c44298fc
 type automap	eae7ddd9c496	e3b0c44298fc	e3b0c44298fc
@@ -268,7 +268,7 @@ type automap an	9c003797a214	e3b0c44298fc	e3b0c44298fc
 type automap ra 3	9c089473d506	e3b0c44298fc	e3b0c44298fc
 automap	6786b68a8d14	39c067869d1e	0e3949ded8cf
 autoeat	d53239d15589	39c067869d1e	1da29e0c719d
-auto	f7832b73e31d	39c067869d1e	f0da43fc8d05
+auto	b4d215869dce	39c067869d1e	f0da43fc8d05
 autocast	70a12ee6d55f	16fdbb328ca4	fd50aab461c7
 type au	3344f4701ad9	e3b0c44298fc	e3b0c44298fc
 type automap	eae7ddd9c496	e3b0c44298fc	e3b0c44298fc
@@ -4538,7 +4538,7 @@ type slayerbuy 	b3bbf1eb1de2	e3b0c44298fc	e3b0c44298fc
 type slayerbuy r	e75228087c16	e3b0c44298fc	e3b0c44298fc
 type slayerbuy an	77f642dd6b5b	e3b0c44298fc	e3b0c44298fc
 type slayerbuy ra 3	6cd91609a681	e3b0c44298fc	e3b0c44298fc
-slayerbuy	83b82a17ec6f	c9f621614309	1476eb160374
+slayerbuy	30aeb07c8b88	c9f621614309	1476eb160374
 slayerbuy slayer ring	7e1a1df806bc	569f5657d06a	948aea411156
 slayerbuy auto potions	956fe2236648	569f5657d06a	011126cd4c41
 slayerbuy auto prayer	9f834ebdb2fd	569f5657d06a	a45dfbccc427

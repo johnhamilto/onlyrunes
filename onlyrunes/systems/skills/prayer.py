@@ -14,7 +14,7 @@ def _recharge(p: Player) -> None:
         say("You need a prayer altar (e.g. Lumbridge Church) to recharge.")
         return
     p.prayer_points = p.prayer_max()
-    say(f"You pray at the altar. Prayer points restored to {p.prayer_points}.", "bmagenta")
+    say(f"You pray at the altar. Prayer points restored to {int(p.prayer_points)}.", "bmagenta")
     if p.location in ALTARS:
         ALTARS[p.location](p)
 

@@ -11,6 +11,7 @@ from onlyrunes.core.tables import HANDLERS, ITEMS, PRAYERS, Monster
 from onlyrunes.core.term import bar_meter, paint, say, session
 from onlyrunes.systems.character.consumables import foods_carried, heal_top
 from onlyrunes.systems.character.food import autoeat_bite
+from onlyrunes.systems.combat.auto_care import sip_by_reflex
 from onlyrunes.systems.combat.auto_gear import auto_kit
 from onlyrunes.systems.combat.defeat import duel_loss, handle_death
 from onlyrunes.systems.combat.foes import new_monster, the
@@ -202,10 +203,16 @@ def _take_turn(p: Player, verb: str, arg: str, raw: str) -> None:
         _monster_answers(p, m)
 
 
+def _bites(p: Player) -> bool:
+    return p.autoeat and p.hp <= p.max_hp * 0.4 and bool(autoeat_bite(p))
+
+
 def _monster_answers(p: Player, m: Monster) -> None:
     outcome = monster_turn(p, m)
-    if not outcome and p.autoeat and p.hp <= p.max_hp * 0.4 and autoeat_bite(p):
-        outcome = monster_turn(p, m)  # the reflex takes a turn, like eating by hand
+    # A reflex takes a turn, like eating or drinking by hand. It waits while the enemy
+    # shows a sign, or it would use up the turn in which you answer.
+    if not outcome and not m.get("tell") and (_bites(p) or sip_by_reflex(p)):
+        outcome = monster_turn(p, m)
     if outcome == "died":
         _lose_fight(p)
     elif outcome == "won":

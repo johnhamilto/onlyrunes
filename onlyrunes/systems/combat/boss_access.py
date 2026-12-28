@@ -21,7 +21,8 @@ SLAYER_UNLOCKS = {
     "auto gear": (40, "swaps in carried gear that suits the monster"),
     "auto potions": (
         30,
-        "auto-fights drink the boosts, prayer potions, restores, antifire and antipoison you carry",
+        "auto-fights drink the boosts, prayer potions, restores, antifire and antipoison you "
+        "carry. In your own fights you drink for prayer when a quarter is left",
     ),
 }
 AUTO_BOSS_DRAIN = 2  # prayers drain this much faster in auto boss fights

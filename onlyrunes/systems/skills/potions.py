@@ -59,7 +59,7 @@ def cmd_drink(p: Player, arg: str) -> None:
         amt = int(p.prayer_max() * 0.3) + 7
         p.prayer_points = min(p.prayer_max(), p.prayer_points + amt)
         say(
-            f"You drink the {name}. Prayer points: {p.prayer_points}/{p.prayer_max()}.",
+            f"You drink the {name}. Prayer points: {int(p.prayer_points)}/{int(p.prayer_max())}.",
             "bwhite",
             "bold",
         )
