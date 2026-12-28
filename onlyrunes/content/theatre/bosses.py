@@ -11,6 +11,9 @@ from onlyrunes.content.art.theatre_of_blood import (
     XARPUS_ART,
 )
 from onlyrunes.content.bosses.common import add_boss, frames
+from onlyrunes.core.player import Player
+from onlyrunes.core.tables import Monster
+from onlyrunes.systems.combat.conditions import Condition, foe_conditions
 from onlyrunes.systems.raids.signs import raid_turn
 
 # Levels follow Old School RuneScape. Hitpoints, damage and defence fit a turn-based fight.
@@ -57,3 +60,18 @@ for _name, (_hp, _att, _hit, _cb, _def, _bonus, _weak) in _STATS.items():
         art=_art,
         raid="tob",
     )
+
+
+@foe_conditions.listen(order=1)
+def _what_the_theatre_shows(p: Player, m: Monster, out: list[Condition]) -> None:
+    if m["name"] == "pestilent bloat":
+        if m.get("down"):
+            out.append(("down: double damage", "bad"))
+        elif m.get("told"):
+            out.append(("thick hide", "good"))
+    if m.get("hue") and not m.get("ward"):
+        out.append((f"only {m['hue']} hurts him", "good"))
+    if m["name"] == "verzik vitur" and m.get("act", 1) == 1 and m.get("n") and not m.get("dawn"):
+        out.append(("shielded", "good"))
+    if m.get("stare"):
+        out.append(("watching who strikes him", "good"))

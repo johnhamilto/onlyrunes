@@ -8,6 +8,7 @@ from onlyrunes.core.parsing import DIRECTIONS
 from onlyrunes.core.player import Player
 from onlyrunes.core.tables import HANDLERS, ROOMS
 from onlyrunes.core.xp import SKILLS
+from onlyrunes.systems.combat.conditions import conditions_of_foe, conditions_of_player
 from onlyrunes.systems.records.goals import next_goal
 from onlyrunes.systems.skills.farming import crop_name, patch_state
 from onlyrunes.systems.skills.hunter import HUNT
@@ -42,6 +43,8 @@ def web_status(player: Player) -> str:
             "prayer_max": player.prayer_max(),
             "in_combat": m is not None,
             "enemy": enemy,
+            "you": conditions_of_player(player),
+            "foe": conditions_of_foe(player, m) if m else [],
             "poison": int(player.poison),
             "frozen": bool(player.frozen),
             "drain": max(drain.values()) if drain else 0,

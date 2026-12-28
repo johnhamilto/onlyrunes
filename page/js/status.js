@@ -18,28 +18,30 @@ const fill = (bar, now, most) => {
   fight.querySelector(bar).style.setProperty("--share", share);
   return share;
 };
-const side = (name, who, now, most) => {
+// poisoned, prayers, boosts: each stays whole, and lines break between them
+const words = (list) => list.flatMap(([text, tone], i) =>
+  [element("span", tone, text + (i < list.length - 1 ? "," : "")), " "]);
+const side = (name, who, now, most, conditions) => {
   const e = fight.querySelector(name);
   e.querySelector("span").textContent = who;
   e.querySelector("b").textContent = `${now}/${most}`;
+  e.querySelector("em").replaceChildren(...words(conditions));
   e.classList.toggle("low", fill(name + " .health", now, most) <= 1 / 3);
 };
 const drawFight = (st) => {
   if (state.animating) return;   // or the bars tell of a hit before the story does
   fight.hidden = !st.enemy;
   if (!st.enemy) return;
-  side(".you", "You", st.hp, st.max_hp);
+  side(".you", "You", st.hp, st.max_hp, st.you);
   fight.querySelector("small").textContent = st.prayer;
-  fill(".prayer", st.prayer, st.prayer_max);
-  side(".foe", st.enemy.name, st.enemy.hp, st.enemy.max);
+  fill("i.prayer", st.prayer, st.prayer_max);
+  side(".foe", st.enemy.name, st.enemy.hp, st.enemy.max, st.foe);
 };
 // hp and prayer, unless the fight shows them; the rest only while it matters
 const vitals = (st) => {
   const all = st.enemy ? [] : [count("hp", st.hp, st.max_hp), count("prayer", st.prayer, st.prayer_max)];
   if (st.energy <= 30) all.push(count("energy", st.energy));
-  if (st.poison > 0) all.push(element("span", "red", "poisoned"));
-  if (st.frozen) all.push(element("span", "red", "frozen"));
-  if (st.drain > 0) all.push(element("span", "red", `stats -${st.drain}`));
+  if (!st.enemy) all.push(...st.you.filter(([, tone]) => tone === "bad").map(([text]) => element("span", "red", text)));
   return all;
 };
 // the place at the top right shows the map
@@ -55,6 +57,8 @@ const drawNotes = (st) => {
   const add = (title, ...body) => { if (body.length) out.push(element("h3", "", title), ...body); };
   const now = vitals(st);
   out.push(...blocks(d.map), ...(now.length ? [paragraph(...joined(now), ".")] : []));
+  const active = st.enemy ? [] : st.you.filter(([, tone]) => tone !== "bad");
+  if (active.length) add("Active", paragraph(...words(active)));
   const goal = element("p"); addWords(goal, d.goal); add("Next", goal);
   if (d.task) add("Slayer task", paragraph(`${d.task.remaining} of ${d.task.amount} `, linkTo(d.task.monster, "npc", "task")));
   add("Farm", ...d.patches.map((x) => paragraph(`${x.crop}, ${x.place}: `, when(x))));

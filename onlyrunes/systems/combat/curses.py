@@ -8,6 +8,7 @@ from onlyrunes.core.player import Player
 from onlyrunes.core.tables import CURSES, PRAYERS, Monster
 from onlyrunes.core.term import paint
 from onlyrunes.systems.combat.auto_care import threat
+from onlyrunes.systems.combat.conditions import Condition, foe_conditions
 from onlyrunes.systems.combat.player_turn import resolve_player_hit
 from onlyrunes.systems.combat.turns import Outcome, monster_turn
 
@@ -32,6 +33,13 @@ def _foe_cut(p: Player, m: Monster, key: str | None) -> float:
     """The share of one of the monster's stats your curses have taken."""
     on = key is not None and any(_FOE.get(n) == key for n in p.active_prayers)
     return min(0.10, 0.01 * m.get("cursed", 0)) if on else 0
+
+
+@foe_conditions.listen(order=20)
+def _cursed(p: Player, m: Monster, out: list[Condition]) -> None:
+    share = max(_foe_cut(p, m, stat) for stat in set(_FOE.values()))
+    if share:
+        out.append((f"cursed -{share:.0%}", "bad"))
 
 
 @resolve_player_hit.around

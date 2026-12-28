@@ -4,8 +4,8 @@
   font-variant-numeric: lining-nums tabular-nums; }
 #fight[hidden] { display: none; }
 #fight p { display: flex; flex-wrap: wrap; align-content: flex-start; column-gap: 8px; margin: 0; line-height: 1.4; }
-#fight span { flex: 1 1 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-#fight span::first-letter { text-transform: uppercase; }
+#fight p > span { flex: 1 1 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#fight p > span::first-letter { text-transform: uppercase; }
 #fight b { font-weight: 600; color: var(--bright); }
 #fight small { font-size: 1em; color: var(--prayer); }
 #fight .low b { color: var(--red); }
@@ -14,8 +14,12 @@
 #fight i::after { content: ""; display: block; height: 100%; background: var(--green);
   transform: scaleX(var(--share, 1)); transform-origin: left; transition: transform .15s; }
 #fight :is(.foe, .low) .health::after { background: var(--red); }
-#fight .prayer { height: 4px; margin-top: 3px; }
-#fight .prayer::after { background: var(--prayer); }
+#fight i.prayer { height: 4px; margin-top: 3px; }
+#fight i.prayer::after { background: var(--prayer); }
+#fight em span { display: inline-block; }
+#fight em { flex: 0 0 100%; margin-top: 3px; font-style: normal; font-size: max(.88em, .9375rem); line-height: 1.25;
+  color: var(--muted); }
+em .prayer, #notes .prayer { color: var(--prayer); } #fight .good { color: var(--green); } #fight .bad { color: var(--red); }
 @media (prefers-reduced-motion: reduce) { #fight i::after { transition: none; } }
 #row { flex: none; display: flex; height: var(--row); margin: 0 calc(-1 * var(--side));
   padding: 0 calc(var(--side) - 12px); scroll-padding: 24px; overflow-x: auto; overscroll-behavior-x: contain;

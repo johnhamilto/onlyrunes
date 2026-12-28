@@ -13,6 +13,7 @@ from onlyrunes.systems.character.consumables import foods_carried, heal_top
 from onlyrunes.systems.character.food import autoeat_bite
 from onlyrunes.systems.combat.auto_care import sip_by_reflex
 from onlyrunes.systems.combat.auto_gear import auto_kit
+from onlyrunes.systems.combat.conditions import conditions_of_foe, conditions_of_player
 from onlyrunes.systems.combat.defeat import duel_loss, handle_death
 from onlyrunes.systems.combat.foes import new_monster, the
 from onlyrunes.systems.combat.formulas import say_magic_ready, style_atk_bonus
@@ -32,6 +33,9 @@ def _foe(p: Player) -> Monster:
     return p.combat
 
 
+_TONES = {"prayer": "bcyan", "good": "lime", "bad": "orange", "": "grey"}
+
+
 @extensible
 def combat_prompt(p: Player) -> None:
     if session.web:  # the page shows all of this beside the text
@@ -46,19 +50,10 @@ def combat_prompt(p: Player) -> None:
         + bar_meter(max(p.hp, 0), p.max_hp, 14)
         + paint(f"  Pray {int(p.prayer_points)}/{int(p.prayer_max())}", "bmagenta")
     )
-    status = []
-    if p.poison > 0:
-        status.append(paint(f"poisoned ({p.poison})", "bgreen"))
-    if p.frozen:
-        status.append(paint("frozen", "bcyan"))
-    if p.stat_drain:
-        status.append(paint(f"-{max(p.stat_drain.values())} stats", "bblue"))
-    for k, n in p.potion_kills.items():
-        status.append(paint({"poison": "no poison"}.get(k, "antifire") + f" ({n})", "orange"))
-    if p.stat_boost:
-        status.append(paint(f"+{max(p.stat_boost.values())} boost", "lime"))
-    if status:
-        print("  " + paint("Status: ", "grey") + ", ".join(status))
+    for who, conditions in (("You", conditions_of_player(p)), ("It", conditions_of_foe(p, m))):
+        if conditions:
+            words = ", ".join(paint(text, _TONES[tone]) for text, tone in conditions)
+            print("  " + paint(f"{who}: ", "grey") + words)
     foods = foods_carried(p)
     pots = [i for i in [handy_potion(p, m)] if i]
     if p.max_hp and p.hp / p.max_hp <= 0.30 and p.hp > 0:
@@ -91,6 +86,7 @@ def _could_use(p: Player, weak: str | None) -> bool:
 @extensible
 def start_combat(p: Player, mname: str) -> None:
     m = p.combat = new_monster(p, mname)
+    m["start"] = {"attack": m["attack"], "defence": m["defence"]}
     auto_kit(p, m)
     if m.get("boss"):
         play_boss_intro(mname)

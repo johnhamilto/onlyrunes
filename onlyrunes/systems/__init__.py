@@ -12,6 +12,7 @@ import onlyrunes.systems.combat.auto_gear
 import onlyrunes.systems.combat.autofight
 import onlyrunes.systems.combat.boss_access
 import onlyrunes.systems.combat.attacks
+import onlyrunes.systems.combat.conditions
 import onlyrunes.systems.combat.curses
 import onlyrunes.systems.combat.defeat
 import onlyrunes.systems.combat.fight

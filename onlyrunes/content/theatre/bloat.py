@@ -66,6 +66,7 @@ def _turn(p: Player, m: Monster) -> None:
 def _hide(p: Player, m: Monster, dealt: int) -> int:
     if m.get("down"):
         return dealt * 2
+    m["told"] = True
     say("  He is walking, and his hide turns most of the blow.", "grey")
     return -(-dealt // 4)
 

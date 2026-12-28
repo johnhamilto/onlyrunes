@@ -9,6 +9,7 @@ from onlyrunes.core.player import Player
 from onlyrunes.core.tables import QUEST_SPAWNS, QUEST_TALK, SPELLS, Monster
 from onlyrunes.core.term import banner, paint, say
 from onlyrunes.systems.combat.attacks import Attack, moveset, struck
+from onlyrunes.systems.combat.conditions import Condition, your_conditions
 from onlyrunes.systems.combat.foes import foe_loses
 from onlyrunes.systems.combat.victory import AFTER_SLAYER, on_kill
 from onlyrunes.systems.quests.journal import complete_quest, quest_stage
@@ -113,6 +114,12 @@ def _lunar_venge(p: Player) -> None:
         "bmagenta",
         "bold",
     )
+
+
+@your_conditions.listen(order=15)
+def _venge_ready(p: Player, out: list[Condition]) -> None:
+    if p.venge:
+        out.append(("vengeance", "good"))
 
 
 @struck.listen(order=2)

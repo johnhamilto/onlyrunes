@@ -99,6 +99,7 @@ def cue_style(m: Monster, style: str, text: str) -> None:
     if m.get("hun_style") != style:
         m["hun_style"] = style
         say(text, "byellow")
+    m["cue"] = style  # told, so it may be shown
 
 
 def raid_turn(p: Player, m: Monster) -> None:

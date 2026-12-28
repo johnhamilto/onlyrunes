@@ -154,7 +154,9 @@ def test_both_healths_show_during_a_fight(phone: Screen) -> None:
     page = phone.page
     assert not page.locator("#fight").is_visible(), "only in a fight"
     phone.type("fight cow")
-    assert page.inner_text("#fight .foe").split() == ["Cow", "8/8"], page.inner_text("#fight .foe")
+    assert page.inner_text("#fight .foe").split()[:2] == ["Cow", "8/8"], page.inner_text(
+        "#fight .foe"
+    )
     you = phone.ask("window.__onlyrunes.state.player.hp")
     assert page.inner_text("#fight .you b").split("/")[0] == str(you)
     prayer = phone.ask("Math.floor(window.__onlyrunes.state.player.prayer_points)")
@@ -162,6 +164,7 @@ def test_both_healths_show_during_a_fight(phone: Screen) -> None:
     boxes = [page.locator(f"#fight .you .{x}").bounding_box() for x in ("health", "prayer")]
     assert boxes[0] and boxes[1] and boxes[0]["x"] == boxes[1]["x"], "under your health"
     assert boxes[1]["y"] > boxes[0]["y"] and boxes[1]["height"] < boxes[0]["height"]
+    assert page.inner_text("#fight .foe em") == "weak to stab", "and what affects it"
     strip, row = (page.locator(s).bounding_box() for s in ("#fight", "#row"))
     assert strip and row and abs(strip["y"] + strip["height"] - row["y"]) < 2, "beside the commands"
     phone.fits()

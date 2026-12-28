@@ -135,6 +135,10 @@ Signs are in `signs.py`: `show_sign` for one answer, `lanes_sign` for lanes, `cu
 prayer, `start_count` for something to do several times before the turns run out, and
 `start_path` for a path to remember.
 
+What lasts from turn to turn is shown under the two health bars. A feature with an effect of
+its own listens to `your_conditions` or `foe_conditions` in `onlyrunes/systems/combat/conditions.py` and
+adds a few words and a tone: `prayer`, `good`, `bad` or none. Show only what was already told.
+
 ## Checks
 
 ```bash

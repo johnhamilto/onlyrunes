@@ -10,6 +10,7 @@ from onlyrunes.core.player import Player
 from onlyrunes.core.tables import MONSTERS, Monster
 from onlyrunes.core.term import banner, paint, say, session, show_art
 from onlyrunes.systems.combat.boss_access import boss_auto_block, has_unlock
+from onlyrunes.systems.combat.conditions import Condition, foe_conditions, your_conditions
 from onlyrunes.systems.combat.defeat import handle_death
 from onlyrunes.systems.combat.fight import combat_prompt, takes_answer
 from onlyrunes.systems.combat.foes import foe_loses, new_monster
@@ -131,6 +132,24 @@ def _prompt_with_sign(inner: Callable[..., Any], p: Player) -> None:
         say(tell["ask"] + choices, "byellow", "bold")
     elif m.get("always") and not session.web:
         print("  " + paint("Move: " + " · ".join(c for _l, c in m["always"]), "grey"))
+
+
+@foe_conditions.listen(order=0)
+def _what_a_raid_boss_shows(p: Player, m: Monster, out: list[Condition]) -> None:
+    if m.get("ward"):
+        out.append((f"{m['ward_name']}: {m['ward']} left", "good"))
+    if m.get("core"):
+        out.append(("takes double damage", "bad"))
+    if m.get("guard") and not m.get("ward"):
+        out.append((f"guards against {m['guard']}", "good"))
+    if m.get("cue") and m["cue"] == m.get("hun_style"):
+        out.append((f"next attack: {m['cue']}", ""))
+
+
+@your_conditions.listen(order=5)
+def _bleeding(p: Player, out: list[Condition]) -> None:
+    if p.combat and p.combat.get("bleed"):
+        out.append((f"bleeding ({p.combat['bleed']})", "bad"))
 
 
 @boss_auto_block.around
