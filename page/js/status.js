@@ -11,21 +11,26 @@ const count = (label, now, most) => {
   if (label) e.append(" " + label);
   return e;
 };
-// in a fight, both healths stand right under the newest text
+// In a fight, both healths stand right under the newest text, and prayer below yours.
 const fight = byId("fight");
+const fill = (bar, now, most) => {
+  const share = Math.min(1, Math.max(0, now / most));
+  fight.querySelector(bar).style.setProperty("--share", share);
+  return share;
+};
 const side = (name, who, now, most) => {
-  const e = fight.querySelector(name), share = Math.min(1, Math.max(0, now / most));
-  e.children[0].textContent = who;
-  e.children[1].textContent = `${now}/${most}`;
-  e.children[2].style.setProperty("--share", share);
-  e.classList.toggle("low", share <= 1 / 3);
+  const e = fight.querySelector(name);
+  e.querySelector("span").textContent = who;
+  e.querySelector("b").textContent = `${now}/${most}`;
+  e.classList.toggle("low", fill(name + " .health", now, most) <= 1 / 3);
 };
 const drawFight = (st) => {
   if (state.animating) return;   // or the bars tell of a hit before the story does
   fight.hidden = !st.enemy;
   if (!st.enemy) return;
   side(".you", "You", st.hp, st.max_hp);
-  side(".pray", "Prayer", st.prayer, st.prayer_max);
+  fight.querySelector("small").textContent = st.prayer;
+  fill(".prayer", st.prayer, st.prayer_max);
   side(".foe", st.enemy.name, st.enemy.hp, st.enemy.max);
 };
 // hp and prayer, unless the fight shows them; the rest only while it matters

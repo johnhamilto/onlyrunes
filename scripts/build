@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Pack the onlyrunes package into page/onlyrunes.zip, the file the browser loads.
+"""Pack the onlyrunes package into page/onlyrunes.zip, the file the browser loads, and write
+the version of every script and style into index.html.
 
 The archive is the same, byte for byte, whenever the code is the same: `scripts/build
 --check` fails if the committed one is out of date.
@@ -7,13 +8,18 @@ The archive is the same, byte for byte, whenever the code is the same: `scripts/
 
 from __future__ import annotations
 
+import hashlib
 import io
+import json
+import re
 import sys
 import zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 TARGET = ROOT / "page" / "onlyrunes.zip"
+INDEX = ROOT / "index.html"
+SCRIPTS = sorted((ROOT / "page" / "js").glob("*.js"))
 
 
 def pack() -> bytes:
@@ -31,14 +37,41 @@ def contents(archive: bytes) -> dict[str, bytes]:
         return {name: opened.read(name) for name in opened.namelist()}
 
 
+def _address(path: Path) -> str:
+    version = hashlib.sha256(path.read_bytes()).hexdigest()[:8]
+    return f"{path.relative_to(ROOT).as_posix()}?v={version}"
+
+
+def versioned(html: str) -> str:
+    """Browsers keep each file for ten minutes, each from its own moment. With the version in
+    its address, a new page never runs with some of its files old. The import map does this
+    for the scripts that import each other."""
+    scripts = {f"./{p.relative_to(ROOT).as_posix()}": f"./{_address(p)}" for p in SCRIPTS}
+    table = json.dumps({"imports": scripts}, indent=1)
+    html = re.sub(
+        r"<!-- versions -->.*?<!-- /versions -->",
+        f'<!-- versions -->\n<script type="importmap">\n{table}\n</script>\n<!-- /versions -->',
+        html,
+        flags=re.S,
+    )
+    return re.sub(
+        r'(href|src)="(page/(?:css|js)/[^"?]+)[^"]*"',
+        lambda m: f'{m[1]}="{_address(ROOT / m[2])}"',
+        html,
+    )
+
+
 def main() -> None:
-    packed = pack()
+    packed, html = pack(), versioned(INDEX.read_text())
     if "--check" in sys.argv:
         # compare what is inside: compression differs between zlib versions
         if not TARGET.exists() or contents(TARGET.read_bytes()) != contents(packed):
             sys.exit("page/onlyrunes.zip is out of date: run scripts/build")
-        print("page/onlyrunes.zip is up to date")
+        if INDEX.read_text() != html:
+            sys.exit("index.html has old versions of its files: run scripts/build")
+        print("page/onlyrunes.zip and index.html are up to date")
         return
+    INDEX.write_text(html)
     TARGET.write_bytes(packed)
     print(f"page/onlyrunes.zip: {len(packed) // 1024} KB")
 

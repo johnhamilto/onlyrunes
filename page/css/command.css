@@ -1,20 +1,21 @@
 /* The row of what can follow, and the line you type on. */
-#fight { flex: none; display: grid; grid-template-columns: 1fr 1fr; gap: 3px 18px; padding: 5px 0 9px;
+#fight { flex: none; display: grid; grid-template-columns: 1fr 1fr; gap: 18px; padding: 5px 0 9px;
   border-top: 1px solid var(--line); margin: 0 calc(-1 * var(--side)); padding-inline: var(--side);
   font-variant-numeric: lining-nums tabular-nums; }
 #fight[hidden] { display: none; }
-#fight p { display: flex; flex-wrap: wrap; justify-content: space-between; column-gap: 8px; margin: 0; line-height: 1.4; }
+#fight p { display: flex; flex-wrap: wrap; align-content: flex-start; column-gap: 8px; margin: 0; line-height: 1.4; }
 #fight span { flex: 1 1 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 #fight span::first-letter { text-transform: uppercase; }
 #fight b { font-weight: 600; color: var(--bright); }
-#fight .pray { grid-area: 2 / 1; font-size: max(.9em, 1rem); }
-#fight .foe { grid-area: 1 / 2; }
-#fight .pray i::after { background: var(--muted); }
-#fight :is(.you, .pray).low b { color: var(--red); }
-#fight i { flex: 0 0 100%; height: 5px; background: var(--line); }
+#fight small { font-size: 1em; color: var(--prayer); }
+#fight .low b { color: var(--red); }
+#fight .foe b { color: var(--bright); }
+#fight i { flex: 0 0 100%; height: 9px; background: var(--line); }
 #fight i::after { content: ""; display: block; height: 100%; background: var(--green);
   transform: scaleX(var(--share, 1)); transform-origin: left; transition: transform .15s; }
-#fight :is(.foe, .low) i::after { background: var(--red); }
+#fight :is(.foe, .low) .health::after { background: var(--red); }
+#fight .prayer { height: 4px; margin-top: 3px; }
+#fight .prayer::after { background: var(--prayer); }
 @media (prefers-reduced-motion: reduce) { #fight i::after { transition: none; } }
 #row { flex: none; display: flex; height: var(--row); margin: 0 calc(-1 * var(--side));
   padding: 0 calc(var(--side) - 12px); scroll-padding: 24px; overflow-x: auto; overscroll-behavior-x: contain;

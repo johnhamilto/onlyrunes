@@ -11,7 +11,7 @@
   color-scheme: dark;
   --ground: #231f19; --line: #3d362b; --press: #362f25;
   --ink: #d8cfbb; --muted: #a2977f; --bright: #f6efdf;
-  --red: #ff8a75; --green: #97cf7a;
+  --red: #ff8a75; --green: #97cf7a; --prayer: #45d3f5;
   /* what a tappable word stands for; plain text never has these colours */
   --npc: #f2dc6b; --thing: #6fd6d2; --item: #ffa05c;
   --read: Alegreya, "Iowan Old Style", Palatino, Georgia, serif;

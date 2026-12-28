@@ -19,16 +19,17 @@ def imports(name: str) -> list[str]:
 
 def test_the_html_holds_no_script_or_style() -> None:
     assert "<style" not in HTML
-    assert all(not body.strip() for body in re.findall(r"<script[^>]*>(.*?)</script>", HTML, re.S))
+    bodies = re.findall(r"<script(?! type=\"importmap\")[^>]*>(.*?)</script>", HTML, re.S)
+    assert len(bodies) == 2 and not any(body.strip() for body in bodies)
 
 
 def test_every_file_is_used_and_exists() -> None:
-    for wanted in re.findall(r'(?:src|href)="(page/[^"]+)"', HTML):
+    for wanted in re.findall(r'(?:src|href)="(page/[^"?]+)', HTML):
         assert (ROOT / wanted).exists(), wanted
     used = {name for script in SCRIPTS for name in imports(script)}
     assert used | {"main.js"} == set(SCRIPTS)
     assert {f"page/css/{path.name}" for path in (PAGE / "css").glob("*.css")} == set(
-        re.findall(r'href="(page/css/[^"]+)"', HTML)
+        re.findall(r'href="(page/css/[^"?]+)', HTML)
     )
 
 

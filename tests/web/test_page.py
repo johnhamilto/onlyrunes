@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 from collections.abc import Iterator
 from typing import Any
 
@@ -139,6 +140,16 @@ def test_a_new_player_wins_a_fight_by_tapping_words(phone: Screen) -> None:
     assert not phone.errors
 
 
+def test_every_script_and_style_is_asked_for_by_version(phone: Screen) -> None:
+    """Or, after an update, a browser could use the new page with files it kept from before."""
+    asked: list[str] = phone.ask(
+        "performance.getEntriesByType('resource').map((r) => r.name)"
+        ".filter((n) => /page\\/(js|css)\\//.test(n))"
+    )
+    plain = [name for name in asked if not re.search(r"\?v=[0-9a-f]{8}$", name)]
+    assert len(asked) >= 20 and not plain, plain
+
+
 def test_both_healths_show_during_a_fight(phone: Screen) -> None:
     page = phone.page
     assert not page.locator("#fight").is_visible(), "only in a fight"
@@ -147,10 +158,10 @@ def test_both_healths_show_during_a_fight(phone: Screen) -> None:
     you = phone.ask("window.__onlyrunes.state.player.hp")
     assert page.inner_text("#fight .you b").split("/")[0] == str(you)
     prayer = phone.ask("Math.floor(window.__onlyrunes.state.player.prayer_points)")
-    assert page.inner_text("#fight .pray b").split("/")[0] == str(prayer), "prayer, whole points"
-    boxes = [page.locator(f"#fight .{x}").bounding_box() for x in ("you", "pray")]
+    assert page.inner_text("#fight .you small") == str(prayer), "prayer, whole points"
+    boxes = [page.locator(f"#fight .you .{x}").bounding_box() for x in ("health", "prayer")]
     assert boxes[0] and boxes[1] and boxes[0]["x"] == boxes[1]["x"], "under your health"
-    assert boxes[1]["y"] > boxes[0]["y"]
+    assert boxes[1]["y"] > boxes[0]["y"] and boxes[1]["height"] < boxes[0]["height"]
     strip, row = (page.locator(s).bounding_box() for s in ("#fight", "#row"))
     assert strip and row and abs(strip["y"] + strip["height"] - row["y"]) < 2, "beside the commands"
     phone.fits()

@@ -70,6 +70,9 @@ in `onlyrunes/systems/saves.py` if it should be saved. Old saves get the default
 
 ## How the page works
 
+`scripts/build` also writes the version of every script and style into `index.html`. GitHub
+Pages lets browsers keep a file for ten minutes, so without it an update could load half old.
+
 The game prints text, and `page/js/text.js` turns it into elements. `onlyrunes/core/term.py`
 has what a line can carry besides colour; in a terminal each of these prints plain text:
 
