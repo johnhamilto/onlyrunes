@@ -91,7 +91,6 @@ REGIONS.update(
     wilderness_hunting=REGIONS["wilderness_wastes"],
 )
 ROOMS["ardougne"]["exits"]["south"] = "feldip_hills"
-ROOMS["ardougne"]["desc"] += " Hunting grounds stretch to the south."
 REGIONS["feldip_hills"] = "Kandarin"
 
 # --- falconry ------------------------------------------------------------------------

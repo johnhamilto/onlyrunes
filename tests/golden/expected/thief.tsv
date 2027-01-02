@@ -33,7 +33,7 @@ maze jump	ec329ff76697	c5c05d3da203	bcd768d1bfca
 maze wait	d4df63fadc00	1a1155aaeae8	95962f026b09
 maze climb	aaa802f6b428	960d1b170784	fc9e3da115ef
 maze pick	4d09e71d2189	d096ffa2db93	14def57ad7ef
-goto ardougne	13af80f125d6	4426cd389519	83191d9b76f5
+goto ardougne	583b305a04c3	4426cd389519	83191d9b76f5
 pickpocket	8d58ecf3864f	635c84927585	cd5d2494ecc7
 pickpocket knight 10	a1d22fdf1009	1735b8fe5563	61f96b727f20
 pickpocket hero 10	d1fef7dfdd55	6a498670acf9	d9781edcadd2
