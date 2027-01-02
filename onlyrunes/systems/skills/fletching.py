@@ -129,7 +129,11 @@ FLETCH_AMMO: dict[str, tuple[int, str, int, float]] = {
 
 def ammo_mats(ammo: str) -> dict[str, int]:
     _lvl, bar, n, _xp = FLETCH_AMMO[ammo]
-    return {bar: 1, "feather": n, **({"logs": 1} if "arrow" in ammo else {})}
+    return {
+        bar: n if bar.endswith("tips") else 1,
+        "feather": n,
+        **({"logs": 1} if "arrow" in ammo else {}),
+    }
 
 
 def _fletch_ammo(p: Player, ammo: str) -> bool | None:

@@ -10,95 +10,95 @@ agility	2beb2de88aff	716703ad1fdf	51f4e4fe87ab
 contract new	2f8f405f3c92	070f5e417669	77f388798576
 agility	b443d120d827	070f5e417669	5b9c2252eb70
 dig	174f24e8a9e4	eed794a29035	f4e00d5f49a2
-contract go	7ef508cd4a4f	fc22f518b823	2947a1c8ce16
-hire	6e1f93853c29	e22d6ed210e9	bed3120e7b3b
-falcon dashing kebbit	15a7067be4cb	2655e40af889	f1e41d88cda3
-spellbook law	9a90d9613bcf	c0f5b8cb8c1a	5e164d6f7754
-pets off	d961aa311fec	a6a9945187f5	94a11e50ad31
-pickpocket hero	d474f4d82ab5	07de7e807572	cad397aeafa8
-deposit all	606745350a86	dccab6215005	47342ee914f2
-pickpocket master farmer	81fa4b94fb16	e88e9afa9f82	4762b9d2edf9
-hire	6e1f93853c29	537f411ebfba	543f2268056c
-farm potato	09da0b600aac	081f0d840559	2e53cc2e6fa3
-gear magic auto 2	3a8356030e6a	35142191273a	88bda38ef3f7
-hire	6e1f93853c29	352d62ef5604	7835f304e475
-wield	80690d442ba4	76e414676887	212ff0654d50
-birdhouse oak logs all	178001f6da90	6ab40c1fa536	fb959ce8b119
-fight paladin	d7c044b1c674	a393f530f535	69daf1471c58
-attack	a885c972a888	8209011a2940	3f7c9450d6a7
-examine paladin	0de12e1b4019	fd95a6933e00	b65bb3490aa1
-goto bank	50989384adb0	f60581fe4015	42310c1bc84b
-examine paladin	0de12e1b4019	ecfd8fb963bc	35652990ee1f
-pick	50989384adb0	f5498b5f42c6	159e753d2934
-examine paladin	0de12e1b4019	258587d0b9ad	3cc25b0fe425
-pray	edf6fd707bec	eaee040f37e3	d163629c602b
-worship dagannoth bones all	50989384adb0	75b607cc6cb9	406d07065a1a
-examine paladin	0de12e1b4019	4994e7f03fdc	b8ca50a691c7
-pray	edf6fd707bec	36b967730e2a	d3cacb718a57
-ge sell 	50989384adb0	d8c9fcb54be0	26bc2ff21d4c
-gear ranged	79cbc70a0167	b91f77a950f5	c29104b11d06
-mount vet'ion	50989384adb0	39e59385afdb	765172aba4cc
-autocast wind wave	753a221abcf7	29e4c2d63d9f	cfbc3564c3f0
-flee	4e99f823f61c	617e48ad73a4	63a6b19f5f6f
-enchant ruby amulet	50989384adb0	730c666c87fb	88de9b03363c
-examine paladin	0de12e1b4019	65181692fe37	d0a7d7af90f9
-prayers ultimate strength all	50989384adb0	b4fce61aff73	9a02191fce95
-n	50989384adb0	88ff29497731	55174278fd7f
-home	50989384adb0	ff97d1a465fd	8667c1013277
-pray	edf6fd707bec	b8ccb43d8bf4	886ed79f1716
-commands	90858650369b	9f8219747c46	3b6f10496b44
-examine paladin	0de12e1b4019	97afbf00d680	ab3b92efc713
-attack	d52263d17e69	d44b12a6730c	ea0770b2a22d
-attack	d52263d17e69	d44b12a6730c	92a3847474c6
-flee	60ff81d1016a	696ad8b5e2c3	39b11a122a77
-pray incredible reflexes	db047ce0ea33	c4188f15c9af	2cb3aeb780d8
-flee	167be5f2d892	ceb4dde71d83	a84a9d05c192
-task go 3	1b72b39b506d	ceb4dde71d83	acf0aa2ddb09
-attack	d52263d17e69	ceb4dde71d83	aaa404c50462
-examine paladin	0de12e1b4019	ceb4dde71d83	fe474bee855b
-feast	50989384adb0	ceb4dde71d83	158dfc331b22
-examine paladin	0de12e1b4019	ceb4dde71d83	fc85e60ee669
-search	50989384adb0	ceb4dde71d83	f3dd6bc85397
-rack all 3	50989384adb0	ceb4dde71d83	d2321976acec
-examine paladin	0de12e1b4019	ceb4dde71d83	2a69fda70dd0
-gear melee auto 2	3a8356030e6a	ceb4dde71d83	1dbcccbc99d9
-examine paladin	0de12e1b4019	ceb4dde71d83	8291a1ab4bec
-lift	50989384adb0	ceb4dde71d83	19d6de9442a0
-spin	50989384adb0	ceb4dde71d83	7619030387b6
-shear	50989384adb0	ceb4dde71d83	6cab0c57f20f
-examine paladin	0de12e1b4019	ceb4dde71d83	ff5f896c3568
-pray	71831113489d	ceb4dde71d83	e264737db985
-attack	d52263d17e69	ceb4dde71d83	738fbe4cf1ab
-flee	167be5f2d892	ceb4dde71d83	d0e038a69340
-drop	50989384adb0	ceb4dde71d83	8328e68e33b9
-examine paladin	0de12e1b4019	ceb4dde71d83	ceb084a13d04
-goto shop	50989384adb0	ceb4dde71d83	7cf36014a2be
-attack	d52263d17e69	ceb4dde71d83	b472da0ef6b6
-walk ardougne	50989384adb0	ceb4dde71d83	2b624fca8711
-s	50989384adb0	49824e2e6a54	66f5e90fe9e9
-goto shop	50989384adb0	ceb4dde71d83	3ea210c879c1
-examine paladin	0de12e1b4019	ceb4dde71d83	7fcc9046b670
-pray	71831113489d	ceb4dde71d83	d9f68eefad8d
-rest	50989384adb0	ceb4dde71d83	ec02b41309f8
-examine paladin	0de12e1b4019	ceb4dde71d83	e3c7deb9c6e8
-pray	71831113489d	ceb4dde71d83	3597d81d8046
-attack	d52263d17e69	ceb4dde71d83	122623d95cd4
-pray	71831113489d	ceb4dde71d83	63e5eca2927d
-flee	3901515c4cea	56bce4412153	dd5927949c09
-hire gardener all	50c83ff7dc03	e44b3f1392cf	41f8097708e6
-deposit all	0c994088f7c0	1965de45e53e	d4b567f369f5
-portal kolodion auto 2	fb58fac74b74	d23042bc0eef	7b0be64d10d4
-clog chaos elemental 3	e0ffa54c8ea5	0bea24746dd0	e99a79ac7fac
-fight paladin auto 5	531cbaeaa59e	9909a8b77cce	bc48a8b05596
-grace boots 3	bfa56850e096	030bb26de6a1	20a8c3f50204
-steal gem stall	156742f1a5b0	64f5481d1462	4dbb7960e373
-pickpocket knight of ardougne all	9ec76d9a0c44	314db60e4692	c1ee1ba9ddfa
-fuse	f23ab218be6f	1e6c90f1a3ed	cce5834ab084
-tutorial	f67cc7ee535f	1e6c90f1a3ed	1c2a273aa20c
-bank	bbace4d91b15	1e6c90f1a3ed	b30e9846df24
-steal gem stall	156742f1a5b0	3ae0a87d8257	bfee8f38b8d9
-raid leave	8c33d5cad323	3ae0a87d8257	6223e007c691
-bug	ccecc1bfb0b9	1e6c90f1a3ed	98c971ce6ca8
+contract go	b05be2a19bd0	ddadd9270701	2947a1c8ce16
+hire	6e1f93853c29	433ba6343e36	bed3120e7b3b
+falcon dashing kebbit	15a7067be4cb	f9eb2d65b4e0	f1e41d88cda3
+spellbook law	9a90d9613bcf	9e0505230f09	5e164d6f7754
+pets off	d961aa311fec	9c5a790a003f	94a11e50ad31
+pickpocket hero	d474f4d82ab5	32bf966e881c	cad397aeafa8
+deposit all	606745350a86	05d7b0f5758a	47342ee914f2
+pickpocket master farmer	81fa4b94fb16	bd1a2ac05bfb	4762b9d2edf9
+hire	6e1f93853c29	9193872731d5	543f2268056c
+farm potato	09da0b600aac	ef3b16d64efc	2e53cc2e6fa3
+gear magic auto 2	3a8356030e6a	4054da4b2a27	88bda38ef3f7
+hire	6e1f93853c29	6486997b6cda	7835f304e475
+wield	80690d442ba4	6c904e73a2f0	212ff0654d50
+birdhouse oak logs all	178001f6da90	b717046882d4	fb959ce8b119
+fight paladin	d7c044b1c674	4f38df3260bc	69daf1471c58
+attack	a885c972a888	c63fb5c162f0	3f7c9450d6a7
+examine paladin	0de12e1b4019	efce797fb1ac	b65bb3490aa1
+goto bank	50989384adb0	20532b0d0797	42310c1bc84b
+examine paladin	0de12e1b4019	203ac8a18af3	35652990ee1f
+pick	50989384adb0	58566b22fe06	159e753d2934
+examine paladin	0de12e1b4019	816ed24fc63e	3cc25b0fe425
+pray	edf6fd707bec	6277a6d701f4	d163629c602b
+worship dagannoth bones all	50989384adb0	d3582be3ffd5	406d07065a1a
+examine paladin	0de12e1b4019	ff7485fc0e05	b8ca50a691c7
+pray	edf6fd707bec	8c80f5f6a4ee	d3cacb718a57
+ge sell 	50989384adb0	3388f85e2d62	26bc2ff21d4c
+gear ranged	79cbc70a0167	af7614d74a8e	c29104b11d06
+mount vet'ion	50989384adb0	457ac439f5c7	765172aba4cc
+autocast wind wave	753a221abcf7	9ded16e6e97a	cfbc3564c3f0
+flee	4e99f823f61c	fc86643bfa28	63a6b19f5f6f
+enchant ruby amulet	50989384adb0	9f8ef03141d2	88de9b03363c
+examine paladin	0de12e1b4019	fac0ed26ac42	d0a7d7af90f9
+prayers ultimate strength all	50989384adb0	d60ae1159333	9a02191fce95
+n	50989384adb0	ae2ce22a5d39	55174278fd7f
+home	50989384adb0	890c9ba99235	8667c1013277
+pray	edf6fd707bec	9530271b1e31	886ed79f1716
+commands	90858650369b	29308d44b091	3b6f10496b44
+examine paladin	0de12e1b4019	2de24e99ad93	ab3b92efc713
+attack	d52263d17e69	1e1ab2e9c2d4	ea0770b2a22d
+attack	d52263d17e69	1e1ab2e9c2d4	92a3847474c6
+flee	60ff81d1016a	9a911c352a9a	39b11a122a77
+pray incredible reflexes	db047ce0ea33	aa3a799055d7	2cb3aeb780d8
+flee	167be5f2d892	64d0e2d437dd	a84a9d05c192
+task go 3	1b72b39b506d	64d0e2d437dd	acf0aa2ddb09
+attack	d52263d17e69	64d0e2d437dd	aaa404c50462
+examine paladin	0de12e1b4019	64d0e2d437dd	fe474bee855b
+feast	50989384adb0	64d0e2d437dd	158dfc331b22
+examine paladin	0de12e1b4019	64d0e2d437dd	fc85e60ee669
+search	50989384adb0	64d0e2d437dd	f3dd6bc85397
+rack all 3	50989384adb0	64d0e2d437dd	d2321976acec
+examine paladin	0de12e1b4019	64d0e2d437dd	2a69fda70dd0
+gear melee auto 2	3a8356030e6a	64d0e2d437dd	1dbcccbc99d9
+examine paladin	0de12e1b4019	64d0e2d437dd	8291a1ab4bec
+lift	50989384adb0	64d0e2d437dd	19d6de9442a0
+spin	50989384adb0	64d0e2d437dd	7619030387b6
+shear	50989384adb0	64d0e2d437dd	6cab0c57f20f
+examine paladin	0de12e1b4019	64d0e2d437dd	ff5f896c3568
+pray	71831113489d	64d0e2d437dd	e264737db985
+attack	d52263d17e69	64d0e2d437dd	738fbe4cf1ab
+flee	167be5f2d892	64d0e2d437dd	d0e038a69340
+drop	50989384adb0	64d0e2d437dd	8328e68e33b9
+examine paladin	0de12e1b4019	64d0e2d437dd	ceb084a13d04
+goto shop	50989384adb0	64d0e2d437dd	7cf36014a2be
+attack	d52263d17e69	64d0e2d437dd	b472da0ef6b6
+walk ardougne	50989384adb0	64d0e2d437dd	2b624fca8711
+s	50989384adb0	a92e9a77e1f7	66f5e90fe9e9
+goto shop	50989384adb0	64d0e2d437dd	3ea210c879c1
+examine paladin	0de12e1b4019	64d0e2d437dd	7fcc9046b670
+pray	71831113489d	64d0e2d437dd	d9f68eefad8d
+rest	50989384adb0	64d0e2d437dd	ec02b41309f8
+examine paladin	0de12e1b4019	64d0e2d437dd	e3c7deb9c6e8
+pray	71831113489d	64d0e2d437dd	3597d81d8046
+attack	d52263d17e69	64d0e2d437dd	122623d95cd4
+pray	71831113489d	64d0e2d437dd	63e5eca2927d
+flee	3901515c4cea	b9793b236152	dd5927949c09
+hire gardener all	50c83ff7dc03	408f85126a44	41f8097708e6
+deposit all	0c994088f7c0	132dc827dd97	d4b567f369f5
+portal kolodion auto 2	fb58fac74b74	de3cc86097ef	7b0be64d10d4
+clog chaos elemental 3	e0ffa54c8ea5	94bd72ab7963	e99a79ac7fac
+fight paladin auto 5	531cbaeaa59e	233c8220da01	bc48a8b05596
+grace boots 3	bfa56850e096	61d431f06510	20a8c3f50204
+steal gem stall	156742f1a5b0	a72844681ceb	4dbb7960e373
+pickpocket knight of ardougne all	9ec76d9a0c44	e502f74159ea	c1ee1ba9ddfa
+fuse	f23ab218be6f	ee0f95ac5e38	cce5834ab084
+tutorial	f67cc7ee535f	ee0f95ac5e38	1c2a273aa20c
+bank	bbace4d91b15	ee0f95ac5e38	b30e9846df24
+steal gem stall	156742f1a5b0	0698159ad496	bfee8f38b8d9
+raid leave	8c33d5cad323	0698159ad496	6223e007c691
+bug	ccecc1bfb0b9	ee0f95ac5e38	98c971ce6ca8
 goto anvil	e41a1c64d586	665d2580e45d	b8dea6549210
 upgrades vault 3	29ff9fc00bd8	e67658c73f8a	1a1c2d79e1ec
 mine iron	3f9b7187b8a0	cd4f2ff202fc	c76b8fdb798d

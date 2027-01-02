@@ -213,21 +213,21 @@ examine white wolf	76603b06b5d3	4c3fa2f6358e	f9c94d4ec58a
 attack	f9275406d590	5b55fef6c0de	3193cc649ff2
 attack	81b2c4bbcdac	bd7688207fca	591e0dbbaf99
 attack	a79e38ddf426	bf87ebe1bb11	b5036d3bbe6c
-fight paladin	cce114eb7d58	f18a86f5a540	1d9cdfb3917e
-eat shark	4451e97af094	32db5bb8d6d9	40e50c49b650
-attack	cdb9dc99bcd8	9f113a835037	d6514709d462
-drink prayer potion	2eb4e4725287	5946b7761cea	3ed950444bd2
-pray	1f683d89da1e	5946b7761cea	60a348a72023
-attack	1ebc5953c2c3	5870e68eed5b	1aae7a03471e
-attack	727ac49ba5bf	3f992eca6287	61990dc6bbe2
-attack	cb5f63ab4689	9c960e3076f4	04881af7ac2a
-attack	0729db525c78	f9be6d30a3e0	028f8ec3a5d3
-spec	2a1548173471	f9be6d30a3e0	c027b11d2745
-attack	beda84093e84	2658ac9df349	6d559f0c5500
-drink prayer potion	631113cbe229	abeba763b416	b720db11acf3
-examine paladin	0de12e1b4019	abeba763b416	7b7dcf515fe8
-eat shark	fe706e501e89	0f460ff9edc7	7b36f3811ebd
-attack	a9c3bd3f2882	51db5514663f	27236857ec06
+fight paladin	cce114eb7d58	82be497cbb3d	1d9cdfb3917e
+eat shark	4451e97af094	6c9054ef0813	40e50c49b650
+attack	cdb9dc99bcd8	fde7a319ad50	d6514709d462
+drink prayer potion	2eb4e4725287	753b8b8c52a1	3ed950444bd2
+pray	1f683d89da1e	753b8b8c52a1	60a348a72023
+attack	1ebc5953c2c3	6e52f790b65c	1aae7a03471e
+attack	727ac49ba5bf	cb6f85a84d51	61990dc6bbe2
+attack	cb5f63ab4689	04bf051fae58	04881af7ac2a
+attack	0729db525c78	ca6be8dfb8ef	028f8ec3a5d3
+spec	2a1548173471	ca6be8dfb8ef	c027b11d2745
+attack	beda84093e84	67f7624536e8	6d559f0c5500
+drink prayer potion	631113cbe229	ac50db894ff7	b720db11acf3
+examine paladin	0de12e1b4019	ac50db894ff7	7b7dcf515fe8
+eat shark	fe706e501e89	64aa1f7f40ed	7b36f3811ebd
+attack	a9c3bd3f2882	c3dfae38b8c6	27236857ec06
 fight jogre	8ce927c0a5b2	615479abf4f1	8610f3fd7e40
 attack	f022b1eb6f97	0cb473e33cbc	6be2b6222d1a
 attack	be16e96628ac	f6b09c2be87b	2b0eda6ecf2e
@@ -1905,3 +1905,18 @@ spec	7c20a0ed9bdf	baf76bf50aca	73da3e6825a9
 attack	1fd27ae9cef0	485ccab09c18	19bfcd5a204f
 eat shark	da7ab2b965a1	c5e39cb5fbd9	936bda551af6
 attack	cbe2454cb628	6ce4e95bf697	ae53807af6f3
+fight dark beast	c2cf77fb02a0	3ff4185e7432	8357b5bb54a6
+attack	1b00168ea88b	d3a91dccf7c4	9dd08ed12907
+attack	1b00168ea88b	83d4eb4f4076	b989f675346b
+spec	7c20a0ed9bdf	83d4eb4f4076	ef245aadc178
+drink prayer potion	846e1df411de	a17baf1bcfef	9cf5e2abd14c
+eat shark	8bf68f7c5f76	7da01f77efbd	f4f8c466de97
+pray	1f683d89da1e	7da01f77efbd	a68f69dd1308
+attack	80f38cb226b0	4ba9003e8833	71e0429de83b
+examine dark beast	a2d792394977	4ba9003e8833	7a7cd865b77c
+attack	d4779253c417	d30898cc4a6d	43ac4cf98222
+attack	1b00168ea88b	ebd36a1caa5a	4fdd5ae93661
+eat shark	dceccec048b7	156f14544ae2	748c79f8224d
+attack	1b00168ea88b	240e5ba59355	6b318b135ec7
+eat shark	b8f1b640fbca	60f029202407	247d229a2750
+spec	7c20a0ed9bdf	60f029202407	e2028c54e43b

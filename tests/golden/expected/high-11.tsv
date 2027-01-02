@@ -1,6 +1,6 @@
-buy	0ede4b3b7fda	9e5cda05e102	4af093b4e02d
-hire gardener	eaf49cc03bd1	95556666c358	1aefa534bee3
-falcon dashing kebbit all	15a7067be4cb	c9d2df703ddc	4696fbe13e36
+buy	0ede4b3b7fda	1612c7d4d0cb	4af093b4e02d
+hire gardener	eaf49cc03bd1	a110d7665e4a	1aefa534bee3
+falcon dashing kebbit all	15a7067be4cb	4d70b44759bf	4696fbe13e36
 s	2537965d194c	6337aa0e051f	b4649e949841
 killlog	3f1cca9bad8f	6337aa0e051f	7ecca9f61046
 diary	e096892c7983	6337aa0e051f	7621abd02e89
@@ -27,25 +27,25 @@ settrap red chinchompa	8792519f2210	ee1fd75ee3d0	20ce62fef7a1
 claim	108dc82e9d0e	ee1fd75ee3d0	55940099f8c4
 pets tumeken's guardian	40c212789d24	6337aa0e051f	d839dcb14dc8
 settrap copper longtail	76120755a264	ee1fd75ee3d0	3266216392f2
-goto bank	0800a005da10	d8c93ed62001	0fa9021a5178
-loot	002c0618ad56	c9d2df703ddc	0887891cf6d5
-collect	e32463ca4a5c	c9d2df703ddc	5157dbc230c0
-pickpocket man all	434b2f8a8a25	f7572a1209bb	5892d4d1877d
-pickpocket master farmer all	0a52f07afd1e	3b3a62ff913a	2da4ce315d67
-agility	dad81bad65a0	84624be068a3	51f2c114bbb3
-pickpocket woman all	c2d61ef9a026	e362923caf0d	044b9e0a49ed
-worship dagannoth bones all	d523bd1bfee1	89aaf586c2f5	8754a92462b5
-bank	2b49a6ea3385	89aaf586c2f5	87994e99af55
-pickpocket master farmer	002be3a98981	3035e1bead31	894babe8721b
-ge sell 	5ba78fd43a5c	c7e5eeed152b	460963e7f74a
-gear ranged	a2ef208af3e5	64f9876c7b97	a90dbe712319
-mount commander zilyana	bcd72018f28e	637136217033	661d3b3a1ff5
-autocast wind wave	7f35d3becd10	a78a4f4df08f	d842aa6e01d3
-farm avantoe	ccd7b6ff7c8e	c445dc5949c5	ee60f333736c
-enchant ruby amulet	3fd72dd453a4	7a88d2989480	e24ba06c8f78
-steal baker's stall	9b94bc5636dc	361762417c90	d7046292327e
-prayers ultimate strength all	49a97026c96b	d954f93b9d69	8e80db673344
-n	57be341ecb8c	e574e57887a3	3af77fc5d0ca
+goto bank	895dc35ec8f1	719945771792	0fa9021a5178
+loot	002c0618ad56	4d70b44759bf	0887891cf6d5
+collect	e32463ca4a5c	4d70b44759bf	5157dbc230c0
+pickpocket man all	434b2f8a8a25	77a8538c7598	5892d4d1877d
+pickpocket master farmer all	0a52f07afd1e	74d324b36b95	2da4ce315d67
+agility	dad81bad65a0	5373a40bf4d2	51f2c114bbb3
+pickpocket woman all	c2d61ef9a026	2d893cfe3238	044b9e0a49ed
+worship dagannoth bones all	d523bd1bfee1	14319499b55d	8754a92462b5
+bank	2b49a6ea3385	14319499b55d	87994e99af55
+pickpocket master farmer	002be3a98981	e7034204beb8	894babe8721b
+ge sell 	5ba78fd43a5c	08cebc243319	460963e7f74a
+gear ranged	a2ef208af3e5	c1e06e9c93f8	a90dbe712319
+mount commander zilyana	bcd72018f28e	ea94de9233fd	661d3b3a1ff5
+autocast wind wave	7f35d3becd10	891a1c684c60	d842aa6e01d3
+farm avantoe	ccd7b6ff7c8e	70578bd0cee0	ee60f333736c
+enchant ruby amulet	3fd72dd453a4	d0e22d3b3909	e24ba06c8f78
+steal baker's stall	9b94bc5636dc	6ffba28ec559	d7046292327e
+prayers ultimate strength all	49a97026c96b	461ff52f1cc9	8e80db673344
+n	57be341ecb8c	73e5e9417b9b	3af77fc5d0ca
 home	e4ddc7aad0fd	562fd3bf8f10	de374ea3f6be
 farm avantoe	15d5c6ef7858	24ae59d53379	d7e39cad04cc
 commands	c8054416a8c7	c8029ecda9f7	c970717c6614

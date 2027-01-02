@@ -1,21 +1,21 @@
-pickpocket man all	3c887b4d24d2	9075cfb71d8a	4088f243e8d1
-empty	d1886261f130	45ca08647d02	260c7bd4517c
-contract	58253a4f6cd8	45ca08647d02	a19c3520a218
-contract new	225a63c42f8c	00a121f893c8	6e5918d976e9
-hire gardener	eaf49cc03bd1	3b0750137596	3527667c69be
-button	18975f4c8aab	290abceb980a	698f655fb51d
-1	2bd21eb7a4ad	290abceb980a	83f309d5ab0e
-agility	2e279e245eaa	290abceb980a	e050cb3b80bf
-dungeon	be893e2651cd	3b0750137596	4e0eb037265c
-w	57be341ecb8c	290abceb980a	8eed644e4ae9
-pickpocket hero all	72a22abbf1b4	eaf6e9055ff5	29f0e71b8005
-dummy dad all	6561a0b1f55e	20bbd45069db	7e709f8ed191
-redeem	7d40cc7746ca	f14d42fd2559	f58fe4f6f7b2
-deposit seeds	df75c7eb578c	b143cf4a1160	2306cf25852d
-bank	45c78e40e3cd	4c07b19b5ec9	4168d2957399
-pickpocket knight of ardougne all	2d420fb0fe0f	1c24c9a985e5	e2b01c9ba60a
-pickpocket woman all	3f98df775f3a	155028a3690b	0f28e676399e
-light oak logs 3	16548121838d	2ae3c29e079a	bdb13450f514
+pickpocket man all	3c887b4d24d2	32d6f8c33f6d	4088f243e8d1
+empty	d1886261f130	e22feda0363c	260c7bd4517c
+contract	58253a4f6cd8	e22feda0363c	a19c3520a218
+contract new	225a63c42f8c	3b8c1b12a674	6e5918d976e9
+hire gardener	eaf49cc03bd1	95f21c2a1f1c	3527667c69be
+button	18975f4c8aab	2ded4a14c98c	698f655fb51d
+1	2bd21eb7a4ad	2ded4a14c98c	83f309d5ab0e
+agility	2e279e245eaa	2ded4a14c98c	e050cb3b80bf
+dungeon	be893e2651cd	95f21c2a1f1c	4e0eb037265c
+w	57be341ecb8c	2ded4a14c98c	8eed644e4ae9
+pickpocket hero all	72a22abbf1b4	7ee574181381	29f0e71b8005
+dummy dad all	6561a0b1f55e	383e99c0d665	7e709f8ed191
+redeem	7d40cc7746ca	fe42e7e90dd0	f58fe4f6f7b2
+deposit seeds	df75c7eb578c	abefc1709731	2306cf25852d
+bank	45c78e40e3cd	3c0dc527e4c8	4168d2957399
+pickpocket knight of ardougne all	2d420fb0fe0f	ef29b6dbc084	e2b01c9ba60a
+pickpocket woman all	3f98df775f3a	a113366a954c	0f28e676399e
+light oak logs 3	16548121838d	f981dbca9025	bdb13450f514
 goto anvil	e71395d2b789	417099ecd59b	d5a639ca99cb
 smith	39428d9b7e15	f0a569a6ff56	f3ba46d048f7
 xyzzy	2bd21eb7a4ad	f0a569a6ff56	ccbde7fec2a2
@@ -147,7 +147,7 @@ fish	6ad0aea054a4	e64ea398ce78	38881a829980
 fish	6c1f40edde04	c5c52ed80b89	39f428c1bc18
 go east 3	57be341ecb8c	baf92fcc4fcd	bca775155159
 autoeat off 3	3a1948a5129a	baf92fcc4fcd	717caec9908f
-profile	6cd8b50e2863	c5c52ed80b89	25aa06e205ef
+profile	5b8119447bc4	c5c52ed80b89	25aa06e205ef
 fish	9ed3369fa96f	65c83d45c33d	66a692affe73
 fish anchovies all	1e1653cb3bd9	efca2abc4815	a0b841484742
 fish	4aaa78ca9a06	566172c11d5a	1e513c717409

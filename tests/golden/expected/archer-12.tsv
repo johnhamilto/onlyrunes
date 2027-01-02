@@ -9,20 +9,20 @@ smelt	948d453f3c99	d8b2fcfbc69b	681c4b9ecff2
 maze	ea2fd1f9b8d2	d8b2fcfbc69b	64913667d8cd
 n	a44b8b0456c1	c3854674906a	36e854402683
 smelt steel bar	80424d1232df	4c6f2e4420c1	318faef3e320
-fight dark wizard auto 5	e022938e0eb8	3ed012a4f083	19171aa998b0
-fight dark wizard auto all	84a4af0d273e	1b894be7cf1d	0cb472675559
-fight dark warrior auto 5	54051710cd12	1b894be7cf1d	a0f09a08c4d4
-fight dark warrior auto all	008fb9f30226	1b894be7cf1d	421a02d80f27
+fight dark wizard auto 5	9b6edf5654dc	3ed012a4f083	19171aa998b0
+fight dark wizard auto all	fb8a47b32745	1b894be7cf1d	0cb472675559
+fight dark warrior auto 5	e2e3ce741a27	1b894be7cf1d	a0f09a08c4d4
+fight dark warrior auto all	b188be363d1d	1b894be7cf1d	421a02d80f27
 fight dark wizard	f80af979da8a	f941a879ee28	8796877af813
-1	5993de22295c	f941a879ee28	6566da3569dc
+1	c6bdb8b8dcb4	f941a879ee28	6566da3569dc
 unfuse	50989384adb0	f941a879ee28	a97a0840d6f6
 pray	1f683d89da1e	f941a879ee28	6a49be54cce0
-spec	ec65758b4b77	f941a879ee28	98a9250e35d2
+spec	78478584a520	f941a879ee28	98a9250e35d2
 i bronze kiteshield auto 2	87809cdebf3f	f941a879ee28	515af2d7be1b
 exchange	50989384adb0	f941a879ee28	9200f0443269
-spec	ec65758b4b77	f941a879ee28	039daf0af543
+spec	78478584a520	f941a879ee28	039daf0af543
 contract fix all	50989384adb0	f941a879ee28	3eeaa6fcf546
-attack	5993de22295c	f941a879ee28	7f5a6473b0b8
+attack	c6bdb8b8dcb4	f941a879ee28	7f5a6473b0b8
 gear melee	83acc5b91b0f	15529b9910d8	ebf709caf640
 attack skeleton all	851619139dea	e65cd86ca438	b6876a36a010
 goto Edge of the Wilderness	50989384adb0	e65cd86ca438	ce16733c3fba
@@ -101,7 +101,7 @@ bank	c2ece832355c	eb34fcf540cf	547f53dc4d9a
 fletch magic shortbow (u)	5f7b934c96e2	cff625cd6f27	923c69ba5cfb
 goto bank	14284498e1ca	cff625cd6f27	5cb10befe569
 sow torstol seed	66f22a915bc2	cff625cd6f27	83fbdbe1c900
-character	29e618c4a3b3	eb34fcf540cf	be5854cecb57
+character	365e2d58ce77	eb34fcf540cf	be5854cecb57
 shop	fec7e0186361	eb34fcf540cf	a5ca3e61ee2e
 rest	2d1ec2844016	eb34fcf540cf	a5ca3e61ee2e
 deposit all	0c994088f7c0	cff625cd6f27	a3aa558af784

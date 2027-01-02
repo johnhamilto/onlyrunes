@@ -113,6 +113,7 @@ import onlyrunes.content.skills.hunting_grounds
 import onlyrunes.content.skills.pets
 import onlyrunes.content.skills.wintertodt
 import onlyrunes.content.skills.pockets
+import onlyrunes.content.skills.high_wood
 import onlyrunes.content.base.sources
 import onlyrunes.content.toa.rewards
 import onlyrunes.content.toa.state

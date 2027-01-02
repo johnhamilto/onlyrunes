@@ -33,11 +33,11 @@ maze jump	ec329ff76697	c5c05d3da203	bcd768d1bfca
 maze wait	d4df63fadc00	1a1155aaeae8	95962f026b09
 maze climb	aaa802f6b428	960d1b170784	fc9e3da115ef
 maze pick	4d09e71d2189	d096ffa2db93	14def57ad7ef
-goto ardougne	63dd225e8d68	2e36754211e8	83191d9b76f5
-pickpocket	8d58ecf3864f	24dcf55ebbf1	cd5d2494ecc7
-pickpocket knight 10	a1d22fdf1009	566616dfd4b9	61f96b727f20
-pickpocket hero 10	d1fef7dfdd55	c2f5fcb8c309	d9781edcadd2
-pickpocket master farmer 10	9abfbee09334	8f9de312197d	d724afd6590a
+goto ardougne	13af80f125d6	4426cd389519	83191d9b76f5
+pickpocket	8d58ecf3864f	635c84927585	cd5d2494ecc7
+pickpocket knight 10	a1d22fdf1009	1735b8fe5563	61f96b727f20
+pickpocket hero 10	d1fef7dfdd55	6a498670acf9	d9781edcadd2
+pickpocket master farmer 10	9abfbee09334	dc1fcf88193f	d724afd6590a
 goto mor ul rek	5f9aad973969	978f72423d6d	9ad5ad736098
 pickpocket tzhaar-hur 20	ae2bbbb990d3	25d68198684c	e95e5ad2c25a
 redeem uncut onyx	7d40cc7746ca	b9d67d048464	dd980f968bf7

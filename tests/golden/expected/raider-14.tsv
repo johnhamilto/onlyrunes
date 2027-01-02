@@ -151,7 +151,7 @@ bank	91d064fa99ba	8941f1b008f8	680e74b2cda8
 bank	91d064fa99ba	8941f1b008f8	3997f1bc0260
 go mill 3	57be341ecb8c	baf83b9cdcda	1c984543af36
 autoeat off 3	3a1948a5129a	baf83b9cdcda	e5584aabea9b
-profile	020ff297bbd3	8941f1b008f8	e4c3521c2cdc
+profile	d6d7c3aff3b1	8941f1b008f8	e4c3521c2cdc
 ge	89b9a3839a7a	8941f1b008f8	2f8ce67db2e2
 deposit all	0c994088f7c0	baf83b9cdcda	71c85bc56d09
 lift	e47f0834724c	baf83b9cdcda	4e72a3081d08

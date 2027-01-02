@@ -201,7 +201,8 @@
 "mushroom_forest",
 "wintertodt_camp",
 "wintertodt_prison",
-"rogues_den"
+"rogues_den",
+"mourner_tunnels"
 ],
 [
 [
@@ -815,6 +816,10 @@
 [
 "varrock_square",
 "menaphite akh"
+],
+[
+"mourner_tunnels",
+"dark beast"
 ]
 ],
 [

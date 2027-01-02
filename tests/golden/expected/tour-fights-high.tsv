@@ -198,17 +198,17 @@ attack	70c35b40ab37	145619448f9a	13102da3f762
 spec	6b8d6f9728ea	145619448f9a	52cd3edd4138
 attack	3a00f35181ea	03a9dc35cecc	a5f6335a5a33
 attack	9b9fbba01513	d1d4594f2296	c8f1d665e6c5
-fight paladin	d7c044b1c674	c7895808542b	908df4ea0767
-attack	1ebc5953c2c3	c7895808542b	091ef3a769a7
-attack	820fdf7d503b	fca27618ca12	1e0439aa50d5
-attack	8f4eebafa0b3	37570faa1151	dcbd794723cf
-eat shark	9930d1ce656b	beb45c87be98	b51f48608f54
-pray	23e078794eb2	beb45c87be98	32c2267d61ef
-attack	a2ca85e83e52	7baf432b03cd	0588dd9401c1
-attack	e0ebaa6db24f	2b4ce701da4d	eb1c53573bd1
-drink super combat	b502c09c4a1d	6c4b65a9e26e	06f3d6a02a6b
-eat shark	9930d1ce656b	76d2504f64cd	9df6879a7ce1
-attack	0c0c03686833	4eeb959d57e9	f8978910b80f
+fight paladin	d7c044b1c674	025600cc8f9f	908df4ea0767
+attack	1ebc5953c2c3	025600cc8f9f	091ef3a769a7
+attack	820fdf7d503b	d86a577d47bf	1e0439aa50d5
+attack	8f4eebafa0b3	0e89fbd4f2d7	dcbd794723cf
+eat shark	9930d1ce656b	5f44c982b270	b51f48608f54
+pray	23e078794eb2	5f44c982b270	32c2267d61ef
+attack	a2ca85e83e52	16422f965a62	0588dd9401c1
+attack	e0ebaa6db24f	515ca37c54ec	eb1c53573bd1
+drink super combat	b502c09c4a1d	4db7d3472f9a	06f3d6a02a6b
+eat shark	9930d1ce656b	281e20d4d5bb	9df6879a7ce1
+attack	0c0c03686833	0b1068fb5c5a	f8978910b80f
 fight jogre	bd007fb92511	8322728b6b6c	51892fe3d164
 attack	37459b30c0c2	6933cfffde6c	99a91860d0e4
 attack	912b87580fea	5b93ca98b1d2	87487d508cb3
@@ -1017,7 +1017,7 @@ drink prayer potion	ac91f35fb7c3	3ebca04d5636	d4e99c63cd8f
 pray	23e078794eb2	3ebca04d5636	16b446590c9b
 attack	110c812fc4b8	e19d95ee39fb	e4bd9fe4f89b
 attack	404d504bbdfe	e19d95ee39fb	35a7476c5334
-examine adamant dragon	cd4b8b6e3a73	e19d95ee39fb	1df194b53288
+examine adamant dragon	9ef669a3123e	e19d95ee39fb	1df194b53288
 attack	404d504bbdfe	e19d95ee39fb	fd944a5f2f25
 attack	404d504bbdfe	e19d95ee39fb	2cc969bc1931
 attack	404d504bbdfe	e19d95ee39fb	843169dddf63
@@ -1025,13 +1025,13 @@ eat shark	3724466e814d	dabe6e597b65	6f0b379f5c86
 eat shark	1878ff7a5f5b	dcaa1828cfa8	732e2f15ba42
 attack	404d504bbdfe	dcaa1828cfa8	a5d02af258af
 attack	c211d3dad260	41cd5c0a5914	f19d366e92a4
-examine adamant dragon	cd4b8b6e3a73	41cd5c0a5914	ecb2eecb2750
+examine adamant dragon	9ef669a3123e	41cd5c0a5914	ecb2eecb2750
 fight rune dragon	5d3fb3ba1746	40e5865dbbbc	115065a35164
 drink prayer potion	26b7b63fd442	7f8921205e22	d89137054623
 attack	70d5b5a94404	89609e35a131	2382bd97f869
 drink prayer potion	b1f791c8d9bf	b1d63d51b0ad	3c1b206af2c9
 pray	23e078794eb2	b1d63d51b0ad	a17ade168e31
-examine rune dragon	5961e88bf341	b1d63d51b0ad	ff3bfc98c1c6
+examine rune dragon	35e17acd4bba	b1d63d51b0ad	ff3bfc98c1c6
 attack	41d37cb2f4a6	b1d63d51b0ad	5d9c9085b91b
 spec	d7a7008707ed	b1d63d51b0ad	1ec7d345c6d1
 spec	d7a7008707ed	b1d63d51b0ad	690ee9e2809b
@@ -1835,3 +1835,19 @@ attack	9a1c37067ee6	469ee6c88fe2	b7cb0805ee03
 attack	6b667c19af38	15f5a4e5b896	72b6eff9a3bd
 attack	16395461f448	15f5a4e5b896	4d7f5843a6ef
 attack	b908fa47f21a	d0435a08e3e3	0a50258f83fa
+fight dark beast	5fc586de837b	0d69562800be	5f3f97e75bf8
+start dark beast	4edc3d2a2043	e3b0c44298fc	e3b0c44298fc
+spec	6b8d6f9728ea	0aad4cf8e092	d7de5fb841dd
+attack	1b00168ea88b	0aad4cf8e092	99976e402070
+attack	1b00168ea88b	0aad4cf8e092	dc1ffed59405
+attack	1b00168ea88b	0aad4cf8e092	eee070ddbb7f
+drink prayer potion	682e6f1866bb	fba79a0eaacf	2f3f09ee1da9
+attack	9dda6fd4e0eb	ab264b32988a	67b06d1a4ce6
+drink prayer potion	682e6f1866bb	a6140d06b181	47d12bd60978
+spec	6b8d6f9728ea	a6140d06b181	f34eb6121347
+examine dark beast	a2d792394977	a6140d06b181	e4a91499cc90
+attack	1b00168ea88b	a6140d06b181	048b9edd78f2
+pray	23e078794eb2	a6140d06b181	320d77419c87
+pray	23e078794eb2	a6140d06b181	72bf96c1535e
+attack	1b00168ea88b	a6140d06b181	e1fbdea80b91
+attack	1b00168ea88b	a6140d06b181	c06cba937a60

@@ -33,6 +33,7 @@ SUPPLIES: dict[str, list[tuple[int, str, int, int]]] = {
         (50, "mahogany logs", 10, 20),
         (60, "yew logs", 10, 20),
         (75, "magic logs", 6, 14),
+        (90, "redwood logs", 6, 12),
     ],
     "herblore": [
         (1, "grimy guam", 4, 8),

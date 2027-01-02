@@ -59,18 +59,18 @@ tan	91ad028d6355	41b7eabcb033	88964dfab0fb
 exchange	7d40cc7746ca	41b7eabcb033	fdf73d89fd78
 contract	d3aa15d81b8f	57f31aee9d69	a834611580d0
 build cape rack all	b8700bdccca3	41b7eabcb033	480d29c53e1d
-contract go	0b233679916d	2050b6c791d7	54c119689b2a
-pickpocket knight of ardougne	72d04eae2424	7be3cc19c8f9	f274e2084340
-stop	a55a01671a7f	7be3cc19c8f9	0b3363859039
-pray superhuman strength 3	14b9d29e7dd1	c0bb0f4275c1	c84bb716966c
-pickpocket knight of ardougne	d61c253cfc77	c87608f43fa6	48aab5f83752
-agility	1b06616cbda0	c87608f43fa6	1f06eaeb515b
-course	78391fff07fb	c87608f43fa6	9208ea0e8ac8
-agility	af33db7e3f78	c87608f43fa6	ed07b725b125
-settrap moonlight antelope	0c2695a0c17e	0345d576075f	b39b3f9a6de1
-pickpocket man all	b2b499d8f8ee	03a52091f87f	4e8aa0c1405d
-agility	99b484f7b488	5550b16a4bbc	a85ae88dbbc6
-pickpocket knight of ardougne	6b50bcb1121d	3e9de78f0b05	baa7fbd928de
+contract go	f7043204b2d8	692b557c1d8b	54c119689b2a
+pickpocket knight of ardougne	72d04eae2424	ffeb290b9102	f274e2084340
+stop	a55a01671a7f	ffeb290b9102	0b3363859039
+pray superhuman strength 3	14b9d29e7dd1	302fec977456	c84bb716966c
+pickpocket knight of ardougne	d61c253cfc77	ace89b947c43	48aab5f83752
+agility	1b06616cbda0	ace89b947c43	1f06eaeb515b
+course	78391fff07fb	ace89b947c43	9208ea0e8ac8
+agility	af33db7e3f78	ace89b947c43	ed07b725b125
+settrap moonlight antelope	0c2695a0c17e	4c3e2408d127	b39b3f9a6de1
+pickpocket man all	b2b499d8f8ee	3b290c3ce6d3	4e8aa0c1405d
+agility	99b484f7b488	020ba7477a2c	a85ae88dbbc6
+pickpocket knight of ardougne	6b50bcb1121d	d9a5a0665b54	baa7fbd928de
 goto ge	1cfa7820f82d	37fce1618221	b5daa4b8e6c7
 special	ea77a34fa2a9	e6fa787fb515	b5c6c1f8530c
 examine fragment of seren	5d4a39fc5413	592990dbdb13	d2353b98deca
@@ -151,7 +151,7 @@ talk Gypsy Aris	a55fc23abc54	3a82e6a6b7d5	b4a88141ccf0
 go banquet 3	57be341ecb8c	4f29d2249687	50b85e76647d
 wield	80690d442ba4	8591496baa9f	238eae6a0c1d
 autoeat off 3	3a1948a5129a	aacc6fff39ea	a33a32a5af90
-profile	93bd3fa1d3ac	b8ccc337e8bf	e1adf8814c4a
+profile	74842236aa90	b8ccc337e8bf	e1adf8814c4a
 spin	9caf8f21e364	aacc6fff39ea	c0894c7d7f7b
 rest	2d1ec2844016	b8ccc337e8bf	c0894c7d7f7b
 look	6b8ae97f5d37	b8ccc337e8bf	40a54f16682b

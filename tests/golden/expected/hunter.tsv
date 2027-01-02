@@ -1,22 +1,22 @@
-goto feldip hunting grounds	eb9949015773	87932a98dea4	ed70cdda26a7
-shop	fe7cced5c340	47b625f4e624	7c91c466af4a
-buy box trap 5	3edc159fe837	47b625f4e624	6960f8dadf42
-settrap red chinchompa all	0c2695a0c17e	47b625f4e624	71e996ae70fc
-check	daa66a7fef6d	2be588e425e7	b4461eb4d21c
-savannah	2bd21eb7a4ad	47b625f4e624	b30c423affed
-settrap moonlight antelope	0c2695a0c17e	47b625f4e624	6b71eddb1392
-settrap sunlight antelope all	0c2695a0c17e	47b625f4e624	f1f6a0785a7c
-look	ef704cceef94	2be588e425e7	5e4a7e53b2ad
-rest	2d1ec2844016	2be588e425e7	5e4a7e53b2ad
-rest	2d1ec2844016	2be588e425e7	5e4a7e53b2ad
-rest	2d1ec2844016	2be588e425e7	5e4a7e53b2ad
-check	daa66a7fef6d	2be588e425e7	7bb9255e96a7
-goto piscatoris falconry	93a81ee66aba	47b625f4e624	48890efe9675
-talk	9ba53e5c715d	47b625f4e624	b74509e0ce53
-falcon	15a7067be4cb	47b625f4e624	8d435e030811
-buy falconer's glove	3edc159fe837	47b625f4e624	a7093b21e66e
-falcon dashing 20	15a7067be4cb	47b625f4e624	49895b1f3da3
-falcon	15a7067be4cb	47b625f4e624	2225ba6846ae
+goto feldip hunting grounds	eb9949015773	07295e429681	ed70cdda26a7
+shop	fe7cced5c340	47408958fbf0	7c91c466af4a
+buy box trap 5	3edc159fe837	47408958fbf0	6960f8dadf42
+settrap red chinchompa all	0c2695a0c17e	47408958fbf0	71e996ae70fc
+check	daa66a7fef6d	0ebf522833f2	b4461eb4d21c
+savannah	2bd21eb7a4ad	47408958fbf0	b30c423affed
+settrap moonlight antelope	0c2695a0c17e	47408958fbf0	6b71eddb1392
+settrap sunlight antelope all	0c2695a0c17e	47408958fbf0	f1f6a0785a7c
+look	a182c47cecdf	0ebf522833f2	5e4a7e53b2ad
+rest	2d1ec2844016	0ebf522833f2	5e4a7e53b2ad
+rest	2d1ec2844016	0ebf522833f2	5e4a7e53b2ad
+rest	2d1ec2844016	0ebf522833f2	5e4a7e53b2ad
+check	daa66a7fef6d	0ebf522833f2	7bb9255e96a7
+goto piscatoris falconry	93a81ee66aba	47408958fbf0	48890efe9675
+talk	9ba53e5c715d	47408958fbf0	b74509e0ce53
+falcon	15a7067be4cb	47408958fbf0	8d435e030811
+buy falconer's glove	3edc159fe837	47408958fbf0	a7093b21e66e
+falcon dashing 20	15a7067be4cb	47408958fbf0	49895b1f3da3
+falcon	15a7067be4cb	47408958fbf0	2225ba6846ae
 goto fossil island	c20110d31088	e46b83eb7af3	1fbe70c28f47
 birdhouse	227871add096	9d66d0fcdfe2	132d5ca44eb8
 birdhouse magic all	178001f6da90	a866ca8a5ddb	d81b96b1399e
