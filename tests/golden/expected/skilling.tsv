@@ -10,18 +10,18 @@ goto al kharid mine	a327cb70d4ed	a5b86242d427	4e686fd423f8
 	d01b6542c484	f09228846029	172b7c768b88
 	d01b6542c484	7e0e683002be	4835fff020dd
 mine iron 5	428de0bbfa3c	b1495203cfc1	8c1b08135b7f
-goto furnace	819f4129bbe6	26f91e20e446	e9d2f28b442f
-smelt iron bar all	c2067cde62a1	e38ff9db812e	13d9ded480ab
-goto anvil	30f0dec6d1da	a5769730d2bc	1f42ae00d5c3
-smith iron dagger all	ead78276b0d7	1baa0cc64999	f3cbd67e85b9
-goto draynor village	f12815803bd6	918e81b159bc	4fb8b69a9c55
-fish	c9b87e259344	503e78c62d01	9aaa82596f3e
-fish all	ead66d79c1b0	30c4d0f72554	ce8e9dbf9c3d
-stop	c745c6949c8a	aada967e3dae	ce8e9dbf9c3d
-cook raw shrimp	2f986f5e73b2	e7419329c574	f657941efab0
-inventory	1f3c6b4f097e	d4e8150d5dad	c5e48b130ee7
-stats mining	6ac2a5e69e4f	3d80cfd99b98	855eb9a12635
-goto essence mine	d03a846b9eb7	6f1874211900	e1274f332028
-mine 20	31e7ef34b313	f9d84cea712b	c49030912357
+goto furnace	819f4129bbe6	7e3c53aa16bf	e9d2f28b442f
+smelt iron bar all	c2067cde62a1	3ab2e0e84dee	13d9ded480ab
+goto anvil	30f0dec6d1da	cdc18beab870	1f42ae00d5c3
+smith iron dagger all	ead78276b0d7	7bb3288162f3	f3cbd67e85b9
+goto draynor village	900e3ad8fa8f	16278abd3bbb	4fb8b69a9c55
+fish	c9b87e259344	2e7156346ae6	9aaa82596f3e
+fish all	ead66d79c1b0	cc28567582b2	ce8e9dbf9c3d
+stop	c745c6949c8a	3e56f15f9344	ce8e9dbf9c3d
+cook raw shrimp	2f986f5e73b2	90386f5a314d	f657941efab0
+inventory	1f3c6b4f097e	709fb8f71863	c5e48b130ee7
+stats mining	6ac2a5e69e4f	095f4476dc8d	855eb9a12635
+goto essence mine	d03a846b9eb7	eaae1c3c66e1	e1274f332028
+mine 20	31e7ef34b313	4405da5eed70	c49030912357
 goto air altar	4318b5e15f75	2c89165395c3	bdc1eea41ccc
 craftrune	4fd395ee41a8	7b55e0f29735	a51a05cb1afb

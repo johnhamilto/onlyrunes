@@ -9,7 +9,12 @@ from onlyrunes.core.tables import MONSTER_EFFECTS, Monster, add_mob, command
 from onlyrunes.core.term import col, paint, say
 from onlyrunes.systems.records.guide import ItemGuide, guide_rows
 
-TOKKUL_SHOP = {"obsidian cape": 9000, "toktz-ket-xil": 12000, "toktz-xil-ak": 15000}
+TOKKUL_SHOP = {
+    "obsidian cape": 9000,
+    "toktz-ket-xil": 12000,
+    "toktz-xil-ak": 15000,
+    "uncut onyx": 60000,
+}
 
 
 @command("redeem", "exchange")

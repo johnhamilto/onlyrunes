@@ -31,6 +31,6 @@ def _birdhouse(p: Player, _verb: str) -> list[Offer]:
     ]
 
 
-@completes("track")
+@completes("track", "maze")
 def _track(p: Player, _verb: str) -> list[Offer]:
     return [(choice, "", True) for choice in choices(p)]

@@ -151,7 +151,7 @@ GitHub runs `scripts/check` on every push. It covers:
 
 - **Older checks.** `tests/golden/old_checks.tsv` lists all 1,586 checks from before the
   tests moved to pytest, and the test that makes each one now.
-- **Recordings.** `tests/golden/` holds 80 played games. Every reply, offer and save must
+- **Recordings.** `tests/golden/` holds 81 played games. Every reply, offer and save must
   still be the same.
 - **Shape.** Layers, no import cycles, functions of at most 60 lines, modules of at most 500.
 - **Types and style.** mypy (strict for `core` and `systems`) and ruff.

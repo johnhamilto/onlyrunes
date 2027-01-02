@@ -16,6 +16,10 @@ _CROWD = {
     "man": ("townsfolk", "locals", "people", "men", "pedestrians"),
     "woman": ("women", "townswomen"),
     "guard": ("guardsmen", "watchmen", "guards"),
+    "knight of ardougne": ("Knights of Ardougne", "knights"),
+    "vyre": ("Vyres", "vyres"),
+    "elf": ("Elves", "elves"),
+    "tzhaar-hur": ("TzHaar-Hur traders", "TzHaar-Hur"),
 }
 
 
@@ -25,7 +29,8 @@ def _monsters(p: Player) -> Iterator[Group]:
         auto = [f"fight {name} auto 5", f"fight {name} auto all"]
         if MONSTERS[name].get("boss") and boss_auto_block(p, name):
             auto = []  # bosses: after enough kills
-        yield Group(name, "npc", [f"fight {name}", *auto, f"examine {name}"])
+        steal = [f"pickpocket {name}"] if name in room_view(p).get("pickpocket", []) else []
+        yield Group(name, "npc", [f"fight {name}", *auto, *steal, f"examine {name}"])
 
 
 @room_buttons(order=30)
@@ -37,7 +42,9 @@ def _people(p: Player) -> Iterator[Group]:
         name = NPC_NAMES.get(key, "someone to talk to")
         yield Group(name, "npc", [(f"talk {name}", f"talk {name}" if len(keys) > 1 else "talk")])
     for target in room.get("pickpocket", []):
-        yield Group(target, "npc", [f"pickpocket {target}"], words=_CROWD.get(target, ()))
+        if target not in room_monsters(p):  # else with the rest of what you can do to it
+            buttons = [f"pickpocket {target}", f"pickpocket {target} all"]
+            yield Group(target, "npc", [*buttons], words=_CROWD.get(target, ()))
     for stall in room.get("stalls", []):
         yield Group(stall, "thing", [f"steal {stall}"])
 

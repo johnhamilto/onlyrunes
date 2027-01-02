@@ -111,6 +111,8 @@ VERB_HELP = {
     "repair": "Repair your brazier",
     "step": "Step aside",
     "lift": "Help a pyromancer up",
+    "maze": "Run the maze of the Rogues' Den",
+    "crack": "Crack a wall safe",
     "falcon": "Send the falcon after a kebbit",
     "birdhouse": "Empty bird houses, or build one",
     "track": "Follow a herbiboar's tracks",

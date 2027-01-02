@@ -9,6 +9,8 @@ from onlyrunes.core.player import Player
 from onlyrunes.core.tables import BROTHERS
 from onlyrunes.systems.combat.boss_access import boss_auto_block
 from onlyrunes.systems.house.upgrades import room_view
+from onlyrunes.systems.skills.rogues_den import DEN, MAZE
+from onlyrunes.systems.skills.trails import choices, on_trail
 
 
 @room_buttons(order=50)
@@ -29,6 +31,17 @@ def _waves(p: Player) -> Iterator[Group]:
             yield Group(f"wave {wave}", "npc", ["next"])
         elif room.get(flag):
             yield Group(name, "npc", ["challenge"])
+
+
+@room_buttons(order=2)
+def _rogues(p: Player) -> Iterator[Group]:
+    if p.location != DEN or not p.members:
+        return
+    if on_trail(p, MAZE):
+        yield Group("maze", "thing", [(c, f"maze {c}") for c in choices(p)])
+        return
+    yield Group("maze", "thing", ["maze"])
+    yield Group("safes", "thing", ["crack", "crack all"])
 
 
 @room_buttons(order=70)

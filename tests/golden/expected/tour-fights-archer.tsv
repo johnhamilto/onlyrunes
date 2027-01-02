@@ -2,13 +2,13 @@ fight goblin	398c62bb8b60	49095d0400bb	753f8fb7681d
 examine goblin	fbbb91267e38	49095d0400bb	2f49eeb500bb
 attack	a44a34057485	fb83fb1cb09e	79830209d457
 fight chicken	0ebec798d4cf	0ce867419583	d8e53b10999b
-attack	fe501ecafc64	3d82fae6ee4b	5c88a62cb40c
+attack	fe501ecafc64	673cd91f4e5b	5c88a62cb40c
 fight cow	9c3a2638c536	66f5e3ad4914	e7603b418aac
 attack	654f1dba2c3b	cca17f7f2e04	06f86a8209ba
 fight scorpion	dfab5c39af45	36afef51d83a	44ad55133562
 attack	457cb2eeacdc	6041dc8491bf	65440ab0c7ec
 eat shark	4451e97af094	cb959942583b	dfe41c4b440c
-attack	c69f89705a04	f02d78c36df6	d0fc8e89a26d
+attack	c69f89705a04	9f76e407fc91	d0fc8e89a26d
 fight skeleton	fbab71c722ca	e82cde158bca	190b06ae3122
 spec	cb2a950b0e5c	f188fb7b0e04	d7557be47e5a
 attack	59c3f6960f4a	4e9c952428b1	fbf4f7dfb8eb
@@ -29,7 +29,7 @@ examine zombie	acd6279b7fc1	648eb6da45cc	cac9cb33148a
 spec	73e8ba1ecf1e	c75a583d6152	40bb4424a497
 fight guard	edad64531fee	48a4cb930893	d3b478bc89da
 attack	0f739b03190f	71adf93462a4	6feaedc48cbf
-attack	abe4ec19bb7c	215fcba2ea9b	1c5d9f9572cc
+attack	abe4ec19bb7c	8a33b153067c	1c5d9f9572cc
 fight barbarian	6a3b262a31de	07afd41231a0	868a589de3e5
 attack	7348dd8469e7	8527ffbef356	65d4b90cbe17
 attack	23b00f5c69eb	f32462ea98b8	2d9c43130818
@@ -227,7 +227,7 @@ attack	beda84093e84	2658ac9df349	6d559f0c5500
 drink prayer potion	631113cbe229	abeba763b416	b720db11acf3
 examine paladin	0de12e1b4019	abeba763b416	7b7dcf515fe8
 eat shark	fe706e501e89	0f460ff9edc7	7b36f3811ebd
-attack	a9c3bd3f2882	1fee6c829b40	27236857ec06
+attack	a9c3bd3f2882	51db5514663f	27236857ec06
 fight jogre	8ce927c0a5b2	615479abf4f1	8610f3fd7e40
 attack	f022b1eb6f97	0cb473e33cbc	6be2b6222d1a
 attack	be16e96628ac	f6b09c2be87b	2b0eda6ecf2e
@@ -1190,7 +1190,7 @@ eat shark	b07bcc256ddd	c74416c530d7	b8aa9e98e410
 pray	1f683d89da1e	c74416c530d7	504537f248ce
 attack	eb40029c6409	2f13506ed806	38e325cfecdf
 pray	1f683d89da1e	2f13506ed806	9bc9231b738c
-fight count draynor	b4b742e7429a	3f5c2754a6d1	4b19128206f8
+fight count draynor	b4b742e7429a	6aff4f1cc881	4b19128206f8
 start count draynor	f298004402df	e3b0c44298fc	e3b0c44298fc
 pray	1f683d89da1e	422d29877d26	3ee1e2ba2d15
 examine count draynor	4f427cf2db04	422d29877d26	1e7dbef1824b
@@ -1199,36 +1199,36 @@ attack	8ef1d96f1496	285b16b068fb	f1fc43ba64a9
 attack	5b86d88c1c21	8449ec59fcb1	c52957ef60d9
 attack	39b63c0231a9	a4794f2f2c0d	569abb20ff36
 examine count draynor	4f427cf2db04	a4794f2f2c0d	55b549c629c2
-attack	bd7092da5688	83ede153ec0f	7cfabad78083
-fight thug	b4b742e7429a	b92f322551d1	4b808b30b4db
+attack	bd7092da5688	afb0ad640e87	7cfabad78083
+fight thug	b4b742e7429a	3c1dbbfb2929	4b808b30b4db
 start thug	1e14861ef4ce	e3b0c44298fc	e3b0c44298fc
 attack	cdaa481f8d7f	b6227e2c5fd6	0b3f6a39ffa8
-attack	76732fcc30f1	f0bc5b549ede	15e1e099db7d
-fight man	b4b742e7429a	42e0fdfb5639	67f68124858f
+attack	76732fcc30f1	49ab23028cfa	15e1e099db7d
+fight man	b4b742e7429a	de8d1f493ec1	67f68124858f
 start man	f8a704bf3e35	e3b0c44298fc	e3b0c44298fc
-attack	3f8a0f22509b	81b0ebbb1c2d	bb84f477079b
-fight chicken farmer	b4b742e7429a	42e0fdfb5639	41be440aaec4
+attack	3f8a0f22509b	3b60c2a03c83	bb84f477079b
+fight chicken farmer	b4b742e7429a	de8d1f493ec1	41be440aaec4
 start chicken farmer	3eb7d366e2cf	e3b0c44298fc	e3b0c44298fc
-attack	759f53f358ed	f736ada14ba4	12b2392472c3
-fight tz-kih	b4b742e7429a	42e0fdfb5639	6ff5b4b663ed
+attack	759f53f358ed	54c0e0788a12	12b2392472c3
+fight tz-kih	b4b742e7429a	de8d1f493ec1	6ff5b4b663ed
 start tz-kih	300e11f95058	e3b0c44298fc	e3b0c44298fc
 attack	62e509c0feaf	b766fd7c8763	aa886639a889
 attack	62e509c0feaf	214f13b6c95f	bb214847ed37
 attack	247d5a37dd4e	6365c94530ab	eabec987b6dd
-attack	551ff26aba26	7ca85a4b625c	8bb5c2782d52
-fight tz-kek	b4b742e7429a	42e0fdfb5639	5cc8e91a8a71
+attack	551ff26aba26	b738b06993a8	8bb5c2782d52
+fight tz-kek	b4b742e7429a	de8d1f493ec1	5cc8e91a8a71
 start tz-kek	f58d5a290ca5	e3b0c44298fc	e3b0c44298fc
 attack	a32706b4954c	4a6a798817e1	3f84e389d6bc
-attack	87d8e03f3895	4fc3a370d631	bf521a554042
-fight tok-xil	b4b742e7429a	42e0fdfb5639	293bb7621dcb
+attack	87d8e03f3895	e6b117fb3d26	bf521a554042
+fight tok-xil	b4b742e7429a	de8d1f493ec1	293bb7621dcb
 start tok-xil	53c200d3eb48	e3b0c44298fc	e3b0c44298fc
 attack	8515f9b56575	7c2058bc0be1	1f490f5f05f9
 spec	c24d12bed715	fe72d193f62d	18bbf3e1780d
 attack	a4da15326b7c	c0cf74f1356b	a7928d0691e9
 attack	46e5c7ad747e	691349858afb	845f15ef06a4
 attack	efe2854588c8	8f8578000dfb	8dd8cc9b209f
-attack	ebc53d58af9f	d678625a15dc	4fd208eb02ba
-fight yt-mejkot	b4b742e7429a	95cc8f2e682b	1a67faaa2815
+attack	ebc53d58af9f	4f9b1d2a5ba3	4fd208eb02ba
+fight yt-mejkot	b4b742e7429a	572cb5d14f41	1a67faaa2815
 start yt-mejkot	6827f6af4d37	e3b0c44298fc	e3b0c44298fc
 attack	a23ac9803a0b	cff4f6332ae8	a4ee7c02c51e
 attack	424d8049858c	801f9a9e42ea	7aba6e64d134
@@ -1244,7 +1244,7 @@ drink prayer potion	68b2a0ac10fc	d242bbdb644d	0e325ff51a38
 attack	1ae49af9bee6	9c28c4716be4	361d506ab408
 pray	1f683d89da1e	9c28c4716be4	28cb99b37b9b
 attack	06672f64fe57	d4c071b32b95	3d54209d7f36
-fight ket-zek	b4b742e7429a	cb243c6f8ff4	b40a7bfabccf
+fight ket-zek	b4b742e7429a	ec9ae6218210	b40a7bfabccf
 start ket-zek	2c8ff3d9a769	e3b0c44298fc	e3b0c44298fc
 drink prayer potion	870d04cade72	ae70cc792709	d5e6e855b317
 attack	e48a7bd8bd1c	6aff9de5cab5	da9d622dc7a5
@@ -1260,7 +1260,7 @@ eat shark	cbf6ee6635be	04c4ee919acc	9e49594eaa22
 pray	1f683d89da1e	04c4ee919acc	c084b0c22eb2
 attack	6bc0aa728570	ae9a9cdccdb1	0cd9f17c9355
 attack	4e0b7cb6123f	da6d56bf8612	6c3fd35728f8
-fight tztok-jad	b4b742e7429a	3944d3d94b40	05847973961e
+fight tztok-jad	b4b742e7429a	8fd1846ea0af	05847973961e
 start tztok-jad	c9a0eb540b0d	e3b0c44298fc	e3b0c44298fc
 attack	28df66ca1129	4ebc27d9815c	f1db4b9c8243
 attack	d01ec372673b	866020f01c7b	a5930a6b0e9b
@@ -1272,7 +1272,7 @@ eat shark	1e7487e13f09	29b277aef1c8	ef9637913516
 eat shark	9d2318faa6bc	442ae53aefd4	7f767eb95287
 attack	bf333a16c344	c7e54576569b	ad06f74b7eeb
 drink prayer potion	9c0cf87e018c	13dbdf0d4e36	733d753c14f2
-fight temple guardian	b4b742e7429a	4cad19de3710	acb36e4cf499
+fight temple guardian	b4b742e7429a	0c5cfbaed790	acb36e4cf499
 start temple guardian	8bf41c23f140	e3b0c44298fc	e3b0c44298fc
 attack	572ea9c5c6a4	3631c48f1bdf	7e48e5cee087
 drink prayer potion	cbdc28922cbf	bb062b844683	15cc93893dd6
@@ -1281,8 +1281,8 @@ attack	d4beca19f7f4	93e25897e59b	2b7d67bef488
 attack	23755773b772	8b3c24432c50	e9b5312054a8
 pray	1f683d89da1e	8b3c24432c50	0788e8714de1
 examine temple guardian	d63f1a163567	8b3c24432c50	3f839657931c
-attack	85107246b066	996eceda47da	cd1d7f4afe69
-fight ahrim the blighted	b4b742e7429a	849528e806a0	962c60046023
+attack	85107246b066	b6fe08be86b1	cd1d7f4afe69
+fight ahrim the blighted	b4b742e7429a	63348cc14184	962c60046023
 start ahrim the blighted	2982a9214925	e3b0c44298fc	e3b0c44298fc
 attack	feba6791652f	a3897af37de6	e5d6c5015fbd
 attack	b54924c2e63c	eb42a51f0f86	1fbfbf56164b
@@ -1297,8 +1297,8 @@ attack	059e6292a9e7	dd6ef1f824d2	6e2415984326
 eat shark	8b11f6df5c6a	ffe61f253467	09f9de03efde
 attack	91eb29a8ffca	f65491109a4b	e3ead702a611
 drink prayer potion	f51ea0ec4f80	6b690db721b6	0067c613b7f7
-attack	82c920b383d9	1841013b0fad	dfa87af1ec07
-fight dharok the wretched	b4b742e7429a	93e21960d780	1c493e43da53
+attack	82c920b383d9	55bf99423fe8	dfa87af1ec07
+fight dharok the wretched	b4b742e7429a	206fa229eca8	1c493e43da53
 start dharok the wretched	a2adc80d67ae	e3b0c44298fc	e3b0c44298fc
 attack	a3e2ad4f7674	5d4ea2d159b1	c3797936c9c3
 eat shark	94f50255fa4f	1d12cf637984	dbbd6812093e
@@ -1314,7 +1314,7 @@ drink prayer potion	e56819f62850	35db31dd7644	088fec54b6eb
 attack	51b10c4ea30f	1c2366cbec56	81796dd3ee9c
 attack	51b10c4ea30f	83e2d9d1f614	8b42f06521fa
 spec	6d3bba36dc66	83e2d9d1f614	d24936afce02
-fight guthan the infested	b4b742e7429a	6ae1c72fbca2	cee94bdda619
+fight guthan the infested	b4b742e7429a	cd04e9e01148	cee94bdda619
 start guthan the infested	8f2ef11d99c9	e3b0c44298fc	e3b0c44298fc
 attack	aa0deb266ba7	10e2ca1d6cf7	c630cf7dacc1
 examine guthan the infested	46332864c49d	10e2ca1d6cf7	875f2b33d92e
@@ -1330,7 +1330,7 @@ attack	cf2e2f405b1f	c3f29b2f5047	5e138ab86590
 attack	46704a04c162	59e9e3536a4c	82bc77d771ed
 attack	004849202b80	30276197368b	659728a6e1b8
 attack	c21965d518db	983576b9b95d	ae7b4e1bf1f8
-fight karil the tainted	b4b742e7429a	37807104b214	f23c201ace33
+fight karil the tainted	b4b742e7429a	9231b852636e	f23c201ace33
 start karil the tainted	b00eeae2b81c	e3b0c44298fc	e3b0c44298fc
 drink prayer potion	334dabad5e6f	edba240a1703	24938acecec6
 attack	a6b990725f87	8aa3c6789a95	cf99819ea287
@@ -1346,7 +1346,7 @@ attack	0983962778c1	f83ffd6778ac	003cd0404411
 eat shark	404f1d83b2de	79aa8aa7cc0c	3ea993f5c57a
 examine karil the tainted	11763c7c1913	79aa8aa7cc0c	f1c1d2e6f3b8
 attack	32499cd229ab	09bd47afbe17	79fd6985841f
-fight torag the corrupted	b4b742e7429a	95cc8f2e682b	99dc348482d9
+fight torag the corrupted	b4b742e7429a	572cb5d14f41	99dc348482d9
 start torag the corrupted	56315c800649	e3b0c44298fc	e3b0c44298fc
 spec	1c7fcf993cd2	c29b0b672172	b60d69c84d1d
 spec	021b095f3089	c29b0b672172	38e7b2313140
@@ -1362,7 +1362,7 @@ attack	dc812d8de3ec	0266949fc1a6	4b6a6d0db1c4
 examine torag the corrupted	a604f7a222fc	5e3ffba93e22	3396fc4e345e
 attack	b2a0dda111e0	e1ecc89c0d9f	f8060d6a1373
 attack	98c32e54a55f	3748963e4b01	5dce6a5ecfca
-fight verac the defiled	b4b742e7429a	cb243c6f8ff4	0a491e5e22ae
+fight verac the defiled	b4b742e7429a	ec9ae6218210	0a491e5e22ae
 start verac the defiled	f7703f7628b9	e3b0c44298fc	e3b0c44298fc
 attack	c5cd83d244af	a22ee34d1975	a82828816a29
 pray	1f683d89da1e	a22ee34d1975	521e4dfb86bb
@@ -1378,7 +1378,7 @@ attack	85675b3a463a	d855c4e3e1b9	baffa922437f
 attack	021b4d422bea	10746a5fd9b1	aac689ad5b48
 spec	2ff7a0b4afd0	10746a5fd9b1	ac465f238e27
 eat shark	67753a59e1cd	aee470269260	9dbe7d061ac1
-fight arena duelist	b4b742e7429a	3944d3d94b40	46bd7106c746
+fight arena duelist	b4b742e7429a	8fd1846ea0af	46bd7106c746
 start arena duelist	bff4cd9d9873	e3b0c44298fc	e3b0c44298fc
 attack	c1718860db98	14b705d4996d	dc666eceff9a
 drink prayer potion	ee27e35c789f	648f64bf9e2f	19bc30976838
@@ -1394,7 +1394,7 @@ examine arena duelist	c5b152cbfe64	091d20abb5f4	2d02992a76e2
 attack	7c1f57fa70f5	2efae3aa37dd	e04b73e48bfa
 attack	c8d22a4e7fd5	96554eda49b5	a151e2b9e65f
 spec	c572abb62e6a	96554eda49b5	416d19ddcdd3
-fight the draugen	b4b742e7429a	b35c1661e59e	f8ae05361948
+fight the draugen	b4b742e7429a	1adb0b4f9729	f8ae05361948
 start the draugen	7e9d900ffcf6	e3b0c44298fc	e3b0c44298fc
 eat shark	4451e97af094	9c0f9a8ae92c	f115cea87051
 attack	31df443fbe97	fa1c07d23f78	0479604eebdc
@@ -1410,11 +1410,11 @@ attack	f218f22203c8	88f44504c538	422cedc9f0e8
 pray	1f683d89da1e	88f44504c538	612ffcdecd5f
 examine the draugen	5548d126090e	88f44504c538	58733548859e
 attack	ddb7a403af64	9ca223566071	9f2ec5c7180c
-fight jal-nib	b4b742e7429a	4cad19de3710	bb4670422019
+fight jal-nib	b4b742e7429a	0c5cfbaed790	bb4670422019
 start jal-nib	c623f52dd977	e3b0c44298fc	e3b0c44298fc
 attack	f36f737177bf	a270adf862d2	8b5fac9fadba
-attack	702a848d3589	2393aefddd9f	a0cbb772229c
-fight jal-mejrah	b4b742e7429a	849528e806a0	752f3af5b9d6
+attack	702a848d3589	642e17e6be53	a0cbb772229c
+fight jal-mejrah	b4b742e7429a	63348cc14184	752f3af5b9d6
 start jal-mejrah	93b881cbb46c	e3b0c44298fc	e3b0c44298fc
 attack	1295d92d6516	270aed1ab6d6	19a139aeebb1
 pray	1f683d89da1e	270aed1ab6d6	16670df03422
@@ -1423,8 +1423,8 @@ examine jal-mejrah	9399866fbb6a	270aed1ab6d6	bf876bf37de3
 attack	05e1d7c800a1	61481092fb27	b4389a82c83a
 attack	2da1bd421d65	d8ed92e324bd	831c4bdedc42
 attack	d4c9a464ac40	98bccff818f1	c117b636ea9c
-attack	53bea1e60865	9497684ca410	5c4a0b43d453
-fight jal-ak	b4b742e7429a	93e21960d780	03158f3bcaac
+attack	53bea1e60865	49a5aab689d2	5c4a0b43d453
+fight jal-ak	b4b742e7429a	206fa229eca8	03158f3bcaac
 start jal-ak	46e5fed83399	e3b0c44298fc	e3b0c44298fc
 examine jal-ak	c0debfd1ad42	fcff43212c15	d44f6e332b89
 attack	3d588d2f1fca	f9eba70c5f46	492d7508cdbc
@@ -1440,7 +1440,7 @@ attack	082cac776097	0f90b6c08b67	326d07f49fee
 attack	83f7565743ed	74dd3b01b4d4	32d242ee90dd
 examine jal-ak	c0debfd1ad42	74dd3b01b4d4	34ed3be5f695
 examine jal-ak	c0debfd1ad42	74dd3b01b4d4	09a42802492e
-fight jal-imkot	b4b742e7429a	6ae1c72fbca2	98ad8eea23a7
+fight jal-imkot	b4b742e7429a	cd04e9e01148	98ad8eea23a7
 start jal-imkot	a80878a61246	e3b0c44298fc	e3b0c44298fc
 attack	63844bc3e31b	828a314dd117	eddcebc2a8c0
 attack	ca2996000ad7	5634579d8b35	21b7f4889526
@@ -1456,7 +1456,7 @@ eat shark	42027ce0e30f	96e4eb1b106d	6f41993ec22b
 attack	c725c5d5bc4a	887d815bc557	2c7fbf3ff071
 examine jal-imkot	515f57e16f44	887d815bc557	846d590f056b
 examine jal-imkot	515f57e16f44	887d815bc557	47c05d864020
-fight jal-xil	b4b742e7429a	37807104b214	449ef32980d2
+fight jal-xil	b4b742e7429a	9231b852636e	449ef32980d2
 start jal-xil	06de4ade57d4	e3b0c44298fc	e3b0c44298fc
 pray	1f683d89da1e	ea1339856c0a	d98ac67bfa5b
 attack	d3d18e40cf93	be78a4f68285	4891905fdb33
@@ -1472,7 +1472,7 @@ attack	2e9bbac0df75	7048fca7a6cd	ea67c0812395
 attack	2423d36b2588	a1cf27cd5e72	a995696c5a3f
 attack	5d6812d1e514	cbf6c90cc7a7	8572d11147ee
 drink prayer potion	138858f680f6	15ed1319c39f	b2a373b49714
-fight jal-zek	b4b742e7429a	258c8ea2cd17	5d9cd8755da7
+fight jal-zek	b4b742e7429a	e37593cbcc6a	5d9cd8755da7
 start jal-zek	e83bc5314687	e3b0c44298fc	e3b0c44298fc
 attack	5af75a397ee6	586517a4d3bb	9059b44cfb5b
 attack	d5072d194640	1145acc9d269	01483d3b92f9
@@ -1488,7 +1488,7 @@ pray	1f683d89da1e	524a87841dbd	e65a3a915421
 attack	826b235da90d	46ceb6858e16	5318ad198fdb
 examine jal-zek	c202db7e30d8	46ceb6858e16	579c81c07441
 attack	9d054f11367a	02d80ae2317d	1ed88a0c5666
-fight jaltok-jad	b4b742e7429a	cb243c6f8ff4	9eae5d81080e
+fight jaltok-jad	b4b742e7429a	ec9ae6218210	9eae5d81080e
 start jaltok-jad	7e4c58d3fcda	e3b0c44298fc	e3b0c44298fc
 attack	d2fa08af2769	acc60dd7bcae	a4977f2d8842
 drink prayer potion	ec98b8d461b7	f7d8e7d6ebbd	b2d2b6cf73d7
@@ -1496,7 +1496,7 @@ attack	be535facf48d	ed5887d3e89b	cf7a1f16a7af
 attack	6a07316ccabe	b20fe24562ed	b82bbcdb9db1
 spec	2ff7a0b4afd0	b20fe24562ed	f822f924952f
 attack	1fa9da0347e7	a01c800006e1	a91ca144a22c
-fight tzkal-zuk	b4b742e7429a	b35c1661e59e	83e4f6faa168
+fight tzkal-zuk	b4b742e7429a	1adb0b4f9729	83e4f6faa168
 start tzkal-zuk	1d6869940a4b	e3b0c44298fc	e3b0c44298fc
 attack	349935127955	ba03e4634bda	de1fc30edbe3
 attack	addec8eeff25	cc2ac81d752f	19b45c0ff475
@@ -1512,7 +1512,7 @@ attack	9e01cf161e3a	c5f18220fd57	0a3a89505733
 attack	efd6964863d0	e4c2efbc07a6	ce27b39fe4ff
 attack	6b282bc7b545	81a4130094cd	88e2c9f60674
 examine tzkal-zuk	be620f6152e7	81a4130094cd	8e1d4bf98413
-fight the experiment	b4b742e7429a	4cad19de3710	498c42b75ba8
+fight the experiment	b4b742e7429a	0c5cfbaed790	498c42b75ba8
 start the experiment	0f37d3133b03	e3b0c44298fc	e3b0c44298fc
 pray	1f683d89da1e	8adb0583929c	92e26bdda503
 spec	82c15574ca87	8adb0583929c	9b11af03473f
@@ -1528,7 +1528,7 @@ attack	31db9bccd23f	0be292e5862e	d5d03b7243df
 drink prayer potion	d31add61abd2	a528ae28288e	46f8b57e058b
 attack	b1a2d482de79	6ee4032a1934	eb6b296dd021
 examine the experiment	04a3e8e0e7fa	6ee4032a1934	92caa25b26e6
-fight dessous	b4b742e7429a	3f5c2754a6d1	d91880cac63c
+fight dessous	b4b742e7429a	6aff4f1cc881	d91880cac63c
 start dessous	ae6be9d9d791	e3b0c44298fc	e3b0c44298fc
 attack	6267a04b0237	d502d06e6659	3acf9c2bd1ef
 attack	e06783e52f21	f00f3b878ee8	380d9f8a6cee
@@ -1544,7 +1544,7 @@ drink prayer potion	ac32774be0ed	8c103c72d0f9	4af03b68778d
 spec	7c20a0ed9bdf	8c103c72d0f9	e885a5fa2106
 attack	36945556a91d	b47bc98ba46f	0db351ad5822
 attack	032200f13f71	50a5ca947a3f	19c6429c818d
-fight kamil	b4b742e7429a	b5305c518bc6	f9e9338a600c
+fight kamil	b4b742e7429a	7d740a549964	f9e9338a600c
 start kamil	c1447d546415	e3b0c44298fc	e3b0c44298fc
 examine kamil	784dd9390223	8826c84c3580	cc03f7d3d2ca
 pray	1f683d89da1e	8826c84c3580	e747c40f6bfb
@@ -1560,7 +1560,7 @@ attack	f7aacc062c79	f354799d4a67	35cae80748b3
 attack	cf2ca287db90	2e843ebbd642	a63ac2820603
 attack	1e37e1ec0f90	56cbf7d974e1	77f4ec8070c0
 attack	b5ea8de9d137	60b2ed36e08a	2dd4ab93ddba
-fight fareed	b4b742e7429a	6f818a1d4634	c69fef02c765
+fight fareed	b4b742e7429a	740e5e4ec971	c69fef02c765
 start fareed	6fd73c7732d5	e3b0c44298fc	e3b0c44298fc
 drink prayer potion	68dc9c19491f	2ad7642fa055	0f186422487a
 attack	9a02bcdfcd79	5182b1953b02	8b6b6231fdba
@@ -1576,7 +1576,7 @@ pray	1f683d89da1e	38c19fc70ab3	b0fd231a29a0
 attack	90b02fd71638	db725013cff9	c1fc1a550f4e
 attack	0aaba83c25af	8c41a3cba4dd	b2f9bac58ae8
 attack	4ac37739fb66	1afde67cb148	e774a4e956d9
-fight damis	b4b742e7429a	5fdf789ba1de	c31ed266a6b4
+fight damis	b4b742e7429a	86aef2f18ac7	c31ed266a6b4
 start damis	c93f88b15641	e3b0c44298fc	e3b0c44298fc
 attack	9874c1afea97	ffef76dc6806	943fcd89a328
 attack	7a26fe9e083a	ba8ca6100824	fc71f9a6900e
@@ -1592,7 +1592,7 @@ attack	4a1c94135329	fe76e0d418b9	e3051e6565db
 attack	30f29160b15f	7a061ca18fd1	8763d7ad9f53
 attack	61339ea857ab	5e74f4d29e51	bc27030a65c2
 attack	367a040bb8a3	1492870f2ef3	25af985cf5a5
-fight ice demon	b4b742e7429a	6ae1c72fbca2	0815113e123a
+fight ice demon	b4b742e7429a	cd04e9e01148	0815113e123a
 start ice demon	a8193c8e8992	e3b0c44298fc	e3b0c44298fc
 attack	1b04e1cd57c9	2c05da29aac5	dbe48244e8da
 examine ice demon	540d697cf17e	2c05da29aac5	e4dc28190c3b
@@ -1608,7 +1608,7 @@ attack	dbeb5e80046e	540221bb2799	47cd6572bec8
 drink prayer potion	c3e23ebf3839	1a5eca9440ed	29f849d17316
 eat shark	c43431af88ec	b1e360c4b546	00bc1e731f42
 drink prayer potion	a7f5eafd82e8	4a2012f7e6f5	c92462f60fb1
-fight galvek	b4b742e7429a	37807104b214	84de3516ce49
+fight galvek	b4b742e7429a	9231b852636e	84de3516ce49
 start galvek	7deb27a8d47f	e3b0c44298fc	e3b0c44298fc
 spec	21b4b4ffab00	574ba30cad6c	c99e3bcb4497
 attack	bb933e085978	72b51e414c30	2fc08d8ac0fe
@@ -1618,7 +1618,7 @@ attack	564ab3e363e4	17ec3a232658	d2bf1c1df1cf
 attack	c9119369fd4f	d064f8fa24f9	dd0e77e9dff0
 attack	99ca4a0378aa	190ab9d637fc	dd9ff5bf3200
 attack	aa0eb3b5260d	0924f2a5f408	62dc2d3303cb
-fight fragment of seren	b4b742e7429a	cb243c6f8ff4	62990dee71ea
+fight fragment of seren	b4b742e7429a	ec9ae6218210	62990dee71ea
 start fragment of seren	2e1d39e0a476	e3b0c44298fc	e3b0c44298fc
 examine fragment of seren	ecf184f47877	d29349ccab48	f8612327395e
 attack	9c8b1a565506	0f899a9e60f3	673a7c2401b4
@@ -1634,7 +1634,7 @@ examine fragment of seren	ecf184f47877	ad73da169991	866e5199d0f9
 attack	4061fd4778bb	46a0c54a63a0	21a426bc9e56
 attack	50718107bdcb	0b8bb426c50f	3b61912ffd75
 attack	c6751b52fbee	a194141a9144	d89b0a3219cc
-fight jungle demon	b4b742e7429a	3944d3d94b40	2c4e5d75716b
+fight jungle demon	b4b742e7429a	8fd1846ea0af	2c4e5d75716b
 start jungle demon	a3f3642bf9c4	e3b0c44298fc	e3b0c44298fc
 attack	c0c6b5c767a9	f4dd24d4ce6c	ed487823c03f
 pray	1f683d89da1e	f4dd24d4ce6c	fd136cbb235c
@@ -1650,7 +1650,7 @@ examine jungle demon	db456f7def26	2932a7aaed94	43a78c43bd0d
 attack	d8f6df52b7bb	661b123c0b85	b71e1b6b9284
 examine jungle demon	db456f7def26	661b123c0b85	4222d82a29d0
 attack	57c7695ab383	78c536469740	526e46fba29e
-fight me	b4b742e7429a	b35c1661e59e	4560a61f3c00
+fight me	b4b742e7429a	1adb0b4f9729	4560a61f3c00
 start me	82f75e5847cf	e3b0c44298fc	e3b0c44298fc
 attack	d4409c4aee85	757c4ec8f143	e7d455606309
 attack	c1c4f29a3b0c	2bbb0d8e5b1b	b828db1329e5
@@ -1666,7 +1666,7 @@ attack	1bf30c180678	3502f2086e89	b55fe62036c0
 attack	8ee0519e8443	304bc699942f	447ecf9c23af
 pray	1f683d89da1e	304bc699942f	ac5bc36243bc
 attack	29f71192e9c3	7149d5516d99	80aacd686d44
-fight agrith-na-na	b4b742e7429a	4cad19de3710	cd9124115236
+fight agrith-na-na	b4b742e7429a	0c5cfbaed790	cd9124115236
 start agrith-na-na	fdca22013b26	e3b0c44298fc	e3b0c44298fc
 attack	133f0fcb61d9	dbfde36025c7	467557b2ebe8
 attack	0ff507e757c5	634e8d3aae84	bb71dbe098ba
@@ -1682,7 +1682,7 @@ attack	a082e8eadc2e	87ac885d3288	3e54dd2d7e8e
 pray	1f683d89da1e	87ac885d3288	17aba4e70a6d
 pray	1f683d89da1e	87ac885d3288	3a729d5dec3e
 spec	82c15574ca87	87ac885d3288	e8c496b2751b
-fight flambeed	b4b742e7429a	3f5c2754a6d1	d8e3fe01c392
+fight flambeed	b4b742e7429a	6aff4f1cc881	d8e3fe01c392
 start flambeed	54e59a7805f1	e3b0c44298fc	e3b0c44298fc
 pray	1f683d89da1e	83c793a09f24	0707a9f5d542
 spec	0445534c66f9	c640248694e9	3954a1165e30
@@ -1698,7 +1698,7 @@ attack	767ccbfd95ed	6a0814f082d3	8027543f6799
 attack	ea29320eae19	5903ec65f4ce	f1cc620ddf1d
 attack	ff7756deb63a	2376cc810c25	97239eac9e94
 attack	31e428ee84db	3eaa000825b9	7a87c243436c
-fight karamel	b4b742e7429a	b5305c518bc6	916fbfdffefb
+fight karamel	b4b742e7429a	7d740a549964	916fbfdffefb
 start karamel	5f04cca4c60e	e3b0c44298fc	e3b0c44298fc
 attack	0dfe6581b3cf	fb7f84ade7e6	3c2934c3a60e
 drink prayer potion	b542da83ce68	cce86288a59b	5aef44ca0000
@@ -1714,7 +1714,7 @@ spec	61e4f6ccaa60	0c939aed4877	31caa8a0c573
 drink prayer potion	09a7163dcacf	0624319c751a	18be91000715
 pray	1f683d89da1e	0624319c751a	85ec47caa04a
 examine karamel	7692403994af	0624319c751a	7347d63d2f66
-fight culinaromancer	b4b742e7429a	35870e61f04d	f7b3379b1ed7
+fight culinaromancer	b4b742e7429a	7c53e3af7d5f	f7b3379b1ed7
 start culinaromancer	385a9a14f7d1	e3b0c44298fc	e3b0c44298fc
 attack	b07d672f92d1	80f7cf560bef	596da11b150f
 spec	831aea11b1c5	80f7cf560bef	d776d7c58f10
@@ -1889,7 +1889,7 @@ attack	454db5e932d1	48ff56a83aa6	e3fb13107364
 spec	82c15574ca87	48ff56a83aa6	6e32bfcda380
 attack	9b5c6c279f93	f49dc00733e8	ae1405415f75
 attack	b386bfff1530	b32f9b6295ff	c10cd911cd18
-fight menaphite akh	b4b742e7429a	3f5c2754a6d1	218771eeb544
+fight menaphite akh	b4b742e7429a	6aff4f1cc881	218771eeb544
 start menaphite akh	f2f523e2a7d7	e3b0c44298fc	e3b0c44298fc
 attack	80f5ab59b231	cab1e9268665	267893a76708
 examine menaphite akh	8d2521c0f1b2	cab1e9268665	fef26395b6fd

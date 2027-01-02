@@ -143,6 +143,16 @@ def _leech(p: Player, m: Monster, kind: str, dmg: int) -> None:
     print("  " + paint(f"The staff drinks: 8 more damage, and you heal {healed}.", "bred"))
 
 
+def _blood_fury(p: Player, kind: str, dmg: int) -> None:
+    """The amulet of blood fury: one melee hit in five heals you for 30% of it."""
+    share = equip_stats(p.equipment.get("amulet")).get("blood")
+    if not share or kind != "melee" or dmg <= 0 or p.hp >= p.max_hp or random.random() >= 0.2:
+        return
+    healed = min(max(1, int(dmg * share)), p.max_hp - p.hp)
+    p.hp += healed
+    print("  " + paint(f"Your amulet drinks, and you heal {healed}.", "bred"))
+
+
 def _hit_effects(p: Player, m: Monster, kind: str, dmg: int) -> None:
     """What the spell or the armour set adds to a hit that did damage."""
     if dmg > 0 and kind == "magic" and m["cur"] > 0 and session.spell_cast:
@@ -150,6 +160,7 @@ def _hit_effects(p: Player, m: Monster, kind: str, dmg: int) -> None:
         if effect:
             effect(p, m, dmg)  # ancient magicks bite twice
     _leech(p, m, kind, dmg)
+    _blood_fury(p, kind, dmg)
     barrows = barrows_set(p)
     if dmg > 0 and barrows and m["cur"] > 0:
         barrows_set_proc(p, m, barrows, kind, dmg)

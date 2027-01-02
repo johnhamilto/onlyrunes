@@ -2,9 +2,9 @@ quests	eb6b1d7a863a	e29e76a14069	1f6fc2bd9790
 goto lumbridge castle	3574250492a7	78448b7e0fbd	bb46c33792f0
 talk	7169b9103ff7	de63b8d8019c	152a57b2a495
 talk cook	9ba53e5c715d	07834e1b13db	9d4ec0e9d612
-goto lumbridge farm	9ad193555ff0	aa46e010d10c	3fc019505285
-milk	521fbd3ace40	15e05d87a5a0	f6442b60a2d4
-pick egg	f77c705d5170	78ca77bbe581	cf31ca7e9f6f
+goto lumbridge farm	9ad193555ff0	dab3b7545008	3fc019505285
+milk	521fbd3ace40	a7cf27a15f25	f6442b60a2d4
+pick egg	f77c705d5170	577b0ad502d5	cf31ca7e9f6f
 goto windmill	f77e5f05d2f8	a6dbd6961277	f2be020f4bea
 pick grain	02fc216bcb20	772b93a1ea43	84dd2a8eaa54
 mill	3533835cbf58	4372ea732ae1	5f96d1029ced
@@ -13,10 +13,10 @@ talk cook	4b262c50d4e2	5e4df1464ebd	6ecbb38300b2
 goto draynor manor	7ee47d281125	cea3ccf6ee94	a9b5031a26b7
 talk ava	2e9367279aa1	8fe6f2863805	f3d9a7c4fafe
 talk witch	5e49e062bd61	64534b5caa48	f5f8d6a02eeb
-goto nardah	61441e8d801f	1ad7d6ddefd6	ac65b9ff49fd
-talk	0a78e1bd2782	6b078ec4584f	4734fc5e972d
-goto digsite	79bff4ae40c2	3bcf60d03f54	b41ce3108a12
-talk	b5ca0fd5d84c	9321ebaa21c1	a6577d9d8601
-goal	72ac82c2c5e9	7fe07eef5638	5a276d3ad448
-task	9da216290658	3c10f62780fb	c56af4d4040e
-quests	393e6831eec7	6509d671a1c5	26bae970bf9e
+goto nardah	61441e8d801f	17cd5ad1fac3	ac65b9ff49fd
+talk	0a78e1bd2782	c2f3b7f64437	4734fc5e972d
+goto digsite	79bff4ae40c2	5de3a552adf8	b41ce3108a12
+talk	b5ca0fd5d84c	478fc74608bc	a6577d9d8601
+goal	72ac82c2c5e9	ccb3b2a6ffa1	5a276d3ad448
+task	9da216290658	8c68e8365061	c56af4d4040e
+quests	393e6831eec7	df85efe1dcb9	26bae970bf9e

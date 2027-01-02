@@ -22,9 +22,14 @@ from onlyrunes.web.lookup.wording import mats, where
 @trains("thieving")
 def _thieving() -> Guide:
     return (
-        [MEMBERS, "Plunder moves up a room each time, as far as your level allows."],
+        [
+            MEMBERS,
+            "Plunder moves up a room each time, as far as your level allows.",
+            "The rogue outfit doubles what pockets give. It comes from the maze in the Rogues' Den.",
+        ],
         [(v[0], "pickpocket " + n, v[1], where("pickpocket", n)) for n, v in PICKPOCKET.items()]
         + [(v[0], "steal " + n, v[1], where("stalls", n)) for n, v in STALLS.items()]
+        + [(50, "crack", 70, "Rogues' Den, below Burthorpe: coins and gems")]
         + [
             (lv, f"plunder, room {i}", xp, ROOMS["plunder_pyramid"]["name"])
             for i, (lv, xp) in enumerate(PLUNDER_TIERS, 1)

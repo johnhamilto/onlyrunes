@@ -51,6 +51,7 @@ import onlyrunes.systems.raids.fights
 import onlyrunes.systems.raids.runs
 import onlyrunes.systems.raids.scenes
 import onlyrunes.systems.raids.signs
+import onlyrunes.systems.skills.rogues_den
 import onlyrunes.systems.wintertodt.round
 import onlyrunes.systems.wintertodt.supplies
 import onlyrunes.systems.wintertodt.moves

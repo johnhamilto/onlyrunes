@@ -8,6 +8,7 @@ from onlyrunes.core.player import Player, cape_perk
 from onlyrunes.core.tables import PICKPOCKET, ROOMS, command
 from onlyrunes.core.term import an, clamp, say
 from onlyrunes.systems.combat.defeat import handle_death
+from onlyrunes.systems.records.collection_log import log_loot
 from onlyrunes.systems.skills.tools import gather_chance
 
 
@@ -20,7 +21,8 @@ def cmd_pickpocket(p: Player, arg: str) -> bool | None:
     if not targets:
         say("There's no one here worth pickpocketing.")
         return None
-    target = arg.strip().lower() or targets[0]
+    want = arg.strip().lower() or targets[0]
+    target = want if want in targets else next((t for t in targets if want in t), want)
     if target not in targets:
         say(f"You can't pickpocket {an(target)} here. Targets: {', '.join(targets)}")
         return None
@@ -28,25 +30,67 @@ def cmd_pickpocket(p: Player, arg: str) -> bool | None:
     if p.lvl("thieving") < lvl:
         say(f"You need thieving level {lvl} to pickpocket the {target}.")
         return None
-    chance = clamp(0.5 + (p.lvl("thieving") - lvl) * 0.02, 0.4, 0.95) * (
-        1.1 if cape_perk(p, "thieving") else 1
-    )
-    if random.random() < chance:
-        coins = random.randint(1, maxc)
-        p.add("coins", coins)
-        say(f"You slip a hand into the {target}'s pocket and lift {coins} coins.", "bgreen")
+    who = target if target[0].isupper() else f"the {target}"
+    if random.random() < pocket_chance(p, lvl):
+        twice = random.random() < rogue_share(p)
+        got = pocket_loot(target, maxc, 2 if twice else 1)
+        for item, n in got.items():
+            p.add(item, n)
+            if item in RARE_POCKETS:
+                log_loot(p, item, n, target)
+        loot = ", ".join(f"{n:,} {item}" if n > 1 else item for item, n in got.items())
+        say(
+            f"You slip a hand into {who}'s pocket and lift {loot}." + (" Twice!" if twice else ""),
+            "bgreen",
+        )
         p.gain_xp("thieving", xp)
         return True
-    else:
-        p.hp = max(0, p.hp - dmg)
-        say(
-            f"The {target} catches you! You're stunned for {dmg} damage. "
-            f"(HP: {max(p.hp, 0)}/{p.max_hp})",
-            "bred",
-        )
-        if p.hp <= 0:
-            handle_death(p)
-        return False
+    p.hp = max(0, p.hp - dmg)
+    say(
+        f"{who[0].upper()}{who[1:]} catches you! You're stunned for {dmg} damage. "
+        f"(HP: {max(p.hp, 0)}/{p.max_hp})",
+        "bred",
+    )
+    if p.hp <= 0:
+        handle_death(p)
+    return False
+
+
+#: what pockets hold besides coins: {who: [(item, fewest, most, chance)]}
+POCKETS: dict[str, list[tuple[str, int, int, float]]] = {}
+#: who carries exactly one thing: one of these, by weight
+ONE_OF: dict[str, list[tuple[str, float]]] = {}
+RARE_POCKETS: dict[str, tuple[str, float]] = {}  # item -> (who, chance), for the log
+ROGUE = {"mask": "head", "top": "body", "trousers": "legs", "gloves": "gloves", "boots": "boots"}
+
+
+def rogue_pieces(p: Player) -> int:
+    return sum(p.equipment.get(slot) == f"rogue {piece}" for piece, slot in ROGUE.items())
+
+
+def rogue_share(p: Player) -> float:
+    """How often a pocket gives twice. Always, with the whole outfit."""
+    n = rogue_pieces(p)
+    return 1.0 if n == len(ROGUE) else 0.15 * n
+
+
+def pocket_chance(p: Player, level: int) -> float:
+    quiet = 1.05 if p.equipment.get("gloves") == "gloves of silence" else 1
+    cape = 1.1 if cape_perk(p, "thieving") else 1
+    return clamp(0.5 + (p.lvl("thieving") - level) * 0.02, 0.4, 0.95) * cape * quiet
+
+
+def pocket_loot(target: str, most_coins: int, times: int) -> dict[str, int]:
+    got: dict[str, int] = {}
+    if most_coins:
+        got["coins"] = random.randint(1, most_coins) * times
+    if target in ONE_OF:
+        rows = ONE_OF[target]
+        got[random.choices([i for i, _w in rows], [w for _i, w in rows])[0]] = times
+    for item, low, high, chance in POCKETS.get(target, []):
+        if random.random() < chance:
+            got[item] = random.randint(low, high) * times
+    return got
 
 
 # --- Thieving stalls ---------------------------------------------------------
