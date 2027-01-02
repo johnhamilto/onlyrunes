@@ -2,159 +2,159 @@ buy	0032f06fce49	2ff32e28c0b8	6d6299aef2b9
 deposit all	606745350a86	fadc9c2c4f60	87482aa5427a
 farm magic all	e15bd132d3b6	9eea6abd5b75	cd4fcdf8e4d4
 s	2a8363e9f4f4	9eceec6e3ab8	fb4dcc781079
-kingdom	6ea1adfd925b	9eceec6e3ab8	2c35766e7a1f
+kills	9f174d12409a	9eceec6e3ab8	2c35766e7a1f
 dig	174f24e8a9e4	7279b6df61e8	5a0d5dd7e57e
 1	2bd21eb7a4ad	7279b6df61e8	e01e44113c76
 fish	2e3801bf2221	7279b6df61e8	42a5db638241
 examine tribesman	dca785300af2	9eceec6e3ab8	cd3988dbda1d
-hire	8c1378943a6e	7279b6df61e8	cf24b421ab45
+hint	72ac82c2c5e9	9eceec6e3ab8	cf24b421ab45
 shop	f640531375e2	9eceec6e3ab8	35c312f9e7b9
 fight tribesman auto all	797ccc9fbe25	3af7ab9fb910	cd884b576328
 chop teak all	c5539ac412e9	b3eb8f26fa34	e018c4595f6f
 examine tribesman	a0b2ff2c2be7	dbec42ccb3f4	84c9b9ae27f8
 discard bones all	ab3efed60018	7a07978203f9	b0fa4bb38a74
 fish all	2e3801bf2221	611a07d817e6	7ab9b029a5c2
-prayers steel skin	1c7a5e8e65a7	b860a05582d3	0b78bc8ad8d3
-stop	a55a01671a7f	cc85d44d14fa	4abbe0d1a065
-kill tribesman auto 2	d72822c44d2b	8974bc5c1fc7	683b0b5362b2
-chop mahogany all	a573ea5736ac	eedc09093a8c	dc16ef976e3e
-enchant ruby amulet	3fd72dd453a4	090035ae5600	9566c6e4b7ba
-examine tribesman	030d707aeb82	a3f1d5e93bed	f75eb2fb8e12
-stop	a55a01671a7f	3e49ddd50eb5	b75645da71de
-fish all	2e3801bf2221	08ef2ce6c7a6	478beb024f10
-goal	8ee56f64cb52	d3476f77f6d3	ac62fe20636e
-raid leave	8c33d5cad323	08ef2ce6c7a6	47fe39a63b7f
-plunder	c045b1de809a	08ef2ce6c7a6	27cbcb4ed9b7
-sow onion seed	66f22a915bc2	08ef2ce6c7a6	930ec5a70a4b
-fight tribesman	59dadb019f9d	8ec18b044968	a95a2681871e
-attack	4163c5d20db9	5758740e7dfc	732da6da91a1
-flee	f4261a18f879	5758740e7dfc	a915545b130a
-goto bank	50989384adb0	5758740e7dfc	0792731d5a6a
-flee	f4261a18f879	f537f6890728	e1956ad5aa27
-portal venenatis all	50989384adb0	f537f6890728	6b9a70ebae3f
-spec	d7e4d3ac1b91	ba6fd4feb410	864dad2bbe94
-lookup	50989384adb0	ba6fd4feb410	76fd898b0007
-flee	3901515c4cea	f0125a6ef5e3	ba3f0484ed55
-examine tribesman	030d707aeb82	16bbde2343d5	8d00f16ecac6
-go south	f6351ec40b17	13df2d1380a3	17d3cce49998
-goal	8ee56f64cb52	90439a9ab497	aff7390fe466
-spells death	76684b202e95	4bf27aa408b2	a9ec736bbde1
-mine gem rock	3f9b7187b8a0	8c90b100fd94	dca459173adb
-autocast wind wave	7f35d3becd10	9a1624f6ca22	2c5151080821
-fish	d05e2b8112ee	845e7fab392f	a9d39d55adad
-equip	80690d442ba4	845e7fab392f	8c430e0da658
-fish all	d05e2b8112ee	845e7fab392f	bb89cb0fb23e
-rest	2d1ec2844016	9a1624f6ca22	bb89cb0fb23e
-fish	d05e2b8112ee	845e7fab392f	3446dc48a1c7
-	3ece728c4db4	9a1624f6ca22	856c1117b3b2
-fish	d05e2b8112ee	845e7fab392f	91b148347903
-fish all	d05e2b8112ee	845e7fab392f	a532464756bc
-mine gem rock all	3f9b7187b8a0	845e7fab392f	4325c1b60e8e
-fish all	d05e2b8112ee	845e7fab392f	df716cbb1f15
-mine gem rock	3f9b7187b8a0	845e7fab392f	4eb220eb1518
-rest	2d1ec2844016	9a1624f6ca22	4eb220eb1518
-bug	ccecc1bfb0b9	9a1624f6ca22	90551b648df6
-deposit all	b1bc68e0ddb8	fecbfce5f786	7e77700ef7b4
-fish	d05e2b8112ee	1aedf4c4c545	4c9f3cf92253
-profile	1f2b3cbb8a46	fecbfce5f786	a573043e86a6
-mine gem rock all	3f9b7187b8a0	1aedf4c4c545	f20d14cbee52
-deposit all	0c994088f7c0	1aedf4c4c545	169a71be8858
-mine gem rock	3f9b7187b8a0	1aedf4c4c545	fb99bc5053da
-feedback	ccecc1bfb0b9	fecbfce5f786	ced77d45c2c7
-mine gem rock	3f9b7187b8a0	1aedf4c4c545	2a2181f1945c
-bank	755886c74e05	fecbfce5f786	a6264a87ed6c
-bank	755886c74e05	fecbfce5f786	ef79c485a954
-deposit all	0c994088f7c0	1aedf4c4c545	6728cd77e8d2
-fish all	d05e2b8112ee	1aedf4c4c545	fda529458d67
-shop	3edc159fe837	1aedf4c4c545	f9e1ed450d4c
-report	ccecc1bfb0b9	fecbfce5f786	109ec95a5452
-gardener	da28d8ab7059	fecbfce5f786	12532c0e5f8c
-fish all	d05e2b8112ee	1aedf4c4c545	7360bee7f228
-goal	8ee56f64cb52	fecbfce5f786	a56fb8cdfdb3
-clean grimy toadflax	db4a699ce8a1	1aedf4c4c545	2cfa8acab655
-deposit all	0c994088f7c0	1aedf4c4c545	f871834eeb51
-track	11161469f0f1	1aedf4c4c545	2c9d4e4a60e6
-deposit all	0c994088f7c0	1aedf4c4c545	0f612950ce82
-mine gem rock all	3f9b7187b8a0	1aedf4c4c545	76545ea928ec
-me	1f2b3cbb8a46	fecbfce5f786	ea30433ebb32
-deposit all	0c994088f7c0	1aedf4c4c545	a6001d3af337
-mine gem rock all	3f9b7187b8a0	1aedf4c4c545	145e9bd04150
-bonfire maple logs auto 2	84bf8bcd0ff9	1aedf4c4c545	7f227a2f1e5d
-slayerbuy earmuffs	a1b3fe07ae49	1aedf4c4c545	ad65e9cf52b3
-milk	b1fc92908858	1aedf4c4c545	0718f62b7f7e
-goto shop	f28535d0263e	6914bbaed772	950d3a97c83d
-shop	f640531375e2	b18dc850e682	24f2a787ef2c
-fish	2e3801bf2221	bec0ca640273	e93b6d333492
-examine tribesman	030d707aeb82	b18dc850e682	2fe72ef3aea6
-inspect adamant bar	db8eaf189b9c	b18dc850e682	55441a5a4ef4
-unrack	b02dbae4d2cd	bec0ca640273	ddae145aa55d
-1	2bd21eb7a4ad	bec0ca640273	9db0d72d3555
-fish	2e3801bf2221	bec0ca640273	9e1d7d331f83
-fish	2e3801bf2221	bec0ca640273	300b8a728e3c
-exits	2a8363e9f4f4	b18dc850e682	bcf8ef67db3b
-fight tribesman auto 5	147b91b24710	bec0ca640273	81b1c606a50c
-chop teak all	a573ea5736ac	bec0ca640273	157245baefcf
-fish all	2e3801bf2221	bec0ca640273	3b8cb39c4e94
-examine tribesman	030d707aeb82	b18dc850e682	5fc16b6f9c24
-report	ccecc1bfb0b9	b18dc850e682	64c57a1621f7
-chop mahogany all	a573ea5736ac	bec0ca640273	d256d584a2f9
-fight tribesman auto 5	147b91b24710	bec0ca640273	300d0c82ce92
-fish	2e3801bf2221	bec0ca640273	2bceb578391d
-clog chaos elemental 3	e0ffa54c8ea5	bec0ca640273	f6e94feabd57
-fight tribesman	a0ce5c0e37c6	5ef15ef72ff4	daf403eb00f8
-harvest	50989384adb0	5ef15ef72ff4	3c43bc7fd399
-gardeners	50989384adb0	5ef15ef72ff4	933615d7049e
-examine tribesman	030d707aeb82	5ef15ef72ff4	0eb02ab26994
-pray	fe131dc4d179	5ef15ef72ff4	23e3029a07d3
-gardeners	50989384adb0	5ef15ef72ff4	a5596a4809d4
-use	50989384adb0	5ef15ef72ff4	151b3bfbd926
-flee	f4261a18f879	563ba058145a	5f3aa7c7e181
-report	50989384adb0	563ba058145a	e80cb5454e72
-rest	50989384adb0	563ba058145a	5d10c1d6956b
-stop	50989384adb0	563ba058145a	d1658a63d7ca
-style ranged	8e7e27f5e400	8503b24e4aba	69adf621797e
-goto anvil	50989384adb0	8503b24e4aba	bfa81722ee34
-wield	50989384adb0	8503b24e4aba	470acf26f6e3
-goto Tai Bwo Wannai	50989384adb0	8503b24e4aba	79a7fb5d7187
-nests	50989384adb0	8503b24e4aba	596646497402
-pray	3f517a78a51f	8503b24e4aba	ab6adfcaaf68
-pray	3f517a78a51f	8503b24e4aba	bf9a802c351e
-pray superhuman strength auto 2	3fdc3feb844c	ea98b29a471a	2a4ee4b5821a
-guide	50989384adb0	8503b24e4aba	27f263f5917f
-flee	f4261a18f879	b94c8f01efb5	a7be3a8007fd
-attack	d52263d17e69	b94c8f01efb5	894717cb88eb
-attack	d52263d17e69	b94c8f01efb5	ec05863d36e0
-s	50989384adb0	a2aa420c6d84	4b1c91f96a71
-translate	50989384adb0	b94c8f01efb5	18001763f12b
-examine tribesman	030d707aeb82	b94c8f01efb5	1d3c8d0cd214
-eat	715f1218d78e	b94c8f01efb5	6e99b1c0dfe1
-wield	50989384adb0	b94c8f01efb5	5b048a0c3075
-goto bank	50989384adb0	b94c8f01efb5	39809d1549c1
-turn	50989384adb0	b94c8f01efb5	40416dff90e8
-goto furnace	50989384adb0	b94c8f01efb5	e60797d1663b
-flee	3901515c4cea	c4d9902f8ee2	707c4616b0a3
-chop teak all	a573ea5736ac	04ceb0cb294a	f8362e4b598d
-chop teak	a573ea5736ac	04ceb0cb294a	bf7229795fd6
-fight tribesman auto 5	e1c8351c6bd3	04ceb0cb294a	7bd66d1c98a0
-fight tribesman	bac7b1db1c0b	b94c8f01efb5	b76b76824a60
-flee	3901515c4cea	c4d9902f8ee2	893b8829b893
-mount king black dragon auto 2	bcd72018f28e	04ceb0cb294a	1384b2d2bf07
-chop mahogany all	a573ea5736ac	04ceb0cb294a	2d2cd5c0146e
-fish all	2e3801bf2221	04ceb0cb294a	59abd48c4063
-enchant diamond ring	bde3ba2c8f0f	04ceb0cb294a	9b7f379164a7
-hire	8c1378943a6e	04ceb0cb294a	40a543f1c725
-stop	a55a01671a7f	c4d9902f8ee2	d8eac37e1084
-fight tribesman auto 5	e1c8351c6bd3	04ceb0cb294a	a5da5144b2a4
-fight tribesman	bac7b1db1c0b	b94c8f01efb5	6c84a20de49e
-attack	d52263d17e69	b94c8f01efb5	60241126a6ae
-goto furnace	50989384adb0	b94c8f01efb5	e960c0d4fd7d
-goto anvil	50989384adb0	b94c8f01efb5	275d592ced01
-examine tribesman	030d707aeb82	b94c8f01efb5	60c8bba74405
-goto range	50989384adb0	b94c8f01efb5	34736e727b85
-spec	1b065a0e66f2	b94c8f01efb5	5f83c4e9673d
-examine tribesman	030d707aeb82	b94c8f01efb5	45e80e4516e2
-spec	1b065a0e66f2	b94c8f01efb5	775b2397a248
-spec	1b065a0e66f2	b94c8f01efb5	eeec595dac1d
-pray	b7b0ccc5b123	b94c8f01efb5	63bcf66dbf4d
-fill	50989384adb0	b94c8f01efb5	9432b46d063f
-accuse	50989384adb0	b94c8f01efb5	27d073297324
+pray steel skin	1c7a5e8e65a7	b860a05582d3	0b78bc8ad8d3
+spin	5a6b13137861	7355d62faa8e	4abbe0d1a065
+journal	5bd2ff56d924	2f03ae7e8390	cdc7291d9fbd
+n	f97addf031ef	e45e8678ec8e	36ca0cbc1755
+pickpocket	38d4ba823c27	5b0f86521cc4	fe7c5467ef15
+examine scorpion	7bc46e634e2f	e45e8678ec8e	0d63b8a1c19f
+enchant ruby amulet	3fd72dd453a4	5b0f86521cc4	26988ee3c0a0
+examine jogre	496242006e7c	e45e8678ec8e	f05374910ae8
+spin	5a6b13137861	5b0f86521cc4	143856c58e0e
+bank	e648485ec3d7	e45e8678ec8e	066d958f03fb
+go south	2a8363e9f4f4	48ea61b30020	4663de3c2fd6
+pickpocket	38d4ba823c27	685bff19c74d	d50d703c37d9
+smelt bronze bar	80424d1232df	685bff19c74d	16b8df9a6ef1
+fight tribesman	59dadb019f9d	e3d1fcfd4b2c	b22686d742c1
+attack	5865e9b25352	217bdb1c937d	070928159ac2
+flee	3901515c4cea	487f7d904f96	ff83016d8d6d
+goto bank	d11bfbd30af5	65ce10065abf	c62d65bc968d
+examine scorpion	7bc46e634e2f	58c9f02e89bb	0e3f0344f27c
+plant harralander seed all	66f22a915bc2	d20ddc282de2	019af0789d54
+fight jogre auto all	a13c2ba03921	f8fa53eec9f5	ad8bb31d2710
+log crystalline hunllef	5e67043af499	4466e107f4bb	41928b3f0599
+check	daa66a7fef6d	acdbe5a8c151	f6471c0e5126
+bank	e648485ec3d7	e00807a6bed5	72675d2495aa
+fight scorpion auto 5	de72e4c66aef	7418adb42aa8	3729d8f772e7
+fight jogre auto all	f31d39600d01	d1a6d913f247	2d8055f2ca80
+gardener	b19eb03c3527	8887da47a036	849125da441a
+e	57be341ecb8c	28996e374490	bc3fa24531d4
+nests	def2a1b53f9b	3e29c6f514e1	468149a83129
+bank	e648485ec3d7	af469e6e6616	62da5058cd9c
+travel ardougne	472eae6b03a0	4481597229a0	ac310672feef
+fight scorpion auto 5	2c2cebf3415c	2b43d746a7c3	c18dff2671cc
+equip	80690d442ba4	b3acb81689d1	6d48ad7c9788
+fight scorpion auto all	29c1b7e4cb65	1a25dc8ee1d4	8ede24a67c47
+fight jogre auto all	400802d898b4	f12d9dd5a456	8fcc3e067d5a
+examine scorpion	042e5323c9d5	539e6e69734a	9ef2790c1b2d
+next	7b6683f92d1e	58e7b8c0d237	94f0d48980bb
+i bones all	6351522e2af4	6ee40a54b1d2	5dbea5205f6b
+fight jogre auto all	ef3c284279d3	4f8199ee8f92	4bd076986d3e
+examine scorpion	042e5323c9d5	ab93cb6a0112	843aeb06c518
+fight jogre	094a0fbefb44	0847f9f452a3	5c2489e0fc33
+attack	89b1a804d0b2	dc35783727b7	662243ce4535
+examine jogre	8d8fa7d0957b	dc35783727b7	607f30822f1a
+settrap moonlight antelope auto 2	50989384adb0	dc35783727b7	0ac7af347f69
+spec	9ddb4601e2d9	8463e9a1364a	603d6340eb65
+spec	6b8d6f9728ea	8463e9a1364a	03b3346373bc
+feed	50989384adb0	8463e9a1364a	a224d9b88a83
+attack	04111b815336	7889ce453fea	5ac7ec70a2ab
+examine jogre	8d8fa7d0957b	7889ce453fea	55b2ba9b83cf
+examine jogre	8d8fa7d0957b	7889ce453fea	c360314bbe7b
+examine jogre	8d8fa7d0957b	7889ce453fea	80b8c4da95d1
+log fire giant auto 2	50989384adb0	7889ce453fea	54196bc1194b
+lap	50989384adb0	7889ce453fea	a34669b48853
+e	50989384adb0	e701a4e4d0df	142f9bac18ac
+pray	a3cc61f5f54c	7889ce453fea	ffc5c3fe912a
+goto Brimhaven	50989384adb0	7889ce453fea	464167ce9afa
+go altar auto 2	50989384adb0	7889ce453fea	f03003657847
+flee	3901515c4cea	8783f868800f	c957f8d2b49e
+light yew logs all	e16d5341a8e7	7e5802339b89	64fbb63fcc9b
+sow acorn all	66f22a915bc2	9aaa255defd8	a659000ef704
+deposit all	b1bc68e0ddb8	2e770f13eefa	2f0155222ea8
+fight jogre auto all	ddb1b8eb5719	25c3786e2037	1f7f3303d553
+bonfire maple logs auto 2	a632153dfa67	113be3287f04	3c32ccd42b94
+skillcape	7ca575339f60	17a3c70ca3f4	7583e85daf3a
+	e77cbc6daf04	580ba9894ed9	063df87db441
+me	9259761ffaac	da34ae967138	342a7eb2a962
+goto shop	02c0f490ec05	18e5276a2254	419b11f97606
+shop	54591ef8d0b2	92e3cba01edb	c8c5c2cecd32
+fish	2e3801bf2221	164fb396b9dc	e49d313b8ed4
+examine tribesman	a0b2ff2c2be7	c3fcc5316688	086e07f8f2e0
+imbue	be79babbe0cf	c880aacc9efd	08e26b575c6c
+chop mahogany all	a573ea5736ac	c880aacc9efd	a09c3f0f912e
+fish	2e3801bf2221	c880aacc9efd	f810ce5654a3
+fish	2e3801bf2221	c880aacc9efd	47b13170124f
+exits	2a8363e9f4f4	c3fcc5316688	5ecdadd4ba16
+fight tribesman auto 5	dc73cdde96e3	52f42ab36294	57b9f7eaa8a1
+chop teak all	a573ea5736ac	226229008745	171d9b3751de
+fish all	2e3801bf2221	97187cf1e97f	8550fdf3d40b
+examine tribesman	e20168153e45	5617ca5ad7e1	08061a52986d
+redeem	7d40cc7746ca	e468fd450971	51e3993253f1
+chop mahogany all	a573ea5736ac	0d5ac5d46fa9	b861a12a41b3
+fight tribesman auto 5	1145680ede3d	a8757520edaf	4a6b1a1117c5
+fish	2e3801bf2221	fa9ba3f555fb	044eb4e6d7bb
+clog chaos elemental 3	e0ffa54c8ea5	ac562845e1fd	d7b7bb1d28be
+fight tribesman	59dadb019f9d	20e158748189	d0a4c28dd7e1
+guide	50989384adb0	20e158748189	a69a6ad28be6
+gardener	50989384adb0	20e158748189	4d51ef0485cf
+examine tribesman	f2c69e22b69f	20e158748189	159aa7dcd2dc
+pray	a3cc61f5f54c	20e158748189	6f8b191c1a4c
+gardener	50989384adb0	20e158748189	c602b528184a
+unequip gloves all	50989384adb0	20e158748189	634b30e000f4
+redeem	50989384adb0	20e158748189	233851d1c02b
+remove cape	50989384adb0	20e158748189	22f53481ee09
+bug	50989384adb0	20e158748189	c1b3563f7b8b
+goto anvil	50989384adb0	20e158748189	ddfb2dcd411a
+w	50989384adb0	abbf59203853	b35660f4539e
+goto Tai Bwo Wannai	50989384adb0	20e158748189	db5ed6e596d3
+mount abyssal sire 3	50989384adb0	20e158748189	4d376df2ce5f
+spec	e98c4786a5b5	4f0f959fe757	e6fcfb57761d
+attack	fd71fb3d8647	0d408b81e3df	83b5c0853c62
+examine tribesman	f2c69e22b69f	0d408b81e3df	ec349f6ad2cf
+grace boots 3	50989384adb0	0d408b81e3df	49b4c634c3e9
+attack	b57921474028	cb1108a573cf	03052e7e387f
+fight tribesman	59dadb019f9d	9c9367de0ba0	a2ed32395d3a
+s	50989384adb0	3ff4af573fee	7a01e2e21faa
+task new auto 2	f385dbe1a967	9c9367de0ba0	80ec19d647c7
+eat	715f1218d78e	9c9367de0ba0	c409dda21e9e
+w	50989384adb0	3ff4af573fee	a3e2397226a0
+goto bank	50989384adb0	9c9367de0ba0	4178c6749fae
+train shared 3	50989384adb0	9c9367de0ba0	fac83462ab83
+loot	50989384adb0	9c9367de0ba0	2a3ef3ddd3fb
+spec	5b154c959568	9c9367de0ba0	037ac6428b2d
+spec	5b154c959568	9c9367de0ba0	281ba49300dd
+prayer incredible reflexes	50989384adb0	9c9367de0ba0	643676a691a9
+flee	f4261a18f879	9c9367de0ba0	206b28e61a9c
+mine	50989384adb0	9c9367de0ba0	492bd72207a0
+style slash	3a6df8127d7a	6c635aa4d96f	6c793a636bcb
+spec	5b154c959568	6c635aa4d96f	896c5df2d932
+examine tribesman	56c9108a8336	6c635aa4d96f	86a8183e9d3c
+enchant diamond ring	50989384adb0	6c635aa4d96f	1dd216cafd32
+hint	50989384adb0	6c635aa4d96f	0f8e2c80c832
+spin	50989384adb0	6c635aa4d96f	efb28175f840
+attack	2fa59018a372	e06ae4c06967	4e07de2a0070
+attack	754c8b9d166c	7cd28ae27a47	742ee8588ebc
+attack	30f3fcdbe1fd	5cb900bf47e6	fdc065549c26
+goto furnace	e9ac687faf3a	30b2b8b1171d	ec0147680063
+goto anvil	dc6549d1cd9c	aa39f00ff657	8bba1212225b
+deposit all	1493afe39e0d	3a12ff611095	d33273217f9c
+shop	a37c843aecb9	12e4fbf3a76a	d697cb1c76ae
+goto anvil	917248669ce3	269f9f530cba	62c900b28346
+deposit all	0c994088f7c0	e9e70c5f8623	922339dcd079
+deposit all	0c994088f7c0	e9e70c5f8623	285050702722
+shop	a37c843aecb9	15d3bb37b564	1deb561ca122
+fight	b4b742e7429a	e9e70c5f8623	6c0e32d1c1e9
+accuse	016055342499	e9e70c5f8623	dc26e9b0e89b
+d	57be341ecb8c	e9e70c5f8623	b9a675040fae
+dungeon jogre 3	be893e2651cd	e9e70c5f8623	d18c4c1a392f
+goto range	d5beb2def154	d909a5cbca6f	fd405c216ce3
+deposit all	0c994088f7c0	1be3d5d5e663	7dba510a70c1
+cook	2c4c1bdb9a6a	be16ed9f1c11	969a50f641b4
+cook	2c4c1bdb9a6a	be16ed9f1c11	b615bf964ed2
+craftrune	f67726da39e5	be16ed9f1c11	a2f6a8130ac8
+fill	016055342499	be16ed9f1c11	3b8f202bfa87
+rest	2d1ec2844016	0450c52569f6	3b8f202bfa87
+bank	89ba1602fa62	0450c52569f6	ca91a0c909b1

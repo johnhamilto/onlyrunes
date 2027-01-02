@@ -246,7 +246,7 @@ attack	1e7a577ef3aa	37fc8ad6e4e6	3e76f042dcae
 eat shark	62b473d87076	fd220d53ae9f	a6c7c5399fc0
 attack	a9dd6fcefdc4	06bdc5ac3667	3a63852b9961
 pray	d95e75083f80	06bdc5ac3667	dc78ad49fb88
-attack	3b9f52a26aae	5638b45d1b0d	5ae7636cd909
+attack	ca6b3ff7deba	5638b45d1b0d	5ae7636cd909
 fight spiritual warrior	f1290075fa0d	e998e7d11ad7	0e5505c07b0b
 examine spiritual warrior	03e2cd511157	e998e7d11ad7	a2263e81282c
 drink antipoison	f598531ccf5b	09c2a8e1ca95	cb8fc7606931
@@ -391,7 +391,7 @@ examine k'ril tsutsaroth	93bdc6f86d2b	8b4bd8e300fb	315a4719d8de
 attack	2e7f96112ba7	8951408223c8	bbeaf4796dc6
 attack	bc526254873f	179a5a996691	685722761903
 attack	0e8390051467	9859342c1bc2	684505c431ac
-attack	95755eac0988	0bc5f4ccd031	c8f2910f8989
+attack	b08a3e373046	0bc5f4ccd031	c8f2910f8989
 fight knight of saradomin	68e994011b58	e3cf29ba161d	d287f1df6a4f
 attack	95c424917f09	057c077e5e8c	69fc614e7f28
 spec	7e7bd2fe2fc5	057c077e5e8c	fc770cf5965f
@@ -2650,7 +2650,7 @@ attack	d4addcb17bf9	17e559137648	fb46fc66d9ec
 attack	f7f26d3a7bf6	eeef27df4c45	5b2d776dd478
 attack	de7d2b6b2b93	f0b62b641f5a	bcaeffecea3b
 examine the maiden	05bb88353b1a	f0b62b641f5a	88b27cf5b6ca
-step	35bbcbe4cb16	180b6b911baf	45444dc88813
+step	35bbcbe4cb16	a2b56f69028c	45444dc88813
 attack	dcdf0f311fcc	3da90714dfce	d5d1c9e5a7ef
 attack	bfca189a1676	357d2d4cbb86	7cbd1954d86e
 attack	a1f5283ceefb	cd6d25eef2a6	24ac15b906d9

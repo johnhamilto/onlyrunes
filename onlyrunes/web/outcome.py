@@ -33,7 +33,9 @@ def progress(p: Player) -> str:
         d.pop(key, None)
     foe = p.combat
     return json.dumps(
-        [d, foe is not None, p.auto is not None, p.poison, p.trail], sort_keys=True, default=str
+        [d, foe is not None, p.auto is not None, p.poison, p.trail, p.contest],
+        sort_keys=True,
+        default=str,
     )
 
 

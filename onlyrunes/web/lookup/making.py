@@ -45,6 +45,8 @@ def _firemaking() -> Guide:
             "up to 5.6%. Your level sets how much, the logs set how many kills: "
             + ", ".join(f"{i} {n}" for i, n in BONFIRE_KILLS.items())
             + ".",
+            "From level 50, a round against the Wintertodt gives more, and supplies for other "
+            "skills. Its camp is a boat from Port Sarim ('camp').",
         ],
         [
             (FIRE_LEVELS.get(n, 1), "light " + n, it["log_fm_xp"], "")

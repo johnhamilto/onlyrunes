@@ -52,8 +52,30 @@ LOG_RANKS = (
     (0.1, "Iron"),
     (0.05, "Bronze"),
 )
+#: page -> (what counts as a go at it, {item: chance}), for minigames that list their own
+MINIGAME_UNIQUES: dict[str, tuple[str, dict[str, float]]] = {}
 LogPage = dict[str, Any]  # "section", "from": [monsters], "items": {item: [(source, chance)]}
 LOG_PAGES: dict[str, LogPage] = {}  # filled by the first call of log_pages
+
+
+def _put_minigames(put: Callable[[str, str, str, str, float], None]) -> None:
+    for item in BARROWS_GEAR:
+        put("barrows", "minigames", "barrows", item, 0.30 / len(BARROWS_GEAR))
+    put("fight caves", "minigames", "tztok-jad", "fire cape", 1)
+    put("mage arena", "bosses", "kolodion", "imbued god cape", 1)
+    put("inferno", "minigames", "tzkal-zuk", "infernal cape", 1)
+    for item in DEFENDER_ORDER:
+        put(
+            "warriors' guild",
+            "minigames",
+            "cyclops",
+            item,
+            DRAGON_DEFENDER_CHANCE if item == "dragon defender" else 0.20,
+        )
+    put("pyramid plunder", "minigames", "pyramid plunder", "pharaoh's sceptre", 0.04)
+    for page, (source, rare) in MINIGAME_UNIQUES.items():
+        for item, chance in rare.items():
+            put(page, "minigames", source, item, chance)
 
 
 @extensible
@@ -78,20 +100,7 @@ def log_pages() -> dict[str, LogPage]:
                 keep = 0 < c <= 0.05 and (item == "giant key" or ITEMS[item]["value"] >= 2000)
             if keep:
                 put(_LOG_GROUPS.get(m, m), "bosses" if d.get("boss") else "monsters", m, item, c)
-    for item in BARROWS_GEAR:
-        put("barrows", "minigames", "barrows", item, 0.30 / len(BARROWS_GEAR))
-    put("fight caves", "minigames", "tztok-jad", "fire cape", 1)
-    put("mage arena", "bosses", "kolodion", "imbued god cape", 1)
-    put("inferno", "minigames", "tzkal-zuk", "infernal cape", 1)
-    for item in DEFENDER_ORDER:
-        put(
-            "warriors' guild",
-            "minigames",
-            "cyclops",
-            item,
-            DRAGON_DEFENDER_CHANCE if item == "dragon defender" else 0.20,
-        )
-    put("pyramid plunder", "minigames", "pyramid plunder", "pharaoh's sceptre", 0.04)
+    _put_minigames(put)
     LOG_PAGES.update(sorted(pages.items()))
     return LOG_PAGES
 

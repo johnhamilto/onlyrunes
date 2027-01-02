@@ -26,6 +26,6 @@ def test_a_pet_is_found_once_and_follows():
 
 
 def test_every_pet_has_a_boss():
-    assert all(MONSTERS[b].get("boss") for b in PETS), (
-        f"every pet has a boss: {[b for b in PETS if not MONSTERS[b].get('boss')]}"
+    assert all(MONSTERS[b].get("boss") for b in set(PETS) - {"wintertodt"}), (
+        f"every pet has a boss: {[b for b in set(PETS) - {'wintertodt'} if not MONSTERS[b].get('boss')]}"
     )

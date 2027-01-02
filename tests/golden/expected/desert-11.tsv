@@ -5,7 +5,7 @@ dig	174f24e8a9e4	ddf3a012a3b4	9959db6d9591
 1	2bd21eb7a4ad	ddf3a012a3b4	38f14819e8f1
 talk	03ecd5604e62	c7689680296d	b4fd97fa0f76
 equipment	2eb28d769488	c7689680296d	22e11f77b340
-hire	c805627b667b	3763958c2e3b	17e47046a7b1
+hint	d5319560a44a	dc4945492b89	17e47046a7b1
 pray recharge	14e3a8badca3	ddf3a012a3b4	a1bbda6a2406
 diary	20ccf2b3036a	c7689680296d	5b5b6981bfcd
 deposit all	0c994088f7c0	ddf3a012a3b4	712bd6a62b14
@@ -14,147 +14,147 @@ discard	e36cd5ee1503	ddf3a012a3b4	363ca85399a8
 deposit all	0c994088f7c0	ddf3a012a3b4	15d88bb4e12c
 deposit all	0c994088f7c0	ddf3a012a3b4	be355af1e844
 craftrune	68cdcaa9153a	84c4914b274c	239eb865e6eb
-stop	a55a01671a7f	84c4914b274c	fb60b45f0b35
-kill	b4b742e7429a	e8b222308ad4	6047d9f53427
+spin	5a6b13137861	e8b222308ad4	fb60b45f0b35
+journal	12d1527e6658	84c4914b274c	6047d9f53427
 n	3ac0ec115116	890fc8662cc4	3718349dc66f
-plunder	c045b1de809a	aa9d1d365fe4	076e7fb0a7a8
-shop	2a4fc929cd8b	890fc8662cc4	817d2b9e03e4
-enchant ruby amulet	3fd72dd453a4	aa9d1d365fe4	0c850420f3de
-pickpocket man	507ba8a87f52	2e450ea45c47	350ec8d7fa5c
-stop	a0b848b28efb	74014a72eb0b	5a2b2377a7bc
-rest	cd05b924cf85	a6d831e7d5fc	425665eaeb7e
-goal	72ac82c2c5e9	a6d831e7d5fc	5c27f13edf21
-raid leave	8c33d5cad323	85f18d35f657	2faf46e61bec
-plunder	c045b1de809a	85f18d35f657	5d56bf0d2dd6
-sow onion seed	66f22a915bc2	85f18d35f657	f1a0418c2dd7
-pickpocket menaphite thug	f948075638ae	e7758b7dfd30	e083b59b2e7a
-pickpocket menaphite thug	c5984591e48d	be9aec4822e1	a1f6e33c0b0e
-shop	98f5a12bddbd	be9aec4822e1	ef4b922abb22
-goto bank	989ad58cac6a	eec686ead849	48d50de1b301
-pray recharge	14e3a8badca3	48573c694377	c30ebb7e58b5
-portal thermonuclear smoke devil all	fb58fac74b74	48573c694377	f34610776cb0
-bank	47826c46cb24	80c88af7b140	64190405dd74
-lookup	18975f4c8aab	48573c694377	39ddfa5b5bff
-pray recharge	14e3a8badca3	48573c694377	1810cd6ebef4
-bank	47826c46cb24	80c88af7b140	55c854886477
-go south	567cc415c329	fd46040bb9f6	8fd1e3980f5a
-goal	79510fb22d9c	9fcdc9a3359c	381cc7194dce
-spells death	8e0021ca42e4	9fcdc9a3359c	4b7c072fb787
-talk The Archaeologist	328a584e2319	9fcdc9a3359c	2ce3f13e101d
-autocast wind wave	7f35d3becd10	bb18916b6716	c06cf4461e48
-talk Maisa	b6e4b3715569	bb18916b6716	198c78b66cf4
-equip	80690d442ba4	757aaa525d3a	7de049f817eb
-talk Maisa	3299d1114698	bb18916b6716	db161955f2f4
-talk The Archaeologist	328a584e2319	bb18916b6716	b1edc7021201
-talk Maisa	18304036cf24	df6366eb7536	8847cd1e5f70
-patches torstol 3	e15bd132d3b6	54853a03aa0a	d49b1507f941
-talk Maisa	3299d1114698	df6366eb7536	6f085218e834
-talk The Archaeologist	328a584e2319	df6366eb7536	280f5d8913e7
-talk Maisa	3299d1114698	df6366eb7536	a2ef2a93678a
-talk The Archaeologist	328a584e2319	df6366eb7536	d33fa7f279f5
-talk The Archaeologist	328a584e2319	df6366eb7536	601a4dec758b
-talk Maisa	3299d1114698	df6366eb7536	80abc6fc0472
-profile	c32ebd0f02b6	85eb448e9f1e	50ba3007a985
-talk The Archaeologist	328a584e2319	85eb448e9f1e	1345f6013be2
-talk The Archaeologist	328a584e2319	85eb448e9f1e	b686c2148c9b
-feedback	ccecc1bfb0b9	85eb448e9f1e	d4ca6df9bc68
-talk The Archaeologist	328a584e2319	85eb448e9f1e	2afe812b41c6
-talk Maisa	3299d1114698	85eb448e9f1e	5f0071637a1a
-feedback	ccecc1bfb0b9	85eb448e9f1e	07fc3fd28a4e
-talk Maisa	3299d1114698	85eb448e9f1e	df9c8278ae44
-shop	d399029d19fd	24ad246c34f1	054e2aa80e85
-report	ccecc1bfb0b9	6fe403bef05d	128ae1c7d09b
-gardener	da28d8ab7059	6fe403bef05d	cc1b783bb0be
-talk Maisa	3299d1114698	6fe403bef05d	c43ae9362d37
-goal	72ac82c2c5e9	6fe403bef05d	077d959977c6
-clean grimy toadflax	db4a699ce8a1	24ad246c34f1	b00a3666c319
-talk Maisa	3299d1114698	6fe403bef05d	246903e0ac83
-string magic longbow all	de5e19cbd32e	24ad246c34f1	fef72777a1ec
-spellbook water all	a3fe1ba2a1ad	72a0f37ddb56	935172677b8a
-talk The Archaeologist	328a584e2319	72a0f37ddb56	765227286c18
-talk The Archaeologist	328a584e2319	72a0f37ddb56	fd1a3b84a068
-talk Maisa	3299d1114698	72a0f37ddb56	18a14caf2a9e
-duel	6bb6caf1590e	c23a3afef332	3c492f339201
-talk Maisa	3299d1114698	72a0f37ddb56	8cb23b396424
-goto shop	498989c3bdcc	683b97875ba9	7d34081e6a84
-pickpocket menaphite thug	83a4d99b1dcc	a4f6952e48a1	cec7fa5ed5f4
-worship superior dragon bones	18d6728e600a	9ed60cdf52a5	7a0a543c7472
-settrap sunlight antelope 3	0c2695a0c17e	9ed60cdf52a5	5738a5208d39
-shop	b94f6f7acfe9	a4f6952e48a1	cd81a71f8a7c
-rest	cd05b924cf85	4a2776dde0f0	4cc99e58ec7f
-rest	2d1ec2844016	4a2776dde0f0	4cc99e58ec7f
-exits	3ac0ec115116	4a2776dde0f0	9c37e3633c30
-pickpocket menaphite thug	ee188e545c85	72b41efbb73e	9cf8a01be758
-agility	5600edfdfdd6	72b41efbb73e	c4460e469f08
-rest	2d1ec2844016	72b41efbb73e	c4460e469f08
-pickpocket man	8e722fd5a935	dcb45ef765ac	10949e2899c5
-report	97f4e1b74e04	c920aba73864	41d2219b27eb
-shop	0549b96b2b4e	c920aba73864	57a447176a58
-pickpocket menaphite thug	62dabb4d70ff	5508d2bff036	3c4385f76ca3
-rest	cd05b924cf85	104bd8ebcfc4	b994ad2afea9
-clog chaos elemental 3	e0ffa54c8ea5	2a58abe30290	d9090792613a
-pickpocket menaphite thug	f6496c77bd32	d7e49ea2de10	360fcc6ccd6a
-harvest	0225ef6372da	16c224463dfd	adcdab960b6a
-gardeners	da28d8ab7059	d7e49ea2de10	a59c391a0545
-rest	2d1ec2844016	d7e49ea2de10	a59c391a0545
-agility	56db1553c31a	d7e49ea2de10	f1988909aacf
-gardeners	4ee28bd2eceb	81340f2f6246	c362e6dd14a7
-use coins all	4a647f4ec705	a1d140ac9cc9	5a3a959d7a81
-report	ccecc1bfb0b9	81340f2f6246	8df093b4b827
-rest	cd05b924cf85	d7e49ea2de10	d927a52a51b9
-stop	a55a01671a7f	d7e49ea2de10	480e5f1e19f8
-style ranged	8e7e27f5e400	89818a06c315	c1933fe783ba
-goto anvil	6212224439f3	6f6d53b669cf	139cad9ae973
-wield	d311df30a1eb	f9cbcdda4cbc	b7f3153f356e
-goto Lumbridge General Store	82e0df652e6a	e0cc07bf12d8	228ba7f68d27
-nests	def2a1b53f9b	e0cc07bf12d8	2e7c35b1b923
-shop	8d557fc34295	ac9c21c026c4	6c989a1fbb8c
-shop	8d557fc34295	ac9c21c026c4	9c8cb9b77bdb
-pray deflect magic auto 2	09f4206cb1cf	e0cc07bf12d8	e119323484e7
-guide	f67cc7ee535f	ac9c21c026c4	2a9431dabcd3
-shop	8d557fc34295	ac9c21c026c4	00941ac86cd1
-shop	8d557fc34295	ac9c21c026c4	5b824d8aa42a
-shop	8d557fc34295	ac9c21c026c4	63d4be062646
-s	6b8ae97f5d37	f4034ec810c0	6255f705ba74
-translate	13439d50e63d	fd18a35d58a3	5da03ffff61a
-spin	9caf8f21e364	fd18a35d58a3	03ada413a7ad
-bathe	c517f52e25ca	fd18a35d58a3	4fec82320068
-bank	47826c46cb24	f4034ec810c0	b2d11a584b6a
-button	18975f4c8aab	fd18a35d58a3	70b95b223671
-turn	016055342499	fd18a35d58a3	45051cf7c42b
-goto furnace	f2a6bf5674e3	3d483e777e09	4b02e0f333a2
-bank	47826c46cb24	34ee81835c55	7e3e710bec43
-agility	8696963b2847	34ee81835c55	fb9593292639
-pickpocket man	2275415839c8	34ee81835c55	4bd22551a3e2
-fight scorpion auto 5	b0563b4fa6a7	34ee81835c55	a5fdf4ec644d
-rest	2d1ec2844016	34ee81835c55	a5fdf4ec644d
-bank	47826c46cb24	34ee81835c55	fb8196dddf6d
-deposit all	a9a0e6204815	53651f572bd8	b964107ea1e3
-thieve man	2275415839c8	53651f572bd8	c83da917eeda
-bank	461f65115cf7	53651f572bd8	7aae6fcee314
-goto anvil	9684247c9949	1cc2bfd8a4bd	df4faa23c359
-goto ge	03d793907f0d	040e26be1856	ecd646b10af4
-ge	89b9a3839a7a	71470b9cb599	b0a75dab1777
-xyzzy	2bd21eb7a4ad	c34b10d8c8e7	f180c6584ad2
-bathe	c517f52e25ca	e8e5adb24bed	c25c82ae3c92
-deposit all	0c994088f7c0	e8e5adb24bed	2e2906253184
-ge	89b9a3839a7a	1e4053fda32e	8a172ba808f1
-ge	89b9a3839a7a	1e4053fda32e	2b9b957afd26
-deposit all	0c994088f7c0	e8e5adb24bed	1ae92766247e
-ge	89b9a3839a7a	1e4053fda32e	1b40d0e02441
-ge	89b9a3839a7a	1e4053fda32e	0bf3fb54c656
-goto range	a76f9f34d12d	699381de80ee	76e8e591e7ca
-talk Gypsy Aris	4e5d06029ce0	1ff5fc5c4785	75a414c2198f
-spin	9caf8f21e364	0fbe47a85377	4f6b0344a4b1
-goto ge	b76e39fde08e	3b8047920351	87fbacb7c9b3
-deposit all	0c994088f7c0	a0795d4c5947	5254c5b36ab2
-dial	427b7ec7b099	e8e5adb24bed	b9e286c4f4e8
-ge	89b9a3839a7a	1e4053fda32e	cb6024cf6b49
-i	f226437a3ad6	1e4053fda32e	eaa9bedf847d
-fill	016055342499	e8e5adb24bed	aab4deeb50b1
-accuse	016055342499	e8e5adb24bed	de03eaf3accb
-d	57be341ecb8c	e8e5adb24bed	c33a8f533b73
-dungeon	be893e2651cd	1e4053fda32e	f04a46fbaeb8
-deposit all	0c994088f7c0	e8e5adb24bed	9a0f9396a681
-pet vet'ion jr auto 2	5816a90c9cbf	e8e5adb24bed	d85adf07d3fc
-ge	89b9a3839a7a	1e4053fda32e	be98c963bfb8
+pickpocket menaphite thug	bab2c7a2e3e4	3fd0bb0569a4	2be444f78e77
+agility	5600edfdfdd6	3fd0bb0569a4	d2a4bf650e9b
+pickpocket menaphite thug	a1ede280befa	8a94dd09c16c	b2d9f7ef6de1
+pickpocket man	015f68f5b46d	c2fdfa2d6daf	302313cb645e
+spin	04ce5b6ef30a	9672d7f37fd0	be3e5bd1e691
+rest	cd05b924cf85	4827d81d4c34	9ed241fbde97
+go well auto 2	57be341ecb8c	09963b2d2088	f3420670e3d6
+rest	2d1ec2844016	4827d81d4c34	f3420670e3d6
+pickpocket menaphite thug	cb9192f2e40c	db22b5273a50	928c75de2355
+pickpocket man	c2ec552e2b4b	6a8f3baa9a49	5adaf107dfa3
+goto bank	8eed3f183c73	59881f93f422	a2e135770e96
+map	653784834a81	3478df81642f	cee21789da09
+collect	e32463ca4a5c	4c0ea10f6ca2	d6636e1dc0e2
+bank	47826c46cb24	3478df81642f	749c9d010d70
+pray recharge	85dbc734de1b	92d09d057f67	802461d47670
+pray recharge	14e3a8badca3	4c0ea10f6ca2	bf2a1a915df1
+bank	47826c46cb24	3478df81642f	867f4127c331
+log crystalline hunllef	96392da38721	3478df81642f	aba719dbea2e
+check	daa66a7fef6d	3478df81642f	183c0b563ff8
+talk	03ecd5604e62	3478df81642f	28ce8b64b8ea
+bank	47826c46cb24	3478df81642f	bfbb34629b41
+go south	567cc415c329	ef87087a373f	f18f7b621954
+nests	b952bcb2e727	5c54fc3476f0	6a766737a111
+talk The Archaeologist	328a584e2319	5c54fc3476f0	ad19f504c8bc
+achievement	20ccf2b3036a	5c54fc3476f0	167de75a70fc
+talk Maisa	b6e4b3715569	5c54fc3476f0	c52ddb9548f4
+equip	80690d442ba4	36f2d4e641c4	10e70a8c2dcf
+talk Maisa	3299d1114698	5c54fc3476f0	7ca5cb0a5440
+talk The Archaeologist	328a584e2319	5c54fc3476f0	f687eb2eba35
+talk Maisa	3299d1114698	5c54fc3476f0	81049c2c8266
+next	4eccec5a8ef3	5d8652c46d6e	fb26c3ed3018
+i coins all	2e771895ac17	a4524ee22f9e	98cc3c5c4289
+talk The Archaeologist	328a584e2319	5d8652c46d6e	01489aa27fc0
+talk Maisa	3299d1114698	5d8652c46d6e	e7ee24d512f8
+talk The Archaeologist	328a584e2319	5d8652c46d6e	dcac8df90cd2
+talk The Archaeologist	328a584e2319	5d8652c46d6e	b6bff2b9ea94
+talk Maisa	3299d1114698	5d8652c46d6e	d00f5af2a99a
+prayers leech defence	29b1e6ff0930	0b60a453224c	2633048d6e0b
+talk Maisa	3ac749a85b7d	6d103ad8b9ef	91c565565e0d
+todt	882b2adad0dc	dbd6241dd6e1	410a1ef4bfee
+talk Maisa	3299d1114698	6d103ad8b9ef	f1c481f12305
+talk The Archaeologist	328a584e2319	6d103ad8b9ef	9c009ab5b74b
+talk Maisa	3299d1114698	6d103ad8b9ef	491e285dabd2
+feed	d9ee2b3ce4eb	dbd6241dd6e1	f7b1dd964435
+talk Maisa	3299d1114698	6d103ad8b9ef	cdcd9fe6d3ba
+servant	19528712d5c8	dbd6241dd6e1	f26786b6bf2f
+redeem	6e020da7c6af	1d805ba260da	b819c8b4f5a4
+fuse	08b3fbfbcee8	8913d20aa816	4a8760a84445
+talk Maisa	3299d1114698	1d805ba260da	e43a9519ebeb
+go pyramid auto 2	57be341ecb8c	8913d20aa816	d2231d99b124
+talk Maisa	3299d1114698	1d805ba260da	f71883053117
+light yew logs all	e16d5341a8e7	8913d20aa816	d7272db797b0
+sow acorn all	66f22a915bc2	8913d20aa816	19b01e81276b
+talk The Archaeologist	328a584e2319	1d805ba260da	88c2c64e9609
+talk The Archaeologist	8ff21e0bcc93	d6541bb528ce	bdc675b4559b
+talk Maisa	3299d1114698	d6541bb528ce	c467f330bea7
+duel	6bb6caf1590e	59c22cf912b2	19c02b97477e
+talk Maisa	3299d1114698	d6541bb528ce	09b51cb7fb67
+goto shop	498989c3bdcc	0f0ff940587f	b8912028827b
+pickpocket menaphite thug	c0abfbb22d08	5e5233068bff	06083ae0f98e
+wave	7b6683f92d1e	6a3771a29d6b	7c1333f16d86
+rest	cd05b924cf85	341d97c0c9dd	169e68984ecf
+rest	2d1ec2844016	341d97c0c9dd	169e68984ecf
+goto shop	a22ad3fdc64f	e714ae6bdb6b	7b5a9a878625
+shop	8c3565fa9c7a	e714ae6bdb6b	6915975ea5a3
+rest	cd05b924cf85	341d97c0c9dd	a169bf38459a
+rest	2d1ec2844016	341d97c0c9dd	a169bf38459a
+exits	3ac0ec115116	341d97c0c9dd	53046b89666d
+pickpocket menaphite thug	11784a6091d8	686333ecbd31	6d2ea67ed2de
+agility	56db1553c31a	686333ecbd31	1caf8ad748e0
+rest	2d1ec2844016	686333ecbd31	1caf8ad748e0
+pickpocket man	30200abb8edd	255488e69b3f	348783246827
+redeem	7d40cc7746ca	e01fc44b5030	02bf4770026c
+shop	110fd8c05e0e	255488e69b3f	b5fe8ecf0d58
+pickpocket menaphite thug	6de67ec5fcd1	3d417526b7c2	79a67ef7568b
+rest	cd05b924cf85	262a7a4c7f9a	cdb271e34f17
+clog chaos elemental 3	e0ffa54c8ea5	31040e442cca	23d7e3d9ccc0
+pickpocket menaphite thug	e6bd68e02905	a6c7e13aa670	7574e8eab84c
+guide	f67cc7ee535f	a6c7e13aa670	0617bc564dfc
+gardener	da28d8ab7059	a6c7e13aa670	9332444a4985
+rest	2d1ec2844016	a6c7e13aa670	9332444a4985
+agility	5ac3b8252048	a6c7e13aa670	3a895b5a54ef
+gardener	da28d8ab7059	a6c7e13aa670	1e8d26a3f7eb
+unequip gloves all	7894580c939c	4988e6a6d4f1	523d0cd01411
+redeem	d6b6e4498d5d	17695f5894a3	06c457a4b005
+remove cape	a4d475aa5e44	9734350e2fe9	154a43edd875
+bug	ccecc1bfb0b9	9734350e2fe9	6ae402adcb85
+goto anvil	6212224439f3	31f0ffda1e60	683417ab3ac3
+w	343efa29d165	b47799a2211d	a31a3b934157
+goto Lumbridge General Store	82e0df652e6a	46f64dcbb2c7	d9a0c96583d0
+mount nex 3	bcd72018f28e	46f64dcbb2c7	c2326b8488e8
+shop	1ad58154c08e	51dd938971cd	d00dd05bf64b
+shop	1ad58154c08e	51dd938971cd	a2711972060c
+shop	1ad58154c08e	51dd938971cd	5cea346db1e4
+shop	1ad58154c08e	51dd938971cd	c3617e5d1d65
+shop	1ad58154c08e	51dd938971cd	daab378d2843
+shop	1ad58154c08e	51dd938971cd	9f772e862114
+s	6b8ae97f5d37	a44b3e6d2c3a	9e664adf0390
+task new auto 2	32145fc132e4	bd6dc4a3f386	b64aedae7ab0
+eat	e1b00a0da3e0	bd6dc4a3f386	7fdbbecbb4d0
+w	027a6cfb9edc	a00ade62aecc	985fcf33ab5f
+goto bank	2a2ee0de8192	c180f3454d77	14fd696710e4
+train shared 3	6b47e791572d	bd6dc4a3f386	9361d5d8c3f9
+loot	002c0618ad56	bd6dc4a3f386	e7c8eb6c9a74
+talk Gypsy Aris	4e5d06029ce0	a44b3e6d2c3a	c2e8f5cacf3e
+talk Gypsy Aris	4e5d06029ce0	a44b3e6d2c3a	8fc013097da4
+prayer leech defence	4554ecbfe622	74c4c5c69b34	7a7017d08eba
+deposit all	9e46ef691b30	7b78bbd63d97	03d5dc0bbefa
+mine	a2fdf4af892a	81944309dc00	2fe26813ce0d
+style slash	3a6df8127d7a	a4cf9856e780	454ad767347f
+talk Gypsy Aris	4e5d06029ce0	a4cf9856e780	289a5d02abd0
+cook	2c4c1bdb9a6a	b2da9c951b24	aed2ea41ca9b
+enchant diamond ring	bde3ba2c8f0f	b2da9c951b24	8361e7ceb1aa
+hint	72ac82c2c5e9	a4cf9856e780	7c4fa6895f02
+spin	9caf8f21e364	b2da9c951b24	b70ee9504c2d
+talk the Cook	172543825c1d	a4cf9856e780	234c27787794
+talk the Cook	172543825c1d	a4cf9856e780	fff5be027c92
+spin	9caf8f21e364	b2da9c951b24	2e2ebaa4be1e
+help	c8054416a8c7	a4cf9856e780	ff18e09abbeb
+rest	2d1ec2844016	a4cf9856e780	ff18e09abbeb
+deposit all	0c994088f7c0	b2da9c951b24	0dd991080ea7
+trap barb-tailed kebbit all	0c2695a0c17e	b2da9c951b24	0b15ede51242
+spin	9caf8f21e364	b2da9c951b24	63b36f1bc2fe
+goto ge	b76e39fde08e	3ba36e5dc047	dd53906a8374
+deposit all	0c994088f7c0	9eb2c88f653a	7956c1b0f4d1
+dial	427b7ec7b099	2407073991c9	d1adc693dbcd
+ge	89b9a3839a7a	c5d2ad752c8d	dd648e09aa79
+home	5d34a453166f	b05788d76c4a	66e50bd6c332
+fight	b4b742e7429a	6aadbf434596	2587baffda8d
+accuse	016055342499	6aadbf434596	3c4f4ba30f69
+d	57be341ecb8c	6aadbf434596	afe0aa0b341b
+dungeon	be893e2651cd	b05788d76c4a	e58c79f7e660
+hire	56804a227b62	b05788d76c4a	896ac76a0f29
+outfit ranged auto 2	3a8356030e6a	6aadbf434596	495c1905a91b
+cook	2c4c1bdb9a6a	6aadbf434596	97ab28e2138d
+craftrune	f67726da39e5	6aadbf434596	c6a425e3acfe
+fill	016055342499	6aadbf434596	e21f3fe83c65
+cook	2c4c1bdb9a6a	6aadbf434596	583ea01ad7e2
+hire	56804a227b62	b05788d76c4a	63dab204fc87
+farm	da653f20ea07	b05788d76c4a	7ac07e30750c
+smith	0dcbb0a069fc	6aadbf434596	ed6160e18a45

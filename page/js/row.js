@@ -37,7 +37,7 @@ const contents = () => {
   if (chosen) return chosen.offers;
   // on a journey the places go by too fast to use what they offer
   if (state.autoRunning && state.steady) return [{ text: "stop", cmd: "stop", cls: "red" }];
-  const now = state.inCombat ? offers(groups()[0]) : forRoom();
+  const now = state.inCombat || state.contest ? offers(groups()[0]) : forRoom();
   return state.autoRunning ? [{ text: "stop", cmd: "stop", cls: "red" }, ...now] : now;
 };
 

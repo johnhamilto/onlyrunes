@@ -37,6 +37,7 @@ export const refreshUI = () => {
     try { status = JSON.parse(state.game.web_status(state.player)); } catch (e) { console.error(e); }
   }
   state.inCombat = !!(status && status.in_combat);
+  state.contest = !state.inCombat && !!(status && status.enemy);   // such as the Wintertodt
   state.foe = state.inCombat && status.enemy ? status.enemy.name : "";
   for (const draw of parts) {
     try { draw(status); } catch (e) { console.error(e); }   // one broken part must not stop the rest

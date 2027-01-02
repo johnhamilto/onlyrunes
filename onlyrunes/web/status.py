@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import math
 
 from onlyrunes.core.parsing import DIRECTIONS
 from onlyrunes.core.player import Player
@@ -22,10 +23,15 @@ HIDDEN_VERBS = {"maxme", "devmax", "dev", "spawn", "god", "godmode"}
 def web_status(player: Player) -> str:
     """Compact live status for the browser status bar (HUD)."""
     drain = player.stat_drain
-    m = player.combat
+    m = player.combat or player.contest
     enemy = None
     if m:
-        enemy = {"name": m["name"], "hp": max(0, m["cur"]), "max": m["hp"], "level": m.get("level")}
+        enemy = {
+            "name": m["name"],
+            "hp": max(0, math.ceil(m["cur"])),
+            "max": m["hp"],
+            "level": m.get("level"),
+        }
     return json.dumps(
         {
             "name": player.name,
@@ -42,7 +48,7 @@ def web_status(player: Player) -> str:
             "members": bool(player.members),
             "prayer": int(player.prayer_points),
             "prayer_max": player.prayer_max(),
-            "in_combat": m is not None,
+            "in_combat": player.combat is not None,
             "enemy": enemy,
             "you": conditions_of_player(player),
             "foe": conditions_of_foe(player, m) if m else [],

@@ -26,7 +26,7 @@ def _recover(p: Player) -> None:
     if p.spec_energy < 100:
         quick = p.equipment.get("ring") == "lightbearer"
         p.spec_energy = min(100, p.spec_energy + (20 if quick else 10))
-    if 0 < p.hp < p.max_hp and not ROOMS[p.location].get("desert"):
+    if 0 < p.hp < p.max_hp and not ROOMS[p.location].get("desert") and not p.contest:
         p.hp += 1
 
 

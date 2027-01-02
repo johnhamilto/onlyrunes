@@ -56,6 +56,7 @@ class Player:
     run_energy: float = 100
     spec_energy: int = 100
     combat: dict[str, Any] | None = None  # the fight you are in
+    contest: dict[str, Any] | None = None  # one fought with skills, such as the Wintertodt
     auto: dict[str, Any] | None = None  # the repeated action you are in
     poison: int = 0  # poison ticks left
     frozen: bool = False  # the next attack fails

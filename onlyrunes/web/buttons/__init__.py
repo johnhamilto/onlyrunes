@@ -7,3 +7,4 @@ import onlyrunes.web.buttons.nature
 import onlyrunes.web.buttons.people
 import onlyrunes.web.buttons.raid
 import onlyrunes.web.buttons.services
+import onlyrunes.web.buttons.wintertodt

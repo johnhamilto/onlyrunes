@@ -32,8 +32,17 @@ def cmd_light(p: Player, arg: str) -> bool | None:
         f"You light the {logs}. A fire crackles to life — you can 'cook' "
         "over it here while it burns."
     )
-    p.gain_xp("firemaking", ITEMS[logs]["log_fm_xp"] * (1.25 if house_perk(p, "fire pit") else 1))
+    p.gain_xp("firemaking", ITEMS[logs]["log_fm_xp"] * fire_xp(p))
     return True
+
+
+PYROMANCER = {"hood": "head", "garb": "body", "robe": "legs", "boots": "boots"}
+
+
+def fire_xp(p: Player) -> float:
+    """What the pyromancers' clothes and a fire pit do to the XP of a fire."""
+    whole = all(p.equipment.get(slot) == f"pyromancer {s}" for s, slot in PYROMANCER.items())
+    return (1.25 if house_perk(p, "fire pit") else 1) * (1.025 if whole else 1)
 
 
 # --- bonfires --------------------------------------------------------------------
@@ -104,10 +113,7 @@ def cmd_bonfire(p: Player, arg: str) -> bool | None:
         "orange",
         "bold",
     )
-    p.gain_xp(
-        "firemaking",
-        BONFIRE_LOGS * ITEMS[logs]["log_fm_xp"] * (1.25 if house_perk(p, "fire pit") else 1),
-    )
+    p.gain_xp("firemaking", BONFIRE_LOGS * ITEMS[logs]["log_fm_xp"] * fire_xp(p))
     return True
 
 
