@@ -38,7 +38,6 @@ from onlyrunes.systems.skills.farming import SEEDS
 from onlyrunes.systems.skills.firemaking import BONFIRE_KILLS, BONFIRE_LOGS
 from onlyrunes.systems.skills.fishing import FISH_SPOTS
 from onlyrunes.systems.skills.graceful import MARK_CHANCE
-from onlyrunes.systems.skills.hunter import HUNT
 from onlyrunes.systems.skills.jewellery import GEM_CUT
 from onlyrunes.systems.skills.nests import NEST_LOOT
 from onlyrunes.systems.skills.skillcapes import SKILLCAPE_PRICE
@@ -174,16 +173,12 @@ def _guide_gathering(guide: ItemGuide) -> None:
 
 
 @guide_rows.listen(order=30)
-def _guide_stalls_and_traps(guide: ItemGuide) -> None:
+def _guide_stalls_and_nests(guide: ItemGuide) -> None:
     for stall, (lvl, _x, loot) in STALLS.items():
         for i, _w in loot:
             guide.put(
                 i, "get", f"'steal {stall}', thieving {lvl}: " + _rooms_listing("stalls", stall)
             )
-    for prey, (trap, lvl, _t, _xp, caught) in HUNT.items():
-        guide.put(trap, "use", f"'settrap {prey}', hunter {lvl}")
-        for i in caught:
-            guide.put(i, "get", f"'settrap {prey}', hunter {lvl}")
     for i, _w in NEST_LOOT:
         guide.put(i, "get", "bird's nests, a rare find while chopping trees")
 

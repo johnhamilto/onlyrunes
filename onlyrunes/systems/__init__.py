@@ -23,6 +23,7 @@ import onlyrunes.systems.combat.turns
 import onlyrunes.systems.combat.player_turn
 import onlyrunes.systems.combat.quickfight
 import onlyrunes.systems.combat.showcase
+import onlyrunes.systems.combat.thrown
 import onlyrunes.systems.combat.specials
 import onlyrunes.systems.combat.status
 import onlyrunes.systems.combat.victory
@@ -62,6 +63,7 @@ import onlyrunes.systems.records.guide_entries
 import onlyrunes.systems.records.pets
 import onlyrunes.systems.records.quest_items
 import onlyrunes.systems.records.recipes
+import onlyrunes.systems.records.guide_hunting
 import onlyrunes.systems.saves
 import onlyrunes.systems.skills.agility
 import onlyrunes.systems.skills.cape_perks
@@ -76,6 +78,11 @@ import onlyrunes.systems.skills.gathering
 import onlyrunes.systems.skills.graceful
 import onlyrunes.systems.skills.herblore
 import onlyrunes.systems.skills.hunter
+import onlyrunes.systems.skills.trails
+import onlyrunes.systems.skills.herbiboar
+import onlyrunes.systems.skills.falconry
+import onlyrunes.systems.skills.birdhouses
+import onlyrunes.systems.skills.hunter_bolts
 import onlyrunes.systems.skills.jewellery
 import onlyrunes.systems.skills.magic
 import onlyrunes.systems.skills.nests

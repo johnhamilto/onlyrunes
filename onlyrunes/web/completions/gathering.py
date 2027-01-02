@@ -1,4 +1,4 @@
-"""What can follow the commands for gathering, farming and trapping."""
+"""What can follow the commands for gathering and farming."""
 
 from __future__ import annotations
 
@@ -9,7 +9,6 @@ from onlyrunes.core.term import XP_RATE
 from onlyrunes.systems.house.upgrades import room_view
 from onlyrunes.systems.skills.farming import SEEDS, crop_name, patch_state, plant_xp
 from onlyrunes.systems.skills.gardeners import GARDENERS
-from onlyrunes.systems.skills.hunter import HUNT
 from onlyrunes.systems.skills.jewellery import GEM_CUT
 from onlyrunes.systems.skills.thieving import STALLS
 from onlyrunes.web.completions.wording import recipe
@@ -127,8 +126,3 @@ def _hire(p: Player, _verb: str) -> list[Offer]:
 @completes("wyson")
 def _wyson(p: Player, _verb: str) -> list[Offer]:
     return [("all", "Trade every mole part you carry", True)]
-
-
-@completes("settrap")
-def _settrap(p: Player, _verb: str) -> list[Offer]:
-    return [(n, *recipe(p, "hunter", h[1], {h[0]: 1}, h[3])) for n, h in HUNT.items()]

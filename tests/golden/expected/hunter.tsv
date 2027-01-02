@@ -1,0 +1,48 @@
+goto feldip hunting grounds	eb9949015773	76945f999df5	ed70cdda26a7
+shop	fe7cced5c340	50c1844217d9	7c91c466af4a
+buy box trap 5	3edc159fe837	50c1844217d9	6960f8dadf42
+settrap red chinchompa all	0c2695a0c17e	50c1844217d9	71e996ae70fc
+check	daa66a7fef6d	2e6da62f65b5	b4461eb4d21c
+savannah	2bd21eb7a4ad	50c1844217d9	b30c423affed
+settrap moonlight antelope	0c2695a0c17e	50c1844217d9	6b71eddb1392
+settrap sunlight antelope all	0c2695a0c17e	50c1844217d9	f1f6a0785a7c
+look	7212ff5109e4	2e6da62f65b5	5e4a7e53b2ad
+rest	2d1ec2844016	2e6da62f65b5	5e4a7e53b2ad
+rest	2d1ec2844016	2e6da62f65b5	5e4a7e53b2ad
+rest	2d1ec2844016	2e6da62f65b5	5e4a7e53b2ad
+check	daa66a7fef6d	2e6da62f65b5	7bb9255e96a7
+goto piscatoris falconry	93a81ee66aba	50c1844217d9	48890efe9675
+talk	9ba53e5c715d	50c1844217d9	b74509e0ce53
+falcon	15a7067be4cb	50c1844217d9	8d435e030811
+buy falconer's glove	3edc159fe837	50c1844217d9	a7093b21e66e
+falcon dashing 20	15a7067be4cb	50c1844217d9	49895b1f3da3
+falcon	15a7067be4cb	50c1844217d9	2225ba6846ae
+goto fossil island	c20110d31088	e46b83eb7af3	1fbe70c28f47
+birdhouse	227871add096	9d66d0fcdfe2	132d5ca44eb8
+birdhouse magic all	178001f6da90	a866ca8a5ddb	d81b96b1399e
+birdhouse yew all	178001f6da90	a866ca8a5ddb	f083fc8db9dd
+forest	3b9373a73555	a866ca8a5ddb	cc3980f3fe3c
+track	11161469f0f1	a866ca8a5ddb	840aa6d070a7
+track seaweed	11161469f0f1	a866ca8a5ddb	d8b630310bf5
+track log	11161469f0f1	a866ca8a5ddb	95aed5429009
+track rock	11161469f0f1	a866ca8a5ddb	d6d85959da57
+track mud	11161469f0f1	a866ca8a5ddb	b9962d82bb10
+track smelly	11161469f0f1	a866ca8a5ddb	b447d64c20a0
+track seaweed	11161469f0f1	a866ca8a5ddb	65a6263ccec8
+track log	11161469f0f1	a866ca8a5ddb	54a1dcb1e5c5
+track rock	11161469f0f1	a866ca8a5ddb	19d6b2041b4a
+track mud	11161469f0f1	a866ca8a5ddb	e115dad78bec
+track smelly	11161469f0f1	a866ca8a5ddb	46d3cfa6fe63
+track seaweed	11161469f0f1	a866ca8a5ddb	9faac0a759f6
+track log	11161469f0f1	a866ca8a5ddb	99b333538ec7
+track rock	11161469f0f1	a866ca8a5ddb	aca0b104946e
+track mud	11161469f0f1	a866ca8a5ddb	920b1d80180b
+track smelly	11161469f0f1	a866ca8a5ddb	f0eaaa4f669d
+track seaweed	11161469f0f1	a866ca8a5ddb	9bf13c3e9c26
+track log	11161469f0f1	a866ca8a5ddb	952971126a07
+track rock	11161469f0f1	a866ca8a5ddb	d5feeecd0621
+track mud	11161469f0f1	a866ca8a5ddb	70dc49324f68
+track smelly	11161469f0f1	a866ca8a5ddb	cbdfdb398d55
+fletch moonlight antler bolts	b35ec880d0f0	a866ca8a5ddb	7571cc32443f
+examine black chinchompa	efb2bab88863	9d66d0fcdfe2	a591233be8b2
+use kebbit spike	8e41cd1a3a4e	9d66d0fcdfe2	737a0ed1b1f4

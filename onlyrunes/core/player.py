@@ -97,6 +97,9 @@ class Player:
     carpentry: Carpentry = field(default_factory=Carpentry)
     home: Home = field(default_factory=Home)
     traps: dict[str, dict[str, Any]] = field(default_factory=dict)
+    birdhouses: list[dict[str, Any]] = field(default_factory=list)  # logs, and when it went up
+    trail: dict[str, Any] | None = None  # the clues you are following (not saved)
+    blast: tuple[str, str, int] = ("", "", 0)  # a chinchompa's damage to the next in line
     kingdom: Kingdom | None = None
     potions_made: int = 0
 

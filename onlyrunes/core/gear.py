@@ -52,6 +52,9 @@ AMMO = {
     "adamant bolts": ("bolt", 46),
     "runite bolts": ("bolt", 61),
     "dragon bolts": ("bolt", 64),
+    "kebbit bolts": ("kebbit", 50),
+    "sunlight antler bolts": ("antler", 66),
+    "moonlight antler bolts": ("antler", 66),
 }
 
 
@@ -61,11 +64,14 @@ def equip_stats(item: str | None) -> dict[str, Any]:
 
 
 def launcher(weapon: str | None) -> str | None:
-    """'arrow', 'bolt', 'self' (needs no ammo), or None for other weapons."""
+    """'arrow', 'bolt', a kind of its own, 'self' (needs no ammo), or None for other weapons."""
     eq = equip_stats(weapon)
     if not weapon or "arange" not in eq or eq.get("slot") != "weapon":
         return None
-    return "self" if eq.get("self_ammo") else "bolt" if "crossbow" in weapon else "arrow"
+    if eq.get("self_ammo") or eq.get("thrown"):
+        return "self"
+    kind: str = eq.get("fires") or ("bolt" if "crossbow" in weapon else "arrow")
+    return kind
 
 
 def ammo_fits(weapon: str | None, ammo: str | None) -> bool:

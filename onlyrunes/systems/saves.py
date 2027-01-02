@@ -60,6 +60,7 @@ _KEYS = (
     "raids",
     "bonfire",
     "traps",
+    "birdhouses",
     "gwd_kc",
     "task_streak",
     "slayer_task",

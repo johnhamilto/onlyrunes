@@ -72,12 +72,17 @@ def _ranged_attack(p: Player) -> Attack | None:
         say("You need a bow equipped to use ranged.")
         return None
     ammo = None
-    if not equip_stats(bow).get("self_ammo"):  # the blowpipe feeds itself
+    if equip_stats(bow).get("thrown"):
+        if not p.take(bow):
+            p.equipment["weapon"] = None  # that was the last one
+    elif not equip_stats(bow).get("self_ammo"):  # the blowpipe feeds itself
         ammo = _loaded_ammo(p, bow)
         if not ammo:
             return None
-    acc = p.equip_bonus("arange")
-    rstr = p.equip_bonus("rstr")
+    acc, rstr = p.equip_bonus("arange"), p.equip_bonus("rstr")
+    if p.equipment["weapon"] is None:  # the last one thrown still counts
+        acc += equip_stats(bow)["arange"]
+        rstr += equip_stats(bow)["rstr"]
     eff = p.lvl("ranged") + 9
     att_roll = int(eff * p.prayer_mult("ranged")) * (acc + 64)
     max_hit = int(

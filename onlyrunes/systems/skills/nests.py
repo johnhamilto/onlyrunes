@@ -26,18 +26,11 @@ NEST_LOOT: list[tuple[str, float]] = [
 ]
 
 
-def birds_nest(p: Player) -> None:
+def birds_nest(p: Player, where: str = "tumbles from the branches") -> None:
     prize = random.choices([i for i, _ in NEST_LOOT], weights=[w for _, w in NEST_LOOT])[0]
     p.add(prize)
     p.add("bird's nest")
-    print(
-        "  "
-        + paint(
-            f"\u2726 A bird's nest tumbles from the branches \u2014 inside: {prize}!",
-            "gold",
-            "bold",
-        )
-    )
+    print("  " + paint(f"\u2726 A bird's nest {where} \u2014 inside: {prize}!", "gold", "bold"))
 
 
 # --- bird table, pantry, pool, servant ----------------------------------------

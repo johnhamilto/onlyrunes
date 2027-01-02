@@ -30,7 +30,7 @@ def cmd_help(_p: Player, _a: str) -> None:
         "skillcape <skill>, "
         "farm <seed> (plant, water, pick), farm (your patches), gardeners, "
         "saw <logs>, build (your house), home, "
-        "settrap <creature>, check (traps) — "
+        "settrap <creature>, check (traps), falcon <kebbit>, birdhouse <logs>, track (herbiboars) — "
         "add a count, or 'all' to go on until you stop: 'mine iron 10', 'cook all'",
         "Magic": "spells (what each needs), cast <spell> (teleports), alch <item> [n|all], autocast <combat spell>, "
         "enchant <ring>",

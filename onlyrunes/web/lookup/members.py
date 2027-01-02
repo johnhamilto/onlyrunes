@@ -9,10 +9,12 @@ from onlyrunes.core.training import MEMBERS, Guide, Row, trains
 from onlyrunes.systems.house.building import FURNITURE
 from onlyrunes.systems.house.contracts import CONTRACTS
 from onlyrunes.systems.skills.agility import AGILITY_COURSE
+from onlyrunes.systems.skills.birdhouses import BIRD_HOUSES, FILLS_IN
+from onlyrunes.systems.skills.falconry import FALCONRY
 from onlyrunes.systems.skills.farming import SEEDS, crop_name, crop_xp
 from onlyrunes.systems.skills.gardeners import GARDENERS
 from onlyrunes.systems.skills.graceful import MARK_CHANCE
-from onlyrunes.systems.skills.hunter import HUNT
+from onlyrunes.systems.skills.hunter import HUNT, ground_name
 from onlyrunes.systems.skills.thieving import STALLS
 from onlyrunes.web.lookup.wording import mats, where
 
@@ -98,10 +100,22 @@ def _construction() -> Guide:
 
 @trains("hunter")
 def _hunter() -> Guide:
+    rows: list[tuple[int, str, float, str]] = [
+        (h.level, "settrap " + n, h.xp, f"{h.trap}, {ground_name(h.ground)}, {h.spring} actions")
+        for n, h in HUNT.items()
+    ]
+    rows += [(v[0], "falcon " + n, v[1], f"Piscatoris, gives {v[2]}") for n, v in FALCONRY.items()]
+    rows += [
+        (v[2], "birdhouse " + logs, v[3], f"Fossil Island, crafting {v[0]}, {FILLS_IN} actions")
+        for logs, v in BIRD_HOUSES.items()
+    ]
+    rows.append((80, "track", 1950, "herbiboar, Mushroom Forest, herblore 31. Up to 2,461 at 99"))
     return (
-        [MEMBERS, "Set traps at Feldip Hunting Grounds, then check them after a few actions."],
         [
-            (h[1], "settrap " + n, h[3], f"{h[0]}, ready after {h[2]} actions")
-            for n, h in HUNT.items()
+            MEMBERS,
+            "Traps and bird houses work while you do something else: set them, then come back.",
+            "Falconry is the way to train without waiting. Herbiboars give the most for each "
+            "catch, and herbs.",
         ],
+        rows,
     )

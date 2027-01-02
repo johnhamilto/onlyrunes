@@ -42,7 +42,7 @@ def best_gear_for_style(style: str) -> dict[str, str]:
     for name in ITEMS:
         eq = equip_stats(name)
         slot = eq.get("slot")
-        if not slot:
+        if not slot or eq.get("thrown"):  # chinchompas are for you to choose
             continue
         sc = 0 if eq.get("rune_fed") else _gear_score(eq, style)
         if sc <= 0:  # irrelevant to this style
@@ -53,7 +53,7 @@ def best_gear_for_style(style: str) -> dict[str, str]:
         pairs = [
             (w, a)
             for w in ITEMS
-            if launcher(w)
+            if launcher(w) and not equip_stats(w).get("thrown")
             for a in ([None] if launcher(w) == "self" else AMMO)
             if a is None or ammo_fits(w, a)
         ]
@@ -90,7 +90,7 @@ def _best_kit(p: Player, style: str) -> dict[str, str]:
     pool = [
         i
         for i in sorted(set(p.inventory) | set(filter(None, p.equipment.values())))
-        if _useful(p, i)
+        if _useful(p, i) and not equip_stats(i).get("thrown")
     ]
     best: dict[str, str] = {}
     best_score: dict[str, float] = {}

@@ -1,160 +1,160 @@
-invoke	5d2369fd6442	7234be871c0b	49ea57abf7cb
-equipment	b66570dc1dbc	30ef28f08d78	68b85536b81d
-raid start	183d10477594	7234be871c0b	19a61638d8c5
-deposit all	b952e40a4e7c	b26fd65be046	d4bfc794bf90
-pray recharge	668f3758e6e4	dda830cccbdd	d41d1c3ef789
-pray recharge	668f3758e6e4	dda830cccbdd	ead020759539
-deposit all	0c994088f7c0	dda830cccbdd	c4a6e5102e12
-settrap copper longtail 3	af1a21aa772b	dda830cccbdd	1476b03f3c1c
-task go	c8deb57d4c5a	dda830cccbdd	dea0680ac70b
-invoke	a10c9b8f689b	dda830cccbdd	4563d154d93b
-home	4c6e1defd05f	25c670bf1161	b4bd9d8b1853
-ge	89b9a3839a7a	25c670bf1161	703c6cccce8a
-buy	3edc159fe837	5b4e8a6ffbf8	7dd3132b6408
-portal dad	fbc18a36b5c4	9fc1d1823d6b	5fbc2e9e94c1
-talk	31cacf207bc1	9fc1d1823d6b	4e9b7b39f823
-examine dad	8edc6ee4c1be	9fc1d1823d6b	9df649dcc565
-talk	31cacf207bc1	9fc1d1823d6b	0fb4c8dc1be2
-talk	31cacf207bc1	9fc1d1823d6b	0fa5a20ff7cf
-xyzzy	2bd21eb7a4ad	5bbd51de3e28	0913970bbcc2
-fight dad	21e5dccc6d2d	fce83c07619d	c5b259e4c7d2
-spec	34d860a701be	0060979b9c06	3b943b158aa9
-goto range	50989384adb0	0060979b9c06	057ebcafbfec
-flee	ad51590ad2e7	0060979b9c06	cca17cd20dd4
-diary	50989384adb0	0060979b9c06	d18f4290905f
-s	50989384adb0	42a6b5f77928	8c3634baf4fe
-attack	164be645eff0	11dbc766a144	0135410ce1df
-flee	3901515c4cea	99057bd42ba4	d80bf87bf7c6
-fight troll general auto all	6f5cc8dcfe75	2bf35a571424	b1d03b84a705
-contracts new adept auto 2	d0857c71536a	ed4ca1fd1471	92520056e6a1
-fight troll general auto 5	e75945e99df8	9b1845949612	c8878e7e56e8
-fight troll general auto all	2040daf98c90	8c0c3d7bb719	0b794081dacc
-fight dad	25ef4b36f21c	a3b3347e10f1	a64b71785bd6
-mine	50989384adb0	a3b3347e10f1	439b0a95deb1
-flee	7292190c7275	a3b3347e10f1	df28aa58059e
-collect	50989384adb0	a3b3347e10f1	0174ac79610e
-flee	7292190c7275	a3b3347e10f1	fb5b6fd716c6
-s	50989384adb0	81e63bfa1407	279fbc8acc0b
-u	50989384adb0	81e63bfa1407	223da156378d
-walk furnace auto 2	50989384adb0	a3b3347e10f1	b21bcdea3c25
-n	50989384adb0	81e63bfa1407	212f3f6b9b5b
-spec	c5646d5699fe	a3b3347e10f1	c359031096b9
-spec	c5646d5699fe	a3b3347e10f1	5553512c1074
-spec	c5646d5699fe	a3b3347e10f1	eb3abe83e75f
-guide	50989384adb0	a3b3347e10f1	7bde905c68e4
-examine agility cape 3	8b76cf166f11	a3b3347e10f1	8d505d6b3dc1
-pray	a6867b6bdb5b	a3b3347e10f1	44f2ae462297
-attack	d100b69fe821	4f4e767e0128	f4737c27a7f5
-attack	30b7e6f3a79d	5108022a02ed	5d3bdce7b3fd
-bathe	50989384adb0	5108022a02ed	1d14375db036
-flee	ad51590ad2e7	5108022a02ed	dcba329c4bae
-flee	3901515c4cea	1f2fafdc8de1	3bb6ece5f218
-fight troll general auto 5	7542f2a5935b	034c3acf7e23	0e8f9c50094a
-fight dad auto all	24c093355323	0639d936c4e6	960a69ebe2ce
-journal	6f3c3dcc4b2e	aa9722e6dfa5	79d8c96a442b
-light mahogany logs	e16d5341a8e7	f906f7d4bd16	1ae10d1493b8
-examine dad	4f66d510f920	7b6f16cdf83b	4b0fe3937628
-goto anvil 3	1b9c2c260b69	9bcea0e5b8fd	1aeeedba6ab8
-examine dad	4f66d510f920	2a55520cf1a1	4181040182cf
-examine troll general	6a82fe05119e	bcf3adedb1b2	1f4e3b4863c6
-button	18975f4c8aab	8b00e863d574	51d292820998
-loot	002c0618ad56	ec7799e411bc	3a73a95dac4b
-goto shop	931aa1bcbe42	18ac8d730ede	ddaf2f356e8f
-bank	5d9efbba223f	c1d8205fb00d	c27fce87d87a
-stop	a55a01671a7f	b591dded55f3	943df681372c
-rack all 3	9bec009fec4a	e1015d059b98	b7fdee258f5d
-bank	5d9efbba223f	6280c25fc6e5	3354afba676e
-rest	cd05b924cf85	30a32278f0cc	a26cc2e6d396
-craftrune	f67726da39e5	bcdd44211fae	784d5fdf9f7e
-rest	2d1ec2844016	30a32278f0cc	784d5fdf9f7e
-smith mithril dagger all	32675a2c610c	bcdd44211fae	27f1443d6d12
-bank	5d9efbba223f	30a32278f0cc	b897997361fb
-imbue	be79babbe0cf	bcdd44211fae	98515d447177
-bank	5d9efbba223f	30a32278f0cc	f736874f38a5
-drop coins 3	266f9ebe529c	28911b7fbe81	de28d792807c
-w	57be341ecb8c	317ce8da31af	904a5a0f46c8
-travel port sarim all	4d54b267a978	317ce8da31af	b86aceea9443
-imbue	be79babbe0cf	317ce8da31af	946bc5563e6e
-accuse	016055342499	317ce8da31af	680fd2b8747f
-shop	fd77703148c1	28911b7fbe81	9d0763b8f2d8
-shop	fd77703148c1	28911b7fbe81	84ae19d3c67a
-rest	2d1ec2844016	28911b7fbe81	2b2f41e00196
-goto ge	c21bb19a95fa	911195653bbe	1679c5bf5ed5
-contract	4780e73203ea	94788eaa1539	66046608e6e1
-w	1e925482cbeb	c986ea472f79	75c80d8e47c3
-use law rune all	98b483f65753	0d4a319c102d	cac1d45b46d0
-sow acorn auto 2	66f22a915bc2	0d4a319c102d	270ca4152663
-dummy agrith-na-na	3cd835490831	0d4a319c102d	c733f700bfe5
-bury superior dragon bones	42beeccd1397	0d4a319c102d	7516632684b0
-goto furnace	bdc312283a5f	79355a5a0ed4	ddcf11b033ac
-rest	2d1ec2844016	5e82bb40a16b	ddcf11b033ac
-turn	016055342499	3abc07f45572	913ce9fcd9c9
-gear melee	ae616ace67ef	5e82bb40a16b	1a4a4c44da43
-goto Edgeville	82e0df652e6a	3abc07f45572	cf9bebfc23c9
-talk	16784cbf9e2c	d51d921f55e2	692186875892
-deposit all	9e0817c89152	a1553d10650c	b067fbad6c1c
-talk	6f37cb64c46a	a1553d10650c	7f8f0bd136a7
-look	0ca614ad6861	a1553d10650c	019f652fa8bd
-talk	6f37cb64c46a	a1553d10650c	38472d2c0f00
-slayerbuy	30aeb07c8b88	a1553d10650c	708aea34bd64
-shop	fec7e0186361	a1553d10650c	db0e8c26937b
-smelt	948d453f3c99	53b7676ff7f5	891dd9e3c801
-sow snapdragon seed	66f22a915bc2	53b7676ff7f5	caa2c50b58fb
-goto anvil	550d32b72e31	dcc939654da5	a3398af5693c
-smith	0dcbb0a069fc	c998dbb63786	acfe2c8d6fb8
-bank	b8b10c25f98c	04af115c3dc9	821564ae1704
-smith	0dcbb0a069fc	c998dbb63786	e37da1dd600a
-bank	b8b10c25f98c	04af115c3dc9	1a3621795618
-rack all	9bec009fec4a	c998dbb63786	167edf909d1c
-look	1e925482cbeb	04af115c3dc9	c1ae1aa3af6c
-deposit all	0c994088f7c0	c998dbb63786	1f61ca34993b
-bathe	fffb82b9e881	c998dbb63786	17812e99e8bf
-bank	b8b10c25f98c	04af115c3dc9	df25bd99b9c6
-deposit all	0c994088f7c0	c998dbb63786	085fc823b4ef
-ge buy  all	5ba78fd43a5c	c998dbb63786	032b8daad601
-smith	0dcbb0a069fc	c998dbb63786	e4f2fc4d4f0e
-deposit all	0c994088f7c0	c998dbb63786	26fbccc7f083
-deposit all	0c994088f7c0	c998dbb63786	9a46f1fcb37a
-shop	a37c843aecb9	04af115c3dc9	569de36b0180
-deposit all	0c994088f7c0	c998dbb63786	eb6187c9c578
-dial	427b7ec7b099	c998dbb63786	1683736193bb
-steal	207eec7872f0	c998dbb63786	50c4cc1f0201
-goto anvil	917248669ce3	c998dbb63786	0cff27275438
-bank	b8b10c25f98c	04af115c3dc9	33ea295d388f
-contract new beginner auto 2	c932eee659e9	c998dbb63786	4e3fd396516a
-smith	0dcbb0a069fc	c998dbb63786	450a4a7dac92
-deposit all	0c994088f7c0	c998dbb63786	28a1cb39e78b
-wear	80690d442ba4	c998dbb63786	f9ee786c7fee
-goto ge	d68623ac5bd1	8b17b95853c0	12e1a60235df
-bank	b8b10c25f98c	66595b21f98d	b9c5c4d3887b
-sow toadflax seed	66f22a915bc2	adb45dad0b3e	a66da494b883
-ge	89b9a3839a7a	66595b21f98d	de73080ee7fd
-deposit all	0c994088f7c0	adb45dad0b3e	d4b13fd81d32
-profile	267ec182387f	66595b21f98d	e6d88e551045
-agility	adb39ff6ac2f	adb45dad0b3e	7e402a7b308e
-ge	89b9a3839a7a	66595b21f98d	9817b4c8c170
-exchange	7d40cc7746ca	adb45dad0b3e	489491e9f48c
-upgrade hall of mastery	eee5e0affb3a	66595b21f98d	02b67853ca8d
-cut emerald all	79bdb19569f6	adb45dad0b3e	c17daf7c8fe9
-deposit all	0c994088f7c0	adb45dad0b3e	d87b3306176b
-servant	e66ba6144e23	adb45dad0b3e	668a938388c7
-deposit all	0c994088f7c0	adb45dad0b3e	12517058eb96
-s	495de4519182	55a37b834eec	9f14dab6b6ec
-w	209122c33998	8473455cb695	55f78f2b71e0
-gear ranged	79cbc70a0167	1e6fcfb7310f	3740f6397604
-pickpocket man	f396af261055	84a9b54ce1a1	2c0b8e1845dc
-pickpocket woman	5f7618e1f1fb	35ecb6301db7	26ba5465ef6d
-guide	f67cc7ee535f	35ecb6301db7	aa1bf85ed5fc
-store	1f01b7743afb	35ecb6301db7	e13c67bd7b5e
-talk	82841f6b964f	35ecb6301db7	44ac3fd82aed
-farm	da653f20ea07	35ecb6301db7	d744e7c066db
-report	ccecc1bfb0b9	35ecb6301db7	6bd8fd07017b
-talk	82841f6b964f	35ecb6301db7	a3bd524148fe
-gardeners	da28d8ab7059	35ecb6301db7	66639242bd75
-loot	002c0618ad56	4ae9585a00e4	0c4667e64b00
-steal tea stall	7afeea345b0b	ffcfd27fda6d	d8f2924999be
-contract new	bfa9c99ce403	68df4418e38b	56d91f3fba2b
-goto ge	ca1c0172dbb5	5e7d74ee7745	392c57ab8d23
-deposit all	9e46ef691b30	74234289568a	90749e392c1a
-ge	89b9a3839a7a	74234289568a	46b988b9a072
-bank	23fa07740ced	74234289568a	3736b7258356
+invoke	5d2369fd6442	7234be871c0b	d8e71b59c78f
+enchant diamond ring	bde3ba2c8f0f	7234be871c0b	d6a793b9be07
+falcon dashing kebbit all	15a7067be4cb	7234be871c0b	1b6f7b7e1491
+pray recharge	668f3758e6e4	7234be871c0b	aad4e72048a2
+pray recharge	668f3758e6e4	7234be871c0b	42f3e65a6bce
+deposit all	b952e40a4e7c	b26fd65be046	7acfdc118dd5
+search	d13bfb370ad3	b26fd65be046	2facc76c28ea
+bank	5d9efbba223f	b26fd65be046	a587de77de48
+style ranged	8e7e27f5e400	0a788f9b50d6	a6140a3b87a5
+invoke	a10c9b8f689b	eba35183b660	e043236d271d
+help	c8054416a8c7	0a788f9b50d6	ce6e8d6ec774
+pray recharge	668f3758e6e4	eba35183b660	9d6162cc66da
+button	18975f4c8aab	eba35183b660	44e3da97a738
+deposit all	0c994088f7c0	eba35183b660	c67e238c1f14
+pray recharge	668f3758e6e4	eba35183b660	790e0bcdd29e
+invoke	a10c9b8f689b	eba35183b660	638d0f8bb48a
+pray recharge	668f3758e6e4	eba35183b660	8a1e8482055c
+pray recharge	668f3758e6e4	eba35183b660	d34a6dbe58ec
+xyzzy	2bd21eb7a4ad	eba35183b660	81c0bf40db84
+raid start	726ce224efac	d399acd5febc	07d0c6778089
+raid	d91310837aa1	67868b066102	caf94593b15d
+goto range	2d429ce34edb	67868b066102	925a4ba48383
+raid leave	6fa8c599b818	0a788f9b50d6	179a28f2f989
+deposit	0c994088f7c0	eba35183b660	386aab89404a
+s	57be341ecb8c	eba35183b660	cee3cd6bc1f7
+raid start	726ce224efac	d399acd5febc	b9e6e3bfdefc
+raid leave	6fa8c599b818	0a788f9b50d6	a4781c6c420c
+deposit all	0c994088f7c0	eba35183b660	2628cb446d4f
+commands	c8054416a8c7	0a788f9b50d6	cb56397d5245
+raid start	726ce224efac	d399acd5febc	e9a905475cbe
+raid	d91310837aa1	67868b066102	a100fa1ce1cf
+raid	d91310837aa1	67868b066102	4be65285cf0c
+birdhouse teak logs all	178001f6da90	67868b066102	1be4b1e64d0b
+raid leave	6fa8c599b818	0a788f9b50d6	dbf05640d766
+clean grimy irit all	b685061b43d0	eba35183b660	4e9c0528ac8b
+s	57be341ecb8c	eba35183b660	99910f934eed
+traps	daa66a7fef6d	0a788f9b50d6	b00c628e4d15
+upgrade brewing bench auto 2	29ff9fc00bd8	eba35183b660	a50abff94f69
+n	57be341ecb8c	eba35183b660	06469f7e6fdb
+invoke	a10c9b8f689b	eba35183b660	461ab4b11718
+invoke	a10c9b8f689b	eba35183b660	77c32fec9cc4
+invoke	a10c9b8f689b	eba35183b660	70dc23897d84
+goals	72ac82c2c5e9	0a788f9b50d6	c76cdb1abe09
+equip	80690d442ba4	eba35183b660	afb1f5622705
+chop	82d46cc02e70	eba35183b660	4613db88b289
+inspect adamant arrow	a56676f02e6b	0a788f9b50d6	f18426b3a6d2
+raid start	726ce224efac	d399acd5febc	2caa80b63e10
+bathe	fffb82b9e881	67868b066102	65d079699a7a
+raid leave	6fa8c599b818	0a788f9b50d6	0cc02047147f
+deposit all	0c994088f7c0	eba35183b660	6dfefd843df6
+bank	5d9efbba223f	0a788f9b50d6	c133f50a52ff
+invoke	a10c9b8f689b	eba35183b660	2ec5efb300cc
+inventory	f226437a3ad6	0a788f9b50d6	47e69d128f8e
+kingdom	6ea1adfd925b	0a788f9b50d6	4bdbb607c3c6
+enchant sapphire amulet	f6a89ff3c55b	eba35183b660	de4337f300da
+go out 3	57be341ecb8c	eba35183b660	1a2c16ab1fbc
+invoke	a10c9b8f689b	eba35183b660	42bd08ddf708
+deposit all	0c994088f7c0	eba35183b660	c9571c7faed5
+build carved oak table all	b8700bdccca3	eba35183b660	1e4503aa5f8e
+goto shop	4238091563e2	95df78c3812c	68333e01e0a9
+agility	565f46ab4e4a	a4a54e6ffdf9	4b9a6e68f836
+stop	a55a01671a7f	a4a54e6ffdf9	2d197a73027d
+profile	ba98f42fe124	a4a54e6ffdf9	64c74dfed3b8
+agility	2ab1d6b22893	a4a54e6ffdf9	270feb8fa790
+agility	fc66c13778b6	bcae4660a90d	33c032d8f4be
+rest	cd05b924cf85	a4a54e6ffdf9	bdf18ee444ac
+shop	2a4fc929cd8b	a4a54e6ffdf9	af10978988d8
+shear	ccce97f7e0d3	40fd2742dfbb	b75d51315feb
+slayer	757e879462c4	40fd2742dfbb	3445e459d0aa
+me	e64d581e888d	a4a54e6ffdf9	9efea1906a87
+agility	9e5a6abc860c	a4a54e6ffdf9	8253bb5efaa0
+hire	8c1378943a6e	40fd2742dfbb	b45bce9b5c2d
+agility	3ac13a7a5625	a4a54e6ffdf9	05f31b82acd9
+discard	0c277b6f7fc3	bcae4660a90d	c8681468a073
+steal	207eec7872f0	0c8d60d87799	c907ca4a1723
+agility	6a034043ee94	bcae4660a90d	45bd6aabaa7d
+unrack	b02dbae4d2cd	0c8d60d87799	78c24043e882
+train strength all	6b47e791572d	0c8d60d87799	fa90341e4da0
+hire	8c1378943a6e	0c8d60d87799	0b76989f25bc
+accuse	016055342499	0c8d60d87799	1344ecfbea15
+rest	cd05b924cf85	a4a54e6ffdf9	ef84d9f0426b
+rest	2d1ec2844016	a4a54e6ffdf9	ef84d9f0426b
+pickpocket man	5c581e67e512	83f153e45edd	03933153efe6
+shop	a4d674667804	86fb12d49f0a	1338fded3f56
+w	57be341ecb8c	797a606a26f0	8250ec3a755c
+unfuse	8916e7951bd1	797a606a26f0	026b83ae734f
+rest	cd05b924cf85	83f153e45edd	5786ff14e54b
+rest	2d1ec2844016	83f153e45edd	5786ff14e54b
+walk bandos' stronghold 3	0f87600e6357	641412b08570	2ba18c7ec473
+pickpocket menaphite thug	24b8cf0b571e	b9630c01e3b1	6dc4744addc1
+goto Pollnivneach	82e0df652e6a	0cfaaf2a5e35	f1be312d0f16
+rest	2d1ec2844016	b9630c01e3b1	f1be312d0f16
+pickpocket menaphite thug	043fafd14a59	48b29ad9c33a	64f06c8c56a9
+agility	4c344c43cf5c	48b29ad9c33a	acdd8e7514ff
+goto range	e1ec092e494d	e038ac289cff	3f745bd1d21d
+xyzzy	2bd21eb7a4ad	31fd18380577	c00d649e93ef
+discard coins all	4368139ff1f0	6ab7ebcda89f	c2c1d4a18f1e
+fight scorpion auto all	0b5ff9d3e5f0	6ab7ebcda89f	7bc88dbfb241
+agility	9c2e26cec982	6ab7ebcda89f	e539aa521c07
+fight scorpion auto all	0b5ff9d3e5f0	958e3133e467	ed13d6d94030
+look	e7a940012bc8	6ab7ebcda89f	52c9f8ace23b
+tan	d4132ddd1715	958e3133e467	c3a4066109c2
+pickpocket man	304c2d6edccc	6ab7ebcda89f	7c647c7e7937
+deposit all	0c994088f7c0	958e3133e467	61a3c91cd698
+track	11161469f0f1	958e3133e467	09ae714e62dd
+deposit all	0c994088f7c0	958e3133e467	ed05354afc9c
+smelt rune bar	a1a6825179e6	958e3133e467	2246e9e1229a
+goto anvil	33b721a255f2	2d7ca2c2f44a	004c362ca269
+contract	4780e73203ea	a46b9c7ebbbd	9410231a8c57
+pickpocket man	304c2d6edccc	a46b9c7ebbbd	15a0b59136c3
+contract	58253a4f6cd8	a46b9c7ebbbd	7b35bcd249a0
+talk	82841f6b964f	a46b9c7ebbbd	7cc096820a63
+profile	c3270dfe8993	a46b9c7ebbbd	c18f670d3f5d
+talk	82841f6b964f	a46b9c7ebbbd	9451a4487dc0
+light yew logs	e16d5341a8e7	9e0cb286f063	6acde26a3dd6
+talk	82841f6b964f	a46b9c7ebbbd	e177076991e1
+talk	82841f6b964f	a46b9c7ebbbd	5ef93bbb2e7c
+steal tea stall	7afeea345b0b	56244aed1e88	a3098979438d
+fuse	8916e7951bd1	c1b11d0ff02a	b216bbefccf3
+contract	58253a4f6cd8	56244aed1e88	11e59c822912
+contract new	ff5fcb8afac8	3955e82e7a8d	2c944c8a58af
+steal tea stall	c84c40674ba3	df3e276a2eb2	818b7bdd4998
+pickpocket woman	5d4d644cb65c	87c54cfa0d92	ec8ae0fcaa41
+agility	35f732a24b98	87c54cfa0d92	f332e995534c
+steal tea stall	0f646c048164	ea8700a5b824	af456635398d
+d	57be341ecb8c	744e4d9795f6	d39b22398cad
+spells nature	ed1d314e172e	ea8700a5b824	96f4643e6740
+checktraps	daa66a7fef6d	ea8700a5b824	43f8bdc77523
+collection missing auto 2	bf1bfe9de6f1	744e4d9795f6	9f644f8b2a35
+shop	8b0aed553fcc	ea8700a5b824	db40090530db
+craftrune	f67726da39e5	744e4d9795f6	aeb7adef350d
+steal tea stall	81e8aef80303	e48c864ddcc1	206ef8aa5244
+w	1e925482cbeb	db5a333ceff8	da2474a5511a
+goto ge	d68623ac5bd1	cf36bce54249	4b85ba6b363f
+bank	5d9efbba223f	4d83822867d9	f2ad4d7bcc15
+smelt adamant bar	80424d1232df	de131263e2be	d14960a41f2f
+ge	89b9a3839a7a	4d83822867d9	5f0f059311ca
+deposit all	9e46ef691b30	dfc33ed7428e	e07b0200461e
+prayer thick skin	d6c609df0889	e33d41b29cb3	c94a416d0543
+ge	89b9a3839a7a	e33d41b29cb3	e009d3177a6c
+withdraw prayer potion	c3b2785b2430	245abc392ec4	c427f01c373b
+u	57be341ecb8c	d819ac4f8a93	820d38569b5d
+build workbench	b8700bdccca3	d819ac4f8a93	c96fad02e05a
+inventory prayer potion 3	b4c84f363d68	d819ac4f8a93	3043c3be3360
+saw	63e62408be5b	d819ac4f8a93	3b243a892294
+deposit all	a9a0e6204815	e33d41b29cb3	26bb676baac6
+s	495de4519182	c854226ea233	24e2e1cf4888
+w	209122c33998	3e54324dfc92	7b905b23e799
+gardener	da28d8ab7059	3e54324dfc92	67037f173f1f
+contract	640ab1647185	3e54324dfc92	3bf673468f04
+pickpocket man	485f9c1ec389	0f0e068bebd4	71a283fe7a8c
+pickpocket woman	18c3e33f147c	dabc4f84655d	94e542c713a1
+goals	72ac82c2c5e9	dabc4f84655d	8bb147fb63f5
+stats firemaking	f6e34ab7665c	dabc4f84655d	cc29c9433b8c
+farm	da653f20ea07	dabc4f84655d	63e421b4978a
+raid start	5c93fc34f7a3	79f06ea2d1d9	bf043222c642
+focus shared all	6b47e791572d	79f06ea2d1d9	ff69b993a2d7
+steal tea stall	bf90ed88c78c	3525bb552a73	f51d61852749
+contract go	a1f22596fa9a	4a369d08b760	e96665fe9d23
+goto ge	8ed1b204139a	3da42d26e4f4	5b1dd9882f27

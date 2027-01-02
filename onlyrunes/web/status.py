@@ -10,6 +10,7 @@ from onlyrunes.core.tables import HANDLERS, ROOMS
 from onlyrunes.core.xp import SKILLS
 from onlyrunes.systems.combat.conditions import conditions_of_foe, conditions_of_player
 from onlyrunes.systems.records.goals import next_goal
+from onlyrunes.systems.skills.birdhouses import house_left, house_name
 from onlyrunes.systems.skills.farming import crop_name, patch_state
 from onlyrunes.systems.skills.hunter import HUNT
 from onlyrunes.web.room import compass
@@ -69,6 +70,10 @@ def web_commands() -> str:
     return json.dumps(sorted(verbs))
 
 
+def _due(name: str, left: int) -> dict[str, object]:
+    return {"creature": name, "ready": left <= 0, "left": max(0, left)}
+
+
 def web_panel(player: Player) -> str:
     """What the second column of a wide screen lists: goal, task, farm, traps, pack."""
     task = player.slayer_task
@@ -85,18 +90,10 @@ def web_panel(player: Player) -> str:
                 "left": left,
             }
         )
-    traps = []
-    for slot in sorted(player.traps, key=int):
-        info = player.traps[slot]
-        trap, lvl, spring, xp, loot = HUNT[info["creature"]]
-        elapsed = player.actions - info["at"]
-        traps.append(
-            {
-                "creature": info["creature"],
-                "ready": elapsed >= spring,
-                "left": max(0, spring - elapsed),
-            }
-        )
+    traps = [
+        _due(t["creature"], HUNT[t["creature"]].spring - (player.actions - t["at"]))
+        for _slot, t in sorted(player.traps.items(), key=lambda pair: int(pair[0]))
+    ] + [_due(house_name(h["logs"]), house_left(player, h)) for h in player.birdhouses]
     return json.dumps(
         {
             "goal": next_goal(player),

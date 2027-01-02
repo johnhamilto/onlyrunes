@@ -1,160 +1,160 @@
-challenge	b89fa0f38df5	c1de78418166	3385fb0ad38b
-spin	9caf8f21e364	c1de78418166	b30309889d0c
-fight	b4b742e7429a	c1de78418166	3fcb0e25af14
-autoeat on all	3a1948a5129a	c1de78418166	82bb62b705dc
-drink	b8a5bf7661b6	c1de78418166	245243674d98
-1	2bd21eb7a4ad	c1de78418166	73071787a091
-cook	2c4c1bdb9a6a	c1de78418166	6dd047c41e75
-talk Gypsy Aris	bd106a62b9a2	468e3a3783dd	271318ed0f8d
-imbue	be79babbe0cf	c1de78418166	735eb2bf60a9
-spin	9caf8f21e364	c1de78418166	30fe75f2fa95
-rest	2d1ec2844016	468e3a3783dd	30fe75f2fa95
-rest	2d1ec2844016	468e3a3783dd	30fe75f2fa95
-inventory shears	c5504ce3c99d	468e3a3783dd	dff579c04355
-talk the Cook	a4f4a9f06b1f	ec1461fda473	db869a8320dd
-deposit all	b81f56fd0850	6622c1b90a2a	c774317e9751
-cook	2c4c1bdb9a6a	eecd3812ad20	4a1f82f84d8e
-quest	9f0f587d83cd	6622c1b90a2a	13358cd6a235
-rest	2d1ec2844016	6622c1b90a2a	13358cd6a235
-cook	2c4c1bdb9a6a	eecd3812ad20	1c54e576f513
-trap grey chinchompa	d975e98e8d60	eecd3812ad20	3ea0ff79a629
-pray thick skin	d6c609df0889	a631c2cfefc8	1a9532793db1
-bank	d781acc0820a	a631c2cfefc8	8b306c99015a
-rest	2d1ec2844016	a631c2cfefc8	8b306c99015a
-deposit all	0c994088f7c0	0c0eed76f994	6faad4e6bd98
-spin	9caf8f21e364	0c0eed76f994	111d651085a5
-cook	2c4c1bdb9a6a	0c0eed76f994	1ba9e2bda14e
-grace boots auto 2	bfa56850e096	0c0eed76f994	0e3b50b894e7
-spin	9caf8f21e364	0c0eed76f994	dd0689df39a6
-spellbook air	a20abf5f221a	a631c2cfefc8	4d8b8c39e8ad
-talk the Cook	4b262c50d4e2	a631c2cfefc8	3d674d6b44b6
-talk the Cook	4b262c50d4e2	a631c2cfefc8	be811315f1a8
-deposit all	0c994088f7c0	0c0eed76f994	5d421113771f
-goto bank	14284498e1ca	0c0eed76f994	4ad38a842f12
-deposit all	0c994088f7c0	0c0eed76f994	ddbf34481845
-prayer protect from magic all	8e40b6882ee7	0c0eed76f994	0d6b403b4248
-talk Gypsy Aris	bd106a62b9a2	a631c2cfefc8	38165f346c40
-me	db348b0f4de6	a631c2cfefc8	b83233e30d9c
-deposit all	0c994088f7c0	0c0eed76f994	c24ce95a9fa4
-talk Gypsy Aris	bd106a62b9a2	a631c2cfefc8	8c39cfb168a1
-goto range	f32b2702f917	0c0eed76f994	f9411da1975c
-grace legs	bfa56850e096	0c0eed76f994	b5154ee755e2
-pets off	d961aa311fec	0c0eed76f994	890f170f4a5e
-autocast wind wave	835766acce68	0c0eed76f994	08161cedf9f0
-bank	d781acc0820a	a631c2cfefc8	349afe8ef63c
-examine adamant full helm	c2b0699db9b7	a631c2cfefc8	dcd1678f82c1
-deposit all	0c994088f7c0	0c0eed76f994	0da9429520b8
-redeem	7d40cc7746ca	0c0eed76f994	4b83ec2f4172
-deposit all	0c994088f7c0	0c0eed76f994	11e7075539e0
-pick	02fc216bcb20	0c0eed76f994	2e48dec84539
-inv	f226437a3ad6	a631c2cfefc8	de3f5076b75e
-talk Gypsy Aris	bd106a62b9a2	a631c2cfefc8	bd8e8ac39eec
-contracts go 3	7d2d4bcb6a71	0c0eed76f994	3ad57e168c5e
-deposit all	0c994088f7c0	0c0eed76f994	1f91e76a61ad
-talk Gypsy Aris	bd106a62b9a2	a631c2cfefc8	f71b22342bcc
-stats defence all	6b6d49904439	0c0eed76f994	2af2d5eaff3b
-cook	2c4c1bdb9a6a	0c0eed76f994	61bbdecd9fee
-slayerbuy auto prayer auto 2	ad6534b24052	0c0eed76f994	9d0aebe9f2eb
-talk Gypsy Aris	bd106a62b9a2	a631c2cfefc8	e09342f70566
-spin	9caf8f21e364	0c0eed76f994	57208e2b1b44
-talk the Cook	4b262c50d4e2	a631c2cfefc8	4e198bf06935
-firemake magic logs all	e16d5341a8e7	0c0eed76f994	b596fd5952dc
-spin	9caf8f21e364	0c0eed76f994	1d6453bcb376
-ritual	3532094f6832	0c0eed76f994	d347c5d55f71
-press	016055342499	0c0eed76f994	962946b44094
-me	db348b0f4de6	a631c2cfefc8	48ff760b11af
-slayer	7ded6cc88200	0c0eed76f994	ff55664b00c6
-ritual	3532094f6832	0c0eed76f994	8cf6df8340b1
-gear melee 3	3a8356030e6a	0c0eed76f994	a3635bc2d17a
-goto Lumbridge Castle	82e0df652e6a	0c0eed76f994	4b90e820e74b
-grace top auto 2	bfa56850e096	0c0eed76f994	14b608c2d08f
-deposit all	0c994088f7c0	0c0eed76f994	9e87b2de85bb
-loot	002c0618ad56	0c0eed76f994	3ad08f9a31eb
-tan	91ad028d6355	0c0eed76f994	706bb1dfa7db
-solve	016055342499	0c0eed76f994	768a297cc052
-cook	2c4c1bdb9a6a	0c0eed76f994	e84729ce376f
-spin	9caf8f21e364	0c0eed76f994	5063437516d1
-cut emerald	79bdb19569f6	0c0eed76f994	cceb5ab50960
-rest	2d1ec2844016	a631c2cfefc8	cceb5ab50960
-goto range	f32b2702f917	0c0eed76f994	169c2dc88bd2
-talk Gypsy Aris	bd106a62b9a2	a631c2cfefc8	7046fbd57daa
-rest	2d1ec2844016	a631c2cfefc8	3a68d0c31ee8
-cook	2c4c1bdb9a6a	0c0eed76f994	60b885840039
-deposit all	0c994088f7c0	0c0eed76f994	2f8165102337
-spin	9caf8f21e364	0c0eed76f994	30dc3482b687
-rest	2d1ec2844016	a631c2cfefc8	30dc3482b687
-cook	2c4c1bdb9a6a	0c0eed76f994	c2ab13eb57e9
-cook	2c4c1bdb9a6a	0c0eed76f994	edefca844d84
-goto shop	7f8ff7b02746	0c0eed76f994	891f8b50d0dd
-spin	9caf8f21e364	0c0eed76f994	bac97dd9f944
-water	016055342499	0c0eed76f994	8958e88320b5
-deposit all	0c994088f7c0	0c0eed76f994	a82e4ffb2349
-goto ge	7e079e72c3a8	0c0eed76f994	968100816d5d
-servant	19528712d5c8	0c0eed76f994	72e54cdabb66
-deposit all	0c994088f7c0	0c0eed76f994	98b7eaa5ad9a
-talk Gypsy Aris	bd106a62b9a2	a631c2cfefc8	a92c2b787b95
-talk the Cook	4b262c50d4e2	a631c2cfefc8	bc8e7b426819
-rest	2d1ec2844016	a631c2cfefc8	bc8e7b426819
-look	6b8ae97f5d37	a631c2cfefc8	1d6a317165e6
-bank	d781acc0820a	a631c2cfefc8	6030828b37d2
-intro	f67cc7ee535f	a631c2cfefc8	dea0827e91c8
-nests	c86d5c5b68fc	0c0eed76f994	1754b607204d
-rest	2d1ec2844016	a631c2cfefc8	1754b607204d
-quest	9f0f587d83cd	a631c2cfefc8	0000327128dd
-cook	2c4c1bdb9a6a	0c0eed76f994	227056e47e56
-goto furnace	2c7b55a60d20	0c0eed76f994	84e94cbc54ca
-rest	2d1ec2844016	a631c2cfefc8	84e94cbc54ca
-deposit all	0c994088f7c0	0c0eed76f994	e6fe461c8a1a
-bank	d781acc0820a	a631c2cfefc8	beab9cd3cd99
-cook	2c4c1bdb9a6a	0c0eed76f994	cc561e308f47
-bank	d781acc0820a	a631c2cfefc8	3c39bcd503e1
-go church	0a877e0d025e	caf60a425802	f0613fb9af53
-pets off auto 2	70ce46a92400	a17c92e71112	d3e40085464e
-rule	6ea1adfd925b	caf60a425802	ab05e315bb9c
-stop	a55a01671a7f	caf60a425802	580b6029edd6
-task go	6a73b7f138e3	a17c92e71112	3528e6fd93a2
-goto anvil	2daea6ca8921	a17c92e71112	76ebb4704180
-wyson all 3	c778c52639fa	a17c92e71112	30f4f787a2bf
-talk	dfcc9837b634	caf60a425802	66278e610487
-chop yew all	a573ea5736ac	a17c92e71112	6c750ff751be
-chop yew	a573ea5736ac	a17c92e71112	8feedec8331c
-talk	95afa09386ec	caf60a425802	d7e7519f7a9f
-talk	95afa09386ec	caf60a425802	9b7fa7679765
-chop yew	a573ea5736ac	a17c92e71112	1d90a2a5b246
-chop yew	a573ea5736ac	a17c92e71112	880aeca1b24b
-s	57be341ecb8c	a17c92e71112	a5925f7bb881
-turn	016055342499	a17c92e71112	a4f079a49a0b
-chop yew	a573ea5736ac	a17c92e71112	f5bb56406e76
-talk	95afa09386ec	caf60a425802	4239f5c9f582
-buy	3edc159fe837	a17c92e71112	14db2f840434
-unfuse	08b3fbfbcee8	a17c92e71112	caa22f34e00f
-goto furnace	2c7b55a60d20	a17c92e71112	5ca900990e57
-pray recharge	f41f74ec1d8e	a17c92e71112	24c63ae02723
-talk	95afa09386ec	caf60a425802	26031b6327b9
-talk	95afa09386ec	caf60a425802	5831967fb884
-chop yew	a573ea5736ac	a17c92e71112	5798a6dc8334
-chop yew	a573ea5736ac	a17c92e71112	1ca9b3fa2eea
-pray recharge	f41f74ec1d8e	a17c92e71112	666677cbc4cf
-next	7b6683f92d1e	a17c92e71112	12248bee0b13
-trap red chinchompa	d975e98e8d60	a17c92e71112	a13385abfd66
-chop yew all	a573ea5736ac	a17c92e71112	86dc015e5671
-chop yew all	a573ea5736ac	a17c92e71112	774ac4499f1e
-talk	95afa09386ec	caf60a425802	e74ccab1aafa
-style melee	46bca525ab60	caf60a425802	88f6330ea14c
-chop yew all	a573ea5736ac	a17c92e71112	e20baef9a451
-chop yew	a573ea5736ac	a17c92e71112	c2d98c2f9e0e
-goto furnace	2c7b55a60d20	a17c92e71112	4e83a3942ff5
-goto anvil	2daea6ca8921	a17c92e71112	20a552416150
-chop yew all	a573ea5736ac	a17c92e71112	ddb242a32fd2
-talk	95afa09386ec	caf60a425802	f91d0472db11
-goto anvil	2daea6ca8921	a17c92e71112	dc40e8bcd159
-chop yew all	a573ea5736ac	a17c92e71112	55b0eec4c38a
-chop yew all	a573ea5736ac	a17c92e71112	d2b37a244a36
-talk	95afa09386ec	caf60a425802	9787807afa51
-fletch maple shortbow (u)	73841c47679b	a17c92e71112	ce9e9e1f1cb6
-dial	427b7ec7b099	a17c92e71112	18f907b5a416
-eat	e1b00a0da3e0	a17c92e71112	b50f08683fd8
-talk	95afa09386ec	caf60a425802	be63048ea71b
-pickpocket	d3c29b452200	a17c92e71112	aa2d5245c87c
-chop yew all	a573ea5736ac	a17c92e71112	5b9205cabcb0
-d	57be341ecb8c	a17c92e71112	48d54b49d55c
+buy	3edc159fe837	c1de78418166	832179f3fa7b
+spin	9caf8f21e364	c1de78418166	923b290a3a4b
+farm magic all	988d91205e11	c1de78418166	0e4699c73636
+s	fbee365af6dd	1993aab8040e	f431a6d0bab2
+kingdom	6ea1adfd925b	1993aab8040e	0705e835bcb6
+dig	174f24e8a9e4	394f63de7546	377dfb203d36
+1	2bd21eb7a4ad	394f63de7546	6c88493ffa29
+mine clay	46a3e8e0e6f6	1993aab8040e	01c2dc974657
+mine copper all	8b69ee30a46b	9197cedbf777	20a748594cd1
+hire	a186748fb2b0	e37da6fdfe50	01da9c741220
+mine clay all	5d1dd8960ee6	5018dbce84a2	7b77f22ae3ef
+mine copper all	76255193ec13	426e4d123461	cff8fe901ea7
+mine tin	3e68962392cf	b5803cdf42ff	7bf3a2fd5b26
+mine copper all	56ee35da3402	b60c9643172e	56222e04cad9
+discard bronze pickaxe all	be20769de9b0	2a69061b6443	35178523cedf
+mine clay	3f9b7187b8a0	6bae2a7079d8	fd9d569ae119
+prayers mystic lore	a8653608e287	6bae2a7079d8	3ceddb256fdd
+stop	a55a01671a7f	2a69061b6443	e73f89e0c723
+kill	b4b742e7429a	6bae2a7079d8	a4454b9ef36b
+n	6b8ae97f5d37	9b78ca82e619	402274bf64f9
+plunder	c045b1de809a	0870487dc18d	1eea82dcf6cf
+deposit all	2f2adb907331	811acceed623	35537a517cce
+enchant ruby amulet	3fd72dd453a4	c5a5832e6994	ebcec1bbb878
+talk Gypsy Aris	bd106a62b9a2	811acceed623	d14fb3d20a07
+stop	a55a01671a7f	811acceed623	993bee35b4cc
+cook	2c4c1bdb9a6a	c5a5832e6994	a62ef1942ca5
+goal	72ac82c2c5e9	811acceed623	b46c20b91424
+raid leave	8c33d5cad323	c5a5832e6994	983d590dba36
+plunder	c045b1de809a	c5a5832e6994	72f4b4cf40b1
+sow onion seed	988d91205e11	c5a5832e6994	e274cb5a9836
+talk the Cook	a4f4a9f06b1f	398535275950	ebf8e8e54e1e
+talk the Cook	4b262c50d4e2	398535275950	ebd15c82fb23
+deposit all	9e46ef691b30	811acceed623	23ff9f5a0839
+goto bank	14284498e1ca	c5a5832e6994	5d3c8103d576
+deposit all	0c994088f7c0	c5a5832e6994	5fda0cac4301
+portal	fb58fac74b74	811acceed623	84aa938888a9
+deposit all	0c994088f7c0	c5a5832e6994	ad8d551c4282
+talk Gypsy Aris	bd106a62b9a2	811acceed623	2e77b75282d1
+lookup	18975f4c8aab	c5a5832e6994	67b0e5578389
+deposit all	0c994088f7c0	c5a5832e6994	ecbf59399b16
+talk Gypsy Aris	bd106a62b9a2	811acceed623	8ecf18f511a8
+go south	fbee365af6dd	b07c561022fe	462930d82131
+goal	72ac82c2c5e9	b07c561022fe	7bc0a877d73b
+spells death	b099a225d7aa	b07c561022fe	01f69700b552
+mine copper	3f9b7187b8a0	5b93440e15c0	1d50e9336545
+autocast wind wave	835766acce68	5b93440e15c0	c09b5fb90130
+mine tin	3f9b7187b8a0	5b93440e15c0	6ee543b67252
+equip	80690d442ba4	5b93440e15c0	e185ac47e708
+mine tin all	3f9b7187b8a0	5b93440e15c0	2a5462b42a4c
+mine copper all	3f9b7187b8a0	5b93440e15c0	a91d5d08cf48
+mine tin all	3f9b7187b8a0	5b93440e15c0	5e469d154960
+patches torstol 3	988d91205e11	5b93440e15c0	71696fc4e01d
+mine tin all	3f9b7187b8a0	5b93440e15c0	5370208482e7
+mine copper all	3f9b7187b8a0	5b93440e15c0	74f0b61597e4
+mine tin all	3f9b7187b8a0	5b93440e15c0	630e53842379
+mine copper	3f9b7187b8a0	5b93440e15c0	c208ca0fd0b6
+mine clay all	3f9b7187b8a0	5b93440e15c0	60005546de92
+pets off auto 2	70ce46a92400	5b93440e15c0	33489c0f7bea
+mine tin	3f9b7187b8a0	5b93440e15c0	35afd42f41b4
+mine copper all	3f9b7187b8a0	5b93440e15c0	f5c55a43e299
+mine copper all	3f9b7187b8a0	5b93440e15c0	d5b15c8a7f88
+feedback	ccecc1bfb0b9	b07c561022fe	db5a6929b958
+mine copper	3f9b7187b8a0	5b93440e15c0	754cced7bfbf
+mine clay	3f9b7187b8a0	5b93440e15c0	820b5902978b
+mine clay	3f9b7187b8a0	5b93440e15c0	94dd687c1e85
+mine clay all	3f9b7187b8a0	5b93440e15c0	e14330f3870e
+mine tin all	3f9b7187b8a0	5b93440e15c0	4426ea08bcaf
+shop	3edc159fe837	5b93440e15c0	3fc602acc2db
+report	ccecc1bfb0b9	b07c561022fe	d508709b315a
+gardener	988d91205e11	b07c561022fe	1481665592fc
+mine tin all	3f9b7187b8a0	5b93440e15c0	ccba6f8edc82
+goal	72ac82c2c5e9	b07c561022fe	385f636ba002
+clean grimy toadflax	59cf0eed50fb	5b93440e15c0	55f1a207acb4
+mine clay all	3f9b7187b8a0	5b93440e15c0	3c04aef4358a
+track	d975e98e8d60	5b93440e15c0	abf100ac103a
+mine clay all	3f9b7187b8a0	5b93440e15c0	9de01ed30c38
+mine copper all	3f9b7187b8a0	5b93440e15c0	465c2921f133
+me	212dc3c2fb33	b07c561022fe	851fe0fe39c2
+mine clay all	3f9b7187b8a0	5b93440e15c0	b727e74eccb3
+mine copper all	3f9b7187b8a0	5b93440e15c0	3063fc9de3b3
+bonfire maple logs auto 2	84bf8bcd0ff9	5b93440e15c0	3c0519d99261
+slayerbuy earmuffs	ad6534b24052	5b93440e15c0	b2d4db5de187
+milk	b1fc92908858	5b93440e15c0	ac42c35e546c
+goto shop	7f8ff7b02746	5b93440e15c0	b240ce5d7f5a
+mine clay all	3f9b7187b8a0	5b93440e15c0	f659ddeb0bf6
+mine clay	3f9b7187b8a0	5b93440e15c0	c6f7f84301fe
+mine copper all	3f9b7187b8a0	5b93440e15c0	eed16547c36d
+inspect adamant bolts	37d8222fd501	b07c561022fe	9c246ed70232
+unrack	b02dbae4d2cd	5b93440e15c0	2d593b0fdedd
+1	2bd21eb7a4ad	5b93440e15c0	49d25784abad
+mine clay	3f9b7187b8a0	5b93440e15c0	f0289393f317
+mine clay	3f9b7187b8a0	5b93440e15c0	c9b3a5a8f86e
+exits	fbee365af6dd	b07c561022fe	23dc8ea54ae2
+mine copper	3f9b7187b8a0	5b93440e15c0	c730c11b39ef
+mine tin	3f9b7187b8a0	5b93440e15c0	4eedc66cc259
+mine clay	3f9b7187b8a0	5b93440e15c0	4368b3a15256
+mine copper all	3f9b7187b8a0	5b93440e15c0	aab54a5490cf
+report	ccecc1bfb0b9	b07c561022fe	88045402f7ea
+mine tin all	3f9b7187b8a0	5b93440e15c0	cf7cebbf4ca3
+mine copper	3f9b7187b8a0	5b93440e15c0	6b278ae33808
+mine clay	3f9b7187b8a0	5b93440e15c0	753a374fd9d7
+clog chaos elemental 3	e0ffa54c8ea5	5b93440e15c0	37ecfec97bc8
+mine copper	3f9b7187b8a0	5b93440e15c0	8410440a780f
+harvest	988d91205e11	5b93440e15c0	4b1ec4b36744
+gardeners	988d91205e11	b07c561022fe	c08ae6ca50ef
+mine clay	3f9b7187b8a0	5b93440e15c0	2afabf94daf2
+mine tin	3f9b7187b8a0	5b93440e15c0	36e13b2942a9
+gardeners	988d91205e11	b07c561022fe	9a5460e40565
+use	b4190e22921b	b07c561022fe	3b547b53b433
+mine tin all	3f9b7187b8a0	5b93440e15c0	78ed087718e4
+report	ccecc1bfb0b9	b07c561022fe	4f43f5b83ec5
+rest	830cdc47739a	b07c561022fe	4f43f5b83ec5
+stop	a55a01671a7f	b07c561022fe	d8c6543de321
+style ranged	8e7e27f5e400	927823b8470b	d7e1977943c8
+goto anvil	2daea6ca8921	7dfd82bf6ecb	c7ee10211b96
+wield	80690d442ba4	7dfd82bf6ecb	ffa6894b0a39
+goto Lumbridge Swamp	82e0df652e6a	7dfd82bf6ecb	5ae271bbe30e
+nests	c86d5c5b68fc	7dfd82bf6ecb	c1fb6ee9a1a9
+mine tin	3f9b7187b8a0	7dfd82bf6ecb	ba625ce01c33
+mine tin	3f9b7187b8a0	7dfd82bf6ecb	941f1757efa6
+pray rock skin auto 2	02ce317fda13	7dfd82bf6ecb	ce98935cdb04
+guide	f67cc7ee535f	927823b8470b	078b90dca5f4
+mine tin all	3f9b7187b8a0	7dfd82bf6ecb	92596eeb8437
+mine copper	3f9b7187b8a0	7dfd82bf6ecb	ccbcccd77e13
+mine copper	3f9b7187b8a0	7dfd82bf6ecb	6af24f543985
+s	57be341ecb8c	7dfd82bf6ecb	662dda6cd05f
+translate	13439d50e63d	7dfd82bf6ecb	45c26cb81710
+mine clay all	3f9b7187b8a0	7dfd82bf6ecb	5848cd39c0f9
+bathe	c517f52e25ca	7dfd82bf6ecb	5b55e731d4eb
+mine tin	3f9b7187b8a0	7dfd82bf6ecb	6df6b5218c30
+button	18975f4c8aab	7dfd82bf6ecb	e55e9c2c366e
+turn	016055342499	7dfd82bf6ecb	6a6095d2811d
+goto furnace	2c7b55a60d20	7dfd82bf6ecb	6848caca13b1
+mine tin all	3f9b7187b8a0	7dfd82bf6ecb	08d46a63a9b4
+mine tin	3f9b7187b8a0	7dfd82bf6ecb	70f74bddb57a
+mine tin	3f9b7187b8a0	7dfd82bf6ecb	42edf1dc973a
+mine copper	3f9b7187b8a0	7dfd82bf6ecb	35b4afa6b10b
+mine copper	3f9b7187b8a0	7dfd82bf6ecb	db95dd8d287c
+mine tin all	3f9b7187b8a0	7dfd82bf6ecb	9b521b0493aa
+mount	bcd72018f28e	927823b8470b	de318ea1b266
+thieve	d3c29b452200	7dfd82bf6ecb	7b8daefc9046
+mine copper all	3f9b7187b8a0	7dfd82bf6ecb	aa50b02e740d
+mine tin all	3f9b7187b8a0	7dfd82bf6ecb	6bf6f4d22eaf
+goto anvil	2daea6ca8921	7dfd82bf6ecb	ab203e6ccc4a
+goto ge	7e079e72c3a8	7dfd82bf6ecb	9c2424971e35
+mine clay all	3f9b7187b8a0	7dfd82bf6ecb	82257f516323
+xyzzy	2bd21eb7a4ad	7dfd82bf6ecb	cd24c1bf83eb
+bathe	c517f52e25ca	7dfd82bf6ecb	8e6006c50e77
+mine tin all	3f9b7187b8a0	7dfd82bf6ecb	340af12937b4
+mine clay	3f9b7187b8a0	7dfd82bf6ecb	19e558206feb
+mine clay all	3f9b7187b8a0	7dfd82bf6ecb	77eeb1bf1a47
+mine tin	3f9b7187b8a0	7dfd82bf6ecb	318d410922bc
+mine clay	3f9b7187b8a0	7dfd82bf6ecb	46e9b76ec4de
+mine clay	3f9b7187b8a0	7dfd82bf6ecb	f6b161dc508c
+goto range	41e3f62da5a6	6f44cc00eff5	39eaae9cd8b8
+talk Gypsy Aris	bd106a62b9a2	a4cc3562950e	987f95d0e522
+spin	9caf8f21e364	c49fd3e9fdfd	7350493966e5
+goto ge	7e079e72c3a8	7f5a1dfc978c	407868a5d380
+deposit all	0c994088f7c0	8c98ac42970a	2b5dc5a101a6
+dial	427b7ec7b099	9253f5f30712	34285c384e65

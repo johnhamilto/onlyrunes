@@ -7,6 +7,9 @@ from typing import Any
 
 from onlyrunes.core.player import Player, house_perk
 from onlyrunes.core.tables import HANDLERS, Room
+from onlyrunes.systems.skills.falconry import FALCON_ROOM
+from onlyrunes.systems.skills.herbiboar import HERBIBOAR_ROOM
+from onlyrunes.systems.skills.hunter import prey_here
 
 # web_suggest() reads the half-typed command and says what each part means.
 # A pool lists what can follow a verb: [(name, note, usable now), ...].
@@ -103,6 +106,9 @@ VERB_HELP = {
     "unfuse": "Part a fused ring",
     "settrap": "Set a hunting trap",
     "check": "Check your traps",
+    "falcon": "Send the falcon after a kebbit",
+    "birdhouse": "Empty bird houses, or build one",
+    "track": "Follow a herbiboar's tracks",
     "rest": "Recover in a city",
     "map": "World map",
     "help": "All commands",
@@ -143,7 +149,9 @@ VERB_PLACE: dict[str, tuple[Callable[[Player, Room], Any], str]] = {
     "harvest": (lambda p, r: r.get("patches"), "farming patch"),
     "saw": (lambda p, r: p.location == "sawmill", "sawmill"),
     "build": (lambda p, r: p.location == "your_house", "house of yours"),
-    "settrap": (lambda p, r: p.location == "feldip_hills", "hunting ground"),
+    "settrap": (lambda p, r: bool(prey_here(p.location)), "hunting ground"),
+    "falcon": (lambda p, r: p.location == FALCON_ROOM, "falconry"),
+    "track": (lambda p, r: p.location == HERBIBOAR_ROOM, "herbiboar's forest"),
     "slayerbuy": (lambda p, r: p.location == "edgeville", "Vannaka"),
     "worship": (lambda p, r: r.get("ectofuntus"), "Ectofuntus"),
 }
